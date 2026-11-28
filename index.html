@@ -10194,6 +10194,16 @@ function bkModel9(j){
     if(son){ let i = p.length - 2, t = 0; while(i > 0 && t < 100){ t += mesafe6(p[i], p[i + 1]); i--; } return yon(p[Math.max(0, i)], p[p.length - 1]); }
     let i = 1, t = 0; while(i < p.length - 1 && t < 100){ t += mesafe6(p[i - 1], p[i]); i++; } return yon(p[Math.min(p.length - 1, i)], p[0]);
   };
+  // v286: KMZ yolu kesik kesik çizilmişse (ör. 700 m çizgi + 700 m boşluk) aynı doğrultudaki parça, boşluk 1200 m'ye kadar olsa da devamıdır:
+  // yolun ucundaki yön, boşluğun yönü ve parçanın yönü 20°'den az farklı olmalı
+  const hizali9 = (z, sonda, q, qBas) => { try{
+    const cl = Math.cos(z[0][0] * Math.PI / 180), br = (a, b) => Math.atan2(b[0] - a[0], (b[1] - a[1]) * cl);
+    const geri = (p, ucta, D) => { let i = ucta ? p.length - 1 : 0, d = 0; const ad = ucta ? -1 : 1; while(i + ad >= 0 && i + ad < p.length && d < D){ d += mesafe6(p[i], p[i + ad]); i += ad; } return p[i]; };
+    const zu = sonda ? z[z.length - 1] : z[0], qu = qBas ? q[0] : q[q.length - 1];
+    const a1 = br(geri(z, sonda, 120), zu), a2 = br(zu, qu), a3 = br(qu, geri(q, !qBas, 120));
+    const f = (x, y) => Math.abs(Math.atan2(Math.sin(x - y), Math.cos(x - y)));
+    return f(a1, a2) < 0.35 && f(a2, a3) < 0.35;
+  }catch(_){ return false; } };
   // ---- yollar: birbirine bağlı parçalar uç uca eklenir; bağlantısı olmayan ayrı yol "Ana yol 2" olur
   const yollar = [];
   const yolUzak = pt => Math.min(1e18, ...yollar.map(y => bkYakin9(pt, y.p).d));
@@ -10224,12 +10234,12 @@ function bkModel9(j){
             if(pbYakin(zu) || pbYakin(qu)){ L8("boşluk + PB/PS yakın → eklenmez"); return; }
             const v1 = yakinKm(zu), v2 = yakinKm(qu);
             if(v1 !== null && v2 !== null){ if(d > 5000 || Math.abs(v2 - v1) > d / 1000 + 0.8){ L8(`boşluk km uymuyor (${kN9(v1)} / ${kN9(v2)})`); return; } }
-            else if(d > 300 && !(d < 2500 && beyazKopru9(zu, qu))){ L8("boşluk > 300 m"); return; }
+            else if(d > 300 && !(d < 2500 && beyazKopru9(zu, qu)) && !(d <= 1200 && hizali9(z, uc === "son", q.p, qu === q.p[0]))){ L8("boşluk > 300 m"); return; }
           }
           L8("aday · " + (AN || "km kontrolü yok"));
           const zy = uc === "son" ? ucYon(z, true) : ucYon(z, false), qy = ters ? ucYon(q.p, true) : ucYon(q.p, false);
           let aci = Math.abs(((zy - qy + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI); aci = Math.PI - aci;
-          sec.push({ q, d, uc, ters, puan: (d < 40 ? 0 : d) + aci * 200 - (q.k ? 1e5 : 0) });
+          sec.push({ q, d, uc, ters, puan: (d < 40 ? 0 : d) + aci * 200 - (q.k ? (d < 300 ? 1e5 : 300) : 0) });   // v286: km yazılı parça yalnız yakınsa öne geçer (uzaktakine atlayıp aradakileri bırakmasın)
         });
       });
       const deg = sec.filter(o => o.d < 40), havuz = deg.length ? deg : sec;
@@ -10475,7 +10485,7 @@ function bkTeshis9(j, ek){
       const sat = `${ad} → kesim ${n} ${mKm9(Math.round(kmc(yo, s.c0)))}–${mKm9(Math.round(kmc(yo, s.c1)))}`;
       gor.set(sat, (gor.get(sat) || 0) + 1); });
     B.push(...[...gor.keys()].slice(0, 60)); }catch(e){ B.push("boyama teşhisi hatası: " + (e.message || e)); }
-  return [`İşTakip boykesit teşhisi · v285`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B].join("\n");
+  return [`İşTakip boykesit teşhisi · v286`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B].join("\n");
 }
 async function teshisKopyala9(metin){
   try{ await navigator.clipboard.writeText(metin); bildir("Teşhis kopyalandı · sohbete yapıştırabilirsiniz"); return; }catch(_){}
@@ -13568,7 +13578,9 @@ function kbCiz10(m, hedef, j, W, WB, o){
   // v265: boyanmayan yerde beyaz orta çizgi yalnız itinererde BY olan km'lerde (TY olan yerde yok)
   if(bz9) itiBeyaz9(j, YY).forEach(p => beyazK.push(p));
   beyazK.forEach(p => ekle(L.polyline(p, { ...ortak, color: "#ffffff", weight: WB, lineCap: "butt", lineJoin: "round" })));
-  parcalar.forEach(t => { if(t.by) ekle(L.polyline(t.p, { ...ortak, color: "#ffffff", weight: WB, lineCap: "round", lineJoin: "round" })); });
+  // v286: doldurulan boşlukta da beyaz — boşluğun km'si itinererde BY ise (TY ise yok)
+  const byN9 = pp => { try{ const q = pp[Math.floor(pp.length / 2)], r = noktadanKm9(j, q[0], q[1]); return !r || !Number.isFinite(r.km) ? true : itiTip9(j, r.km * 1000) !== "TY"; }catch(_){ return true; } };
+  parcalar.forEach(t => { if(t.by || (bz9 && byN9(t.p))) ekle(L.polyline(t.p, { ...ortak, color: "#ffffff", weight: WB, lineCap: "round", lineJoin: "round" })); });
   // yarımlar yalnız yakınlaştırma BİTİNCE yeniden yerleşir (sürerken çizim yenilenirse tuval kayar)
   if(yarim.length){ if(o.yarimDis) o.yarimDis.push(...yarim); else { const f = () => yarim.forEach(([ly, p, y]) => { try{ ly.setLatLngs(kbKaydir9(m, p, y * W / 4)); }catch(_){} }); m.on("zoomend", f); m.on("viewreset", f); } }
   return true;

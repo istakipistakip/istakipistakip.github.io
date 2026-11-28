@@ -2773,6 +2773,7 @@ async function hatGoster(id, korun){
   });
   const sinir = [];
   const renkli = j.hat.cizgi.filter(c => !c.i), beyaz = j.hat.cizgi.filter(c => c.i);
+  const once9 = new Set(); m.eachLayer(l => once9.add(l));   // v290: bu çizimin katmanlarını ayırmak için
   let ciz10 = false; try{ ciz10 = kbCiz10(m, m, j, 8, 3, {}); }catch(e){ ciz10 = false; }
   if(!ciz10){
     // v241: kırmızı / mavi yan yana ise kırmızının yanında mavi gösterilmez
@@ -2788,6 +2789,15 @@ async function hatGoster(id, korun){
     try{ kmzBoya9(m, j); }catch(_){}
     if(!iti9) beyaz.forEach(c => L.polyline(c.p, { color: c.r, weight: 3, opacity: 1 }).addTo(m));   // v269: itinereri olan işte KMZ'nin kendi beyazı çizilmez
   }
+  // v290: en son — haritada görünen her kalın yol çizgisinin (hangi adımda çizilmiş olursa olsun: KMZ parçası, boşluk dolgusu, boyalı parça)
+  // ana yol üstündeki ve itinererde BY olan dilimlerine beyaz; böylece mavinin / kırmızının olduğu her yerde beyaz kesintisiz
+  try{ if(itiModu9(j) && !koyYolu9(j)){ const YK = kbYollar9(j), yeni = [], BY = [];
+    m.eachLayer(l => { if(once9.has(l) || !(l instanceof L.Polyline) || l instanceof L.Polygon || !l.options) return; const c = String(l.options.color || "").toLowerCase();
+      if(/^#fff(fff)?$|^white$/.test(c) || (+l.options.weight || 0) < 6) return; yeni.push(l.getLatLngs().flat(Infinity).map(q => [q.lat, q.lng])); });
+    yeni.forEach(pp => beyazDilim9(j, pp, YK, 400).forEach(q => BY.push(q)));
+    BY.forEach(q => L.polyline(q, { color: "#ffffff", weight: 3, opacity: 1, lineCap: "butt", lineJoin: "round", interactive: false }).addTo(m));
+    const Z = j._byz9; if(Z && Z.h === j.hat) BY.forEach(q => Z.P.push(q)); else try{ Object.defineProperty(j, "_byz9", { value: { h: j.hat, P: BY }, configurable: true, writable: true, enumerable: false }); }catch(_){}
+    try{ Object.defineProperty(j, "_mavi9", { value: { h: j.hat, P: yeni }, configurable: true, writable: true, enumerable: false }); }catch(_){} } }catch(_){}
   renkli.forEach(c => sinir.push(...c.p)); beyaz.forEach(c => sinir.push(...c.p));
   // v241: KMZ'de yazmayan km eşitlikleri (iki km yazısının yan yana geldiği, itinererden teyit edilen yer) haritaya yazılır;
   // eşitliği oluşturan iki km yazısının yerine "125+750 = 0+000" yazısı konur (yazılar çakışırsa önce bu görünür)
@@ -10462,9 +10472,9 @@ function itiUcYazi9(j, NK){ const out = [];
     (M.kollar || []).forEach(k => (k.uc9 || []).forEach(u => { if(u.kav && kav) return; out.push([u.p[0], u.p[1], kmT9(u.v)]); })); }catch(_){}
   return out; }
 // v289: bir KMZ çizgisini ~100 m'lik dilimlere böler; dilim ana yol(lar)ın üstündeyse (40 m, kollar hariç) ve itinererde o km BY ise beyaz çizilecek dilimleri döndürür
-function beyazDilim9(j, pp, YK){
+function beyazDilim9(j, pp, YK, dMax){ dMax = dMax || 40;
   const out = []; if(!pp || pp.length < 2) return out; YK = YK || (() => { try{ return kbYollar9(j); }catch(_){ return []; } })();
-  const ok = q => { try{ const r = noktadanKm9(j, q[0], q[1]); if(!r || !(r.d < 40) || !Number.isFinite(r.km)) return false; const y = YK[r.r]; if(!y || (y.h && y.h.kol === 1 && !y.h.yol)) return false; return itiTip9(j, r.km * 1000) !== "TY"; }catch(_){ return false; } };
+  const ok = q => { try{ const r = noktadanKm9(j, q[0], q[1]); if(!r || !(r.d < dMax) || !Number.isFinite(r.km)) return false; const y = YK[r.r]; if(!y || (y.h && y.h.kol === 1 && !y.h.yol)) return false; return itiTip9(j, r.km * 1000) !== "TY"; }catch(_){ return false; } };
   let cur = [pp[0]], d = 0;
   const kapat = () => { if(cur.length > 1 && ok(cur[Math.floor(cur.length / 2)] && cur.length > 2 ? cur[Math.floor(cur.length / 2)] : [(cur[0][0] + cur[cur.length - 1][0]) / 2, (cur[0][1] + cur[cur.length - 1][1]) / 2])){ const l = out[out.length - 1]; if(l && l[l.length - 1] === cur[0]) l.push(...cur.slice(1)); else out.push(cur); } };
   for(let i = 1; i < pp.length; i++){ cur.push(pp[i]); d += mesafe6(pp[i - 1], pp[i]); if(d >= 100){ kapat(); cur = [pp[i]]; d = 0; } }
@@ -10493,6 +10503,11 @@ function beyazEksik9(j, jj, PAR){
       onc = sm; });
     if(bas && onc) bitir(onc); });
   if(!out.length) out.push("yok");
+  // v290: haritada görünen kalın çizgilerin üstünde beyazsız kalan yerler (40 m arayla)
+  try{ const MV = j._mavi9 || jj._mavi9; if(MV && MV.h === j.hat){ let n = 0, top = 0; const ornek = [];
+    MV.P.forEach(pp => { let d = 0; for(let i = 1; i < pp.length; i++){ const a = pp[i - 1], b = pp[i], L0 = mesafe6(a, b);
+      for(let t = 0; t < L0; t += 40){ const u = L0 ? t / L0 : 0, q = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; if(bDis(q) > 6){ const r = noktadanKm9(jj, q[0], q[1]); if(r && r.d < 400 && itiTip9(jj, r.km * 1000) !== "TY"){ n++; top += 40; if(ornek.length < 8) ornek.push(`${kmT9(r.km)} (yola ${Math.round(r.d)} m)`); } } } } });
+    out.push(n ? `Görünen çizgide beyazsız: ~${top} m · örnek yerler: ${ornek.join(", ")}` : "Görünen çizgide beyazsız yer: yok"); } }catch(_){}
   const dis = PAR.filter(x => !yolda(x.p)); out.push(`Yola katılmayan parçalar: ${dis.length ? dis.slice(0, 30).map(x => { let t = 0; for(let i = 1; i < x.p.length; i++) t += mesafe6(x.p[i - 1], x.p[i]); return `#${x.id} (${Math.round(t)} m)`; }).join(", ") : "yok"}`);
   return out;
 }
@@ -10528,7 +10543,7 @@ function bkTeshis9(j, ek){
       gor.set(sat, (gor.get(sat) || 0) + 1); });
     B.push(...[...gor.keys()].slice(0, 60)); }catch(e){ B.push("boyama teşhisi hatası: " + (e.message || e)); }
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
-  return [`İşTakip boykesit teşhisi · v289`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ].join("\n");
+  return [`İşTakip boykesit teşhisi · v290`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ].join("\n");
 }
 async function teshisKopyala9(metin){
   try{ await navigator.clipboard.writeText(metin); bildir("Teşhis kopyalandı · sohbete yapıştırabilirsiniz"); return; }catch(_){}

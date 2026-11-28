@@ -2569,7 +2569,7 @@ function mapUygula(){
   const yat9 = !!(W > H * 1.1 && img.naturalWidth && img.naturalHeight);
   const Wb = yat9 ? Math.max(100, Math.min(W, Math.floor(H * img.naturalWidth / img.naturalHeight))) : W;
   inn.style.width = Wb + "px"; const yan9 = Math.max(0, (W - Wb) / 2);
-  w.classList.toggle("yat9", yat9); { const ia = w.querySelector("#hAra"); if(ia){ const ph = yat9 ? "İş, yüklenici ara" : "Haritada iş ara…"; if(ia.placeholder !== ph) ia.placeholder = ph; } } w.classList.toggle("yan9", yat9 && mz.s <= 1.01 && yan9 >= 150); w.style.setProperty("--yan9", yan9 + "px");
+  w.classList.toggle("yat9", yat9); { const ia = w.querySelector("#hAra"); if(ia){ const ph = "İş, yüklenici ara"; if(ia.placeholder !== ph) ia.placeholder = ph; } } w.classList.toggle("yan9", yat9 && mz.s <= 1.01 && yan9 >= 150); w.style.setProperty("--yan9", yan9 + "px");
   const iw = Wb * mz.s, ih = img.offsetHeight * mz.s;
   mz.x = iw <= W ? (W - iw) / 2 : Math.min(0, Math.max(W - iw, mz.x));
   // v203: klavye açıkken haritanın altı klavyenin üstüne kadar çıkabilir (alttaki kutular klavyenin üstünde görünebilsin)
@@ -2743,7 +2743,7 @@ async function hatGoster(id, korun){
   const katVar = (K.kmz && K.kmz.length) || (!document.body.classList.contains("y9-drone") && K.drone && K.drone.ucus && K.drone.ucus.length);
   const v = document.createElement("div"); v.className = "hatv"; v.id = "hatv";
   v.innerHTML = `<div class="hatbar hb2"><div class="hr1"><button class="x" data-hatkapat aria-label="Kapat">${IK("geri")}</button><div class="ad"><b>${hatTum ? "Tüm İşler KMZ" : esc(j.ad)}</b><small>${hatTum ? "Seçili: " + esc(j.ad) : esc([j.il.join(" · "), j.firma].filter(Boolean).join(" · ")) + " · KMZ"}</small></div></div>
-<div class="hr2"><div class="hara h9" id="hara"><button data-hara aria-label="İş ara">${IK("ara")}</button><input id="hara2" type="search" placeholder="İş / yüklenici ara" autocomplete="off"></div><button class="htum${hatTum ? " on" : ""}" data-htum>${IK("lejant")}Tüm İşler</button><div class="hseg"><button data-hmod="2b"${hatMod === "2b" ? ' class="on"' : ""}>2B</button><button data-hmod="3b"${hatMod === "3b" ? ' class="on"' : ""}>3B</button></div></div><div class="honer" id="honer2"></div></div>
+<div class="hr2"><div class="hara h9" id="hara"><button data-hara aria-label="İş ara">${IK("ara")}</button><input id="hara2" type="search" placeholder="İş, yüklenici ara" autocomplete="off"></div><button class="htum${hatTum ? " on" : ""}" data-htum>${IK("lejant")}Tüm İşler</button><div class="hseg"><button data-hmod="2b"${hatMod === "2b" ? ' class="on"' : ""}>2B</button><button data-hmod="3b"${hatMod === "3b" ? ' class="on"' : ""}>3B</button></div></div><div class="honer" id="honer2"></div></div>
 <div class="hatmap etiketsiz" id="hatmap"></div><div class="hat3b" id="hat3b" hidden></div>
 <div class="katman"><button data-katman="sokak">Sokak</button><button data-katman="uydu" class="on">Uydu</button></div>
 <div class="sagk">${katVar ? `<button class="kat" data-katlar aria-label="Katmanlar" data-et="Katman">${IK("katman")}Katmanlar<i id="katsay">0</i></button><span class="ayr"></span>` : ""}<button data-konumum aria-label="Konumum" data-et="Konum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 4 3.5 10.6l6.9 2.6 2.6 6.9z" fill="currentColor" fill-opacity=".18"/></svg></button><button data-yola aria-label="Yol hattına dön" data-et="Yola dön">${IK("yol")}</button><button data-boykesit aria-label="Boykesit" data-et="Boykesit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19h18"/><path d="M3 16l4-6 4 3 4-7 6 10"/></svg></button>${(() => { try{ return itiVar(j) ? `<button data-iti="${esc(j.id)}" aria-label="İtinerer" data-et="İtinerer">${IK("iti")}</button>` : ""; }catch(_){ return ""; } })()}<span class="ayr"></span><button data-olc aria-label="Mesafe ölç" data-et="Ölçüm">${IK("cetvel")}</button><button data-yt="${esc(j.id)}" aria-label="Yol tarifi" data-et="Tarif">${IK("yt")}</button><button data-kmzindir aria-label="KMZ indir" data-et="İndir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg></button><span class="ayr"></span><button class="egm" data-egim aria-label="Eğik / tepeden" data-et="Eğim">${IK("egim")}</button><button data-gez aria-label="Yolu gez" data-et="Gez"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21 9 3M19 21 15 3"/><path d="M10.5 9.5v5l4-2.5z" fill="currentColor"/></svg></button></div><button class="pus" data-kuzey aria-label="Kuzeyi yukarı al">${PUSULA}</button>
@@ -4844,7 +4844,7 @@ function haritaUst(){
   const iller = IL_SIRA.filter(il => ISLER.some(j => j.il.includes(il)));
   const stdler = stdSirala([...new Set(ISLER.flatMap(j => j.cats.map(c => c.ad)))]);
   const cip = (k, ad) => `<button class="hcip${hVurgu === k ? " on" : ""}" data-hvurgu="${esc(k)}">${esc(ad)}</button>`;
-  return `<div class="hust"><div class="hara">${IK("ara")}<input id="hAra" type="search" placeholder="Haritada iş ara…" value="${esc(hAra)}" autocomplete="off"><div class="honer" id="hOner"></div></div>
+  return `<div class="hust"><div class="hara">${IK("ara")}<input id="hAra" type="search" placeholder="İş, yüklenici ara" value="${esc(hAra)}" autocomplete="off"><div class="honer" id="hOner"></div></div>
 <div class="hcipler">${cip("", "Tümü")}${iller.map(il => cip("i:" + il, il)).join("")}<span class="hayr"></span>${stdler.map(s => cip("s:" + s, s)).join("")}</div></div>`;
 }
 function vurguUygula(){
@@ -6187,7 +6187,7 @@ function haritaUst(){
   const iller = IL_SIRA.filter(il => ISLER.some(j => j.il.includes(il)));
   const stdler = stdSirala([...new Set(ISLER.flatMap(j => j.cats.map(c => c.ad)))]);
   const c = (attr, k, on) => `<button class="hcip${on ? " on" : ""}" ${attr}="${esc(k)}">${esc(k)}</button>`;
-  return `<div class="hust"><div class="hara">${IK("ara")}<input id="hAra" type="search" placeholder="Haritada iş ara…" value="${esc(hAra)}" autocomplete="off"><div class="honer" id="hOner"></div></div>
+  return `<div class="hust"><div class="hara">${IK("ara")}<input id="hAra" type="search" placeholder="İş, yüklenici ara" value="${esc(hAra)}" autocomplete="off"><div class="honer" id="hOner"></div></div>
 <div class="hcsat"><span class="lb">İL</span><div class="hck"><button class="hcip tumu${hIl.size ? "" : " on"}" data-hil="">Tümü</button>${iller.map(il => c("data-hil", il, hIl.has(il))).join("")}</div></div>
 ${stdler.length ? `<div class="hcsat"><span class="lb">STD</span><div class="hck"><button class="hcip tumu${hStd.size ? "" : " on"}" data-hstd="">Tümü</button>${stdler.map(s => c("data-hstd", s, hStd.has(s))).join("")}</div></div>` : ""}<div class="hozet" id="hozet"></div></div>`;
 }
@@ -10475,7 +10475,7 @@ function bkTeshis9(j, ek){
       const sat = `${ad} → kesim ${n} ${mKm9(Math.round(kmc(yo, s.c0)))}–${mKm9(Math.round(kmc(yo, s.c1)))}`;
       gor.set(sat, (gor.get(sat) || 0) + 1); });
     B.push(...[...gor.keys()].slice(0, 60)); }catch(e){ B.push("boyama teşhisi hatası: " + (e.message || e)); }
-  return [`İşTakip boykesit teşhisi · v284`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B].join("\n");
+  return [`İşTakip boykesit teşhisi · v285`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B].join("\n");
 }
 async function teshisKopyala9(metin){
   try{ await navigator.clipboard.writeText(metin); bildir("Teşhis kopyalandı · sohbete yapıştırabilirsiniz"); return; }catch(_){}

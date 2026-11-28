@@ -10189,6 +10189,7 @@ function bkModel9(j){
     const sn8 = (zSon ? ez > 0 : ez < 0) !== (qBas ? eq > 0 : eq < 0); AN = `km eğimi (${ez > 0 ? "+" : "-"} / ${eq > 0 ? "+" : "-"}) → ${sn8 ? "AYRI" : "devam"}`; return sn8;
   };
   const yakinKm = pt => { let en = null, bd = 800; kmN.forEach(n => { const d = mesafe6(n.p, pt); if(d < bd){ bd = d; en = n.v; } }); return en; };
+  const yakinKmU = pt => { let bd = 800; kmN.forEach(n => { const d = mesafe6(n.p, pt); if(d < bd) bd = d; }); return bd; };   // v287: en yakın km yazısının uca uzaklığı
   const yon = (a, b) => Math.atan2(b[0] - a[0], (b[1] - a[1]) * Math.cos(a[0] * Math.PI / 180));
   const ucYon = (p, son) => { // ucun 100 m'lik doğrultusu (dışarı doğru)
     if(son){ let i = p.length - 2, t = 0; while(i > 0 && t < 100){ t += mesafe6(p[i], p[i + 1]); i--; } return yon(p[Math.max(0, i)], p[p.length - 1]); }
@@ -10233,7 +10234,7 @@ function bkModel9(j){
             // arada boşluk var: proje başı/sonu ucuna eklenmez; iki yanda KM varsa boşlukla uyuşmalı, yoksa en çok 300 m
             if(pbYakin(zu) || pbYakin(qu)){ L8("boşluk + PB/PS yakın → eklenmez"); return; }
             const v1 = yakinKm(zu), v2 = yakinKm(qu);
-            if(v1 !== null && v2 !== null){ if(d > 5000 || Math.abs(v2 - v1) > d / 1000 + 0.8){ L8(`boşluk km uymuyor (${kN9(v1)} / ${kN9(v2)})`); return; } }
+            if(v1 !== null && v2 !== null){ if(d > 5000 || Math.abs(v2 - v1) > (d + yakinKmU(zu) + yakinKmU(qu)) / 1000 + 0.8){ L8(`boşluk km uymuyor (${kN9(v1)} / ${kN9(v2)})`); return; } }   // v287: yazıların uçlara uzaklığı da pay
             else if(d > 300 && !(d < 2500 && beyazKopru9(zu, qu)) && !(d <= 1200 && hizali9(z, uc === "son", q.p, qu === q.p[0]))){ L8("boşluk > 300 m"); return; }
           }
           L8("aday · " + (AN || "km kontrolü yok"));
@@ -10485,7 +10486,7 @@ function bkTeshis9(j, ek){
       const sat = `${ad} → kesim ${n} ${mKm9(Math.round(kmc(yo, s.c0)))}–${mKm9(Math.round(kmc(yo, s.c1)))}`;
       gor.set(sat, (gor.get(sat) || 0) + 1); });
     B.push(...[...gor.keys()].slice(0, 60)); }catch(e){ B.push("boyama teşhisi hatası: " + (e.message || e)); }
-  return [`İşTakip boykesit teşhisi · v286`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B].join("\n");
+  return [`İşTakip boykesit teşhisi · v287`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B].join("\n");
 }
 async function teshisKopyala9(metin){
   try{ await navigator.clipboard.writeText(metin); bildir("Teşhis kopyalandı · sohbete yapıştırabilirsiniz"); return; }catch(_){}

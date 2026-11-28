@@ -10486,7 +10486,7 @@ function bkTeshis9(j, ek){
       const sat = `${ad} → kesim ${n} ${mKm9(Math.round(kmc(yo, s.c0)))}–${mKm9(Math.round(kmc(yo, s.c1)))}`;
       gor.set(sat, (gor.get(sat) || 0) + 1); });
     B.push(...[...gor.keys()].slice(0, 60)); }catch(e){ B.push("boyama teşhisi hatası: " + (e.message || e)); }
-  return [`İşTakip boykesit teşhisi · v287`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B].join("\n");
+  return [`İşTakip boykesit teşhisi · v288`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B].join("\n");
 }
 async function teshisKopyala9(metin){
   try{ await navigator.clipboard.writeText(metin); bildir("Teşhis kopyalandı · sohbete yapıştırabilirsiniz"); return; }catch(_){}
@@ -13547,11 +13547,16 @@ function kbCiz10(m, hedef, j, W, WB, o){
   // bütün yol boyunca (TY değilse); kırmızı yalnız itinererden ve girilen KM'lerden gelir
   // v251: Tüm İşler KMZ'deki öbür işler hafif çizilir (yan yana kırmızı / mavi incelemesi ve boşluk doldurma yalnız seçili işte) — donmasın
   const mvH = ((renkli || []).find(c => kmzTon9(c.r) === "m") || {}).r || "#1e40ff";
+  // v288: boyasız KMZ parçası ana yol(lar)ın üstündeyse (40 m) ve itinererde o km BY ise ortasına beyaz — yol zincirine girmeyen üst üste / kopuk parçalar
+  const YK9 = (() => { try{ return kbYollar9(j); }catch(_){ return []; } })();
+  const byK9 = pp => { try{ if(!pp || pp.length < 2) return false; const q = pp[Math.floor(pp.length / 2)], r = noktadanKm9(j, q[0], q[1]); if(!r || !(r.d < 40) || !Number.isFinite(r.km)) return false;
+    const y = YK9[r.r]; if(!y || (y.h && y.h.kol === 1 && !y.h.yol)) return false; return itiTip9(j, r.km * 1000) !== "TY"; }catch(_){ return false; } };
   const yarimK = [], iti9 = itiModu9(j), bz9 = iti9 && !(() => { try{ return koyYolu9(j); }catch(_){ return false; } })(), cizK = o.hafif ? (L0, f) => L0.forEach(x => { if(iti9 && kmzTon9(x.r) === "k") return; f(x.p, iti9 ? mvH : x.r, 0, x); })
     : iti9 ? (L0, f) => kmzItiMavi9(L0, renkli).forEach(x => f(x.p, x.r, 0, x)) : kmzKirMavi9;
   cizK(kalan, (pp, r, yan, x) => {
     const { uz, u0, u1 } = x; let ly;
     if(!yan) ly = ekle(L.polyline(pp, { ...ortak, color: r, weight: W, lineCap: "butt", lineJoin: "round" }));
+    if(!yan && bz9 && byK9(pp)) beyazK.push(pp);   // v288: yolun yanındaki / üstündeki boyasız KMZ parçasında da beyaz (itinererde BY ise)
     else { ly = ekle(L.polyline(kbKaydir9(m, pp, yan * W / 4), { ...ortak, color: r, weight: W / 2, lineCap: "butt", lineJoin: "round", uc3bHam: pp, uc3bOfs: yan * W / 4 })); yarimK.push([ly, pp, yan]); }
     // teşhis (yalnız düzenleme modunda): boyanmayan parçaya dokununca neden boyanmadığı yazılır
     try{ if(typeof DUZ9 !== "undefined" && DUZ9 && !o.tik) ly.on("click", ev => { L.DomEvent.stopPropagation(ev);

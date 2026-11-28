@@ -1438,7 +1438,9 @@ html.don9 .pdfis{ max-height:calc(var(--vh9) * 34); } html.don9 .yl9{ max-height
 .mapwrap.yat9 .hbas9{ display:flex; gap:4px; margin-top:6px; width:100%; max-width:100%; box-sizing:border-box; align-self:stretch; }
 .mapwrap.yat9 .hbas9 button{ flex:1; min-width:0; height:30px; border-radius:15px; border:1px solid rgba(255,255,255,.14); background:rgba(15,23,42,.72); color:#e2e8f0; font:inherit; font-size:10.2px; font-weight:800; letter-spacing:0; display:flex; align-items:center; justify-content:center; gap:2px; padding:0 3px; white-space:nowrap; overflow:hidden; }   /* v283: %15 küçük (BİRİM sığar) */
 .mapwrap.yat9 .hbas9 button i{ font-style:normal; color:#fb923c; } .mapwrap.yat9 .hbas9 button b{ font-weight:400; opacity:.7; font-size:8px; }
-.mapwrap.yat9 .hust .hara input{ font-size:13px !important; min-width:0; } .mapwrap.yat9 .hust .hara svg{ width:16px !important; height:16px !important; flex:none; } .mapwrap.yat9 .hust .hara{ gap:6px; padding-left:10px !important; padding-right:8px !important; }
+.mapwrap.yat9 .hust .hara input{ min-width:0; }
+/* v284: sığmayan yer tutucu yazı (placeholder) kendi kutusuna sığacak kadar küçülür (yazılan yazı küçülmez, iPhone yakınlaştırmaz) */
+input::placeholder{ font-size:var(--ph9, inherit); } input::-webkit-input-placeholder{ font-size:var(--ph9, inherit); } .mapwrap.yat9 .hust .hara svg{ width:16px !important; height:16px !important; flex:none; } .mapwrap.yat9 .hust .hara{ gap:6px; padding-left:10px !important; padding-right:8px !important; }
 .mapwrap.yat9 .hbas9 button.ac{ background:#ea580c; border-color:#ea580c; color:#fff; } .mapwrap.yat9 .hbas9 button.ac i{ color:#fff; }
 .mapwrap.yat9 .hcsat{ display:none !important; }
 .mapwrap.yat9 .hcsat.ac9{ display:flex !important; flex-direction:column; align-items:stretch; margin-top:6px; padding:6px; border-radius:14px; background:rgba(15,23,42,.72); max-height:calc(100% - 110px); }
@@ -10473,7 +10475,7 @@ function bkTeshis9(j, ek){
       const sat = `${ad} → kesim ${n} ${mKm9(Math.round(kmc(yo, s.c0)))}–${mKm9(Math.round(kmc(yo, s.c1)))}`;
       gor.set(sat, (gor.get(sat) || 0) + 1); });
     B.push(...[...gor.keys()].slice(0, 60)); }catch(e){ B.push("boyama teşhisi hatası: " + (e.message || e)); }
-  return [`İşTakip boykesit teşhisi · v283`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B].join("\n");
+  return [`İşTakip boykesit teşhisi · v284`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B].join("\n");
 }
 async function teshisKopyala9(metin){
   try{ await navigator.clipboard.writeText(metin); bildir("Teşhis kopyalandı · sohbete yapıştırabilirsiniz"); return; }catch(_){}
@@ -10882,6 +10884,21 @@ html.don9 body{ position:fixed !important; left:0 !important; top:0 !important; 
   sonra();
   return { karar, izinIste, hareket, durum: () => R && { ...R } };
 })();
+
+// v284: arama / giriş kutularında yer tutucu yazı sığmıyorsa yazı boyutu sığacak kadar küçültülür (en az 8 px)
+(() => { const cv = document.createElement("canvas").getContext("2d");
+  const sigdir = el => { try{
+    const ph = el.getAttribute("placeholder"); if(!ph || !el.offsetWidth) return;
+    const cs = getComputedStyle(el), fs = parseFloat(cs.fontSize) || 16, ic = el.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0) - (el.type === "search" ? 22 : 6);   // arama kutusunda sağdaki temizle düğmesinin payı
+    const ky = ph + "|" + ic + "|" + fs + "|" + cs.fontWeight + "|" + cs.fontFamily; if(el._ph9 === ky) return; el._ph9 = ky;
+    cv.font = `${cs.fontStyle} ${cs.fontWeight} ${fs}px ${cs.fontFamily}`; const w = cv.measureText(ph).width;
+    if(ic > 20 && w > ic){ el.style.setProperty("--ph9", Math.max(8, Math.floor(fs * ic / w * 10) / 10) + "px"); } else el.style.removeProperty("--ph9");
+  }catch(_){} };
+  const ro = window.ResizeObserver ? new ResizeObserver(es => es.forEach(e => sigdir(e.target))) : null, gozlenen = new WeakSet();
+  let t = 0; const hepsi = () => { if(t) return; t = requestAnimationFrame(() => { t = 0; document.querySelectorAll("input[placeholder], textarea[placeholder]").forEach(el => { if(ro && !gozlenen.has(el)){ gozlenen.add(el); ro.observe(el); } sigdir(el); }); }); };
+  window.addEventListener("resize", () => { document.querySelectorAll("input[placeholder]").forEach(el => { el._ph9 = ""; }); hepsi(); });
+  try{ new MutationObserver(hepsi).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["placeholder", "class"] }); }catch(_){}
+  hepsi(); })();
 // v273: PDF önizlemede çift dokunma: büyüt (2,5 kat) ↔ sığdır
 (() => { let son = 0, sx = 0, sy = 0;
   document.addEventListener("touchend", e => { const g = document.getElementById("pon-govde"); if(!g || !g.contains(e.target) || e.touches.length || e.changedTouches.length !== 1) return;

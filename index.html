@@ -1435,9 +1435,10 @@ html.don9 .pdfis{ max-height:calc(var(--vh9) * 34); } html.don9 .yl9{ max-height
 #mapwrap.kart9 .zoom button{ background:rgba(15,23,42,.45) !important; color:#fff !important; -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
 /* v278: yatayda İL ▾ · BİRİM ▾ · STD ▾ başlıkları yan yana; dokununca yalnız o liste açılır */
 .hbas9{ display:none; }
-.mapwrap.yat9 .hbas9{ display:flex; gap:5px; margin-top:6px; }
-.mapwrap.yat9 .hbas9 button{ flex:1; min-width:0; height:32px; border-radius:16px; border:1px solid rgba(255,255,255,.14); background:rgba(15,23,42,.72); color:#e2e8f0; font:inherit; font-size:12px; font-weight:800; letter-spacing:.02em; display:flex; align-items:center; justify-content:center; gap:3px; padding:0 6px; white-space:nowrap; overflow:hidden; }
-.mapwrap.yat9 .hbas9 button i{ font-style:normal; color:#fb923c; } .mapwrap.yat9 .hbas9 button b{ font-weight:400; opacity:.7; font-size:10px; }
+.mapwrap.yat9 .hbas9{ display:flex; gap:4px; margin-top:6px; width:100%; max-width:100%; box-sizing:border-box; align-self:stretch; }
+.mapwrap.yat9 .hbas9 button{ flex:1; min-width:0; height:30px; border-radius:15px; border:1px solid rgba(255,255,255,.14); background:rgba(15,23,42,.72); color:#e2e8f0; font:inherit; font-size:10.2px; font-weight:800; letter-spacing:0; display:flex; align-items:center; justify-content:center; gap:2px; padding:0 3px; white-space:nowrap; overflow:hidden; }   /* v283: %15 küçük (BİRİM sığar) */
+.mapwrap.yat9 .hbas9 button i{ font-style:normal; color:#fb923c; } .mapwrap.yat9 .hbas9 button b{ font-weight:400; opacity:.7; font-size:8px; }
+.mapwrap.yat9 .hust .hara input{ font-size:13px !important; min-width:0; } .mapwrap.yat9 .hust .hara svg{ width:16px !important; height:16px !important; flex:none; } .mapwrap.yat9 .hust .hara{ gap:6px; padding-left:10px !important; padding-right:8px !important; }
 .mapwrap.yat9 .hbas9 button.ac{ background:#ea580c; border-color:#ea580c; color:#fff; } .mapwrap.yat9 .hbas9 button.ac i{ color:#fff; }
 .mapwrap.yat9 .hcsat{ display:none !important; }
 .mapwrap.yat9 .hcsat.ac9{ display:flex !important; flex-direction:column; align-items:stretch; margin-top:6px; padding:6px; border-radius:14px; background:rgba(15,23,42,.72); max-height:calc(100% - 110px); }
@@ -2283,7 +2284,7 @@ function aramaSonuc(){
   return ISLER.filter(j => !q || fold([j.ad, j.firma, j.sef, j.il.join(" ")].join(" ")).includes(q));
 }
 function isListesi(list){
-  if(!list.length) return bosDurum("araYok", "Aramaya uyan iş yok", "İş adı, firma, kontrol şefi ya da il ile arayabilirsiniz. Daha kısa yazmayı deneyin.", '<button class="eb" data-aratemizle>Aramayı temizle</button>');
+  if(!list.length) return bosDurum("araYok", "Aramaya uyan iş yok", "İş adı, yüklenici, kontrol şefi ya da il ile arayabilirsiniz. Daha kısa yazmayı deneyin.", '<button class="eb" data-aratemizle>Aramayı temizle</button>');
   const fav = list.filter(j => favMi(j.id)), diger = list.filter(j => !favMi(j.id));
   const bas = isAra.trim() ? "ARAMA SONUÇLARI" : "TÜM İŞLER";
   return (fav.length ? `<div class="sec">${IK("yildiz", "dolu")} Favoriler · ${fav.length}</div>${fav.map(isSatir).join("")}` : "") +
@@ -2304,7 +2305,7 @@ function anasayfa(){
   return `<div class="hdr${KILIT ? " ust-dort" : ""}"><div class="marka"><div class="u">${esc(kurumU() || "İşTakip")}</div>${kurumK() ? `<div class="k"><b>${esc(kurumUst())}</b>${esc(kurumK())}</div>` : ""}</div>
 <div class="hbtn${KILIT ? " dort" : ""}"><button class="ikb${aramaAcik ? " on" : ""}" data-arama aria-label="${aramaAcik ? "Aramayı kapat" : "İş ara"}">${IK(aramaAcik ? "x" : "ara")}</button>${KILIT ? `<button class="ikb" data-sifre aria-label="Şifre değiştir">${IK("anahtar")}</button>` : ""}<span class="tm"><button data-tema="acik"${tema === "acik" ? ' class="on"' : ""} aria-label="Açık mod">${IK("gunes")}</button><button data-tema="koyu"${tema === "koyu" ? ' class="on"' : ""} aria-label="Karanlık mod">${IK("ay")}</button></span><button class="yukle" data-yukle>${IK("yukle")}Veri Yükle</button></div></div>
 <div class="pad">${eskiUyari()}
-${aramaAcik ? `<input class="search" id="isAra" type="search" placeholder="İş, firma, şef ya da il ara…" value="${esc(isAra)}" autocomplete="off">
+${aramaAcik ? `<input class="search" id="isAra" type="search" placeholder="İş, yüklenici, şef ya da il ara…" value="${esc(isAra)}" autocomplete="off">
 <div id="isListe" style="display:flex;flex-direction:column;gap:10px">${isListesi(list)}</div>` : genelDurum() + buHafta()}
 </div>`;
 }
@@ -2566,7 +2567,7 @@ function mapUygula(){
   const yat9 = !!(W > H * 1.1 && img.naturalWidth && img.naturalHeight);
   const Wb = yat9 ? Math.max(100, Math.min(W, Math.floor(H * img.naturalWidth / img.naturalHeight))) : W;
   inn.style.width = Wb + "px"; const yan9 = Math.max(0, (W - Wb) / 2);
-  w.classList.toggle("yat9", yat9); w.classList.toggle("yan9", yat9 && mz.s <= 1.01 && yan9 >= 150); w.style.setProperty("--yan9", yan9 + "px");
+  w.classList.toggle("yat9", yat9); { const ia = w.querySelector("#hAra"); if(ia){ const ph = yat9 ? "İş, yüklenici ara" : "Haritada iş ara…"; if(ia.placeholder !== ph) ia.placeholder = ph; } } w.classList.toggle("yan9", yat9 && mz.s <= 1.01 && yan9 >= 150); w.style.setProperty("--yan9", yan9 + "px");
   const iw = Wb * mz.s, ih = img.offsetHeight * mz.s;
   mz.x = iw <= W ? (W - iw) / 2 : Math.min(0, Math.max(W - iw, mz.x));
   // v203: klavye açıkken haritanın altı klavyenin üstüne kadar çıkabilir (alttaki kutular klavyenin üstünde görünebilsin)
@@ -2740,7 +2741,7 @@ async function hatGoster(id, korun){
   const katVar = (K.kmz && K.kmz.length) || (!document.body.classList.contains("y9-drone") && K.drone && K.drone.ucus && K.drone.ucus.length);
   const v = document.createElement("div"); v.className = "hatv"; v.id = "hatv";
   v.innerHTML = `<div class="hatbar hb2"><div class="hr1"><button class="x" data-hatkapat aria-label="Kapat">${IK("geri")}</button><div class="ad"><b>${hatTum ? "Tüm İşler KMZ" : esc(j.ad)}</b><small>${hatTum ? "Seçili: " + esc(j.ad) : esc([j.il.join(" · "), j.firma].filter(Boolean).join(" · ")) + " · KMZ"}</small></div></div>
-<div class="hr2"><div class="hara h9" id="hara"><button data-hara aria-label="İş ara">${IK("ara")}</button><input id="hara2" type="search" placeholder="İş / firma ara" autocomplete="off"></div><button class="htum${hatTum ? " on" : ""}" data-htum>${IK("lejant")}Tüm İşler</button><div class="hseg"><button data-hmod="2b"${hatMod === "2b" ? ' class="on"' : ""}>2B</button><button data-hmod="3b"${hatMod === "3b" ? ' class="on"' : ""}>3B</button></div></div><div class="honer" id="honer2"></div></div>
+<div class="hr2"><div class="hara h9" id="hara"><button data-hara aria-label="İş ara">${IK("ara")}</button><input id="hara2" type="search" placeholder="İş / yüklenici ara" autocomplete="off"></div><button class="htum${hatTum ? " on" : ""}" data-htum>${IK("lejant")}Tüm İşler</button><div class="hseg"><button data-hmod="2b"${hatMod === "2b" ? ' class="on"' : ""}>2B</button><button data-hmod="3b"${hatMod === "3b" ? ' class="on"' : ""}>3B</button></div></div><div class="honer" id="honer2"></div></div>
 <div class="hatmap etiketsiz" id="hatmap"></div><div class="hat3b" id="hat3b" hidden></div>
 <div class="katman"><button data-katman="sokak">Sokak</button><button data-katman="uydu" class="on">Uydu</button></div>
 <div class="sagk">${katVar ? `<button class="kat" data-katlar aria-label="Katmanlar" data-et="Katman">${IK("katman")}Katmanlar<i id="katsay">0</i></button><span class="ayr"></span>` : ""}<button data-konumum aria-label="Konumum" data-et="Konum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 4 3.5 10.6l6.9 2.6 2.6 6.9z" fill="currentColor" fill-opacity=".18"/></svg></button><button data-yola aria-label="Yol hattına dön" data-et="Yola dön">${IK("yol")}</button><button data-boykesit aria-label="Boykesit" data-et="Boykesit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19h18"/><path d="M3 16l4-6 4 3 4-7 6 10"/></svg></button>${(() => { try{ return itiVar(j) ? `<button data-iti="${esc(j.id)}" aria-label="İtinerer" data-et="İtinerer">${IK("iti")}</button>` : ""; }catch(_){ return ""; } })()}<span class="ayr"></span><button data-olc aria-label="Mesafe ölç" data-et="Ölçüm">${IK("cetvel")}</button><button data-yt="${esc(j.id)}" aria-label="Yol tarifi" data-et="Tarif">${IK("yt")}</button><button data-kmzindir aria-label="KMZ indir" data-et="İndir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg></button><span class="ayr"></span><button class="egm" data-egim aria-label="Eğik / tepeden" data-et="Eğim">${IK("egim")}</button><button data-gez aria-label="Yolu gez" data-et="Gez"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21 9 3M19 21 15 3"/><path d="M10.5 9.5v5l4-2.5z" fill="currentColor"/></svg></button></div><button class="pus" data-kuzey aria-label="Kuzeyi yukarı al">${PUSULA}</button>
@@ -5077,7 +5078,7 @@ function haraOner9(ham){
   const q = fold(String(ham || "").trim());
   if(!q){ o.innerHTML = ""; return; }
   const l = ISLER.filter(x => x.hat && fold([x.ad, x.firma].join(" ")).includes(q)).slice(0, 8);
-  o.innerHTML = l.length ? l.map(x => `<button data-hgit="${esc(x.id)}"><b>${vurgula(x.ad, ham.trim())}</b><small>${x.firma ? vurgula(x.firma, ham.trim()) : ""}</small></button>`).join("") : '<div class="hbos">KMZ\'si olan bu ad ya da firmayla iş yok</div>';
+  o.innerHTML = l.length ? l.map(x => `<button data-hgit="${esc(x.id)}"><b>${vurgula(x.ad, ham.trim())}</b><small>${x.firma ? vurgula(x.firma, ham.trim()) : ""}</small></button>`).join("") : '<div class="hbos">KMZ\'si olan bu ad ya da yükleniciyle iş yok</div>';
 }
 document.addEventListener("input", e => { if(e.target.id === "hara2") haraOner9(e.target.value); });
 
@@ -5750,7 +5751,7 @@ function anaUst(){
 function anasayfa(){
   if(aramaAcik){
     const list = aramaSonuc();
-    return `<div class="h5 ara5">${kontur()}${anaUst()}</div><div class="pad">${eskiUyari()}<input class="search" id="isAra" type="search" placeholder="İş, firma, şef ya da il ara…" value="${esc(isAra)}" autocomplete="off">
+    return `<div class="h5 ara5">${kontur()}${anaUst()}</div><div class="pad">${eskiUyari()}<input class="search" id="isAra" type="search" placeholder="İş, yüklenici, şef ya da il ara…" value="${esc(isAra)}" autocomplete="off">
 <div id="isListe" style="display:flex;flex-direction:column;gap:10px">${isListesi(list)}</div></div>`;
   }
   const d = new Date(D.olusturma);
@@ -7429,7 +7430,7 @@ function kmzSatir9(j){
 function kmzSayfa9(){
   const d = new Date(D.olusturma), l = ISLER.filter(j => j.hat).sort((a, b) => a.ad.localeCompare(b.ad, "tr"));
   return `<div class="h5 kmz9">${kontur()}${anaUst()}<div class="gd5"><div><b>KMZ</b><div class="dt"><i></i>Veri ${p2(d.getDate())}.${p2(d.getMonth() + 1)}.${d.getFullYear()} · ${p2(d.getHours())}:${p2(d.getMinutes())}</div></div><span class="yil5">${l.length} iş</span></div></div>
-<div class="pad kmz9b"><div class="ust"><input class="search" id="kmzAra9" type="search" placeholder="İş, firma ya da il ara…" value="${esc(kmzAra9)}" autocomplete="off"><button class="btn teal" data-kmztum9>${IK("lejant")}Tüm İşler</button></div>
+<div class="pad kmz9b"><div class="ust"><input class="search" id="kmzAra9" type="search" placeholder="İş, yüklenici ya da il ara…" value="${esc(kmzAra9)}" autocomplete="off"><button class="btn teal" data-kmztum9>${IK("lejant")}Tüm İşler</button></div>
 <div id="kmzListe9" style="display:flex;flex-direction:column;gap:10px">${l.map(kmzSatir9).join("") || '<div class="not9">Bu veride KMZ bağlı iş yok.</div>'}</div></div>`;
 }
 function kmzSuz9(){
@@ -8471,7 +8472,7 @@ function isSecici9(i){
   document.getElementById("sec9")?.remove();
   const ov = document.createElement("div"); ov.className = "sec9"; ov.id = "sec9";
   ov.innerHTML = `<div class="kut"><div class="ust"><div><b>${esc(k.ad)}</b><small>${k.sef ? "Şef: " + esc(k.sef) : esc(k.kaynak)}</small></div><button data-sec9kapat aria-label="Kapat">${IK("x")}</button></div>
-<input type="search" id="sec9a" placeholder="İş, firma, şef ya da il ara…" autocomplete="off" autocorrect="off" spellcheck="false"><div class="lst" id="sec9l"></div></div>`;
+<input type="search" id="sec9a" placeholder="İş, yüklenici, şef ya da il ara…" autocomplete="off" autocorrect="off" spellcheck="false"><div class="lst" id="sec9l"></div></div>`;
   const L = ISLER.map(j => ({ j, s: puan9(k, j), t: fold([j.ad, j.firma, j.sef, (j.il || []).join(" ")].join(" ")) })).sort((a, b) => b.s - a.s);
   const liste = ov.querySelector("#sec9l");
   const ciz = q => {
@@ -9221,7 +9222,7 @@ function secici9(baslik, alt, L, cur, sec, ozel){
   document.getElementById("sec9")?.remove();
   const ov = document.createElement("div"); ov.className = "sec9"; ov.id = "sec9";
   ov.innerHTML = `<div class="kut"><div class="ust"><div><b>${esc(baslik)}</b><small>${esc(alt || "")}</small></div><button data-sec9kapat aria-label="Kapat">${IK("x")}</button></div>
-<input type="search" id="sec9a" placeholder="İş, firma, şef ya da il ara…" autocomplete="off" autocorrect="off" spellcheck="false"><div class="lst" id="sec9l"></div></div>`;
+<input type="search" id="sec9a" placeholder="İş, yüklenici, şef ya da il ara…" autocomplete="off" autocorrect="off" spellcheck="false"><div class="lst" id="sec9l"></div></div>`;
   const T = L.map(j => ({ j, t: fold([j.ad, j.firma, j.sef, (j.il || []).join(" ")].join(" ")) })), liste = ov.querySelector("#sec9l");
   const ciz = q => { const p = fold(q).trim().split(/\s+/).filter(Boolean), r = p.length ? T.filter(o => p.every(w => o.t.includes(w))) : T;
     liste.innerHTML = (p.length ? "" : ozel ? ozel.map(o => `<button data-sec9="${esc(o.v)}" class="oz">${esc(o.t)}</button>`).join("") : `<button data-sec9="-" class="oz">Bu satırı her zaman atla</button>${cur ? `<button data-sec9="" class="oz">Bağlantıyı kaldır</button>` : ""}`)
@@ -9752,7 +9753,7 @@ kmRaporSayfa9 = function(){
 <label>Tarih aralığı</label><div class="krd9"><input type="date" id="kr9a" value="${isoG9(a0)}"><span>→</span><input type="date" id="kr9b" value="${isoG9(b0)}"></div>
 <div class="krc9">${[["hafta", "Bu hafta"], ["gecenhafta", "Geçen hafta"], ["ay", "Bu ay"], ["gecenay", "Geçen ay"], ["yil", "Yıl başından"]].map(([k, t]) => `<button type="button" data-kr9="${k}"${k === "ay" ? ' class="on"' : ""}>${t}</button>`).join("")}</div>
 <button type="button" class="krf9" data-kr9f><span>Filtrele</span><em id="kr9fo">Tümü</em><i>▾</i></button>
-<div class="krfg9" id="kr9fg" hidden>${grup("Birim", "b", O.bir)}${grup("İl", "i", O.il)}${grup("Standart", "s", O.std)}${`<div class="fg9"><div class="ksg9">${SEFL.length ? `<div><label>Kontrol Şefi</label><div class="ks9"><input type="search" id="kr9ks" placeholder="Şef adı yazın" autocomplete="off" enterkeyhint="search"></div></div>` : ""}<div><label>İş</label><div class="ks9"><input type="search" id="kr9js" placeholder="İş veya firma" autocomplete="off" enterkeyhint="search"></div></div></div><div class="ksl9" id="kr9ksl" hidden></div><div class="ksl9" id="kr9jsl" hidden></div><div class="krc9 ksc9" id="kr9ksc"></div></div>`}<button type="button" class="krfs9" data-kr9fsil>Filtreyi temizle</button></div>
+<div class="krfg9" id="kr9fg" hidden>${grup("Birim", "b", O.bir)}${grup("İl", "i", O.il)}${grup("Standart", "s", O.std)}${`<div class="fg9"><div class="ksg9">${SEFL.length ? `<div><label>Kontrol Şefi</label><div class="ks9"><input type="search" id="kr9ks" placeholder="Şef adı yazın" autocomplete="off" enterkeyhint="search"></div></div>` : ""}<div><label>İş</label><div class="ks9"><input type="search" id="kr9js" placeholder="İş veya yüklenici" autocomplete="off" enterkeyhint="search"></div></div></div><div class="ksl9" id="kr9ksl" hidden></div><div class="ksl9" id="kr9jsl" hidden></div><div class="krc9 ksc9" id="kr9ksc"></div></div>`}<button type="button" class="krfs9" data-kr9fsil>Filtreyi temizle</button></div>
 <label class="sw" id="kr9sw"><input type="checkbox" id="kr9ar"><span></span>KM aralıklarını göster</label>
 <label class="sw" id="kr9isw" hidden><input type="checkbox" id="kr9is" checked><span></span>İşleri göster</label>
 <p class="krn9">KM aralığının tarihine göre hesaplanır. "Yarısı" girilen aralıklar yarım sayılır. Birden fazla ildeki işte il filtresi seçilirse o ilin payı sayılır.</p>
@@ -10472,7 +10473,7 @@ function bkTeshis9(j, ek){
       const sat = `${ad} → kesim ${n} ${mKm9(Math.round(kmc(yo, s.c0)))}–${mKm9(Math.round(kmc(yo, s.c1)))}`;
       gor.set(sat, (gor.get(sat) || 0) + 1); });
     B.push(...[...gor.keys()].slice(0, 60)); }catch(e){ B.push("boyama teşhisi hatası: " + (e.message || e)); }
-  return [`İşTakip boykesit teşhisi · v282`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B].join("\n");
+  return [`İşTakip boykesit teşhisi · v283`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B].join("\n");
 }
 async function teshisKopyala9(metin){
   try{ await navigator.clipboard.writeText(metin); bildir("Teşhis kopyalandı · sohbete yapıştırabilirsiniz"); return; }catch(_){}

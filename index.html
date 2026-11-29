@@ -3361,9 +3361,9 @@ function itiYerAd9(svg){
     if(o.t){ o.t.removeAttribute("transform"); o.t.setAttribute("font-size", fs.toFixed(1)); o.t.setAttribute("stroke", "#fff"); o.t.setAttribute("stroke-width", (fs * .25).toFixed(1)); o.t.setAttribute("paint-order", "stroke"); }
     const w = (() => { try{ return o.t ? o.t.getComputedTextLength() : 0; }catch(_){ return o.t ? fs * .6 * o.t.textContent.length : 0; } })();
     const a1 = o.x - r0 - 2, a2 = o.x + r0 + 6 + w + 8;
-    // yazının altına düşeceği yerdeki km yazıları (bu yolun altında): onların hemen altına
-    const alt = KM.filter(b => b.y1 >= o.y0 - 2 && b.y1 < o.y0 + 200 && b.x2 >= a1 - 4 && b.x1 <= a2 + 4).reduce((m, b) => Math.max(m, b.y2), o.y0 + 4);
-    let cy = alt + fs * 1.1; const ust = () => cy - fs * .8, altK = () => cy + fs * .8;
+        // v300: bütün yer adları tek ortak satırda — bu yolun en alttaki km yazısının bir tık altında
+    const alt = KM.filter(b => b.y1 >= o.y0 - 2 && b.y1 < o.y0 + 200).reduce((m, b) => Math.max(m, b.y2), o.y0 + 4);
+    let cy = alt + fs * .9; const ust = () => cy - fs * .8, altK = () => cy + fs * .8;
     let g9 = 0; while(g9++ < 30 && konan.some(k => !(a2 < k.a1 || a1 > k.a2) && !(altK() < k.y1 || ust() > k.y2))) cy += sat;
     konan.push({ a1, a2, y1: ust(), y2: altK() });
     // çizim koordinatından grubun yerel koordinatına
@@ -10663,7 +10663,7 @@ function bkTeshis9(j, ek){
       gor.set(sat, (gor.get(sat) || 0) + 1); });
     B.push(...[...gor.keys()].slice(0, 60)); }catch(e){ B.push("boyama teşhisi hatası: " + (e.message || e)); }
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
-  return [`İşTakip boykesit teşhisi · v299`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ].join("\n");
+  return [`İşTakip boykesit teşhisi · v300`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ].join("\n");
 }
 async function teshisKopyala9(metin){
   try{ await navigator.clipboard.writeText(metin); bildir("Teşhis kopyalandı · sohbete yapıştırabilirsiniz"); return; }catch(_){}

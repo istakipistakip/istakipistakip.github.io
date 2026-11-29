@@ -3336,8 +3336,51 @@ function itiDuzelt9(kok, j){
     try{ if(itiPbUc9(svg)) degisti = true; }catch(_){}
     try{ if(itiYapiDal9(svg)) degisti = true; }catch(_){}
     try{ if(itiYapiKes9(svg)) degisti = true; }catch(_){}
-    try{ if(itiSigdir9(svg)) degisti = true; }catch(_){} });
+    try{ if(itiSigdir9(svg)) degisti = true; }catch(_){}
+    try{ if(itiYerAd9(svg)) degisti = true; }catch(_){} });
   return degisti;
+}
+// v299: yerleşim adları ve il sınırları yapı yazılarıyla aynı boyda; yolun altındaki km yazılarının hemen altına (en dibe değil) yazılır,
+// yan yana sığmayan alt satıra iner; kesikli çizgiyle yerine bağlı kalır.
+function itiYerAd9(svg){
+  if(svg._ya9) return false; const G = [...svg.querySelectorAll("g.yer-ad")]; if(!G.length) return false; svg._ya9 = 1;
+  const kok = svg.getCTM(); if(!kok) return false; const ki = kok.inverse();
+  const kutu = el => { let b; try{ b = el.getBBox(); }catch(_){ return null; } if(!b.width && !b.height) return null; const m = ki.multiply(el.getCTM());
+    let x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9; [[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]].forEach(([x, y]) => { const q = new DOMPoint(x, y).matrixTransform(m); x1 = Math.min(x1, q.x); x2 = Math.max(x2, q.x); y1 = Math.min(y1, q.y); y2 = Math.max(y2, q.y); });
+    return { x1, y1, x2, y2 }; };
+  // yapı yazılarının boyu (çizim koordinatında)
+  let fs = 12; for(const g of svg.querySelectorAll("g.yapi-etiket text")){ const m = ki.multiply(g.getCTM()), sk = Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)) || 1; fs = (parseFloat(g.getAttribute("font-size")) || 12) * sk; break; }
+  const KM = [...svg.querySelectorAll("text")].filter(t => !t.closest("defs") && !t.closest("g.yer-ad") && /^-?\d+\+\d{3}$/.test(t.textContent.trim()) && t.getAttribute("display") !== "none").map(kutu).filter(Boolean);
+  let d = false, enAlt = -1e9;
+  const O = G.map(g => { const l = g.querySelector("line"), c = g.querySelectorAll("circle"), t = g.querySelector("text"); if(!l) return null;
+    const lm = ki.multiply(l.getCTM()), p1 = new DOMPoint(+l.getAttribute("x1"), +l.getAttribute("y1")).matrixTransform(lm);
+    return { g, l, c, t, x: p1.x, y0: p1.y, il: g.dataset.tur === "il" }; }).filter(Boolean).sort((a, b) => a.x - b.x);
+  const konan = [];
+  O.forEach(o => {
+    const r0 = o.il ? fs * .28 : fs * .5, sat = fs * 1.7;
+    if(o.t){ o.t.removeAttribute("transform"); o.t.setAttribute("font-size", fs.toFixed(1)); o.t.setAttribute("stroke", "#fff"); o.t.setAttribute("stroke-width", (fs * .25).toFixed(1)); o.t.setAttribute("paint-order", "stroke"); }
+    const w = (() => { try{ return o.t ? o.t.getComputedTextLength() : 0; }catch(_){ return o.t ? fs * .6 * o.t.textContent.length : 0; } })();
+    const a1 = o.x - r0 - 2, a2 = o.x + r0 + 6 + w + 8;
+    // yazının altına düşeceği yerdeki km yazıları (bu yolun altında): onların hemen altına
+    const alt = KM.filter(b => b.y1 >= o.y0 - 2 && b.y1 < o.y0 + 200 && b.x2 >= a1 - 4 && b.x1 <= a2 + 4).reduce((m, b) => Math.max(m, b.y2), o.y0 + 4);
+    let cy = alt + fs * 1.1; const ust = () => cy - fs * .8, altK = () => cy + fs * .8;
+    let g9 = 0; while(g9++ < 30 && konan.some(k => !(a2 < k.a1 || a1 > k.a2) && !(altK() < k.y1 || ust() > k.y2))) cy += sat;
+    konan.push({ a1, a2, y1: ust(), y2: altK() });
+    // çizim koordinatından grubun yerel koordinatına
+    const gm = ki.multiply(o.g.getCTM()).inverse(), loc = (x, y) => new DOMPoint(x, y).matrixTransform(gm);
+    const pc = loc(o.x, cy), pl = loc(o.x, cy - r0);
+    o.l.setAttribute("x2", pl.x.toFixed(1)); o.l.setAttribute("y2", pl.y.toFixed(1));
+    // çizgi aynı yerdeki km yazısının üstünden geçmez: yazının altından başlar
+    { const ust9 = KM.filter(b => b.y1 >= o.y0 - 2 && b.y2 < cy && o.x >= b.x1 - 2 && o.x <= b.x2 + 2).reduce((m, b) => Math.max(m, b.y2 + 3), null);
+      if(ust9 !== null){ const p0 = loc(o.x, ust9); o.l.setAttribute("x1", p0.x.toFixed(1)); o.l.setAttribute("y1", p0.y.toFixed(1)); } }
+    o.c.forEach((c, i) => { c.removeAttribute("transform"); c.setAttribute("cx", pc.x.toFixed(1)); c.setAttribute("cy", pc.y.toFixed(1)); c.setAttribute("r", (i === 0 ? r0 : r0 * .34).toFixed(1)); });
+    if(o.t){ const pt = loc(o.x + r0 + 5, cy + fs * .35); o.t.setAttribute("x", pt.x.toFixed(1)); o.t.setAttribute("y", pt.y.toFixed(1)); o.t.setAttribute("text-anchor", "start"); }
+    enAlt = Math.max(enAlt, cy + fs); d = true; });
+  // çizim yeni yazıları kapsasın (aşağı taşıyorsa); en dipte boş kalan alan kısalır
+  try{ const vb = svg.viewBox.baseVal, eski = [...svg.querySelectorAll("*")].filter(e => !e.closest("defs") && !e.closest("g.yer-ad") && /^(text|rect|line|path|circle|polyline|polygon)$/.test(e.tagName)).map(kutu).filter(Boolean).reduce((m, b) => Math.max(m, b.y2), -1e9);
+    const alt = Math.max(eski, enAlt) + 10; if(alt > vb.y + 50 && Math.abs(alt - (vb.y + vb.height)) > 4){ const h0 = vb.height; vb.height = alt - vb.y;
+      const hs = svg.getAttribute("height"); if(hs && /^[\d.]+$/.test(hs)) svg.setAttribute("height", (+hs * vb.height / h0).toFixed(1)); } }catch(_){}
+  return d;
 }
 // v201: yan yoldaki yapı yazıları (köprü, kavşak, menfez…) ana yoldakiyle aynı boyda ve yatay (düz) okunur;
 // yapının hizasında yolun yanında, kısa noktalı çizgiyle; yer doluysa öbür yan, sonra biraz yukarı/aşağı.
@@ -10620,7 +10663,7 @@ function bkTeshis9(j, ek){
       gor.set(sat, (gor.get(sat) || 0) + 1); });
     B.push(...[...gor.keys()].slice(0, 60)); }catch(e){ B.push("boyama teşhisi hatası: " + (e.message || e)); }
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
-  return [`İşTakip boykesit teşhisi · v298`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ].join("\n");
+  return [`İşTakip boykesit teşhisi · v299`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ].join("\n");
 }
 async function teshisKopyala9(metin){
   try{ await navigator.clipboard.writeText(metin); bildir("Teşhis kopyalandı · sohbete yapıştırabilirsiniz"); return; }catch(_){}

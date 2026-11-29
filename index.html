@@ -3374,23 +3374,45 @@ function itiUcDuzen9(svg){
   // (b)
   const tum = [...svg.querySelectorAll("text")].filter(x => !x.closest("defs") && x.textContent.trim() && x.getAttribute("display") !== "none");
   const sabit = tum.filter(x => x.hasAttribute("data-pbid") || x.hasAttribute("data-bag9"));
-  sabit.forEach(sb => { const B = kutu(sb); if(!B) return;
-    tum.forEach(o => { if(o === sb || sabit.includes(o)) return; const q = kutu(o); if(!q || !ust(q, B, 1)) return;
+  const kmV = x => { const m = /(\d+)\+(\d{3})(?!.*\d+\+\d{3})/.exec(x.textContent || ""); return m ? +m[1] * 1000 + +m[2] : null; };
+  sabit.forEach(sb => { const B = kutu(sb); if(!B) return; const vB = kmV(sb);
+    tum.forEach(o => { if(o === sb || sabit.includes(o)) return; let q = kutu(o); if(!q) return;
       const yatay = (q.x2 - q.x1) >= (q.y2 - q.y1), h = yatay ? q.y2 - q.y1 : q.x2 - q.x1;
+      const ayniSira = yatay ? (q.x2 > B.x1 - 20 && q.x1 < B.x2 + 20) : (q.y2 > B.y1 - 20 && q.y1 < B.y2 + 20);
+      const dp0 = yatay ? (q.y1 + q.y2 - B.y1 - B.y2) / 2 : (q.x1 + q.x2 - B.x1 - B.x2) / 2;
+      // km sırası: o yazının km'si uç yazısınınkinden büyükse km'nin büyüdüğü yanda olmalı
+      const vO = o.classList.contains("km-lab") ? kmV(o) : null; let ar = 0;
+      if(vO != null && vB != null && vO !== vB){ const kom = tum.filter(x => x !== o && x !== sb && x.classList.contains("km-lab")).map(x => ({ v: kmV(x), b: kutu(x) })).filter(x => x.v != null && x.b && x.v !== vB && (yatay ? (x.b.x2 > B.x1 - 80 && x.b.x1 < B.x2 + 80) : (x.b.y2 > B.y1 - 80 && x.b.y1 < B.y2 + 80))
+            && (yatay ? Math.abs((x.b.y1 + x.b.y2 - B.y1 - B.y2) / 2) > (B.y2 - B.y1) * 1.2 : Math.abs((x.b.x1 + x.b.x2 - B.x1 - B.x2) / 2) > (B.x2 - B.x1) * 1.2))   // uç yazısına binenler yön göstermez
+          .sort((a, c) => Math.abs(a.v - vB) - Math.abs(c.v - vB))[0];
+        if(kom){ const dk = kom.v - vB, dp = yatay ? ((kom.b.y1 + kom.b.y2) / 2 - (B.y1 + B.y2) / 2) : ((kom.b.x1 + kom.b.x2) / 2 - (B.x1 + B.x2) / 2); if(dk && dp) ar = Math.sign(dk) * Math.sign(dp); } }
+      const tercih = ar ? Math.sign(vO - vB) * ar : 0;
+      const ters = tercih && ayniSira && Math.abs(dp0) < 4 * (h + 3) && Math.sign(dp0) === -tercih;
+      if(ters){
+        // uç yazısının yakınında daha önce (üst üste binme adımında) kaydırılmış km yazısı: önce eski yerine döner
+        { const on = o.previousElementSibling, tr0 = o.getAttribute("transform") || "";
+          if(o.classList.contains("km-lab") && on && on.tagName === "line" && on.getAttribute("stroke-dasharray") === "2 2" && /^translate\([^)]*\)/.test(tr0) && Math.hypot((q.x1 + q.x2 - B.x1 - B.x2) / 2, (q.y1 + q.y2 - B.y1 - B.y2) / 2) < 120){
+            const yeni = tr0.replace(/^translate\([^)]*\)\s*/, ""); if(yeni) o.setAttribute("transform", yeni); else o.removeAttribute("transform"); on.remove(); q = kutu(o) || q; } }
+      }
+      if(!ust(q, B, 1) && !ters) return;
       const Bs = tum.filter(x => x !== o).map(kutu).filter(Boolean).concat(dalBar, anaBar);
-      // önce aynı hizada sabit yazının yanına (km sırası bozulmasın), sonra bir iki satır
-      const yan9 = yatay ? [{ dx: B.x2 + 8 - q.x1, dy: 0 }] : [];
-      const C9 = yan9.concat([1, 2, 3].flatMap(k => [-1, 1].map(yon => yatay ? { dx: 0, dy: yon * k * (h + 3) } : { dx: yon * k * (h + 3), dy: 0 })));
-      for(const c9 of C9){ const n = { x1: q.x1 + c9.dx, x2: q.x2 + c9.dx, y1: q.y1 + c9.dy, y2: q.y2 + c9.dy }, dd = yatay ? c9.dy : c9.dx;
+      const solda = Math.abs(q.x2 - B.x2) < Math.abs(q.x1 - B.x1), bc = yatay ? (B.y1 + B.y2) / 2 : (B.x1 + B.x2) / 2, qc = yatay ? (q.y1 + q.y2) / 2 : (q.x1 + q.x2) / 2;
+      // adaylar uç yazısına göre: önce aynı hizada yanına, sonra km sırasına uyan yanına 1–3 satır
+      const C9 = [], VB = svg.viewBox.baseVal;
+      if(yatay){ const dx = solda ? B.x1 - 8 - q.x2 : B.x2 + 8 - q.x1; if(q.x1 + dx >= VB.x + 2 && q.x2 + dx <= VB.x + VB.width - 2) C9.push({ dx, dy: bc - qc }); }
+      // yanına sığmıyorsa uç yazısı yolun ucundan dışarı bir satır kayar, km yazısı kendi yerinde kalır (sıra korunur)
+      if(tercih && ust(q, B, 1)){ const Bs0 = tum.filter(x => x !== sb).map(kutu).filter(Boolean).concat(dalBar, anaBar);
+        for(let k = 1; k <= 2; k++){ const t = -tercih * k * (h + 3), nB = yatay ? { x1: B.x1, x2: B.x2, y1: B.y1 + t, y2: B.y2 + t } : { x1: B.x1 + t, x2: B.x2 + t, y1: B.y1, y2: B.y2 };
+          if(nB.y1 < VB.y + 1 || Bs0.some(e => ust(nB, e, 1))) continue;
+          const trb = sb.getAttribute("transform") || "", mb = ki.multiply(sb.parentNode.getCTM ? sb.parentNode.getCTM() : kok).inverse(), a0 = new DOMPoint(0, 0).matrixTransform(mb), a1 = new DOMPoint(yatay ? 0 : t, yatay ? t : 0).matrixTransform(mb);
+          sb.setAttribute("transform", `translate(${(a1.x - a0.x).toFixed(1)} ${(a1.y - a0.y).toFixed(1)})${trb ? " " + trb : ""}`); Object.assign(B, nB); d = true; return; } }
+      (tercih ? [tercih, -tercih] : [-1, 1]).forEach(yon => [1, 2, 3].forEach(k => { const t = bc + yon * k * (h + 3) - qc; C9.push(yatay ? { dx: 0, dy: t } : { dx: t, dy: 0 }); }));
+      for(const c9 of C9){ const n = { x1: q.x1 + c9.dx, x2: q.x2 + c9.dx, y1: q.y1 + c9.dy, y2: q.y2 + c9.dy };
         if(Bs.some(e => ust(n, e, 1))) continue;
         const tr = o.getAttribute("transform") || "", m0 = ki.multiply(o.parentNode.getCTM ? o.parentNode.getCTM() : kok), il = m0.inverse(),
           p0 = new DOMPoint(0, 0).matrixTransform(il), p1 = new DOMPoint(c9.dx, c9.dy).matrixTransform(il);
         o.setAttribute("transform", `translate(${(p1.x - p0.x).toFixed(1)} ${(p1.y - p0.y).toFixed(1)})${tr ? " " + tr : ""}`);
-        if(!c9.dy || !yatay && !c9.dx){ d = true; return; }   // yanına kaydı: çizgi gerekmez
-        const l = document.createElementNS(NS, "line"), cx = (q.x1 + q.x2) / 2, cy = (q.y1 + q.y2) / 2;
-        l.setAttribute("x1", (yatay ? q.x1 - 2 : cx).toFixed(1)); l.setAttribute("y1", (yatay ? cy : (dd > 0 ? q.x2 : q.x1)).toFixed(1));
-        if(yatay){ l.setAttribute("x2", (q.x1 - 2).toFixed(1)); l.setAttribute("y2", (cy + dd).toFixed(1)); } else { l.setAttribute("x1", (dd > 0 ? q.x2 : q.x1).toFixed(1)); l.setAttribute("y1", cy.toFixed(1)); l.setAttribute("x2", (dd > 0 ? q.x2 + dd - (q.x2 - q.x1) : q.x1 + dd + (q.x2 - q.x1)).toFixed(1)); l.setAttribute("y2", cy.toFixed(1)); }
-        l.setAttribute("stroke", "#94a3b8"); l.setAttribute("stroke-width", ".8"); l.setAttribute("stroke-dasharray", "2 2"); svg.appendChild(l);
+        const on = o.previousElementSibling; if(on && on.tagName === "line" && on.getAttribute("stroke-dasharray") === "2 2") on.remove();   // eski kaydırma çizgisi
         d = true; return; } }); });
   return d;
 }
@@ -10735,7 +10757,7 @@ function bkTeshis9(j, ek){
       gor.set(sat, (gor.get(sat) || 0) + 1); });
     B.push(...[...gor.keys()].slice(0, 60)); }catch(e){ B.push("boyama teşhisi hatası: " + (e.message || e)); }
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
-  return [`İşTakip boykesit teşhisi · v305`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ].join("\n");
+  return [`İşTakip boykesit teşhisi · v306`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ].join("\n");
 }
 async function teshisKopyala9(metin){
   try{ await navigator.clipboard.writeText(metin); bildir("Teşhis kopyalandı · sohbete yapıştırabilirsiniz"); return; }catch(_){}
@@ -10782,7 +10804,7 @@ async function tumTeshis9(){
   if(eskiBol) bkBol9 = eskiBol;
   ov.remove();
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
-  const metin = [`İşTakip tüm işlerin teşhisi · v305 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v306 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   try{ if(navigator.canShare && navigator.canShare({ files: [dosya] })){ await navigator.share({ files: [dosya], title: "İşTakip teşhis" }); return; } }catch(e){ if(e && e.name === "AbortError") return; }
   try{ const a = document.createElement("a"); a.href = URL.createObjectURL(dosya); a.download = dosya.name; document.body.appendChild(a); a.click(); a.remove(); bildir(`Teşhis dosyası indirildi · ${sorunlu.length} işte sorun`); return; }catch(_){}

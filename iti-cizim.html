@@ -3514,6 +3514,7 @@ function drawItiSekilli(p, allowSearch){
     /* v166: T / + ama dalın km'si ortada değil (boş ya da yolun bir ucu) → yol o ucundan bağlanır, seçilen tarafa (üst/alt) çizilir */
     var _dk=pt.yol.dalKm, _ic=(_dk!=null && _dk>(pt.yol.bas||0)+1 && _dk<(pt.yol.bit||0)-1), sonUc=false;
     if((sk==="+"||sk==="T") && !_ic){ sonUc=(_dk!=null && Math.abs(_dk-(pt.yol.bit||0))<=1); sk="L"; }
+    else if(sk==="L" && _dk!=null && Math.abs(_dk-(pt.yol.bit||0))<=1 && (pt.yol.bit||0)>(pt.yol.bas||0)) sonUc=true;   /* v306: L yol da bitiş ucundan bağlanabilir */
     var rotO=null;
     /* v156: bütün bağlantılar birleşik — dalın km'si ortadaysa (ve ana yolun ucunda değilse) dal ana yolun içinden geçer */
     var kesMod = (sk==="T" && pt.yol.dalKm!=null && pt.yol.dalKm>(pt.yol.bas||0)+1 && pt.yol.dalKm<(pt.yol.bit||0)-1);
@@ -3655,7 +3656,8 @@ function drawItiSekilli(p, allowSearch){
       connY=jyMid;
     } else {
       /* v149: sade cümle; km'ler kendi yollarının üstünde normal km yazısı olarak */
-      txt="Bağlantı: "+bagParca(anaAd,_jK)+" → "+bagParca(_dAd,(o.sk==="T"?_dK:(o.yol.bas!=null?fmtKm(o.yol.bas):"")));
+      /* v306: bitiş ucundan bağlıysa (sonUc) bağlantı km'si yolun sonu */
+      txt="Bağlantı: "+bagParca(anaAd,_jK)+" → "+bagParca(_dAd,(o.sk==="T"||o.sonUc?_dK:(o.yol.bas!=null?fmtKm(o.yol.bas):"")));
       connY=(o.taraf==="ust") ? (o.eTop!=null?o.eTop:jyTop) : (o.eBot!=null?o.eBot:jyBot);
     }
     var textW=txt.length*6.6+10;

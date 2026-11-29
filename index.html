@@ -10662,7 +10662,7 @@ function bkTeshis9(j, ek){
   // v244: kesimler (eşitlikten eşitliğe km aralıkları), itinerer eşitlikleri ve her boyalı parçanın kaynağı
   const B = [];
   try{ B.push("İtinerer yol tipi: " + itiTipOzet9(jj)); }catch(_){}
-  try{ const YY = kbYollar9(jj), E = itiYolEsle9(jj); YY.forEach((yo, ri) => { if(ri === 0) return; const c = E.road.get(ri);
+  try{ const YY = kbYollar9(jj), E = itiYolEsle9(jj); YY.forEach((yo, ri) => { if(ri === 0 && !E.road.get(0)) return; const c = E.road.get(ri);
     if(!c){ B.push(`${yo.ad}: itinererde eşleşen yol YOK (${mKm9(Math.round(yo.lo))}–${mKm9(Math.round(yo.hi))}) → ${yo.h.kol === 1 && !yo.h.yol ? "kol: eski kural" : "ana yolun kayıtları"}`); return; }
     const T = []; let a = null; const lo = Math.max(0, Math.round(yo.lo)), hi = Math.round(yo.hi); for(let m = lo; m <= hi + 25; m += 50){ const t = yolTip9(c.q, c.y, Math.min(m, hi)) === "TY"; if(t && a === null) a = m; if(!t && a !== null){ T.push([a, m - 50]); a = null; } } if(a !== null) T.push([a, hi]);
     B.push(`${yo.ad} ↔ itinerer ${c.kod} ${c.y.id} ${mKm9(+c.y.bas)}–${mKm9(+c.y.bit)} · km farkı ${Math.round(c.fark)} m${c.parca ? " (yolun parçası)" : ""} · bağlantı ${Math.round(c.jd)} m · ${T.length ? T.map(r => `${mKm9(r[0])}–${mKm9(r[1])} TY`).join(" · ") + " · geri kalan BY" : "tamamı BY"}`); }); }catch(e){ B.push("eşleşme hatası: " + (e.message || e)); }
@@ -10679,7 +10679,7 @@ function bkTeshis9(j, ek){
       gor.set(sat, (gor.get(sat) || 0) + 1); });
     B.push(...[...gor.keys()].slice(0, 60)); }catch(e){ B.push("boyama teşhisi hatası: " + (e.message || e)); }
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
-  return [`İşTakip boykesit teşhisi · v303`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ].join("\n");
+  return [`İşTakip boykesit teşhisi · v304`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ].join("\n");
 }
 async function teshisKopyala9(metin){
   try{ await navigator.clipboard.writeText(metin); bildir("Teşhis kopyalandı · sohbete yapıştırabilirsiniz"); return; }catch(_){}
@@ -10726,7 +10726,7 @@ async function tumTeshis9(){
   if(eskiBol) bkBol9 = eskiBol;
   ov.remove();
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
-  const metin = [`İşTakip tüm işlerin teşhisi · v303 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v304 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   try{ if(navigator.canShare && navigator.canShare({ files: [dosya] })){ await navigator.share({ files: [dosya], title: "İşTakip teşhis" }); return; } }catch(e){ if(e && e.name === "AbortError") return; }
   try{ const a = document.createElement("a"); a.href = URL.createObjectURL(dosya); a.download = dosya.name; document.body.appendChild(a); a.click(); a.remove(); bildir(`Teşhis dosyası indirildi · ${sorunlu.length} işte sorun`); return; }catch(_){}
@@ -10939,8 +10939,26 @@ async function ekYenile9(j){
   }
 }
 // itinererdeki geçiş km'leri (m) — KMZ'de ±20 m içinde km yazısı olmayanlar, KMZ'deki tahmini yerleriyle
+// v304: KMZ'de hiç km yazısı olmayan çizgi (ya da kol): boyu itinererdeki bir yolun boyuna uyuyorsa uçlarına o yolun başı / sonu önerilir.
+// Kolda kavşak ucu belli (bağlantı km'si); tek başına çizgide hangi ucun 0+000 olduğu bilinmez — iki seçenek sunulur.
+function kmsizOneri9(j){
+  const out = []; let M = null; try{ M = bkModel9(j); }catch(_){} if(!M) return out;
+  let kodlar = []; try{ kodlar = ytKodlar9(j); }catch(_){} if(!kodlar.length) return out;
+  const Yt = []; kodlar.forEach(kod => { const q = ytProje9(kod); if(!q) return; const Yl = Array.isArray(q.yollar) && q.yollar.length ? q.yollar : [{ id: "", adi: q.adi, bas: q.bas, bit: q.bit, sekil: "ana" }];
+    Yl.forEach(y => { const a = Math.min(+y.bas, +y.bit), b = Math.max(+y.bas, +y.bit); if(b > a) Yt.push({ y, a, b, dal: ["L", "T", "+"].includes(y.sekil) }); }); });
+  const kul = new Set(); try{ const E = itiYolEsle9(j); E.road.forEach(c => kul.add(c.y)); }catch(_){}
+  [M.ana].concat(M.kollar || []).forEach((h, hi) => { if(!h || h.kmF || !h.p || h.p.length < 2) return;
+    const K = h.kum || bkKum9(h.p, h.kop), T = K[K.length - 1]; if(!(T >= 200)) return;
+    const ad = Yt.filter(o => !kul.has(o.y)).map(o => ({ o, r: Math.abs((o.b - o.a) - T) / (o.b - o.a) })).filter(x => x.r < 0.15).sort((p, q) => p.r - q.r)[0]; if(!ad) return;
+    const { o } = ad, P0 = h.p[0], P1 = h.p[h.p.length - 1], tanim = `km'si olmayan ${Math.round(T)} m'lik çizgi — itinererde ${mKm9(o.a)}–${mKm9(o.b)} yolunun boyuna uyuyor`;
+    if(h.kol === 1 && o.dal && o.y.sekil === "L"){ const ja = mesafe6(P0, h.jp || P0) <= mesafe6(P1, h.jp || P0); const PJ = ja ? P0 : P1, PU = ja ? P1 : P0;
+      out.push({ m: 9e8 + hi * 10, km: kmT9(o.a / 1000), ad: tanim + " (kavşak ucu)", p: PJ, atla: false }, { m: 9e8 + hi * 10 + 1, km: kmT9(o.b / 1000), ad: tanim + " (öbür uç)", p: PU, atla: false }); return; }
+    out.push({ m: 9e8 + hi * 10, km: `${kmT9(o.a / 1000)} / ${kmT9(o.b / 1000)}`, ad: tanim + ". Bu uç hangisi? Öbür uca diğeri yazılır.", p: P0, p2: P1, sec: [kmT9(o.a / 1000), kmT9(o.b / 1000)], atla: false }); });
+  return out;
+}
 function eksikKm9(j){
   const out = []; if(!j || !j.hat || typeof YT9 === "undefined" || !YT9) return out;
+  try{ const atl = new Set(((ekOku9()[String(j.id)] || {}).s || []).map(Number)); kmsizOneri9(j).forEach(x => { x.atla = atl.has(Math.round(x.m)); out.push(x); }); }catch(_){}
   let Y = []; try{ Y = kbYollar9(j); }catch(_){} if(!Y.length) return out;
   const V = [];
   try{ const M = bkModel9(j); if(M) [M.ana].concat(M.kollar || []).forEach(h => { if(!h) return; (h.L || []).forEach(x => V.push(x.v * 1000)); (h.esit || []).forEach(e => V.push(e.g * 1000, e.i * 1000)); }); }catch(_){}
@@ -11017,6 +11035,8 @@ function eksikSihirbaz9(){
     if(ne === "kapat"){ eksikKapat9(); return; }
     if(ne === "kaydir"){ s.kaydir = !s.kaydir; try{ s.kaydir ? s.mk.dragging.enable() : s.mk.dragging.disable(); }catch(_){} eksikGoster9(true); return; }
     if(ne === "ekle"){ const ll = s.mk.getLatLng(), o = ekOku9(), E = ekIs9(o, s.j.id); E.n.push([+ll.lat.toFixed(7), +ll.lng.toFixed(7), x.km]); ekYaz9(o); s.eklenen++; }
+    if(ne === "ekle0" || ne === "ekle1"){ const i = ne === "ekle0" ? 0 : 1, ll = s.mk.getLatLng(), o = ekOku9(), E = ekIs9(o, s.j.id);   // v304: seçilen km bu uca, öbürü öbür uca
+      E.n.push([+ll.lat.toFixed(7), +ll.lng.toFixed(7), x.sec[i]], [+x.p2[0].toFixed(7), +x.p2[1].toFixed(7), x.sec[1 - i]]); ekYaz9(o); s.eklenen += 2; }
     if(ne === "sil"){ onay9("Öneri silinsin mi?", `<b>${esc(x.km)}</b> — ${esc(x.ad)}<br>Bu km noktası bir daha önerilmez. (Düğmeden "Silinenleri geri getir" ile geri gelir.)`, [{ t: "Vazgeç", v: false }, { t: "Sil", v: true, ana: 1, tehlike: 1 }]).then(ok => {
         if(!ok || EKS9 !== s) return; const o = ekOku9(), E = ekIs9(o, s.j.id); if(!E.s.includes(Math.round(x.m))) E.s.push(Math.round(x.m)); ekYaz9(o);
         s.i++; if(s.i >= s.L.length){ eksikKapat9(); return; } eksikGoster9(); }); return; }
@@ -11037,8 +11057,8 @@ function eksikGoster9(ayni){
   }
   let burada = ""; try{ const ll = s.mk.getLatLng(), r = noktadanKm9(s.j, ll.lat, ll.lng); if(r && Number.isFinite(r.km)) burada = kmT9(r.km); }catch(_){}
   p.innerHTML = `<div class="ust"><div><b>${esc(x.km)}</b> <small>${s.i + 1} / ${s.L.length}</small></div><button type="button" class="x" data-e9="kapat" aria-label="Kapat">×</button></div>
-<div class="nt">${esc(x.ad)}<br><small>${s.kaydir ? "Noktayı parmakla hat boyunca sürükleyip bırakın; hatta yapışır." : "Yer, KMZ'deki komşu km yazılarından tahmin edildi."}${burada ? ` · Buradaki KMZ km'si ≈ ${esc(burada)}` : ""}</small></div>
-<div class="dg"><button type="button" class="ana" data-e9="ekle">Ekle</button><button type="button" class="${s.kaydir ? "on" : ""}" data-e9="kaydir">${s.kaydir ? "Kaydırılıyor" : "Kaydır"}</button><button type="button" data-e9="atla">Atla</button><button type="button" class="sil" data-e9="sil">Sil</button></div>`;
+<div class="nt">${esc(x.ad)}<br><small>${s.kaydir ? "Noktayı parmakla hat boyunca sürükleyip bırakın; hatta yapışır." : x.sec ? "Nokta çizginin ucunda; itinerere bakıp bu ucun km'sini seçin." : "Yer, KMZ'deki komşu km yazılarından tahmin edildi."}${burada ? ` · Buradaki KMZ km'si ≈ ${esc(burada)}` : ""}</small></div>
+<div class="dg">${x.sec ? `<button type="button" class="ana" data-e9="ekle0">${esc(x.sec[0])}</button><button type="button" class="ana" data-e9="ekle1">${esc(x.sec[1])}</button>` : `<button type="button" class="ana" data-e9="ekle">Ekle</button>`}<button type="button" class="${s.kaydir ? "on" : ""}" data-e9="kaydir">${s.kaydir ? "Kaydırılıyor" : "Kaydır"}</button><button type="button" data-e9="atla">Atla</button><button type="button" class="sil" data-e9="sil">Sil</button></div>`;
 }
 // eklenen noktaya dokununca: "Eklenen noktayı sil"
 const _kmMenu270 = kmMenu;
@@ -12693,16 +12713,18 @@ function itiTipKol9(j, m){
 function itiYolEsle9(j){
   const bos = { road: new Map(), yol: new Map() }; if(!YT9 || !j || !j.hat) return bos;
   let kodlar = []; try{ kodlar = ytKodlar9(j); }catch(_){} if(!kodlar.length) return bos;
-  const Y = kbYollar9(j); if(Y.length < 2) return bos;
+  const Y = kbYollar9(j); if(!Y.length) return bos;
   const imza = kodlar.map(k => { const q = ytProje9(k); return k + ":" + JSON.stringify(q && q.yollar || []); }).join("|") + "#" + Y.length;
   if(j._ye9 && j._ye9.h === j.hat && j._ye9.imza === imza) return j._ye9.o;
   // yolun asıl km aralığı: 3 km'den büyük sıçramayla ayrılan kısa kuyruklar sayılmaz
   const RR = yo => { const v = yo.S.map(s => s.m).sort((a, b) => a - b); let en = [0, 0], b = 0; for(let i = 1; i <= v.length; i++){ if(i === v.length || v[i] - v[i - 1] > 3000){ if(i - b > en[1] - en[0]) en = [b, i]; b = i; } } return { lo: v[en[0]], hi: v[en[1] - 1] }; };
   const C = [];
   kodlar.forEach(kod => { const q = ytProje9(kod); if(!q || !Array.isArray(q.yollar) || q.yollar.length < 2) return; const ana = q.yollar[0];
+    // v304: KMZ'nin ana çizgisi itinererin ana yoluyla hiç örtüşmüyorsa (ör. KMZ'de yalnız bağlantı yolu çizili) o da başka bir yola eşleşebilir
+    const r0 = RR(Y[0]), anaAyri = Math.min(r0.hi, Math.max(+ana.bas, +ana.bit)) - Math.max(r0.lo, Math.min(+ana.bas, +ana.bit)) < 100;
     q.yollar.forEach((y, k) => { if(!y) return; const bas = Math.min(+y.bas, +y.bit), bit = Math.max(+y.bas, +y.bit); if(!(bit > bas)) return;
       let P = null; if(y.kavsakKm != null && (!y.bagliYolId || y.bagliYolId === ana.id)){ try{ P = kmdenNokta9(j, +y.kavsakKm / 1000, undefined, 0); }catch(_){} }
-      Y.forEach((yo0, ri) => { if(ri === 0) return; const yo = RR(yo0);
+      Y.forEach((yo0, ri) => { if(ri === 0 && !(anaAyri && k > 0)) return; const yo = RR(yo0);
         // yolun tamamı ya da bir parçası (KMZ'de kavşakta bölünmüş yol: her parça yolun bir kısmı); itinererin ana yolu yalnız tam uyarsa
         const fark = Math.abs(yo.lo - bas) + Math.abs(yo.hi - bit), pay = Math.max(400, 0.3 * (bit - bas)), ic = k > 0 && yo.lo >= bas - 60 && yo.hi <= bit + 60 && yo.hi - yo.lo > 50;
         if(fark > (k === 0 ? Math.max(300, 0.05 * (bit - bas)) : pay) && !ic) return;
@@ -12728,7 +12750,7 @@ function yolTip9(q, y, m){ let b = false, t = false; const ana = q.yollar && q.y
   return ["L", "T", "+"].includes(y.sekil) ? "TY" : (q.yolTipi === "TY" || q.yolTipi === "BY" ? q.yolTipi : "BY"); }
 // KMZ yol modelindeki ri. yolun km m'sinde TY / BY (eşleşmeyen bağlı yol: eski yol; ana yol: ana yolun tablosu)
 function itiTipYol9(j, ri, m){
-  if(ri > 0){ let E = null; try{ E = itiYolEsle9(j); }catch(_){} const c = E && E.road.get(ri); if(c) return c.y === (c.q.yollar || [])[0] ? itiTip9(j, m) : yolTip9(c.q, c.y, m);
+  { let E = null; try{ E = itiYolEsle9(j); }catch(_){} const c = E && E.road.get(ri); if(c) return c.y === (c.q.yollar || [])[0] ? itiTip9(j, m) : yolTip9(c.q, c.y, m);
     const Y = kbYollar9(j), h = Y[ri] && Y[ri].h; if(h && h.kol === 1 && !h.yol) return itiTipKol9(j, m) || itiTip9(j, m); }
   return itiTip9(j, m);
 }

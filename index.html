@@ -10474,6 +10474,25 @@ const YAPISIM9 = t => /Köprü|Viyadük/.test(t) ? '<svg viewBox="0 0 16 10"><pa
   : /Kavşak/.test(t) ? '<svg viewBox="0 0 16 10"><circle cx="8" cy="5" r="3.6" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>'
   : /FSK/.test(t) ? '<svg viewBox="0 0 16 10"><path d="M5 1v8M11 1v8M2 3.5h12M2 6.5h12" stroke="currentColor" stroke-width="1.4"/></svg>'
   : '<svg viewBox="0 0 16 10"><rect x="3" y="2" width="10" height="6" rx="1" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>';
+// v298: yapının adı (Yol Takip verisindeki ad; büyük harfle yazılmışsa Türkçe kurala göre) + tek / çift. Adda "2x500", "2*500", "Çift",
+// "Tek" gibi belli ise eklenmez; değilse alt türden, o da yoksa kayıttan (her iki taraf / iki yanda da varsa Çift, tek yanda ya da TY ise Tek)
+const trBaslik9 = t => String(t || "").split(/(\s+)/).map(w => { const i = w.search(/[A-Za-zÇĞİIÖŞÜçğıöşü]/); if(i < 0) return w;
+  const h = w.slice(i).replace(/[^A-Za-zÇĞİIÖŞÜçğıöşü]/g, ""); if(h.length <= 2 || !/[AEIİOÖUÜ]/.test(h) || /^(ÜGK|AGK|ÜG|AG|DSİ|TEM|TCK|PTT|TOKİ|OSB)$/.test(h) || h !== h.toLocaleUpperCase("tr-TR")) return w;
+  return w.slice(0, i + 1) + w.slice(i + 1).toLocaleLowerCase("tr-TR"); }).join("");
+function tekCift9(r, L, ad, alt){
+  if(!/köprü|viyadük|tünel|aç kapa|geçit|menfez/i.test(String(r.tur || ""))) return alt ? ` (${alt})` : "";
+  const buy = t => String(t || "").toLocaleUpperCase("tr-TR");
+  const tc = t => { t = buy(t); return /\d\s*[X×*]\s*\d/.test(t) ? "x" : /Ç[İI]FT|C[İI]FT/.test(t) ? "Çift" : /(^|[^A-ZÇĞİIÖŞÜ])TEK([^A-ZÇĞİIÖŞÜ]|$)/.test(t) ? "Tek" : ""; };
+  const at = tc(alt), altDis = alt && !at ? ` (${alt})` : "";
+  if(tc(ad)) return altDis;
+  let k = at === "x" ? "" : at;
+  if(!k){ const kn = buy(r.konum).replace("Ğ", "G");
+    if(kn === "HER") k = "Çift"; else if(kn === "TY" || r.sinif === "TY") k = "Tek";
+    else if(kn === "SOL" || kn === "SAG"){ const ob = kn === "SOL" ? "SAG" : "SOL";
+      k = (L || []).some(o => o && o !== r && buy(o.konum).replace("Ğ", "G") === ob && (o.ad || o.tur) === (r.ad || r.tur) && Math.abs((+o.bas || 0) - (+r.bas || 0)) < 80) ? "Çift" : "Tek"; } }
+  return (k ? ` (${k})` : "") + altDis; }
+function yapiAdi9(r, L){ const ad = String(r.ad || "").trim(), alt = String(r.altTur || "").trim().replace(/^\((.*)\)$/, "$1");
+  return (ad ? trBaslik9(ad) : (YAPIAD9[r.tur] || String(r.tur))) + tekCift9(r, L, ad, alt ? trBaslik9(alt) : ""); }
 function yapiYazi9(j, m){
   if(!j || !j.hat || !m || typeof YT9 === "undefined" || !YT9) return;
   let kodlar = []; try{ kodlar = ytKodlar9(j); }catch(_){} if(!kodlar.length) return;
@@ -10481,7 +10500,7 @@ function yapiYazi9(j, m){
   kodlar.forEach(kod => { const q = ytProje9(kod); if(!q) return; const Yl = Array.isArray(q.yollar) ? q.yollar : [], ana = Yl[0] && Yl[0].id;
     const kolMu = id => { const y = Yl.find(o => o.id === id); return !!(y && ["L", "T", "+"].includes(y.sekil)); };
     (q.kayitlar || []).forEach(r => { if(!r || r._km9 || r._taban9 || !r.tur || YOLTUR9.has(r.tur)) return; const a = +r.bas, e = r.bit == null || r.bit === "" ? a : +r.bit; if(!Number.isFinite(a)) return;
-      const ad = YAPIAD9[r.tur] || String(r.tur); const kol = r.yolId && ana && r.yolId !== ana && kolMu(r.yolId) ? 1 : 0;
+      const ad = yapiAdi9(r, q.kayitlar); const kol = r.yolId && ana && r.yolId !== ana && kolMu(r.yolId) ? 1 : 0;
       const km = (a + (Number.isFinite(e) ? e : a)) / 2000;
       if(Y.some(x => x.ad === ad && x.kol === kol && Math.abs(x.km - km) < 0.005)) return;
       const ea = Number.isFinite(e) ? e : a; Y.push({ ad, kol, km, kmy: Math.abs(ea - a) < 0.5 ? kmT9(a / 1000) : `${kmT9(Math.min(a, ea) / 1000)} – ${kmT9(Math.max(a, ea) / 1000)}` }); }); });
@@ -10601,7 +10620,7 @@ function bkTeshis9(j, ek){
       gor.set(sat, (gor.get(sat) || 0) + 1); });
     B.push(...[...gor.keys()].slice(0, 60)); }catch(e){ B.push("boyama teşhisi hatası: " + (e.message || e)); }
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
-  return [`İşTakip boykesit teşhisi · v297`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ].join("\n");
+  return [`İşTakip boykesit teşhisi · v298`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ].join("\n");
 }
 async function teshisKopyala9(metin){
   try{ await navigator.clipboard.writeText(metin); bildir("Teşhis kopyalandı · sohbete yapıştırabilirsiniz"); return; }catch(_){}

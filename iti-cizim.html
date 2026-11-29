@@ -3006,10 +3006,29 @@ function drawIcon(cins, cx, cy, col, w){
     /* v153: yapı etiketleri BSK gibi yatay, km'si yanında ("Köprü 30+710 – 30+730"); yakın olanlar üst üste sıralanır, her biri kesikli çizgiyle yerine bağlı */
   (function(){
     var list=segs.filter(function(s){return isYapi(s.tur);});
+    /* tek / çift: adda "2x500", "2*500", "ÇİFT", "TEK" gibi belli ise eklenmez; değilse alt türden, o da yoksa kayıttan
+       (iki yanda da varsa / her iki taraf ise ÇİFT, tek yanda ya da TY ise TEK) */
+    /* büyük harfle yazılmış adlar Türkçe kurala göre (3 harfe kadar kısaltmalar — ÜGK, FSK, T1 — olduğu gibi) */
+    function trBaslik(t){ return String(t||"").split(/(\s+)/).map(function(w){ var i=w.search(/[A-Za-zÇĞİIÖŞÜçğıöşü]/); if(i<0) return w;
+      var h=w.slice(i).replace(/[^A-Za-zÇĞİIÖŞÜçğıöşü]/g,""); if(h.length<=2 || !/[AEIİOÖUÜ]/.test(h) || /^(ÜGK|AGK|ÜG|AG|DSİ|TEM|TCK|PTT|TOKİ|OSB)$/.test(h) || h!==h.toLocaleUpperCase("tr-TR")) return w;
+      return w.slice(0,i+1)+w.slice(i+1).toLocaleLowerCase("tr-TR"); }).join(""); }
+    function tekCift(s, L, ad, alt){
+      if(!/köprü|viyadük|tünel|aç kapa|geçit|menfez/i.test(String(s.tur||""))) return alt ? " ("+alt+")" : "";
+      var buy=function(t){ return String(t||"").replace(/i/g,"İ").replace(/ı/g,"I").toUpperCase(); };
+      var tc=function(t){ t=buy(t); return /\d\s*[X×*]\s*\d/.test(t) ? "x" : /Ç[İI]FT|C[İI]FT/.test(t) ? "Çift" : /(^|[^A-ZÇĞİIÖŞÜ])TEK([^A-ZÇĞİIÖŞÜ]|$)/.test(t) ? "Tek" : ""; };
+      var altTc=tc(alt), altDis=alt && !altTc ? " ("+alt+")" : "";
+      if(tc(ad)) return altDis;
+      var k=altTc==="x" ? "" : altTc;
+      if(!k){ var kn=buy(s.konum).replace("Ğ","G");
+        if(kn==="HER") k="Çift"; else if(kn==="TY" || s.sinif==="TY") k="Tek";
+        else if(kn==="SOL" || kn==="SAG"){ var ob=kn==="SOL"?"SAG":"SOL";
+          k=L.some(function(o){ return o!==s && buy(o.konum).replace("Ğ","G")===ob && (o.ad||o.tur)===(s.ad||s.tur) && Math.abs((o.b||0)-(s.b||0))<80; }) ? "Çift" : "Tek"; } }
+      return (k ? " ("+k+")" : "")+altDis;
+    }
     var fsY=12, satirH=19, sat=[];
     var et=[];
     list.forEach(function(s){
-      if(s.konum==="SAG"){
+      if(/^SA[GĞ]$/i.test(s.konum||"")){
         for(var i=0;i<list.length;i++){
           var o=list[i];
           if(o!==s && (o.konum==="SOL"||o.konum==="HER") && (o.ad||o.tur)===(s.ad||s.tur) && Math.abs((o.b||0)-(s.b||0))<80) return;
@@ -3020,9 +3039,9 @@ function drawIcon(cins, cx, cy, col, w){
       var cx=(x1+x2)/2;
       var col=RENK[s.durum]||"#1a1a1a";
       var _ad=(s.ad!=null?String(s.ad):"").trim();
-      var raw=_ad ? _ad : String(s.tur||"Yapı");
-      var _alt=(s.altTur!=null?String(s.altTur):"").trim();
-      if(_alt) raw=raw+" ("+_alt+")";
+      var raw=_ad ? trBaslik(_ad) : String(s.tur||"Yapı");
+      var _alt=(s.altTur!=null?String(s.altTur):"").trim().replace(/^\((.*)\)$/,"$1");
+      raw=raw+tekCift(s, list, _ad, _alt ? trBaslik(_alt) : "");
       var gb=(s.b0!=null?s.b0:s.b), ge=(s.e0!=null?s.e0:s.e);
       var kmT=(Math.abs((ge||0)-(gb||0))<1) ? fmtKm(gb) : (fmtKm(gb)+" – "+fmtKm(ge));
       var txt=raw+" "+kmT;

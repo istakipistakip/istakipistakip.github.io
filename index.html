@@ -892,16 +892,22 @@ html.dark .dn9b{ background:#2a1708; border-color:#9a3412; color:#fdba74; }
 .itd9h > div{ flex:1; min-width:0; } .itd9h b{ display:block; font-size:16px; } .itd9h small{ display:block; font-size:12px; opacity:.75; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .itd9h .kyd{ font:inherit; font-weight:800; font-size:14px; border:0; border-radius:11px; padding:9px 14px; background:#ea580c; color:#fff; }
 .itd9h .kmz9b{ font:inherit; font-weight:800; font-size:13px; border:1px solid rgba(255,255,255,.35); border-radius:11px; padding:8px 10px; background:transparent; color:#fff; display:flex; align-items:center; gap:5px; } .itd9h .kmz9b svg{ width:16px; height:16px; } .itd9h .kmz9b.on{ background:#ea580c; border-color:#ea580c; }
-.kz9{ position:fixed; left:0; right:0; top:0; height:44vh; z-index:70; background:#0b1220; display:flex; flex-direction:column; box-shadow:0 6px 20px rgba(0,0,0,.35); }
-.kz9h{ display:flex; align-items:center; gap:8px; padding:calc(6px + env(safe-area-inset-top)) 8px 6px; background:#0f1f38; color:#fff; font-size:13px; font-weight:700; }
+.kz9g{ flex:1; min-height:0; display:flex; flex-direction:column; } .kz9g.yan{ flex-direction:row; }
+.kz9s{ flex:1; min-height:0; min-width:0; display:flex; flex-direction:column; } .kz9s > .itd9g{ flex:1; min-height:0; }
+.kz9g .itd9o{ position:relative; flex:none; } .kz9g.yan .itd9o{ height:auto !important; }
+.kz9c{ position:absolute; height:3px; background:#ea580c; border-radius:2px; transform-origin:0 50%; pointer-events:none; display:none; box-shadow:0 0 0 1.5px #fff; z-index:2; }
+.kz9t{ flex:none; height:16px; display:flex; align-items:center; justify-content:center; background:#e2e8f0; touch-action:none; cursor:row-resize; font-style:normal; position:relative; }
+.kz9t::before{ content:""; width:42px; height:4px; border-radius:2px; background:#94a3b8; }
+.kz9t.kap{ height:24px; background:#fff7ed; } .kz9t.kap::before{ content:attr(data-ad) " ▾"; width:auto; height:auto; background:none; font-size:12px; font-weight:800; color:#c2410c; }
+.kz9g.yan > #kz9t1{ height:auto; width:16px; cursor:col-resize; } .kz9g.yan > #kz9t1::before{ width:4px; height:42px; } .kz9g.yan > #kz9t1.kap{ width:26px; } .kz9g.yan > #kz9t1.kap::before{ writing-mode:vertical-rl; }
+html.dark .kz9t{ background:#1e293b; } html.dark .kz9t.kap{ background:#1c1410; }
+.kz9{ position:relative; flex:none; min-height:0; background:#0b1220; display:flex; flex-direction:column; overflow:hidden; }
+.kz9h{ display:flex; align-items:center; gap:8px; padding:5px 8px; background:#0f1f38; color:#fff; font-size:13px; font-weight:700; }
 .kz9h span{ flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.kz9h #kz9yaz{ font:inherit; border:0; border-radius:9px; padding:7px 10px; background:#ea580c; color:#fff; } .kz9h #kz9yaz:disabled{ background:#475569; color:#cbd5e1; }
-.kz9h .x{ width:32px; height:32px; border:0; border-radius:9px; background:rgba(255,255,255,.14); color:#fff; font-size:20px; line-height:1; }
+.kz9h #kz9yaz{ font:inherit; border:0; border-radius:9px; padding:6px 10px; background:#ea580c; color:#fff; } .kz9h #kz9yaz:disabled{ background:#475569; color:#cbd5e1; }
 .kz9m{ flex:1; min-height:0; } .kz9n{ position:absolute; left:8px; bottom:8px; background:rgba(15,23,42,.85); color:#fff; font-size:12.5px; font-weight:600; padding:5px 9px; border-radius:8px; pointer-events:none; z-index:500; }
 .kz9 .kz9l{ font-size:10px; padding:1px 4px; }
-html.kz9ac .itd9{ top:44vh; } html.kz9ac .itd9h{ padding-top:8px; } html.kz9ac .itd9o{ display:none; }
-html.kz9ac .bsov{ top:44vh; background:transparent; } html.kz9ac .bs{ max-height:calc(56vh - 4px); }
-html.kz9ac.yat9 .kz9{ right:auto; width:50vw; height:100%; } html.kz9ac.yat9 .itd9, html.kz9ac.yat9 .bsov{ top:0; left:50vw; } html.kz9ac.yat9 .bs{ max-height:96vh; }
+html.kz9ac .bsov{ top:var(--kzt,44vh); left:var(--kzl,0); background:transparent; } html.kz9ac .bs{ max-height:100%; }
 .itd9o{ flex:none; height:210px; overflow:auto; background:#fff; border-bottom:1px solid #e2e8f0; -webkit-overflow-scrolling:touch; }
 .itd9oi{ display:inline-block; min-width:100%; }
 .itd9g{ flex:1; overflow:auto; padding:12px 12px calc(24px + env(safe-area-inset-bottom)); }
@@ -10595,7 +10601,7 @@ function bkTeshis9(j, ek){
       gor.set(sat, (gor.get(sat) || 0) + 1); });
     B.push(...[...gor.keys()].slice(0, 60)); }catch(e){ B.push("boyama teşhisi hatası: " + (e.message || e)); }
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
-  return [`İşTakip boykesit teşhisi · v296`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ].join("\n");
+  return [`İşTakip boykesit teşhisi · v297`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ].join("\n");
 }
 async function teshisKopyala9(metin){
   try{ await navigator.clipboard.writeText(metin); bildir("Teşhis kopyalandı · sohbete yapıştırabilirsiniz"); return; }catch(_){}
@@ -10978,6 +10984,7 @@ html.don9 body{ position:fixed !important; left:0 !important; top:0 !important; 
   // hangi ekran dönebilir
   const izinli = () => { const q = s => document.getElementById(s);
     if(q("pon") || q("itiv") || q("hatv")) return true;
+    if(q("itd9") && H0.classList.contains("kz9ac")) return true;   // v297: itinerer düzenlemede KMZ / itinerer+KMZ açıkken döner
     if(q("bsov")) return !!document.querySelector("#bsov .bs.par");
     try{ return tab === "map" && !detay && !!q("mapwrap"); }catch(_){ return false; } };
   const sysAci = () => { let o = 0; try{ o = (screen.orientation && typeof screen.orientation.angle === "number") ? screen.orientation.angle : (+window.orientation || 0); }catch(_){} return o === 270 ? -90 : o; };
@@ -11788,16 +11795,17 @@ async function itiDuzenle9(j, kod){
   let yolBel = null;
   const yolOn = () => { const k = JSON.stringify(P.yollar || []); if(yolBel && yolBel.k === k) return yolBel.v; let v = []; try{ v = kmzYolOneri9(j, P); }catch(_){} yolBel = { k, v }; return v; };
   const ov = document.createElement("div"); ov.className = "itd9"; ov.id = "itd9";
-  ov.innerHTML = `<div class="itd9h"><button type="button" data-itd9kapat>${IK("geri")}</button><div><b>${yeni ? "İtinerer oluştur" : "İtinereri düzenle"}</b><small>${esc(j.ad)}</small></div>${j && j.hat ? `<button type="button" class="kmz9b" data-itd9kmz aria-label="KMZ">${IK("kmz")}KMZ</button>` : ""}<button type="button" class="kyd" data-itd9kaydet>Kaydet</button></div>
-<div class="itd9o" id="itd9o"><div class="itd9oi" id="itd9oi"></div></div>
-<div class="itd9g" id="itd9g"></div>`;
+  ov.innerHTML = `<div class="itd9h"><button type="button" data-itd9kapat>${IK("geri")}</button><div><b>${yeni ? "İtinerer oluştur" : "İtinereri düzenle"}</b><small>${esc(j.ad)}</small></div>${j && j.hat ? `<button type="button" class="kmz9b" data-itd9iti aria-label="İtinerer ve KMZ">${IK("iti")}İtinerer</button><button type="button" class="kmz9b" data-itd9kmz aria-label="KMZ">${IK("kmz")}KMZ</button>` : ""}<button type="button" class="kyd" data-itd9kaydet>Kaydet</button></div>
+<div class="kz9g" id="kz9g"><div class="itd9o" id="itd9o"><div class="itd9oi" id="itd9oi"></div></div><i class="kz9t" id="kz9t1"></i>
+<div class="kz9s" id="kz9s"><i class="kz9t" id="kz9t2" style="display:none"></i><div class="itd9g" id="itd9g"></div></div></div>`;
   document.body.appendChild(ov);
   history.pushState({ itd9: 1 }, "");
   const $ = s => ov.querySelector(s);
   let zam = 0, degisti = false;
-  // v296: tek tuşla KMZ — ekranın üst yarısında harita, form altta kalır. Hangi km kutusundaysan harita o km'ye gider (yazdıkça işaret kayar);
-  // haritada bir yere dokununca oranın km'si çıkar, "Bu km'yi yaz" ile açık kutuya yazılır (yanlışlıkla dokunma değeri değiştirmez).
-  const KZ = { m: null, mk: null, dk: null, inp: null, km: null, kol: undefined };
+  // v296: tek tuşla KMZ; v297: İtinerer tuşu — itinerer + KMZ + form üç bölme (dikeyde alt alta, yatayda itinerer solda); bölmeler
+  // tutamaklarla sürüklenir, uca çekilen bölme kapanır (tutamağa dokununca açılır), çift dokunuş varsayılan boy; boylar bu telefonda saklanır.
+  // Hangi km kutusundaysan KMZ o km'ye gider; KMZ'de ya da itinererde dokunulan yerin km'si "Bu km'yi yaz" ile kutuya yazılır.
+  const KZ = { m: null, mk: null, dk: null, inp: null, km: null, kol: undefined, mod: "" };
   const kzKol = inp => {
     const Y = Array.isArray(P.yollar) ? P.yollar : [], dal = y => !!(y && ["L", "T", "+"].includes(y.sekil)) ? 1 : 0, id = inp.id;
     const fy = inp.closest("#ity9"), fk = inp.closest("#itk9");
@@ -11806,19 +11814,82 @@ async function itiDuzenle9(j, kod){
     return undefined; };
   const kzDeger = inp => { const v = String(inp.value || "").trim(); if(v) return kmM9(v); const h = inp.dataset.hayalet; return h !== undefined && h !== "" ? +h : null; };
   const kzKmKutu = el => el && el.tagName === "INPUT" && (/^(itpB|itpE|itkB|itkE|ityB|ityE|ityK|ityD)$/.test(el.id) || /:(ileri|geri)$/.test(el.dataset.itd9m || ""));
-  const kzGit = (ortala) => { if(!KZ.m || !KZ.inp) return; const v = kzDeger(KZ.inp), bil = document.getElementById("kz9km");
-    if(v === null || !Number.isFinite(v)){ if(KZ.mk){ KZ.mk.remove(); KZ.mk = null; } if(bil) bil.textContent = "km yazın"; return; }
-    let p = null; try{ p = kmdenNokta9(jG9(), v / 1000, undefined, KZ.kol); }catch(_){}
+  // itinerer önizlemesinde km ↔ yer
+  const kzB = () => { const host = $("#itd9oi"); if(!host || !host.shadowRoot) return []; try{ return itiOlcek9(host.shadowRoot, host); }catch(_){ return []; } };
+  const kzImlec = (m, kol) => { const o = $("#itd9o"); if(!o) return; let c = o.querySelector(".kz9c"); if(m == null || !Number.isFinite(m) || KZ.mod !== "ik"){ if(c) c.style.display = "none"; return; }
+    const B = kzB(); let ad = B.map((b, i) => i).filter(i => m >= B[i].lo - 60 && m <= B[i].hi + 60);
+    if(kol != null){ const k1 = ad.filter(i => !!B[i].dal === !!kol); if(k1.length) ad = k1; }
+    if(!ad.length){ if(c) c.style.display = "none"; return; }
+    const b = B[ad.find(i => !B[i].dal) ?? ad[0]], rk = !b.dal && b.R ? b.R.filter(r => m >= r.lo - 1 && m <= r.hi + 1) : [];
+    const [p1, p2] = b.dal ? b.kesit(m) : (x => rk.length ? [{ x, y: Math.min(...rk.map(r => r.t)) - 1 }, { x, y: Math.max(...rk.map(r => r.b)) + 1 }] : [{ x, y: b.top - 4 }, { x, y: b.top + b.h + 4 }])(itiKmX9(b, m));
+    if(!c){ c = document.createElement("i"); c.className = "kz9c"; o.appendChild(c); }
+    const L1 = Math.hypot(p2.x - p1.x, p2.y - p1.y), ang = Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180 / Math.PI;
+    Object.assign(c.style, { display: "block", left: p1.x + "px", top: (p1.y - 1.5) + "px", width: L1 + "px", transform: `rotate(${ang}deg)` });
+    const cx = (p1.x + p2.x) / 2, cy = (p1.y + p2.y) / 2; if(cx < o.scrollLeft + 20 || cx > o.scrollLeft + o.clientWidth - 20) o.scrollTo({ left: Math.max(0, cx - o.clientWidth / 2), behavior: "smooth" });
+    if(cy < o.scrollTop + 10 || cy > o.scrollTop + o.clientHeight - 10) o.scrollTo({ top: Math.max(0, cy - o.clientHeight / 2), behavior: "smooth" }); };
+  const kzSec = (m, kol, nereden, p) => { // dokunulan yer (KMZ'de ya da itinererde): km "Bu km'yi yaz"a hazır, öbür bölmede gösterilir
+    KZ.km = Math.round(m); const n = document.getElementById("kz9n"), y = document.getElementById("kz9yaz");
+    if(n) n.innerHTML = `${nereden}: <b>${esc(mKm9(KZ.km))}</b>`; if(y) y.disabled = !KZ.inp;
+    if(KZ.m){ if(!p) try{ p = kmdenNokta9(jG9(), m / 1000, undefined, kol); }catch(_){}
+      if(p){ if(!KZ.dk) KZ.dk = L.circleMarker(p, { radius: 7, color: "#fff", weight: 2, fillColor: "#0ea5e9", fillOpacity: 1, interactive: false }).addTo(KZ.m); else KZ.dk.setLatLng(p);
+        if(nereden !== "KMZ" && !KZ.m.getBounds().pad(-0.15).contains(p)) KZ.m.setView(p, Math.max(KZ.m.getZoom(), 16), { animate: true }); } }
+    if(nereden !== "İtinerer") kzImlec(m, kol); };
+  const kzItiTik = ev => { if(!KZ.m) return; const host = $("#itd9oi"), B = kzB(); if(!B.length) return; const r = host.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
+    for(const b of B){ if(!b.dal) continue; const m = b.km(x, y); if(m != null){ kzSec(m, 1, "İtinerer"); kzImlec(m, 1); return; } }
+    const AN = B.filter(b => !b.dal), bi = itiBandBul9(AN, y); if(bi == null) return; const b = AN[bi], m = Math.max(b.lo, Math.min(b.hi, itiXKm9(b, x))); kzSec(m, 0, "İtinerer"); kzImlec(m, 0); };
+  const kzGit = (ortala) => { if(!KZ.inp) return; const v = kzDeger(KZ.inp), bil = document.getElementById("kz9km");
     let ad = ""; try{ const lb = KZ.inp.parentNode && KZ.inp.parentNode.querySelector("label"); ad = lb ? lb.childNodes[0].textContent.trim() : (KZ.inp.dataset.itd9m ? (/ileri$/.test(KZ.inp.dataset.itd9m) ? "İleri" : "Geri") : ""); }catch(_){}
+    if(v === null || !Number.isFinite(v)){ if(KZ.mk){ KZ.mk.remove(); KZ.mk = null; } if(bil) bil.textContent = "km yazın"; return; }
+    kzImlec(v, KZ.kol); if(!KZ.m) return;
+    let p = null; try{ p = kmdenNokta9(jG9(), v / 1000, undefined, KZ.kol); }catch(_){}
     if(bil) bil.textContent = (ad ? ad + " · " : "") + mKm9(v) + (p ? "" : " · haritada yok");
     if(!p){ if(KZ.mk){ KZ.mk.remove(); KZ.mk = null; } return; }
     if(!KZ.mk) KZ.mk = L.circleMarker(p, { radius: 9, color: "#fff", weight: 3, fillColor: "#ea580c", fillOpacity: 1, interactive: false }).addTo(KZ.m); else KZ.mk.setLatLng(p);
     if(ortala) KZ.m.setView(p, Math.max(KZ.m.getZoom(), 16), { animate: true }); else if(!KZ.m.getBounds().pad(-0.15).contains(p)) KZ.m.panTo(p, { animate: true }); };
-  const kzKapat = () => { document.getElementById("kz9")?.remove(); document.documentElement.classList.remove("kz9ac"); try{ KZ.m && KZ.m.remove(); }catch(_){} KZ.m = KZ.mk = KZ.dk = null; KZ.km = null; $("[data-itd9kmz]")?.classList.remove("on"); };
-  const kzAc = async () => { if(!j.hat) return; try{ await leafletHazir(); }catch(_){ bildir("Harita bileşeni yüklenemedi"); return; } if(typeof L === "undefined" || document.getElementById("kz9") || !document.getElementById("itd9")) return;
+  // ---- bölmeler
+  const BOYK = "istakip-kz9boy", VARS = { p: { "": [null], k: [.45], ik: [.24, .32] }, y: { "": [.45], k: [.45], ik: [.5, .38] } };
+  const boyOku = () => { try{ return JSON.parse(yerel(BOYK) || "{}") || {}; }catch(_){ return {}; } };
+  const yatMi = () => document.documentElement.classList.contains("yat9") || (window.innerWidth > window.innerHeight * 1.15);
+  const boyAl = () => { const o = boyOku(), k = yatMi() ? "y" : "p"; return ((o[k] || {})[KZ.mod] || VARS[k][KZ.mod]).slice(); };
+  const boyYaz = f => { const o = boyOku(), k = yatMi() ? "y" : "p"; o[k] = o[k] || {}; o[k][KZ.mod] = f; yerel(BOYK, JSON.stringify(o)); };
+  let KF = null;   // sürüklerken geçici boylar
+  const klavye = () => { const vv = window.visualViewport, a = document.activeElement; return !!(vv && a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && vv.height < (screen.height || window.innerHeight) * 0.62); };
+  const kzBoy = () => { const g = $("#kz9g"), o = $("#itd9o"), s = $("#kz9s"), t1 = $("#kz9t1"), t2 = $("#kz9t2"), kz = document.getElementById("kz9"); if(!g) return;
+    const f = KF || boyAl(), yat = yatMi() && KZ.mod === "ik", H = g.clientHeight, W = g.clientWidth;
+    g.classList.toggle("yan", yat);
+    const itiVar = KZ.mod !== "k", itiGiz = itiVar && !yat && KZ.mod === "ik" && klavye();
+    // itinerer
+    const fi = f[0]; o.style.display = !itiVar || itiGiz || fi === 0 ? "none" : "";
+    if(yat){ o.style.width = Math.round((fi || .5) * W) + "px"; o.style.height = ""; } else { o.style.width = ""; o.style.height = (KZ.mod === "" && fi == null ? 210 : Math.round(fi * H)) + "px"; }
+    t1.style.display = itiVar && !itiGiz ? "" : "none"; t1.classList.toggle("kap", fi === 0); t1.dataset.ad = "İtinerer";
+    // KMZ
+    const fk = KZ.mod === "k" ? f[0] : f[1]; if(kz){ kz.style.display = fk === 0 ? "none" : ""; kz.style.height = Math.round((fk || .3) * (yat ? s.clientHeight : H)) + "px"; }
+    t2.style.display = kz ? "" : "none"; t2.classList.toggle("kap", fk === 0); t2.dataset.ad = "KMZ";
+    const ih = o.clientHeight; const host = $("#itd9oi"); if(host) host.style.setProperty("--ih9", Math.max(60, ih - 12) + "px");
+    try{ KZ.m && KZ.m.invalidateSize({ animate: false }); }catch(_){}
+    const fr = $("#itd9g").getBoundingClientRect(); document.documentElement.style.setProperty("--kzt", Math.round(fr.top) + "px"); document.documentElement.style.setProperty("--kzl", Math.round(fr.left) + "px");
+    document.documentElement.classList.toggle("kz9ac", KZ.mod !== "");
+    $("[data-itd9kmz]")?.classList.toggle("on", KZ.mod === "k"); $("[data-itd9iti]")?.classList.toggle("on", KZ.mod === "ik");
+    try{ if(KZ.inp) kzGit(false); }catch(_){} };
+  const tutamak = t => { let bas = null, son = 0, oyn = false;
+    t.addEventListener("pointerdown", e => { e.preventDefault(); bas = { y: e.clientY, x: e.clientX }; oyn = false; KF = boyAl(); try{ t.setPointerCapture(e.pointerId); }catch(_){} });
+    t.addEventListener("pointermove", e => { if(!bas) return; if(!oyn && Math.hypot(e.clientX - bas.x, e.clientY - bas.y) < 6) return; oyn = true;
+      const g = $("#kz9g"), s = $("#kz9s"), gr = g.getBoundingClientRect(), sr = s.getBoundingClientRect(), yat = yatMi() && KZ.mod === "ik", H = gr.height;
+      const kes = v => v < 0.06 ? 0 : v;
+      if(t.id === "kz9t1"){ let v = yat ? (e.clientX - gr.left) / gr.width : (e.clientY - gr.top) / H; const diger = !yat && KZ.mod === "ik" ? (KF[1] || 0) : 0; v = Math.min(v, yat ? .8 : .85 - diger); KF[0] = kes(Math.max(0, v)); }
+      else { const i = KZ.mod === "k" ? 0 : 1; let v = yat ? (e.clientY - sr.top) / sr.height : (e.clientY - sr.top) / H; const diger = !yat && KZ.mod === "ik" ? (KF[0] || 0) : 0; v = Math.min(v, yat ? .8 : .85 - diger); KF[i] = kes(Math.max(0, v)); }
+      requestAnimationFrame(kzBoy); });
+    const birak = () => { if(!bas) return; bas = null;
+      if(oyn){ boyYaz(KF); KF = null; kzBoy(); return; }
+      KF = null; const sim = Date.now(), f = boyAl(), i = t.id === "kz9t1" ? 0 : (KZ.mod === "k" ? 0 : 1), V = VARS[yatMi() ? "y" : "p"][KZ.mod];
+      if(f[i] === 0){ f[i] = V[i]; boyYaz(f); }   // kapalı bölme açılır
+      else if(sim - son < 350){ boyYaz(V.slice()); }   // çift dokunuş: varsayılan
+      son = sim; kzBoy(); };
+    t.addEventListener("pointerup", birak); t.addEventListener("pointercancel", () => { bas = null; KF = null; kzBoy(); }); };
+  const kzHarita = async () => { if(KZ.m || !j.hat) return; try{ await leafletHazir(); }catch(_){ bildir("Harita bileşeni yüklenemedi"); return; } if(typeof L === "undefined" || KZ.m || !document.getElementById("itd9") || KZ.mod === "") return;
     const d = document.createElement("div"); d.id = "kz9"; d.className = "kz9";
-    d.innerHTML = `<div class="kz9h"><span id="kz9km">${KZ.inp ? "" : "Bir km kutusuna dokunun"}</span><button type="button" id="kz9yaz" disabled>Bu km'yi yaz</button><button type="button" class="x" id="kz9x" aria-label="Kapat">×</button></div><div class="kz9m" id="kz9m"></div><div class="kz9n" id="kz9n">Haritada yola dokunun → km'si çıkar</div>`;
-    document.body.appendChild(d); document.documentElement.classList.add("kz9ac"); $("[data-itd9kmz]")?.classList.add("on");
+    d.innerHTML = `<div class="kz9h"><span id="kz9km">${KZ.inp ? "" : "Bir km kutusuna dokunun"}</span><button type="button" id="kz9yaz" disabled>Bu km'yi yaz</button></div><div class="kz9m" id="kz9m"></div><div class="kz9n" id="kz9n">Yola dokunun → km'si çıkar</div>`;
+    $("#kz9s").insertBefore(d, $("#kz9t2"));
     const m = L.map(d.querySelector("#kz9m"), { zoomControl: false, attributionControl: false, rotate: false, rotateControl: false }); KZ.m = m;
     L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, maxNativeZoom: 17 }).addTo(m);
     const sin = [];
@@ -11826,24 +11897,29 @@ async function itiDuzenle9(j, kod){
     (j.hat.nok || []).forEach(q => { if(q._yan9) return; const mk = L.circleMarker([q[0], q[1]], { radius: 4, color: "#fff", weight: 1.5, fillColor: q[3] || "#dc2626", fillOpacity: 1, interactive: false }).addTo(m);
       if(q[2]) mk.bindTooltip(String(q[2]), { permanent: true, direction: "top", className: "kmz-km-label kz9l", offset: [0, -5] }); sin.push([q[0], q[1]]); });
     const et = () => d.classList.toggle("etiketsiz", m.getZoom() < 14); m.on("zoomend", et);
+    kzBoy();
     if(sin.length) m.fitBounds(sin, { padding: [20, 20] }); else m.setView([40.7, 36.3], 8); et();
     m.on("click", ev => { let r = null; try{ r = noktadanKm9(jG9(), ev.latlng.lat, ev.latlng.lng); }catch(_){}
-      const n = document.getElementById("kz9n"), y = document.getElementById("kz9yaz");
-      if(!r || !(r.d < 150) || !Number.isFinite(r.km)){ KZ.km = null; if(n) n.textContent = "Yola daha yakın dokunun"; if(y) y.disabled = true; if(KZ.dk){ KZ.dk.remove(); KZ.dk = null; } return; }
-      KZ.km = Math.round(r.km * 1000); if(n) n.innerHTML = `Dokunulan yer: <b>${esc(mKm9(KZ.km))}</b>`; if(y) y.disabled = !KZ.inp;
-      if(!KZ.dk) KZ.dk = L.circleMarker(r.p, { radius: 7, color: "#fff", weight: 2, fillColor: "#0ea5e9", fillOpacity: 1, interactive: false }).addTo(m); else KZ.dk.setLatLng(r.p); });
-    d.querySelector("#kz9x").addEventListener("click", kzKapat);
+      if(!r || !(r.d < 150) || !Number.isFinite(r.km)){ KZ.km = null; const n = document.getElementById("kz9n"), y = document.getElementById("kz9yaz"); if(n) n.textContent = "Yola daha yakın dokunun"; if(y) y.disabled = true; if(KZ.dk){ KZ.dk.remove(); KZ.dk = null; } return; }
+      kzSec(r.km * 1000, r.r > 0 ? 1 : 0, "KMZ", r.p); });
     d.querySelector("#kz9yaz").addEventListener("click", () => { const el = KZ.inp; if(!el || KZ.km === null || !document.body.contains(el)) return;
       el.value = mKm9(KZ.km); el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true }));
       el.classList.add("deg9"); setTimeout(() => el.classList.remove("deg9"), 2000); kzGit(false); });
-    setTimeout(() => { try{ m.invalidateSize(); kzGit(true); }catch(_){} }, 60);
-    const bak = setInterval(() => { if(!document.getElementById("itd9") || !document.getElementById("kz9")){ clearInterval(bak); kzKapat(); } }, 800); };
+    setTimeout(() => { try{ kzBoy(); kzGit(true); }catch(_){} }, 80); };
+  const kzHaritaSil = () => { try{ KZ.m && KZ.m.remove(); }catch(_){} document.getElementById("kz9")?.remove(); KZ.m = KZ.mk = KZ.dk = null; KZ.km = null; };
+  const kzMod = mod => { KZ.mod = mod; if(mod === "") kzHaritaSil(); kzBoy(); try{ YON73.karar(); }catch(_){} if(mod !== "" && !KZ.m) kzHarita(); if(mod !== "ik") kzImlec(null); setTimeout(kzBoy, 60); };
+  const kzKapat = () => { KZ.mod = ""; kzHaritaSil(); document.documentElement.classList.remove("kz9ac"); try{ YON73.karar(); }catch(_){} };
   const kzOdak = e => { const el = e.target; if(!kzKmKutu(el) || !document.getElementById("itd9")) return; KZ.inp = el; KZ.kol = kzKol(el);
-    const y = document.getElementById("kz9yaz"); if(y) y.disabled = KZ.km === null; kzGit(true); };
-  document.addEventListener("focusin", kzOdak, true);
+    const y = document.getElementById("kz9yaz"); if(y) y.disabled = KZ.km === null; kzGit(true); setTimeout(kzBoy, 350); };
+  const kzBlur = () => setTimeout(() => { if(document.getElementById("itd9")) kzBoy(); }, 350);
+  document.addEventListener("focusin", kzOdak, true); document.addEventListener("focusout", kzBlur, true);
   document.addEventListener("input", e => { if(e.target === KZ.inp) kzGit(false); }, true);
-  ov.addEventListener("click", e => { if(e.target.closest("[data-itd9kmz]")){ e.stopPropagation(); document.getElementById("kz9") ? kzKapat() : kzAc(); } }, true);
-  { const temiz = setInterval(() => { if(document.getElementById("itd9")) return; clearInterval(temiz); kzKapat(); document.removeEventListener("focusin", kzOdak, true); }, 1500); }
+  const kzVV = () => { if(document.getElementById("itd9")) kzBoy(); }; try{ window.visualViewport && window.visualViewport.addEventListener("resize", kzVV); }catch(_){} window.addEventListener("resize", kzVV);
+  ov.addEventListener("click", e => { if(e.target.closest("[data-itd9kmz]")){ e.stopPropagation(); kzMod(KZ.mod === "k" ? "" : "k"); return; }
+    if(e.target.closest("[data-itd9iti]")){ e.stopPropagation(); kzMod(KZ.mod === "ik" ? "" : "ik"); } }, true);
+  { const temiz = setInterval(() => { if(document.getElementById("itd9")) return; clearInterval(temiz); kzKapat(); document.removeEventListener("focusin", kzOdak, true); document.removeEventListener("focusout", kzBlur, true);
+    try{ window.visualViewport && window.visualViewport.removeEventListener("resize", kzVV); }catch(_){} window.removeEventListener("resize", kzVV); }, 1500); }
+  tutamak($("#kz9t1")); tutamak($("#kz9t2")); requestAnimationFrame(kzBoy);
   // v247: km girişlerinden gelen parçalar (listede "KM girişinden"; dokununca km girişinin kendi formu açılır)
   const jG9 = () => ISLER.find(x => x.id === j.id) || j;
   let kmL9 = [];
@@ -11854,9 +11930,10 @@ async function itiDuzenle9(j, kod){
   const onizle = () => { clearTimeout(zam); zam = setTimeout(async () => {
     try{ const q = JSON.parse(JSON.stringify(P)); itiUzat9(jG9(), q, kod, yeni); q.kayitlar = q.kayitlar.concat(kmKayitlar9(jG9(), q)); const s = await ytCiz9({ [kod]: q }); const o = s.out[kod];
       const host = $("#itd9oi"); if(!host.shadowRoot) host.attachShadow({ mode: "open" });
-      host.shadowRoot.innerHTML = `<style>${String(s.css || "").replace(/:root/g, ":host")} :host{display:block}.iti-wrap{border:none!important;margin:0!important;padding:0!important;overflow:visible!important}.iti-wrap svg{display:block;max-width:none!important;height:200px!important;width:auto!important}</style>${o && !o.hata ? o.html : `<p style="padding:12px;color:#b91c1c">${esc(o ? o.hata : "çizilemedi")}</p>`}`;
+      host.shadowRoot.innerHTML = `<style>${String(s.css || "").replace(/:root/g, ":host")} :host{display:block}.iti-wrap{border:none!important;margin:0!important;padding:0!important;overflow:visible!important}.iti-wrap svg{display:block;max-width:none!important;height:var(--ih9,200px)!important;width:auto!important}</style>${o && !o.hata ? o.html : `<p style="padding:12px;color:#b91c1c">${esc(o ? o.hata : "çizilemedi")}</p>`}`;
       try{ itiDuzelt9(host.shadowRoot, j); }catch(_){}
       if(!host._tik9){ host._tik9 = 1; host.shadowRoot.addEventListener("click", ev => { // çizimde bir parçaya / yapıya dokununca o kayıt açılır
+        try{ kzItiTik(ev); }catch(_){}
         let el = ev.target, tt = null; for(let k = 0; k < 4 && el && !tt; k++, el = el.parentNode){ const t = el.querySelector && el.querySelector(":scope > title"); if(t) tt = t.textContent; }
         if(!tt) return; const m = /(-?\d+\+\d{3})\s*[–-]\s*(-?\d+\+\d{3})/.exec(tt); if(!m) return;
         const a = kmM9(m[1]), e2 = kmM9(m[2]), ad = tt.split("·")[0].trim();

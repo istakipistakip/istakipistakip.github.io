@@ -1453,6 +1453,8 @@ input::placeholder{ font-size:var(--ph9, inherit); } input::-webkit-input-placeh
 .yapi9{ position:absolute; left:0; top:0; display:flex; flex-direction:column; align-items:center; text-align:center; line-height:1.15; white-space:nowrap; color:#000; pointer-events:none; font-family:system-ui, -apple-system, sans-serif;
   text-shadow:0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff, 1px 1px 0 #fff, -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff; }   /* v282: ad üstte, km'ler altta, ortadan hizalı; %25 küçük */
 .yapi9 b{ font-size:8.5px; font-weight:800; letter-spacing:.01em; } .yapi9 small{ font-size:7.5px; font-weight:600; }
+/* v293: KMZ'ye göre doldurulan kutu */
+.kf9 input.deg9{ border-color:#ea580c !important; box-shadow:0 0 0 3px rgba(234,88,12,.35) !important; transition:box-shadow .3s; }
 /* v270: eksik km noktası */
 .eks9{ border-color:rgba(34,197,94,.6) !important; color:#bbf7d0 !important; } .eks9 span{ background:#22c55e !important; } .eks9 i{ background:rgba(34,197,94,.25) !important; color:#86efac !important; } .eks9.sonuk{ opacity:.6; }
 .eks9p{ position:absolute; left:10px; right:10px; bottom:calc(14px + env(safe-area-inset-bottom)); z-index:1300; background:rgba(12,18,34,.88); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,.14); border-radius:16px; padding:10px 12px; color:#e2e8f0; font-size:13px; pointer-events:auto; box-shadow:0 8px 24px rgba(0,0,0,.4); max-width:460px; margin:0 auto; }
@@ -10543,7 +10545,7 @@ function bkTeshis9(j, ek){
       gor.set(sat, (gor.get(sat) || 0) + 1); });
     B.push(...[...gor.keys()].slice(0, 60)); }catch(e){ B.push("boyama teşhisi hatası: " + (e.message || e)); }
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
-  return [`İşTakip boykesit teşhisi · v292`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ].join("\n");
+  return [`İşTakip boykesit teşhisi · v293`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ].join("\n");
 }
 async function teshisKopyala9(metin){
   try{ await navigator.clipboard.writeText(metin); bildir("Teşhis kopyalandı · sohbete yapıştırabilirsiniz"); return; }catch(_){}
@@ -11893,13 +11895,13 @@ ${O.length ? `<div class="itd9not"><b>KMZ'ye göre:</b><br>${O.map(o => esc(o.m)
 <label>Yol adı <small class="kk9">(isteğe bağlı)</small></label><input id="ityA" value="${esc(adTemiz9(y.adi))}" placeholder="${ana && i === 0 ? "ör. Laçin Bağlantı Yolu" : "ör. Kavşak kolu"}">
 <div class="ik2"><div><label>Başlangıç km</label>${y._yeni9 ? kmBos9("ityB", y.bas) : kmIn("ityB", y.bas)}</div><div><label>Bitiş km</label>${y._yeni9 ? kmBos9("ityE", y.bit) : kmIn("ityE", y.bit)}</div></div>
 <div class="ik2"><div><label>Başlangıç istikameti</label><input id="ityIB" value="${esc(istB0 || "")}" placeholder="boşsa ok yok"></div><div><label>Bitiş istikameti</label><input id="ityIE" value="${esc(istE0 || "")}" placeholder="boşsa ok yok"></div></div>
-<label>Yol tipi</label>${ch("yy", [["", "Kayıtlara göre"], ["BY", "BY (bölünmüş)"], ["TY", "TY (tek yol)"]], y.yolTipi || "")}
-<label>Boyalı alan kalınlığı</label>${ch("yk", [["0.7", "İnce"], ["1", "Normal"], ["1.35", "Kalın"]], "")}<div class="ityad"><button type="button" data-ityad="kal:-1" aria-label="İncelt">−</button><span id="ityad_kal"></span><button type="button" data-ityad="kal:1" aria-label="Kalınlaştır">+</button></div>
-<label>Çizimdeki uzunluk <small class="kk9">(km değişmez, yalnız görünüş)</small></label>${ch("yu", [["0.7", "Kısa"], ["1", "Normal"], ["1.4", "Uzun"], ["1.8", "Çok uzun"]], "")}<div class="ityad"><button type="button" data-ityad="uz:-1" aria-label="Kısalt">−</button><span id="ityad_uz"></span><button type="button" data-ityad="uz:1" aria-label="Uzat">+</button></div>
 ${ana ? "" : `<div id="ityBag">${digerler.length > 1 ? `<label>Hangi yola bağlı</label>${ch("yb", digerler.map(o => [o.q.id, temizAd9(o.q, o.k)]), bag0)}` : ""}
 <label>Yön <small class="kk9">(ekranda göründüğü gibi; ayrı yerdeki yol için "＋ Bölüm")</small></label>${ch("yn", [["ust", "Üstüne"], ["alt", "Altına"], ["sol", "Soluna"], ["sag", "Sağına"]], yon0)}
 <div class="ik2"><div><label>Bağlandığı yolda km</label>${kmIn("ityK", y.duz || y._yeni9 ? null : y.kavsakKm)}</div><div><label>Bu yolda km <small class="kk9">(boş bırakılabilir)</small></label>${kmIn("ityD", y.dalKm)}</div></div>
 <div id="ityOz" class="ityoz"></div></div>`}
+<label>Yol tipi</label>${ch("yy", [["", "Kayıtlara göre"], ["BY", "BY (bölünmüş)"], ["TY", "TY (tek yol)"]], y.yolTipi || "")}
+<label>Boyalı alan kalınlığı</label>${ch("yk", [["0.7", "İnce"], ["1", "Normal"], ["1.35", "Kalın"]], "")}<div class="ityad"><button type="button" data-ityad="kal:-1" aria-label="İncelt">−</button><span id="ityad_kal"></span><button type="button" data-ityad="kal:1" aria-label="Kalınlaştır">+</button></div>
+<label>Çizimdeki uzunluk <small class="kk9">(km değişmez, yalnız görünüş)</small></label>${ch("yu", [["0.7", "Kısa"], ["1", "Normal"], ["1.4", "Uzun"], ["1.8", "Çok uzun"]], "")}<div class="ityad"><button type="button" data-ityad="uz:-1" aria-label="Kısalt">−</button><span id="ityad_uz"></span><button type="button" data-ityad="uz:1" aria-label="Uzat">+</button></div>
 <button class="ok9" type="submit">Kaydet</button>${i === 0 ? "" : `<button type="button" class="itd9sil" data-itysil>${ana ? "Bölümü sil" : "Yolu sil"}</button>`}</form>`);
     const f = s.querySelector("#ity9");
     // v168: kalınlık / çizim boyu — hazır seçenekler ya da − / + ile %10 adım
@@ -11945,11 +11947,17 @@ ${ana ? "" : `<div id="ityBag">${digerler.length > 1 ? `<label>Hangi yola bağl�
     const goster = () => { const oz = f.querySelector("#ityOz"); if(!oz) return; let h; try{ h = hesap(); }catch(_){ h = { hata: "" }; }
       oz.className = "ityoz" + (h.hata ? " hata" : ""); oz.textContent = h.hata ? (h.bos ? "Bağlandığı yoldaki km'yi yazın" : h.hata) : "Çizim: " + h.oz; };
     f.addEventListener("click", e => { const b = e.target.closest("button[type=button]"); if(!b) return;
-      if(b.hasAttribute("data-ityoneri")){ O.forEach(o => { Object.entries(o.deg).forEach(([k, v]) => {
-          if(k === "bas") f.querySelector("#ityB").value = mKm9(v); else if(k === "bit") f.querySelector("#ityE").value = mKm9(v);
-          else if(k === "kavsakKm") f.querySelector("#ityK").value = mKm9(v); else if(k === "dalKm"){ f.querySelector("#ityD").value = v == null ? "" : mKm9(v); }
+      if(b.hasAttribute("data-ityoneri")){ const yaz = [], degisen = [];
+        const koy = (id, v, ad) => { const el = f.querySelector(id); if(!el) return; const yeni = v == null ? "" : mKm9(v); if(el.value !== yeni){ el.value = yeni; degisen.push(el); } yaz.push(`${ad} ${yeni || "boş"}`); };
+        O.forEach(o => { Object.entries(o.deg).forEach(([k, v]) => {
+          if(k === "bas") koy("#ityB", v, "başlangıç"); else if(k === "bit") koy("#ityE", v, "bitiş");
+          else if(k === "kavsakKm") koy("#ityK", v, "bağlandığı yolda"); else if(k === "dalKm") koy("#ityD", v, "bu yolda");
           }); });
-        goster(); bildir("KMZ değerleri yazıldı — kontrol edip kaydedin"); return; }
+        // v293: değişen kutular kısa süre turuncu; kutu "uygulandı" diye güncellenir (kaydedilene kadar itinerer değişmez)
+        degisen.forEach(el => { el.classList.add("deg9"); setTimeout(() => el.classList.remove("deg9"), 2600); });
+        if(degisen[0]) try{ degisen[0].scrollIntoView({ block: "center", behavior: "smooth" }); }catch(_){}
+        const not = b.closest(".itd9not"); if(not) not.innerHTML = `<b>✓ KMZ'ye göre uygulandı:</b><br>${esc(yaz.join(" · ") || "değişiklik yok")}<br><small>Kontrol edip <b>Kaydet</b>'e basın (sonra üstteki Kaydet).</small>`;
+        goster(); return; }
       if(b.hasAttribute("data-itysil")){ if(ana){ kapatAlt(); bolumSil(B9.indexOf(yB)); return; } (async () => {
           const n = P.kayitlar.filter(r => r.yolId === y.id).length, bagli = P.yollar.filter(q => q.bagliYolId === y.id && q !== yB.kok);
           const ust = P.yollar.find(q => q.id === y.bagliYolId) || yB.kok;

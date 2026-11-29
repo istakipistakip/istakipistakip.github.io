@@ -10543,7 +10543,7 @@ function bkTeshis9(j, ek){
       gor.set(sat, (gor.get(sat) || 0) + 1); });
     B.push(...[...gor.keys()].slice(0, 60)); }catch(e){ B.push("boyama teşhisi hatası: " + (e.message || e)); }
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
-  return [`İşTakip boykesit teşhisi · v291`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ].join("\n");
+  return [`İşTakip boykesit teşhisi · v292`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ].join("\n");
 }
 async function teshisKopyala9(metin){
   try{ await navigator.clipboard.writeText(metin); bildir("Teşhis kopyalandı · sohbete yapıştırabilirsiniz"); return; }catch(_){}
@@ -13651,7 +13651,9 @@ function kbCiz10(m, hedef, j, W, WB, o){
   beyazK.forEach(p => { BYZ9.push(p); ekle(L.polyline(p, { ...ortak, color: "#ffffff", weight: WB, lineCap: "butt", lineJoin: "round" })); });
   // v286: doldurulan boşlukta da beyaz — boşluğun km'si itinererde BY ise (TY ise yok)
   const byN9 = pp => { try{ const q = pp[Math.floor(pp.length / 2)], r = noktadanKm9(j, q[0], q[1]); return !r || !Number.isFinite(r.km) ? true : itiTip9(j, r.km * 1000) !== "TY"; }catch(_){ return true; } };
-  parcalar.forEach(t => { if(t.by || (bz9 && byN9(t.p))) BYZ9.push(t.p), ekle(L.polyline(t.p, { ...ortak, color: "#ffffff", weight: WB, lineCap: "round", lineJoin: "round" })); });
+  // v292: itinereri olan işte boyalı / dolgu parçaların beyazı da itinererden (TY dilimde yok) — km girişinin kendi "BY" bilgisine bakılmaz
+  parcalar.forEach(t => { const cz = q => { BYZ9.push(q); ekle(L.polyline(q, { ...ortak, color: "#ffffff", weight: WB, lineCap: "butt", lineJoin: "round" })); };
+    if(iti9){ if(bz9) beyazDilim9(j, t.p, YK9, 400).forEach(cz); } else if(t.by) cz(t.p); });
   // yarımlar yalnız yakınlaştırma BİTİNCE yeniden yerleşir (sürerken çizim yenilenirse tuval kayar)
   if(yarim.length){ if(o.yarimDis) o.yarimDis.push(...yarim); else { const f = () => yarim.forEach(([ly, p, y]) => { try{ ly.setLatLngs(kbKaydir9(m, p, y * W / 4)); }catch(_){} }); m.on("zoomend", f); m.on("viewreset", f); } }
   return true;

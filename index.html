@@ -10543,7 +10543,7 @@ function bkTeshis9(j, ek){
       gor.set(sat, (gor.get(sat) || 0) + 1); });
     B.push(...[...gor.keys()].slice(0, 60)); }catch(e){ B.push("boyama teşhisi hatası: " + (e.message || e)); }
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
-  return [`İşTakip boykesit teşhisi · v290`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ].join("\n");
+  return [`İşTakip boykesit teşhisi · v291`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ].join("\n");
 }
 async function teshisKopyala9(metin){
   try{ await navigator.clipboard.writeText(metin); bildir("Teşhis kopyalandı · sohbete yapıştırabilirsiniz"); return; }catch(_){}
@@ -12341,24 +12341,28 @@ function kbHatAralik9(Y, x){
 // v131: o km'de yol tipi itinererden (yol tipi aralıkları → o km'yi kapsayan yol kaydı → projenin yol tipi)
 // v267: yol tipi itinerer çizimindeki gibi: TY şeridi = proje yol tipi aralıkları (TY) + sınıfı TY ya da şeridi (konum) TY olan kayıtlar
 const TYA9 = new WeakMap();
+// v291: TY / BY kararı itinererdeki çizime göre — o km'de SOL/SAĞ şeritte yol kaydı varsa BY, yalnız TY şeridinde kayıt varsa TY;
+// kayıt yoksa yol tipi aralıkları, o da yoksa projenin genel yol tipi (genel tip artık kayıtları ezmez)
 function itiTyAralik9(q){
   if(TYA9.has(q)) return TYA9.get(q);
-  const R = [];
-  (q.yolTipAraliklari || []).forEach(a => { if(a && a.tip === "TY" && a.bas != null && a.bit != null && +a.bit > +a.bas) R.push([+a.bas, +a.bit]); });
-  (q.kayitlar || []).forEach(r => { if(r && (r.sinif === "TY" || String(r.konum || "").toUpperCase() === "TY") && Number.isFinite(+r.bas) && Number.isFinite(+r.bit)) R.push([Math.min(+r.bas, +r.bit), Math.max(+r.bas, +r.bit)]); });
-  R.sort((x, y) => x[0] - y[0]); const M = [];
-  R.forEach(r => { const l = M[M.length - 1]; if(l && r[0] <= l[1] + 1) l[1] = Math.max(l[1], r[1]); else M.push(r.slice()); });
-  const o = { tip: q.yolTipi === "TY" || q.yolTipi === "BY" ? q.yolTipi : null, R: M }; TYA9.set(q, o); return o;
+  const Yl = Array.isArray(q.yollar) ? q.yollar : [], kolMu = id => { const y = Yl.find(o => o.id === id); return !!(y && ["L", "T", "+"].includes(y.sekil)); };
+  const birlestir = R => { R.sort((x, y) => x[0] - y[0]); const M = []; R.forEach(r => { const l = M[M.length - 1]; if(l && r[0] <= l[1] + 1) l[1] = Math.max(l[1], r[1]); else M.push(r.slice()); }); return M; };
+  const T = [], B = [], A = [];
+  (q.kayitlar || []).forEach(r => { if(!r || r._taban9 || !YOLTUR9.has(r.tur) || (r.yolId && kolMu(r.yolId))) return; const a = +r.bas, e = +r.bit; if(!Number.isFinite(a) || !Number.isFinite(e) || a === e) return;
+    const k = String(r.konum || "").toUpperCase(), rr = [Math.min(a, e), Math.max(a, e)];
+    if(r.sinif === "TY" || k === "TY") T.push(rr); else if(r.sinif === "BY" || k === "SOL" || k === "SAĞ" || k === "SAG" || k === "HER" || k === "BY") B.push(rr); });
+  (q.yolTipAraliklari || []).forEach(a => { if(a && (a.tip === "TY" || a.tip === "BY") && a.bas != null && a.bit != null && +a.bit > +a.bas) A.push([+a.bas, +a.bit, a.tip]); });
+  const o = { tip: q.yolTipi === "TY" || q.yolTipi === "BY" ? q.yolTipi : null, R: birlestir(T), B: birlestir(B), A, bas: +q.bas, bit: +q.bit }; TYA9.set(q, o); return o;
 }
 function itiTip9(j, m){
   if(!YT9 || !j) return null;
   let kodlar = []; try{ kodlar = ytKodlar9(j); }catch(_){}
   for(const kod of kodlar){
-    const q = ytProje9(kod); if(!q) continue; const o = itiTyAralik9(q);
-    if(o.tip === "BY") return "BY";
-    if(o.tip === "TY") return "TY";
-    if(o.R.some(r => m >= r[0] - 1 && m <= r[1] + 1)) return "TY";
-    return "BY";
+    const q = ytProje9(kod); if(!q) continue; const o = itiTyAralik9(q), ic = r => m >= r[0] - 1 && m <= r[1] + 1;
+    if(o.B.some(ic)) return "BY";
+    if(o.R.some(ic)) return "TY";
+    const a = o.A.find(ic); if(a) return a[2];
+    return o.tip || "BY";
   }
   return null;
 }
@@ -12366,7 +12370,9 @@ function itiTip9(j, m){
 function itiTipOzet9(j){
   let kodlar = []; try{ kodlar = ytKodlar9(j); }catch(_){}
   return kodlar.map(k => { const q = ytProje9(k); if(!q) return null; const o = itiTyAralik9(q);
-    if(o.tip) return `${k}: tamamı ${o.tip}`; return `${k}: ` + (o.R.length ? o.R.map(r => `${mKm9(r[0])}–${mKm9(r[1])} TY`).join(" · ") + " · geri kalan BY" : "tamamı BY"); }).filter(Boolean).join(" | ") || "itinerer yok";
+    const lo = Math.min(o.bas, o.bit), hi = Math.max(o.bas, o.bit); if(!Number.isFinite(lo) || !Number.isFinite(hi) || hi <= lo) return `${k}: ${o.tip ? "genel " + o.tip : "?"}`;
+    const T = []; let a = null; for(let m = lo; m <= hi + 25; m += 50){ const t = itiTip9({ iti: [k], hat: 1 }, Math.min(m, hi)) === "TY"; if(t && a === null) a = m; if(!t && a !== null){ T.push([a, m - 50]); a = null; } } if(a !== null) T.push([a, hi]);
+    return `${k}: ` + (T.length ? T.map(r => `${mKm9(r[0])}–${mKm9(r[1])} TY`).join(" · ") + " · geri kalan BY" : "tamamı BY") + (o.tip ? ` (genel tip ${o.tip}, kayıtlar önce)` : ""); }).filter(Boolean).join(" | ") || "itinerer yok";
 }
 async function yolSor9(j, km, eski){
   const a0 = kmM9(km.a), e0 = kmM9(km.e); if(a0 === null || e0 === null) return null;

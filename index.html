@@ -940,6 +940,9 @@ html.dark .kr9i, html.dark .itd9b, html.dark .itd9s, html.dark .itd9o{ backgroun
 .itd9alt{ margin-left:14px; } .itd9alt .itd9r{ background:#f8fafc; }
 .itd9ekl{ margin:2px 0 4px 14px; border:1px dashed #fdba74; background:#fff7ed; color:#c2410c; font-weight:700; font-size:12.5px; border-radius:9px; padding:6px 10px; }
 .itd9uyr{ margin:2px 0 4px 14px; font-size:12px; font-weight:700; color:#b45309; }
+button.itd9uyb{ display:flex; align-items:center; gap:6px; width:calc(100% - 14px); text-align:left; font:inherit; font-size:12px; font-weight:700; background:rgba(234,88,12,.08); border:1px dashed rgba(234,88,12,.45); border-radius:8px; padding:6px 8px; color:#b45309; }
+button.itd9uyb span{ margin-left:auto; flex:none; color:#ea580c; font-weight:800; } button.itd9uyb.hep{ justify-content:center; color:#ea580c; }
+html.dark button.itd9uyb{ color:#fbbf24; background:rgba(251,191,36,.08); border-color:rgba(251,191,36,.4); } html.dark button.itd9uyb span, html.dark button.itd9uyb.hep{ color:#fb923c; }
 .itd9bos{ display:flex; align-items:center; gap:8px; margin:4px 0 4px 14px; font-size:12.5px; font-weight:700; color:#b91c1c; }
 html.dark .itd9alt .itd9r{ background:#0b1220; } html.dark .itd9ekl{ background:#1c1410; color:#fdba74; border-color:#9a3412; } html.dark .itd9uyr{ color:#fbbf24; } html.dark .itd9bos{ color:#fca5a5; }
 .itd9adsiz{ color:#94a3b8; font-weight:600; font-style:italic; }
@@ -10765,7 +10768,7 @@ function bkTeshis9(j, ek){
       gor.set(sat, (gor.get(sat) || 0) + 1); });
     B.push(...[...gor.keys()].slice(0, 60)); }catch(e){ B.push("boyama teşhisi hatası: " + (e.message || e)); }
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
-  return [`İşTakip boykesit teşhisi · v308`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ].join("\n");
+  return [`İşTakip boykesit teşhisi · v309`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ].join("\n");
 }
 async function teshisKopyala9(metin){
   try{ await navigator.clipboard.writeText(metin); bildir("Teşhis kopyalandı · sohbete yapıştırabilirsiniz"); return; }catch(_){}
@@ -10813,7 +10816,7 @@ async function tumTeshis9(){
   if(eskiBol) bkBol9 = eskiBol;
   ov.remove();
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
-  const metin = [`İşTakip tüm işlerin teşhisi · v308 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v309 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   try{ if(navigator.canShare && navigator.canShare({ files: [dosya] })){ await navigator.share({ files: [dosya], title: "İşTakip teşhis" }); return; } }catch(e){ if(e && e.name === "AbortError") return; }
   try{ const a = document.createElement("a"); a.href = URL.createObjectURL(dosya); a.download = dosya.name; document.body.appendChild(a); a.click(); a.remove(); bildir(`Teşhis dosyası indirildi · ${sorunlu.length} işte sorun`); return; }catch(_){}
@@ -12341,8 +12344,17 @@ async function itiDuzenle9(j, kod){
     R.forEach(r => { if(+r.bas < a - 1 || +r.bit > e + 1) out.push(`${r.tur} ${mKm9(r.bas)} – ${mKm9(r.bit)} yolun dışına taşıyor (yol ${mKm9(a)} – ${mKm9(e)})`); });
     const K = R.filter(r => YOLTUR9.has(r.tur)).map(r => [Math.max(a, +r.bas), Math.min(e, +r.bit)]).filter(x => x[1] > x[0]).sort((x, z) => x[0] - z[0]);
     if(K.length){ let c = a; const bos = []; K.forEach(([b0, e0]) => { if(b0 > c + 1) bos.push([c, b0]); c = Math.max(c, e0); }); if(c < e - 1) bos.push([c, e]);
-      bos.slice(0, 3).forEach(([b0, e0]) => out.push(`${mKm9(b0)} – ${mKm9(e0)} arasında kaplama kaydı yok`)); }
+      bos.slice(0, 3).forEach(([b0, e0]) => out.push({ m: `${mKm9(b0)} – ${mKm9(e0)} arasında kaplama kaydı yok`, g: [Math.round(b0), Math.round(e0)] })); out.bos9 = bos; }
     return out; };
+  // v309: boşluğa kayıt: tür yolda en çok kullanılan kaplama, TY / BY itinererin yol tipine göre (aralık TY–BY geçişinde bölünür), durum yapılmayan
+  const bosKayit9 = (y, b0, e0) => { const anaId = Array.isArray(P.yollar) && P.yollar.length ? P.yollar[0].id : null, yid = y && y.id;
+    const R = P.kayitlar.filter(r => YOLTUR9.has(r.tur) && (!anaId || (r.yolId || anaId) === yid)), say = {}; R.forEach(r => { say[r.tur] = (say[r.tur] || 0) + Math.max(1, +r.bit - +r.bas); });
+    const tur = Object.keys(say).sort((a, b) => say[b] - say[a])[0] || "BSK";
+    const A = !anaId || yid === anaId ? (P.yolTipAraliklari || []).filter(t => t && t.bas != null && t.bit != null) : [], ty0 = tamKayit9(y || {}, "isyok").sinif === "TY";
+    const kes = [...new Set(A.flatMap(t => [+t.bas, +t.bit]))].filter(v => v > b0 + 1 && v < e0 - 1).sort((a, b) => a - b), P9 = []; let c = b0;
+    kes.concat([e0]).forEach(v => { const m = (c + v) / 2, t = A.find(t => m >= +t.bas && m <= +t.bit), ty = t ? t.tip === "TY" : ty0, son = P9[P9.length - 1];
+      if(son && son.ty === ty) son.e = v; else P9.push({ b: c, e: v, ty }); c = v; });
+    return P9.map(q => ({ sinif: q.ty ? "TY" : "BY", byTip: q.ty ? "" : "2x2", tyTip: q.ty ? "2x1" : "", tur, altTur: "", konum: q.ty ? "TY" : "HER", durum: "isyok", bas: Math.round(q.b), bit: Math.round(q.e), ad: "", ...(anaId ? { yolId: yid } : {}) })); };
   // yolun tamamını kaplayan BSK kaydı (yolun tipine göre BY / TY)
   const tamKayit9 = (y, durum) => { const ty = y.yolTipi === "TY" || (!y.yolTipi && P.kayitlar.some(r => (r.yolId || (P.yollar || [{}])[0].id) === y.id && r.sinif === "TY"));
     return { sinif: ty ? "TY" : "BY", byTip: ty ? "" : "2x2", tyTip: ty ? "2x1" : "", tur: "BSK", altTur: "", konum: ty ? "TY" : "HER", durum, bas: +y.bas, bit: +y.bit, ad: "", ...(Array.isArray(P.yollar) && P.yollar.length ? { yolId: y.id } : {}) }; };
@@ -12371,7 +12383,7 @@ ${oneri ? `<div class="itd9not">KMZ'den önerildi: başlangıç / bitiş, km eş
 <div class="itd9s"><b>Yollar ve kayıtları <small>(renge dokunarak değiştirin; çizimde bir parçaya dokununca da açılır)</small></b>${O.length && ilkB ? `<div class="itd9not">KMZ'ye göre ${O.length} farklılık var. Yola dokunup "KMZ'ye göre doldur" diyebilirsiniz.</div>` : ""}${YL.map(y => { const i = kok ? P.yollar.indexOf(y) : 0; const o = O.filter(x => x.i === i), ana = !kok || y === kok;
   const yid = kok ? y.id : null, kay = P.kayitlar.map((r, k) => ({ r, k })).filter(({ r }) => kok ? (r.yolId || P.yollar[0].id) === yid : true), uy = yolUyari9(y, kay.map(o => o.r).concat(kmL9.filter(r => kok ? (r.yolId || P.yollar[0].id) === yid : true)));
   return `<div class="itd9yg"><button type="button" class="itd9r" data-itd9yol="${i}"><span><b>${adTemiz9(y.adi) ? esc(adTemiz9(y.adi)) : '<span class="itd9adsiz">adsız yol</span>'}${ana ? " · Ana yol" : " · " + esc(baglantiAd9(y))}${o.length ? ' <em class="itd9uy">KMZ farkı</em>' : ""}</b><small>${mKm9(y.bas)} – ${mKm9(y.bit)}${!ana ? ` · ${esc(yolAd9(P, y.bagliYolId))} ${mKm9(y.kavsakKm)}${(y.sekil === "T" || y.sekil === "+") ? " → bu yol " + (y.dalKm == null ? "–" : mKm9(y.dalKm)) : ""}` : ""}${y.yolTipi ? " · " + esc(y.yolTipi) : ""}${(() => { const k = y.kalinlikK || ({ ince: .7, kalin: 1.35 })[y.kalinlik] || 1, u = y.uzunluk || 1; return (k !== 1 ? ` · kalınlık %${Math.round(k * 100)}` : "") + (u !== 1 ? ` · çizim boyu %${Math.round(u * 100)}` : ""); })()}</small></span><i class="itd9ok">›</i></button>
-${uy.map(m => `<div class="itd9uyr">⚠ ${esc(m)}</div>`).join("")}
+${uy.map(m => typeof m === "string" ? `<div class="itd9uyr">⚠ ${esc(m)}</div>` : `<button type="button" class="itd9uyr itd9uyb" data-itd9bosluk="${esc(yid || "")}:${m.g[0]}:${m.g[1]}">⚠ ${esc(m.m)} <span>＋ Ekle</span></button>`).join("")}${uy.bos9 && uy.bos9.length > 1 ? `<button type="button" class="itd9uyr itd9uyb hep" data-itd9boshep="${esc(yid || "")}">＋ Boşlukların hepsini yapılmayan olarak ekle (${uy.bos9.length})</button>` : ""}
 ${kay.length ? "" : `<div class="itd9bos"><span>Kayıt yok — yolun tamamını boya:</span>${[["eski", "#1a1a1a"], ["buyil", "#c41e3a"], ["isyok", "#2980b9"]].map(([d, c]) => `<button type="button" class="itd9rk" data-itd9bos="${i}:${d}" style="background:${c}" aria-label="${esc((DURUM9.find(x => x[0] === d) || [0, d])[1])}"></button>`).join("")}</div>`}
 ${kmL9.map((r, n) => ({ r, n })).filter(({ r }) => kok ? (r.yolId || P.yollar[0].id) === yid : true).map(({ r, n }) => { const k = r._k9 || {}; return `<div class="itd9rr itd9alt itd9kg"><button type="button" class="itd9r" data-itd9kmg="${n}"><span><b>KM girişinden · ${esc(k.s || r.tur)}</b><small>${esc(k.a || mKm9(r.bas))} – ${esc(k.e || mKm9(r.bit))}${k.y ? " · " + esc(k.ac || "yarısı") : ""} · ${esc(tarih(k.t))}</small></span></button><i class="itd9kr" style="background:${r.durum === "buyil" ? "#c41e3a" : "#1a1a1a"}"></i></div>`; }).join("")}
 ${kay.map(({ r, k: i }) => `<div class="itd9rr itd9alt"><button type="button" class="itd9r" data-itd9r="${i}"><span><b>${esc(r.sinif)} · ${esc(r.tur)}${r.ad ? " · " + esc(r.ad) : ""}</b><small>${mKm9(r.bas)} – ${mKm9(r.bit)} · ${esc((KONUM9.find(x => x[0] === r.konum) || [0, r.konum])[1])} · ${esc((DURUM9.find(x => x[0] === r.durum) || [0, r.durum])[1])}</small></span></button>${[["eski", "#1a1a1a"], ["buyil", "#c41e3a"], ["isyok", "#2980b9"]].map(([d, c]) => `<button type="button" class="itd9rk${r.durum === d ? " on" : ""}" data-itd9renk="${i}:${d}" style="background:${c}" aria-label="${esc((DURUM9.find(x => x[0] === d) || [0, d])[1])}"></button>`).join("")}</div>`).join("")}
@@ -12381,9 +12393,9 @@ ${!ilkB ? "" : ["yerlesimler:Yerleşimler", "ilSinirlari:İl sınırları"].map(
 ${ilkB ? "" : `<button type="button" class="itd9sil" data-itd9bsil>Bu bölümü sil</button>`}
 ${ilk && !yeni ? `<button type="button" class="itd9sil" data-itd9tumsil>Telefondaki düzenlemeyi geri al</button>` : ""}`;
   };
-  const kayitForm = (i, yolId) => {
+  const kayitForm = (i, yolId, on9) => {
     const B9 = bolumler(), kB = B9[aktB] || B9[0], hy = yolId && Array.isArray(P.yollar) ? P.yollar.find(q => q.id === yolId) : null;
-    const r = i === null ? { sinif: "BY", byTip: "2x2", tyTip: "", tur: "Köprü", altTur: "", konum: "HER", durum: "isyok", bas: hy ? +hy.bas : kB.kok ? kB.kok.bas : P.bas, bit: hy ? +hy.bas : kB.kok ? kB.kok.bas : P.bas, ad: "", ...(hy ? { yolId: hy.id } : aktB > 0 && kB.kok ? { yolId: kB.kok.id } : {}) } : { ...P.kayitlar[i] };
+    const r = i === null ? { sinif: "BY", byTip: "2x2", tyTip: "", tur: "Köprü", altTur: "", konum: "HER", durum: "isyok", bas: hy ? +hy.bas : kB.kok ? kB.kok.bas : P.bas, bit: hy ? +hy.bas : kB.kok ? kB.kok.bas : P.bas, ad: "", ...(hy ? { yolId: hy.id } : aktB > 0 && kB.kok ? { yolId: kB.kok.id } : {}), ...(on9 || {}) } : { ...P.kayitlar[i] };
     const rB = B9[kayitB(r, B9)] || B9[0];
     const yolBul9 = id => (Array.isArray(P.yollar) && P.yollar.find(q => q.id === id)) || rB.kok || { bas: P.bas, bit: P.bit };
     const ryol = yolBul9(r.yolId || (rB.kok && rB.kok.id));
@@ -12395,7 +12407,7 @@ ${rB.kok && rB.yollar.length > 1 ? `<label>Hangi yol</label>${ch("ky", rB.yollar
 <label>Tür</label>${ch("kt", TURLER9.map(t => [t, t]), r.tur)}
 <label>Taraf</label>${ch("kk", KONUM9, r.konum)}
 <label>Durum</label>${ch("kd", DURUM9, r.durum)}
-<div class="ik2"><div><label>Başlangıç km</label>${i === null ? kmBos9("itkB", ryol.bas) : kmIn("itkB", r.bas)}</div><div><label>Bitiş km</label>${i === null ? kmBos9("itkE", ryol.bit) : kmIn("itkE", r.bit)}</div></div>
+<div class="ik2"><div><label>Başlangıç km</label>${i === null && !on9 ? kmBos9("itkB", ryol.bas) : kmIn("itkB", r.bas)}</div><div><label>Bitiş km</label>${i === null && !on9 ? kmBos9("itkE", ryol.bit) : kmIn("itkE", r.bit)}</div></div>
 <label>Ad <small class="kk9">(isteğe bağlı, ör. köprü adı)</small></label><input id="itkA" value="${esc(r.ad || "")}">
 <button class="ok9" type="submit">${i === null ? "Ekle" : "Kaydet"}</button>${i === null ? "" : `<button type="button" class="itd9sil" data-itksil>Kaydı sil</button>`}</form>`);
     const f = s.querySelector("#itk9");
@@ -12573,6 +12585,14 @@ ${ana ? "" : `<div id="ityBag">${digerler.length > 1 ? `<label>Hangi yola bağl�
     if(b.dataset.itd9r !== undefined){ kayitForm(+b.dataset.itd9r); return; }
     if(b.dataset.itd9kmg !== undefined){ kmAc9(kmL9[+b.dataset.itd9kmg]); return; }
     if(b.dataset.itd9yol !== undefined){ yolForm(+b.dataset.itd9yol); return; }
+    if(b.dataset.itd9bosluk !== undefined){ const [yid, b0, e0] = b.dataset.itd9bosluk.split(":"), y = (P.yollar || []).find(q => q.id === yid) || { id: yid || "Y1", bas: P.bas, bit: P.bit };
+      const K = bosKayit9(y, +b0, +e0); if(K.length > 1) bildir(`Bu aralıkta yol tipi değişiyor: ${K.length} parça — önce ${mKm9(K[0].bas)} – ${mKm9(K[0].bit)}`);
+      kayitForm(null, yid || null, K[0]); return; }
+    if(b.dataset.itd9boshep !== undefined){ const yid = b.dataset.itd9boshep, y = (P.yollar || []).find(q => q.id === yid) || { id: yid || "Y1", bas: P.bas, bit: P.bit };
+      const kay = P.kayitlar.filter(r => !yid || (r.yolId || (P.yollar || [{}])[0].id) === yid), uy = yolUyari9(y, kay.concat(kmL9.filter(r => !yid || (r.yolId || (P.yollar || [{}])[0].id) === yid))), G = uy.bos9 || [];
+      const K = G.flatMap(([b0, e0]) => bosKayit9(y, Math.round(b0), Math.round(e0))); if(!K.length) return;
+      const ok = await onay9("Boşluklar eklensin mi?", K.map(k => `${mKm9(k.bas)} – ${mKm9(k.bit)} · ${k.sinif} ${esc(k.tur)}`).join("<br>") + "<br><small>Durumu \"yapılmayan\" olarak eklenir; sonra tek tek değiştirebilirsin. Kalıcı olması için üstteki Kaydet.</small>", [{ t: "Vazgeç", v: false }, { t: `${K.length} kayıt ekle`, v: true, ana: 1 }]);
+      if(!ok) return; K.forEach(k => P.kayitlar.push(k)); P.kayitlar.sort((x, z) => x.bas - z.bas); degisti = true; ciz(); onizle(); bildir(`${K.length} kayıt eklendi`); return; }
     if(b.dataset.itd9b !== undefined){ bolumGec(+b.dataset.itd9b); return; }
     if(b.hasAttribute("data-itd9bekle")){ yolHazir(); let k = P.yollar.length + 1; while(P.yollar.some(q => q.id === "Y" + k)) k++;
       const n = bolumler().length + 1; P.yollar.push({ id: "Y" + k, adi: "", bas: 0, bit: 1000, sekil: "ayri", istikametBas: "", istikametBit: "", _yeni9: 1 });

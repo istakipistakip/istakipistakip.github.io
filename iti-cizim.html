@@ -5287,6 +5287,8 @@ function seritOptions(val){
   return html;
 }
 function laneDividerCount(sinif, kesit){
+  /* TY (tek yol): ortasında hiçbir çizgi olmaz */
+  if(String(sinif||"").toUpperCase()==="TY") return 0;
   var k=String(kesit||"");
   var m=k.match(/(\d)\s*[x×X]\s*(\d)/);
   if(!m) return 0;

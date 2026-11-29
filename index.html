@@ -3337,8 +3337,62 @@ function itiDuzelt9(kok, j){
     try{ if(itiYapiDal9(svg)) degisti = true; }catch(_){}
     try{ if(itiYapiKes9(svg)) degisti = true; }catch(_){}
     try{ if(itiSigdir9(svg)) degisti = true; }catch(_){}
-    try{ if(itiYerAd9(svg)) degisti = true; }catch(_){} });
+    try{ if(itiYerAd9(svg)) degisti = true; }catch(_){}
+    try{ if(itiUcDuzen9(svg)) degisti = true; }catch(_){} });
   return degisti;
+}
+// v305: son düzen — (a) ana yolun "Proje başı / sonu" yazısı, ucunda bağlı yol olduğu için yerinden kaçıp bağlı yolun yanına düştüyse
+// ana yolun altına, ucun hizasına (km yazıları gibi) yazılır; artık çizgisi silinir. (b) "Proje başı / sonu" ve bağlantı yazılarının
+// üstüne binen yazı (ör. 35 m ötedeki km yazısı) bir satır kaydırılır.
+function itiUcDuzen9(svg){
+  if(svg._ud9) return false; svg._ud9 = 1;
+  const kok = svg.getCTM(); if(!kok) return false; const ki = kok.inverse(), NS = "http://www.w3.org/2000/svg";
+  const kutu = el => { let b; try{ b = el.getBBox(); }catch(_){ return null; } if(!b.width && !b.height) return null; const m = ki.multiply(el.getCTM());
+    let x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9; [[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]].forEach(([x, y]) => { const q = new DOMPoint(x, y).matrixTransform(m); x1 = Math.min(x1, q.x); x2 = Math.max(x2, q.x); y1 = Math.min(y1, q.y); y2 = Math.max(y2, q.y); });
+    return { x1, y1, x2, y2 }; };
+  const zemin = r => /^(#fff|#ffffff|white|none|transparent|#eef0f3|#f3eef8)$/i.test((r.getAttribute("fill") || "").trim()) || /^url\(/.test(r.getAttribute("fill") || "");
+  const ust = (a, b, p = 1) => a.x1 < b.x2 + p && a.x2 > b.x1 - p && a.y1 < b.y2 + p && a.y2 > b.y1 - p;
+  const dalBar = [...svg.querySelectorAll("g.iti-dikey rect")].filter(r => !zemin(r)).map(kutu).filter(b => b && (b.y2 - b.y1) > (b.x2 - b.x1));
+  const anaBar = [...svg.querySelectorAll("rect")].filter(r => !r.closest("g.iti-dikey") && !r.closest("defs") && !zemin(r)).map(kutu).filter(b => b && (b.x2 - b.x1) >= (b.y2 - b.y1));
+  let d = false;
+  // (a)
+  svg.querySelectorAll("circle.uc9").forEach(c => { if(c.closest("g.iti-dikey")) return;
+    const id = c.getAttribute("data-pbid"), t = id && svg.querySelector(`text[data-pbid="${id}"]`); if(!t || t.closest("g.iti-dikey") || !dalBar.length) return;
+    const P = new DOMPoint(+c.getAttribute("cx"), +c.getAttribute("cy")).matrixTransform(ki.multiply(c.getCTM())), b = kutu(t); if(!b) return;
+    const uzak = Math.hypot(Math.max(b.x1 - P.x, 0, P.x - b.x2), Math.max(b.y1 - P.y, 0, P.y - b.y2)) > 60;
+    if(!uzak && !dalBar.some(q => ust(b, q, 2))) return;
+    const AB = anaBar.filter(q => q.x1 <= P.x + 4 && q.x2 >= P.x - 4 && q.y1 < P.y + 80 && q.y2 > P.y - 80); const yb = AB.length ? Math.max(...AB.map(q => q.y2)) : P.y + 20;
+    const mt = ki.multiply(t.getCTM()), fs = (parseFloat(t.getAttribute("font-size")) || 12) * Math.sqrt(Math.abs(mt.a * mt.d - mt.b * mt.c));
+    const on = t.previousElementSibling; if(on && on.tagName === "line" && on.getAttribute("stroke-dasharray") === "2 2") on.remove();
+    svg.appendChild(t); t.setAttribute("font-size", fs.toFixed(1)); t.setAttribute("text-anchor", "end");
+    const T0 = [...svg.querySelectorAll("text")].filter(x => x !== t && !x.closest("defs") && x.textContent.trim()).map(kutu).filter(Boolean);
+    let ok = false;
+    for(let k = 0; k < 8 && !ok; k++){ const x = P.x + fs * .35, y = yb + 6 + k * fs * .9; t.setAttribute("x", x.toFixed(1)); t.setAttribute("y", y.toFixed(1)); t.setAttribute("transform", `rotate(-90 ${x.toFixed(1)} ${y.toFixed(1)})`);
+      const q = kutu(t); ok = !!q && !T0.some(e => ust(q, e, 2)) && !dalBar.some(e => ust(q, e, 1)); }
+    t.setAttribute("data-uc9t", "1"); d = true; });
+  if(d) try{ itiBag9(svg); }catch(_){}   // yer açıldı: bağlantı yazısı yeniden yerleşir
+  // (b)
+  const tum = [...svg.querySelectorAll("text")].filter(x => !x.closest("defs") && x.textContent.trim() && x.getAttribute("display") !== "none");
+  const sabit = tum.filter(x => x.hasAttribute("data-pbid") || x.hasAttribute("data-bag9"));
+  sabit.forEach(sb => { const B = kutu(sb); if(!B) return;
+    tum.forEach(o => { if(o === sb || sabit.includes(o)) return; const q = kutu(o); if(!q || !ust(q, B, 1)) return;
+      const yatay = (q.x2 - q.x1) >= (q.y2 - q.y1), h = yatay ? q.y2 - q.y1 : q.x2 - q.x1;
+      const Bs = tum.filter(x => x !== o).map(kutu).filter(Boolean).concat(dalBar, anaBar);
+      // önce aynı hizada sabit yazının yanına (km sırası bozulmasın), sonra bir iki satır
+      const yan9 = yatay ? [{ dx: B.x2 + 8 - q.x1, dy: 0 }] : [];
+      const C9 = yan9.concat([1, 2, 3].flatMap(k => [-1, 1].map(yon => yatay ? { dx: 0, dy: yon * k * (h + 3) } : { dx: yon * k * (h + 3), dy: 0 })));
+      for(const c9 of C9){ const n = { x1: q.x1 + c9.dx, x2: q.x2 + c9.dx, y1: q.y1 + c9.dy, y2: q.y2 + c9.dy }, dd = yatay ? c9.dy : c9.dx;
+        if(Bs.some(e => ust(n, e, 1))) continue;
+        const tr = o.getAttribute("transform") || "", m0 = ki.multiply(o.parentNode.getCTM ? o.parentNode.getCTM() : kok), il = m0.inverse(),
+          p0 = new DOMPoint(0, 0).matrixTransform(il), p1 = new DOMPoint(c9.dx, c9.dy).matrixTransform(il);
+        o.setAttribute("transform", `translate(${(p1.x - p0.x).toFixed(1)} ${(p1.y - p0.y).toFixed(1)})${tr ? " " + tr : ""}`);
+        if(!c9.dy || !yatay && !c9.dx){ d = true; return; }   // yanına kaydı: çizgi gerekmez
+        const l = document.createElementNS(NS, "line"), cx = (q.x1 + q.x2) / 2, cy = (q.y1 + q.y2) / 2;
+        l.setAttribute("x1", (yatay ? q.x1 - 2 : cx).toFixed(1)); l.setAttribute("y1", (yatay ? cy : (dd > 0 ? q.x2 : q.x1)).toFixed(1));
+        if(yatay){ l.setAttribute("x2", (q.x1 - 2).toFixed(1)); l.setAttribute("y2", (cy + dd).toFixed(1)); } else { l.setAttribute("x1", (dd > 0 ? q.x2 : q.x1).toFixed(1)); l.setAttribute("y1", cy.toFixed(1)); l.setAttribute("x2", (dd > 0 ? q.x2 + dd - (q.x2 - q.x1) : q.x1 + dd + (q.x2 - q.x1)).toFixed(1)); l.setAttribute("y2", cy.toFixed(1)); }
+        l.setAttribute("stroke", "#94a3b8"); l.setAttribute("stroke-width", ".8"); l.setAttribute("stroke-dasharray", "2 2"); svg.appendChild(l);
+        d = true; return; } }); });
+  return d;
 }
 // v299: yerleşim adları ve il sınırları yapı yazılarıyla aynı boyda; yolun altındaki km yazılarının hemen altına (en dibe değil) yazılır,
 // yan yana sığmayan alt satıra iner; kesikli çizgiyle yerine bağlı kalır.
@@ -3472,11 +3526,13 @@ function itiPbUc9(svg){
     const eng = [...svg.querySelectorAll("text, rect, circle")].filter(e => e !== t && !e.closest("defs") && !(e.tagName === "rect" && zemin(e)) && !e.classList.contains("uc9") && !(e.tagName === "text" && /bağlantı/i.test(e.textContent)))
       .map(e => { try{ return kutu(e); }catch(_){ return null; } }).filter(q => q && (q.x2 > q.x1 || q.y2 > q.y1) && !((q.x2 - q.x1) > vb.width * .8 && (q.y2 - q.y1) > vb.height * .8));
     const eski = { p: t.parentNode, s: t.nextSibling, tr: t.getAttribute("transform"), x: t.getAttribute("x"), y: t.getAttribute("y"), a: t.getAttribute("text-anchor"), f: t.getAttribute("font-size") };
+    const kil9 = t.previousElementSibling && t.previousElementSibling.tagName === "line" && t.previousElementSibling.getAttribute("stroke-dasharray") === "2 2" ? t.previousElementSibling : null;   // v305: önceki kaydırmanın çizgisi
     svg.appendChild(t); t.removeAttribute("transform"); t.setAttribute("font-size", fs.toFixed(1)); t.setAttribute("text-anchor", bit ? "start" : "end"); t.setAttribute("x", kenar.toFixed(1));
     const adim = fs + 6;
     const ok = [0, -adim, adim, -2 * adim, 2 * adim].some(dy => { t.setAttribute("y", (P.y + fs * .35 + dy).toFixed(1)); const q = kutu(t);
       return q.x1 >= vb.x && q.x2 <= vb.x + vb.width && !eng.some(e => q.x1 < e.x2 + 2 && q.x2 > e.x1 - 2 && q.y1 < e.y2 + 2 && q.y2 > e.y1 - 2); });
     if(!ok){ eski.p.insertBefore(t, eski.s); if(eski.tr) t.setAttribute("transform", eski.tr); t.setAttribute("x", eski.x); t.setAttribute("y", eski.y); if(eski.a) t.setAttribute("text-anchor", eski.a); t.setAttribute("font-size", eski.f); return; }
+    if(kil9) kil9.remove();
     n++;
   });
   if(n) try{ itiBag9(svg); }catch(_){}
@@ -10679,7 +10735,7 @@ function bkTeshis9(j, ek){
       gor.set(sat, (gor.get(sat) || 0) + 1); });
     B.push(...[...gor.keys()].slice(0, 60)); }catch(e){ B.push("boyama teşhisi hatası: " + (e.message || e)); }
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
-  return [`İşTakip boykesit teşhisi · v304`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ].join("\n");
+  return [`İşTakip boykesit teşhisi · v305`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ].join("\n");
 }
 async function teshisKopyala9(metin){
   try{ await navigator.clipboard.writeText(metin); bildir("Teşhis kopyalandı · sohbete yapıştırabilirsiniz"); return; }catch(_){}
@@ -10726,7 +10782,7 @@ async function tumTeshis9(){
   if(eskiBol) bkBol9 = eskiBol;
   ov.remove();
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
-  const metin = [`İşTakip tüm işlerin teşhisi · v304 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v305 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   try{ if(navigator.canShare && navigator.canShare({ files: [dosya] })){ await navigator.share({ files: [dosya], title: "İşTakip teşhis" }); return; } }catch(e){ if(e && e.name === "AbortError") return; }
   try{ const a = document.createElement("a"); a.href = URL.createObjectURL(dosya); a.download = dosya.name; document.body.appendChild(a); a.click(); a.remove(); bildir(`Teşhis dosyası indirildi · ${sorunlu.length} işte sorun`); return; }catch(_){}
@@ -12898,7 +12954,8 @@ function itiBag9(svg){
     E.push(b);
   });
   const P = 3, cak = b => E.some(e => b.x1 < e.x2 + P && b.x2 > e.x1 - P && b.y1 < e.y2 + P && b.y2 > e.y1 - P);
-  let n = 0;
+  let n = 0; const CZ9 = [];   // v305: yerleşen bağlantı çizgileri — yeni çizgi bunları kesmez
+  const kesis9 = (a, b, c, d) => { const o = (p, q, r) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])); return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0; };
   lab.forEach(t => {
     // bağlantı dairesi ve kesikli çizgisi (yazıdan önceki kardeşler)
     let o = t.previousElementSibling, ciz = null, dai = null;
@@ -12916,14 +12973,24 @@ function itiBag9(svg){
     // aday yerler: dikeyde r, yatayda dx uzaklık; yakından uzağa
     const A = [];
     [14, 24, 36, 50, 66, 86, 110, 140, 180].forEach(r => [10, 30, 55, 85, 120].forEach(dx => [1, 0].forEach(sag => [-1, 1].forEach(yon => A.push({ r, dx, sag, yon, d: Math.hypot(r, dx + w / 2) })))));
+    [10, 30, 55].forEach(dx => [1, 0].forEach(sag => A.push({ r: 0, dx, sag, yon: 0, d: dx + w / 2 + 25 })));   // v305: dairenin tam yanı (çizgi yatay; yolun kenarı boyunca)
     A.sort((p, q) => p.d - q.d);
-    let sec = null;
+    let sec = null, yedek = null;
+    // v305: bağlantı çizgisi renkli yol bloklarının üstünden geçmesin (geçmeyen yer yoksa eskisi gibi en yakın boş yer)
+    const RB = [...svg.querySelectorAll("rect")].filter(r => !r.closest("defs") && !/^(#fff|#ffffff|white|none|transparent|#eef0f3|#f3eef8)$/i.test((r.getAttribute("fill") || "").trim()) && !/^url\(/.test(r.getAttribute("fill") || ""))
+      .map(r => { try{ return kutu(r); }catch(_){ return null; } }).filter(b => b && !((b.x2 - b.x1) > vb.width * .8 && (b.y2 - b.y1) > vb.height * .8));
+    const keser = (x1, y1, x2, y2) => { const L0 = Math.hypot(x2 - x1, y2 - y1); for(let d = 9; d < L0; d += 3){ const x = x1 + (x2 - x1) * d / L0, y = y1 + (y2 - y1) * d / L0; if(RB.some(e => x > e.x1 + .5 && x < e.x2 - .5 && y > e.y1 + .5 && y < e.y2 - .5)) return true; } return false; };
     for(const a of A){
-      const x1 = a.sag ? cx + a.dx : cx - a.dx - w, yUst = a.yon < 0 ? cy - a.r - h : cy + a.r;
+      const x1 = a.sag ? cx + a.dx : cx - a.dx - w, yUst = a.yon === 0 ? cy - h / 2 : a.yon < 0 ? cy - a.r - h : cy + a.r;
       const b = { x1, y1: yUst, x2: x1 + w, y2: yUst + h };
-      if(b.x1 < vb.x + 2 || b.x2 > vb.x + vb.width - 2) continue;
-      if(!cak(b)){ sec = b; break; }
+      const disari = b.x1 < vb.x + 2 || b.x2 > vb.x + vb.width - 2;   // çizim kenarının dışı: çizgi bir şeyi kesmiyorsa kabul (alan sonra genişler)
+      if(cak(b)) continue;
+      const hx0 = b.x1 > cx ? b.x1 - 2 : b.x2 + 2;
+      if(keser(cx, cy, hx0, (b.y1 + b.y2) / 2) || CZ9.some(z => kesis9([cx, cy], [hx0, (b.y1 + b.y2) / 2], z[0], z[1]))){ if(!yedek && !disari) yedek = b; continue; }
+      if(disari && a.d > 90 + w / 2) continue;
+      sec = b; break;
     }
+    if(!sec) sec = yedek;
     if(!sec) return;
     // v170: yazı yolun solundaysa sağ ucundan bağlanır — yazı tipi sonradan yüklenip yazı genişlese de yola doğru uzamaz
     if(sec.x1 < cx){ t.setAttribute("text-anchor", "end"); t.setAttribute("x", sec.x2.toFixed(1)); }
@@ -12932,6 +12999,7 @@ function itiBag9(svg){
     t.setAttribute("data-bag9", "1");
     E.push(sec);
     const hx = sec.x1 > cx ? sec.x1 - 2 : sec.x2 + 2, hy = Math.max(sec.y1, Math.min(sec.y2, cy));
+    CZ9.push([[cx, cy], [hx, (sec.y1 + sec.y2) / 2]]);
     if(ciz){ ciz.setAttribute("x1", cx); ciz.setAttribute("y1", cy); ciz.setAttribute("x2", hx.toFixed(1)); ciz.setAttribute("y2", (sec.y1 + sec.y2) / 2); svg.appendChild(ciz); }
     svg.appendChild(dai);
     const bas = svg.querySelector("g[data-bas9]");

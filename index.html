@@ -288,7 +288,7 @@ tr.t td{ font-weight:800; background:#fff7ed; color:#7c2d12; }
 .kmz-km-label{ background:#1f2937; color:#fff; padding:2px 6px; border-radius:4px; font-size:11px; font-weight:600; white-space:nowrap; border:none; box-shadow:0 1px 4px rgba(0,0,0,.35); }
 .kmz-km-label::before{ display:none; }
 .etiketsiz .kmz-km-label{ display:none; }
-.kmz-km-label.kmz-cakis{ visibility:hidden; }
+.kmz-km-label.kmz-cakis, .yapi9k.kmz-cakis{ visibility:hidden; }
 .kmz-km-label.kmz-es9{ background:#b45309; }
 /* itinerer */
 .itiv{ position:fixed; inset:0; z-index:45; display:flex; flex-direction:column; background:#fff; max-width:900px; margin:0 auto; }
@@ -2812,7 +2812,7 @@ async function hatGoster(id, korun){
       const mk = L.circleMarker(gp, { radius: 7, color: "#ffffff", weight: 2, fillColor: "#f59e0b", fillOpacity: 1 }).addTo(m);
       mk.bindTooltip(n[2], { permanent: true, direction: "top", className: "kmz-km-label kmz-es9", offset: [0, -8] }); sinir.push(gp); return; }
     if(n._kv9 && NK9 !== j.hat.nok){ sinir.push([n[0], n[1]]); return; }   // v276: kol kavşağındaki iki km yazısı kesişim etiketiyle gösterilir
-    if(n._yan9){ sinir.push([n[0], n[1]]); return; }   // v279: itinererle uyuşmayan KMZ yazısı (yerine itinerer km'si yazılır)
+    if(n._yan9 || n._ue9){ sinir.push([n[0], n[1]]); return; }   // v279: itinererle uyuşmayan KMZ yazısı (yerine itinerer km'si yazılır)
     const mk = L.circleMarker(kmzYer9(j, n), { radius: 6, color: "#ffffff", weight: 2, fillColor: n[3] || "#dc2626", fillOpacity: 1 }).addTo(m);
     if(n[2]) mk.bindTooltip(n[2], { permanent: true, direction: "top", className: "kmz-km-label", offset: [0, -8] });
     mk.on("click", ev => { if(olc) return; L.DomEvent.stopPropagation(ev); kmMenu(m, n); });
@@ -2826,13 +2826,30 @@ async function hatGoster(id, korun){
     L.polyline([E, J], { color: st ? st.color : "#2563eb", weight: st ? st.weight : 5, opacity: st && st.opacity != null ? st.opacity : 1, lineCap: "butt", interactive: false }).addTo(m); }); }catch(_){}
   const el = document.getElementById("hatmap");
   // v148: nokta yazıları üst üste binmez — başka bir yazıya çarpan yazı o an gizlenir, yakınlaşınca yer açıldıkça geri gelir
+  // v295: haritadaki bütün yazılar (kesişim, km, itinerer uç km'si, eklenen nokta, yapı adı) tek kurala girer: önem sırası kesişim > km > yapı;
+  // çarpan yazı önce noktanın altına / soluna / sağına kaydırılmayı dener, hiçbir yere sığmazsa gizlenir (yakınlaşınca geri gelir).
+  // Yazılar başka noktaların (km noktası) üstüne de binmez.
   const cakisGizle = () => { try{
-    const T = [...el.querySelectorAll(".leaflet-tooltip.kmz-km-label")]; T.forEach(t => t.classList.remove("kmz-cakis"));
+    const T = [...el.querySelectorAll(".leaflet-tooltip.kmz-km-label")], Y = [...el.querySelectorAll(".yapi9k")];
+    T.concat(Y).forEach(t => { t.classList.remove("kmz-cakis"); t.style.marginLeft = t.style.marginTop = ""; });
     if(el.classList.contains("etiketsiz")) return;
     const W = el.getBoundingClientRect(), tut = [];
-    T.forEach(t => { const r = t.getBoundingClientRect(); if(!r.width || r.right < W.left || r.left > W.right || r.bottom < W.top || r.top > W.bottom) return;
-      if(tut.some(q => r.left < q.right + 2 && r.right > q.left - 2 && r.top < q.bottom + 1 && r.bottom > q.top - 1)) t.classList.add("kmz-cakis"); else tut.push(r); });
+    const nok = [...el.querySelectorAll(".leaflet-overlay-pane path.leaflet-interactive")].map(p => p.getBoundingClientRect()).filter(r => r.width && r.width < 24 && r.height < 24);
+    const ust = (a, b, p) => a.left < b.right + p && a.right > b.left - p && a.top < b.bottom + p && a.bottom > b.top - p;
+    const sira = t => t.classList.contains("kmz-es9") ? 0 : t.classList.contains("yapi9k") ? 2 : 1;
+    const L1 = T.concat(Y).map((t, i) => ({ t, i, s: sira(t) })).sort((a, b) => a.s - b.s || a.i - b.i);
+    L1.forEach(({ t, s }) => { const yi = s === 2 ? t.querySelector(".yapi9") : t, r0 = (yi || t).getBoundingClientRect();
+      if(!r0.width || r0.right < W.left || r0.left > W.right || r0.bottom < W.top || r0.top > W.bottom) return;
+      const w = r0.width, h = r0.height;
+      const aday = s === 2 ? [[0, 0], [0, -h - 4], [0, h + 4]] : [[0, 0], [0, h + 22], [-(w / 2 + 14), h / 2 + 9], [w / 2 + 14, h / 2 + 9]];
+      const kendi = { left: r0.left + w / 2 - 9, right: r0.left + w / 2 + 9, top: r0.bottom, bottom: r0.bottom + 22 };
+      for(const [dx, dy] of aday){ const r = { left: r0.left + dx, right: r0.right + dx, top: r0.top + dy, bottom: r0.bottom + dy };
+        if(tut.some(q => ust(r, q, 2)) || nok.some(q => !(s < 2 && ust(q, kendi, 0)) && ust(r, q, 0))) continue;
+        if(dx || dy){ t.style.marginLeft = dx + "px"; t.style.marginTop = dy + "px"; }
+        tut.push(r); return; }
+      t.classList.add("kmz-cakis"); });
   }catch(_){} };
+  m._cakis9 = () => requestAnimationFrame(cakisGizle);
   const etiketGuncelle = () => { el.classList.toggle("etiketsiz", m.getZoom() < 13); cakisGizle(); };   // v130: bir adım daha uzaktan açılır (çeyrek adım yakınlaştırma kaldırıldı)
   m.on("zoomend", etiketGuncelle); m.on("moveend", cakisGizle);
   m.on("zoomend", () => { if(kat && kat.drone){ seritCiz(); droneNoktalar(); } });
@@ -3725,6 +3742,11 @@ function itiSvgDuzelt9(svg){
   svg.querySelectorAll("text, tspan").forEach(el => el.childNodes.forEach(n => { if(n.nodeType === 3){ const y = itiYazi9(n.nodeValue); if(y !== n.nodeValue) n.nodeValue = y; } }));
   const ctm = svg.getScreenCTM(); if(!ctm || !ctm.a) return false;
   const ters = ctm.inverse();
+  // v295: SOL / SAĞ / TY / BY ve km yazılarının altından geçen ince kılavuz çizgiler yazıyı kesmez (beyaz kenar, yazı en üstte)
+  try{ svg.querySelectorAll("text").forEach(t => { if(t.closest("defs") || t.hasAttribute("data-serit9")) return; const x = t.textContent.trim();
+    if(!/^(SOL|SAĞ|TY|BY)$/.test(x) && !/^\d+\+\d{3}$/.test(x)) return; if(t.getAttribute("stroke")) return;
+    t.setAttribute("stroke", "#fff"); t.setAttribute("stroke-width", "3"); t.setAttribute("stroke-linejoin", "round"); t.setAttribute("paint-order", "stroke");
+    const p = t.parentNode; if(p && p.lastChild !== t && !t.closest("g.yapi-etiket")) p.appendChild(t); }); }catch(_){}
   try{ kmSira9(svg, ters); }catch(_){}
   const kutu = el => { const r = el.getBoundingClientRect(); if(!r.width && !r.height) return null;
     const p = (x, y) => new DOMPoint(x, y).matrixTransform(ters); const a = p(r.left, r.top), b = p(r.right, r.bottom);
@@ -10388,10 +10410,19 @@ function bkModel9(j){
   try{ const D9 = itiDallar9(j); if(D9.length) kollar.forEach(k => {
     const { y, r } = enYakinYol(k.jp); if(r.d > 300 || y !== yollar[0] || !y.kmF) return;
     const av = y.kmF(y.kum[r.i]); if(!Number.isFinite(av)) return;
-    const d = D9.filter(x => Math.abs(x.kav - av) < 0.25).sort((a, b) => Math.abs(a.kav - av) - Math.abs(b.kav - av))[0]; if(!d || d.ic) return;
-    const T = k.kum[k.kum.length - 1]; if(!(T > 50)) return;
-    const vJ = d.dk, vU = Math.abs(d.dk - d.bas) < 0.002 ? d.bit : d.bas;
+    const d = D9.filter(x => Math.abs(x.kav - av) < 0.25).sort((a, b) => Math.abs(a.kav - av) - Math.abs(b.kav - av))[0]; if(!d) return;
+    const T = k.kum[k.kum.length - 1]; if(!(T > 30)) return;
     const j0 = mesafe6(k.p[0], k.jp) <= mesafe6(k.p[k.p.length - 1], k.jp), cJ = j0 ? 0 : T, cU = j0 ? T : 0;
+    const vJ = d.dk; let vU = Math.abs(d.dk - d.bas) < 0.002 ? d.bit : d.bas;
+    // v295: T / + bağlantıda bağlı yol kavşaktan iki yana uzanır (ör. 64+324 ← 64+734 → 65+154); KMZ'de çoğu zaman kavşakta ikiye bölünmüş
+    // iki parça olur. Her parça hangi yana ait: önce üstündeki km yazılarına, yoksa boyuna (öbür parça bir yanı aldıysa kalan yan) bakılır.
+    if(d.ic){ let sb = 0, se = 0;
+      (k.L || []).forEach(x => { const uz9 = j0 ? x.c : T - x.c; if(uz9 < 40) return;
+        if(x.v >= d.bas - 0.05 && x.v < d.dk - 0.01) sb++; else if(x.v > d.dk + 0.01 && x.v <= d.bit + 0.05) se++; });
+      const kul = d._yan9 || (d._yan9 = new Set());
+      let yan = sb > se ? "b" : se > sb ? "e" : null;
+      if(!yan){ const fb = Math.abs(T / 1000 - (d.dk - d.bas)), fe = Math.abs(T / 1000 - (d.bit - d.dk)); yan = kul.has("b") && !kul.has("e") ? "e" : kul.has("e") && !kul.has("b") ? "b" : fb <= fe ? "b" : "e"; }
+      kul.add(yan); vU = yan === "b" ? d.bas : d.bit; }
     const kJ = k.kmF ? k.kmF(cJ) : NaN, kU = k.kmF ? k.kmF(cU) : NaN;
     if(Number.isFinite(kJ) && Math.abs(kJ - vJ) <= 0.1 && Number.isFinite(kU) && Math.abs(kU - vU) <= Math.max(0.15, Math.abs(vU - vJ) * 0.25)) return;   // KMZ itinererle uyumlu
     if(TL) TL.push(`${k.ad || "kol"} (ayrılış ${kmT9(av)}): KMZ km'si itinererle uyuşmuyor (kavşakta KMZ ${Number.isFinite(kJ) ? kmT9(kJ) : "km yok"}, itinerer ${kmT9(vJ)}) → itinerer: kavşak ${kmT9(vJ)}, uç ${kmT9(vU)}`);
@@ -10447,8 +10478,8 @@ function yapiYazi9(j, m){
       const ox = nx * 7, oy = ny * 7, ax = nx >= 0 ? 0 : -100;   // v281: çizgiye daha yakın
       grp.addLayer(L.marker(P, { interactive: false, keyboard: false, zIndexOffset: -500, icon: L.divIcon({ className: "yapi9k", iconSize: [0, 0], html: `<div class="yapi9" style="transform:translate(calc(${ox.toFixed(1)}px + ${ax}%), calc(${oy.toFixed(1)}px - 50%))"><b>${esc(y.ad)}</b><small>${esc(y.kmy)}</small></div>` }) })); }); };
   const gor = () => el.classList.toggle("yapiyok9", m.getZoom() < 15);
-  m.whenReady(() => { try{ kur(); gor(); }catch(_){} });   // harita yeri ayarlanınca
-  m.on("zoomend", () => { try{ gor(); kur(); }catch(_){} }); try{ m.on("rotate", () => { try{ kur(); }catch(_){} }); }catch(_){}
+  m.whenReady(() => { try{ kur(); gor(); m._cakis9 && m._cakis9(); }catch(_){} });   // harita yeri ayarlanınca
+  m.on("zoomend", () => { try{ gor(); kur(); m._cakis9 && m._cakis9(); }catch(_){} }); try{ m.on("rotate", () => { try{ kur(); }catch(_){} }); }catch(_){}
 }
 // v279: KMZ km noktası çizginin üstüne oturtulur (yalnız görünüş; model KMZ'deki yeri kullanır); yolun ucuna 20 m'den yakınsa tam uca
 const _kyW9 = new WeakMap();
@@ -10471,7 +10502,15 @@ function kmzYer9(j, q){
 // v279: itinererin düzelttiği yolların uç yazıları (kavşak ucu kesişim etiketinde varsa yazılmaz)
 function itiUcYazi9(j, NK){ const out = [];
   try{ const M = bkModel9(j); if(!M) return out; const kav = (NK || []).some(q => q._kav9);
-    (M.kollar || []).forEach(k => (k.uc9 || []).forEach(u => { if(u.kav && kav) return; out.push([u.p[0], u.p[1], kmT9(u.v)]); })); }catch(_){}
+    // v295: KMZ'de aynı km zaten yazılıysa (yakınında) tekrar yazılmaz; kavşak ucunda ana yolun km yazısı varsa ikisi "ana = kol" kesişim yazısı olur
+    const N = (NK || []).filter(q => !q._iu9), uz = (q, p) => mesafe6([+q[0], +q[1]], p), deg = q => { const x = KMRX9.exec(q[2] || ""); return x ? kmSayi(x[1] + "+" + x[2]) : null; };
+    (M.kollar || []).forEach(k => (k.uc9 || []).forEach(u => { if(u.kav && kav) return;
+      if(N.some(q => !q._yan9 && !q._e9 && uz(q, u.p) < 100 && deg(q) !== null && Math.abs(deg(q) - u.v) < 0.002)) return;
+      if(out.some(q => uz(q, u.p) < 60 && (q._e9 || q[2] === kmT9(u.v)))) return;
+      if(u.kav){ if(N.some(q => q._e9 && uz(q, u.p) < 80)) return;
+        const a = N.filter(q => !q._yan9 && !q._e9 && !bkEsit9(q[2]) && deg(q) !== null && uz(q, u.p) < 60 && Math.abs(deg(q) - u.v) > 0.002).sort((x, y) => uz(x, u.p) - uz(y, u.p))[0];
+        if(a){ a._ue9 = 1; const e = [u.p[0], u.p[1], kmT9(deg(a)) + " = " + kmT9(u.v)]; e._e9 = 1; e._g9 = [u.p[0], u.p[1]]; out.push(e); return; } }
+      out.push([u.p[0], u.p[1], kmT9(u.v)]); })); }catch(_){}
   return out; }
 // v289: bir KMZ çizgisini ~100 m'lik dilimlere böler; dilim ana yol(lar)ın üstündeyse (40 m, kollar hariç) ve itinererde o km BY ise beyaz çizilecek dilimleri döndürür
 function beyazDilim9(j, pp, YK, dMax){ dMax = dMax || 40;
@@ -10545,7 +10584,7 @@ function bkTeshis9(j, ek){
       gor.set(sat, (gor.get(sat) || 0) + 1); });
     B.push(...[...gor.keys()].slice(0, 60)); }catch(e){ B.push("boyama teşhisi hatası: " + (e.message || e)); }
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
-  return [`İşTakip boykesit teşhisi · v294`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ].join("\n");
+  return [`İşTakip boykesit teşhisi · v295`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ].join("\n");
 }
 async function teshisKopyala9(metin){
   try{ await navigator.clipboard.writeText(metin); bildir("Teşhis kopyalandı · sohbete yapıştırabilirsiniz"); return; }catch(_){}
@@ -12362,6 +12401,19 @@ function itiTyAralik9(q){
   (q.yolTipAraliklari || []).forEach(a => { if(a && (a.tip === "TY" || a.tip === "BY") && a.bas != null && a.bit != null && +a.bit > +a.bas) A.push([+a.bas, +a.bit, a.tip]); });
   const o = { tip: q.yolTipi === "TY" || q.yolTipi === "BY" ? q.yolTipi : null, R: birlestir(T), B: birlestir(B), A, bas: +q.bas, bit: +q.bit }; TYA9.set(q, o); return o;
 }
+// v295: bağlı yolun (bağlantı / kol: L, T, +) kendi km'sinde TY / BY — o yolun kendi kayıtlarından (yoksa yol tipinden); bulunamazsa null
+function itiTipKol9(j, m){
+  if(!YT9 || !j) return null;
+  let kodlar = []; try{ kodlar = ytKodlar9(j); }catch(_){}
+  for(const kod of kodlar){ const q = ytProje9(kod); if(!q || !Array.isArray(q.yollar)) continue;
+    const ys = q.yollar.filter((y, i) => i > 0 && y && ["L", "T", "+"].includes(y.sekil) && y.bas != null && y.bit != null && m >= Math.min(+y.bas, +y.bit) - 1 && m <= Math.max(+y.bas, +y.bit) + 1);
+    for(const y of ys){ let b = false, t = false;
+      (q.kayitlar || []).forEach(r => { if(!r || r.yolId !== y.id || !YOLTUR9.has(r.tur)) return; const a = Math.min(+r.bas, +r.bit), e = Math.max(+r.bas, +r.bit); if(!(m >= a - 1 && m <= e + 1)) return;
+        const k = String(r.konum || "").toUpperCase(); if(r.sinif === "TY" || k === "TY") t = true; else b = true; });
+      if(b) return "BY"; if(t) return "TY"; if(y.yolTipi === "TY" || y.yolTipi === "BY") return y.yolTipi; }
+    if(ys.length) return "TY"; }
+  return null;
+}
 function itiTip9(j, m){
   if(!YT9 || !j) return null;
   let kodlar = []; try{ kodlar = ytKodlar9(j); }catch(_){}
@@ -13461,7 +13513,8 @@ function kmzKirMavi9(parcalar, ciz){
 function itiBeyaz9(j, YY){
   const out = []; try{ if(koyYolu9(j)) return out; }catch(_){}
   try{ (YY || kbYollar9(j)).forEach(yo => { const h = yo.h, S = yo.S || []; let c0 = null, son = null, k = 0, tipS = true;
-    S.forEach(sm => { tipS = itiTip9(j, sm.m) !== "TY"; k++; if(tipS && c0 === null) c0 = sm.c; if(!tipS && c0 !== null){ kbParca9(h, c0, sm.c).forEach(p => out.push(p)); c0 = null; } son = sm; });
+    const kol9 = !!(h && h.kol === 1 && !h.yol);
+    S.forEach(sm => { tipS = ((kol9 && itiTipKol9(j, sm.m)) || itiTip9(j, sm.m)) !== "TY"; k++; if(tipS && c0 === null) c0 = sm.c; if(!tipS && c0 !== null){ kbParca9(h, c0, sm.c).forEach(p => out.push(p)); c0 = null; } son = sm; });
     if(c0 !== null && son) kbParca9(h, c0, son.c).forEach(p => out.push(p)); }); }catch(_){}
   return out;
 }
@@ -13659,7 +13712,7 @@ function kbCiz10(m, hedef, j, W, WB, o){
   if(!iti9) beyaz.forEach(c => BYZ9.push(c.p));
   beyazK.forEach(p => { BYZ9.push(p); ekle(L.polyline(p, { ...ortak, color: "#ffffff", weight: WB, lineCap: "butt", lineJoin: "round" })); });
   // v286: doldurulan boşlukta da beyaz — boşluğun km'si itinererde BY ise (TY ise yok)
-  const byN9 = pp => { try{ const q = pp[Math.floor(pp.length / 2)], r = noktadanKm9(j, q[0], q[1]); return !r || !Number.isFinite(r.km) ? true : itiTip9(j, r.km * 1000) !== "TY"; }catch(_){ return true; } };
+  const byN9 = pp => { try{ const q = pp[Math.floor(pp.length / 2)], r = noktadanKm9(j, q[0], q[1]); if(!r || !Number.isFinite(r.km)) return true; const y = YK9 && YK9[r.r], kl = !!(y && y.h && y.h.kol === 1 && !y.h.yol); return ((kl && itiTipKol9(j, r.km * 1000)) || itiTip9(j, r.km * 1000)) !== "TY"; }catch(_){ return true; } };
   // v292: itinereri olan işte boyalı / dolgu parçaların beyazı da itinererden (TY dilimde yok) — km girişinin kendi "BY" bilgisine bakılmaz
   parcalar.forEach(t => { const cz = q => { BYZ9.push(q); ekle(L.polyline(q, { ...ortak, color: "#ffffff", weight: WB, lineCap: "butt", lineJoin: "round" })); };
     if(iti9){ if(bz9) beyazDilim9(j, t.p, YK9, 400).forEach(cz); } else if(t.by) cz(t.p); });

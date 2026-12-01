@@ -2796,20 +2796,20 @@ async function hatGoster(id, korun){
   const sinir = [];
   const renkli = j.hat.cizgi.filter(c => !c.i), beyaz = j.hat.cizgi.filter(c => c.i);
   const once9 = new Set(); m.eachLayer(l => once9.add(l));   // v290: bu çizimin katmanlarını ayırmak için
-  let ciz10 = false; try{ ciz10 = kbCiz10(m, m, j, 8, 3, {}); }catch(e){ ciz10 = false; }
+  let ciz10 = false; try{ ciz10 = kbCiz10(m, m, j, 8, BYZG9, {}); }catch(e){ ciz10 = false; }
   if(!ciz10){
     // v241: kırmızı / mavi yan yana ise kırmızının yanında mavi gösterilmez
     const yk = [], iti9 = itiModu9(j), RL = renkli.map(c => ({ p: c.p, r: c.r }));
     if(iti9){ const BYZ = [], koy = (() => { try{ return koyYolu9(j); }catch(_){ return false; } })(), YK = (() => { try{ return kbYollar9(j); }catch(_){ return []; } })();
       kmzItiMavi9(RL, renkli).forEach(x => { L.polyline(x.p, { color: x.r, weight: 8, opacity: 1 }).addTo(m); if(!koy) beyazDilim9(j, x.p, YK).forEach(q => BYZ.push(q)); });   // v289: görünen her mavi parçada (yol üstündeyse) beyaz
       itiBeyaz9(j).forEach(p => BYZ.push(p));
-      BYZ.forEach(p => L.polyline(p, { color: "#ffffff", weight: 3, opacity: 1, lineCap: "butt" }).addTo(m));
+      BYZ.forEach(p => L.polyline(p, { color: "#ffffff", weight: BYZG9, opacity: 1, lineCap: "butt" }).addTo(m));
       try{ Object.defineProperty(j, "_byz9", { value: { h: j.hat, P: BYZ }, configurable: true, writable: true, enumerable: false }); }catch(_){} }
     else kmzKirMavi9(RL, (pp, r, yan) => { if(!yan) L.polyline(pp, { color: r, weight: 8, opacity: 1 }).addTo(m);
       else { let ilk = pp; try{ ilk = kbKaydir9(m, pp, yan * 2); }catch(_){} const ly = L.polyline(ilk, { color: r, weight: 4, opacity: 1, lineCap: "butt", uc3bHam: pp, uc3bOfs: yan * 2 }).addTo(m); yk.push([ly, pp, yan]); } });
     if(yk.length){ const f = () => yk.forEach(([ly, pp, yan]) => { try{ ly.setLatLngs(kbKaydir9(m, pp, yan * 2)); }catch(_){} }); m.on("zoomend", f); m.on("viewreset", f); }
     try{ kmzBoya9(m, j); }catch(_){}
-    if(!iti9) beyaz.forEach(c => L.polyline(c.p, { color: c.r, weight: 3, opacity: 1 }).addTo(m));   // v269: itinereri olan işte KMZ'nin kendi beyazı çizilmez
+    if(!iti9) beyaz.forEach(c => L.polyline(c.p, { color: c.r, weight: BYZG9, opacity: 1 }).addTo(m));   // v269: itinereri olan işte KMZ'nin kendi beyazı çizilmez
   }
   // v290: en son — haritada görünen her kalın yol çizgisinin (hangi adımda çizilmiş olursa olsun: KMZ parçası, boşluk dolgusu, boyalı parça)
   // ana yol üstündeki ve itinererde BY olan dilimlerine beyaz; böylece mavinin / kırmızının olduğu her yerde beyaz kesintisiz
@@ -2817,7 +2817,7 @@ async function hatGoster(id, korun){
     m.eachLayer(l => { if(once9.has(l) || !(l instanceof L.Polyline) || l instanceof L.Polygon || !l.options) return; const c = String(l.options.color || "").toLowerCase();
       if(/^#fff(fff)?$|^white$/.test(c) || (+l.options.weight || 0) < 6) return; yeni.push(l.getLatLngs().flat(Infinity).map(q => [q.lat, q.lng])); });
     yeni.forEach(pp => beyazDilim9(j, pp, YK, 400).forEach(q => BY.push(q)));
-    BY.forEach(q => L.polyline(q, { color: "#ffffff", weight: 3, opacity: 1, lineCap: "butt", lineJoin: "round", interactive: false }).addTo(m));
+    BY.forEach(q => L.polyline(q, { color: "#ffffff", weight: BYZG9, opacity: 1, lineCap: "butt", lineJoin: "round", interactive: false }).addTo(m));
     const Z = j._byz9; if(Z && Z.h === j.hat) BY.forEach(q => Z.P.push(q)); else try{ Object.defineProperty(j, "_byz9", { value: { h: j.hat, P: BY }, configurable: true, writable: true, enumerable: false }); }catch(_){}
     try{ Object.defineProperty(j, "_mavi9", { value: { h: j.hat, P: yeni }, configurable: true, writable: true, enumerable: false }); }catch(_){} } }catch(_){}
   renkli.forEach(c => sinir.push(...c.p)); beyaz.forEach(c => sinir.push(...c.p));
@@ -5138,12 +5138,12 @@ function kbImza9(x){
 // bir işin boyanmış halini çizgi listesi olarak çıkar: [noktalar, renk, kalınlık, yarım kaydırma (px), uç]
 function kbYakala9(m, x){
   const g = L.layerGroup(), yd = [], tik = () => {}; let ok = false;
-  try{ ok = kbCiz10(m, g, x, 5, 2, { op: .6, isId: x.id, yarimDis: yd }); }catch(_){ ok = false; }
+  try{ ok = kbCiz10(m, g, x, 5, BYZG9, { op: .6, isId: x.id, yarimDis: yd }); }catch(_){ ok = false; }
   if(!ok){ g.clearLayers(); const cz = c => { if(c.p.length > 1) L.polyline(c.p, { color: c.r, weight: c.i ? 2 : 5 }).addTo(g); };
     const iti = itiModu9(x), rk = x.hat.cizgi.filter(c => !c.i);
     if(iti) kmzItiMavi9(rk.map(c => ({ p: c.p, r: c.r })), rk).forEach(q => { if(q.p.length > 1) L.polyline(q.p, { color: q.r, weight: 5 }).addTo(g); }); else rk.forEach(cz);
     try{ kmzBoya9(g, x, { w: 5, op: .6, isId: x.id, yarimDis: yd }); }catch(_){}
-    if(iti) itiBeyaz9(x).forEach(q => L.polyline(q, { color: "#ffffff", weight: 2 }).addTo(g)); else x.hat.cizgi.filter(c => c.i).forEach(cz); }
+    if(iti) itiBeyaz9(x).forEach(q => L.polyline(q, { color: "#ffffff", weight: BYZG9 }).addTo(g)); else x.hat.cizgi.filter(c => c.i).forEach(cz); }
   const r6 = v => Math.round(v * 1e6) / 1e6, out = [];
   g.eachLayer(ly => { if(!(ly instanceof L.Polyline)) return; const o = ly.options;
     let p = o.uc3bHam; if(!p){ let a = ly.getLatLngs(); if(a.length && Array.isArray(a[0])) a = a.flat(); p = a.map(q => [q.lat, q.lng]); }
@@ -10768,7 +10768,7 @@ function bkTeshis9(j, ek){
       gor.set(sat, (gor.get(sat) || 0) + 1); });
     B.push(...[...gor.keys()].slice(0, 60)); }catch(e){ B.push("boyama teşhisi hatası: " + (e.message || e)); }
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
-  return [`İşTakip boykesit teşhisi · v309`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ].join("\n");
+  return [`İşTakip boykesit teşhisi · v310`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ].join("\n");
 }
 async function teshisKopyala9(metin){
   try{ await navigator.clipboard.writeText(metin); bildir("Teşhis kopyalandı · sohbete yapıştırabilirsiniz"); return; }catch(_){}
@@ -10816,7 +10816,7 @@ async function tumTeshis9(){
   if(eskiBol) bkBol9 = eskiBol;
   ov.remove();
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
-  const metin = [`İşTakip tüm işlerin teşhisi · v309 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v310 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   try{ if(navigator.canShare && navigator.canShare({ files: [dosya] })){ await navigator.share({ files: [dosya], title: "İşTakip teşhis" }); return; } }catch(e){ if(e && e.name === "AbortError") return; }
   try{ const a = document.createElement("a"); a.href = URL.createObjectURL(dosya); a.download = dosya.name; document.body.appendChild(a); a.click(); a.remove(); bildir(`Teşhis dosyası indirildi · ${sorunlu.length} işte sorun`); return; }catch(_){}
@@ -14165,6 +14165,8 @@ function kbBoslukDoldur9(j, bolgeler, YY){
     out.push({ p: en.son ? [E, pt] : [pt, E], ...d }); });
   return out;
 }
+// v310: BY orta çizgisi (beyaz) eskisinin yarısı; açılan pay iki yanın rengine kalır (yarım çizgiler zaten ortada birleşiyor). En az 1,5 px.
+const BYZG9 = 1.5;
 function kbCiz10(m, hedef, j, W, WB, o){
   o = o || {};
   const P = kbHesap9(j); if(!P.length) return false;
@@ -14349,13 +14351,13 @@ async function kmzIndir9(j){
   try{
     const JSZip = await jszip9();
     const grp = L.layerGroup(), cz = j.hat.cizgi || [], renkli = cz.filter(c => !c.i), beyaz = cz.filter(c => c.i);
-    let ok = false; try{ ok = kbCiz10(m, grp, j, 8, 3, {}); }catch(_){ ok = false; }
+    let ok = false; try{ ok = kbCiz10(m, grp, j, 8, BYZG9, {}); }catch(_){ ok = false; }
     if(!ok){
       if(itiModu9(j)){ kmzItiMavi9(renkli.map(c => ({ p: c.p, r: c.r })), renkli).forEach(x => L.polyline(x.p, { color: x.r, weight: 8 }).addTo(grp)); }
       else kmzKirMavi9(renkli.map(c => ({ p: c.p, r: c.r })), (pp, r, yan) => { L.polyline(pp, { color: r, weight: yan ? 4 : 8, uc3bHam: yan ? pp : undefined, uc3bOfs: yan ? yan * 2 : undefined }).addTo(grp); });
       try{ kmzBoya9(grp, j); }catch(_){}
       if(!itiModu9(j)) beyaz.forEach(c => L.polyline(c.p, { color: c.r, weight: 3 }).addTo(grp));
-      if(itiModu9(j)) itiBeyaz9(j).forEach(p => L.polyline(p, { color: "#ffffff", weight: 3 }).addTo(grp));
+      if(itiModu9(j)) itiBeyaz9(j).forEach(p => L.polyline(p, { color: "#ffffff", weight: BYZG9 }).addTo(grp));
     }
     const X = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     const kor = p => p.map(q => (+q[1]).toFixed(7) + "," + (+q[0]).toFixed(7) + ",0").join(" ");

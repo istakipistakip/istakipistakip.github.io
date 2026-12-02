@@ -10835,7 +10835,7 @@ function bkTeshis9(j, ek){
       gor.set(sat, (gor.get(sat) || 0) + 1); });
     B.push(...[...gor.keys()].slice(0, 60)); }catch(e){ B.push("boyama teşhisi hatası: " + (e.message || e)); }
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
-  return [`İşTakip boykesit teşhisi · v315`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v316`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...ZM9.rapor()].join("\n");
 }
 async function teshisKopyala9(metin){
   try{ await navigator.clipboard.writeText(metin); bildir("Teşhis kopyalandı · sohbete yapıştırabilirsiniz"); return; }catch(_){}
@@ -10883,7 +10883,7 @@ async function tumTeshis9(){
   if(eskiBol) bkBol9 = eskiBol;
   ov.remove();
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
-  const metin = [`İşTakip tüm işlerin teşhisi · v315 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v316 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   try{ if(navigator.canShare && navigator.canShare({ files: [dosya] })){ await navigator.share({ files: [dosya], title: "İşTakip teşhis" }); return; } }catch(e){ if(e && e.name === "AbortError") return; }
   try{ const a = document.createElement("a"); a.href = URL.createObjectURL(dosya); a.download = dosya.name; document.body.appendChild(a); a.click(); a.remove(); bildir(`Teşhis dosyası indirildi · ${sorunlu.length} işte sorun`); return; }catch(_){}
@@ -12022,23 +12022,42 @@ function kmlRota9(metin){
     const P = c.trim().split(/\s+/).map(q => q.split(",").map(Number)).filter(q => Number.isFinite(q[0]) && Number.isFinite(q[1])).map(q => Number.isFinite(q[2]) ? [q[1], q[0], q[2]] : [q[1], q[0]]);
     return P.length > 1 ? P : null; }catch(_){ return null; }
 }
-async function droneZip9(file, ilerle){
-  const JSZip = await jszip9(); const zip = await JSZip.loadAsync(file);
+// v316: zip, rar ya da doğrudan seçilen .txt / .kml dosyaları — hepsi telefonda açılır, hiçbir yere gönderilmez
+let UNRAR9 = null;
+function unrar9(){ return UNRAR9 || (UNRAR9 = Promise.all([import("./lib/unrar.mjs"), fetch("lib/unrar.wasm").then(r => { if(!r.ok) throw 0; return r.arrayBuffer(); })])
+  .catch(() => { UNRAR9 = null; throw new Error("RAR okuyucu yüklenemedi; ilk kullanımda internet gerekir"); })); }
+async function droneGirdi9(dosyalar){
+  const E = [], adlar = [];
+  for(const file of dosyalar){ const n = file.name || "";
+    if(/\.zip$/i.test(n)){ const JSZip = await jszip9(); const zip = await JSZip.loadAsync(file); adlar.push(n.replace(/\.zip$/i, ""));
+      Object.values(zip.files).forEach(f => { if(!f.dir) E.push({ name: f.name, bayt: () => f.async("uint8array"), yazi: () => f.async("string") }); }); }
+    else if(/\.rar$/i.test(n)){ const [M, wasm] = await unrar9(); adlar.push(n.replace(/\.rar$/i, ""));
+      let ex; try{ ex = await M.createExtractorFromData({ wasmBinary: wasm, data: await file.arrayBuffer() }); }catch(e){ throw new Error("RAR açılamadı (" + ((e && e.reason) || (e && e.message) || "bozuk ya da şifreli olabilir") + ")"); }
+      const { files } = ex.extract();
+      for(const f of files){ const h = f.fileHeader || {}; if(h.flags && h.flags.directory) continue; const b = f.extraction; if(!b) continue;
+        E.push({ name: String(h.name || "").replace(/\\/g, "/"), bayt: async () => b, yazi: async () => new TextDecoder().decode(b) }); } }
+    else if(/\.(txt|kml)$/i.test(n)) E.push({ name: n, bayt: async () => new Uint8Array(await file.arrayBuffer()), yazi: () => file.text(), tek: 1 });
+  }
+  return { E, adlar };
+}
+async function droneZip9(dosyalar, ilerle){
+  if(!Array.isArray(dosyalar)) dosyalar = [...(dosyalar && dosyalar.length != null && !(dosyalar instanceof Blob) ? dosyalar : [dosyalar])];
+  const { E: E0, adlar } = await droneGirdi9(dosyalar);
   const ad = n => n.split("/").pop(), gizli = n => /(^|\/)__MACOSX\//.test(n) || /^\./.test(ad(n));
-  const E = Object.values(zip.files).filter(f => !f.dir && !gizli(f.name));
-  const T = E.filter(f => /\.txt$/i.test(f.name)); if(!T.length) throw new Error("Zip'te .txt dosyası bulunamadı");
+  const E = E0.filter(f => !gizli(f.name));
+  const T = E.filter(f => /\.txt$/i.test(f.name)); if(!T.length) throw new Error("Seçilenlerde uçuş .txt dosyası bulunamadı");
   const K = new Map(E.filter(f => /\.kml$/i.test(f.name)).map(f => [ad(f.name).replace(/\.kml$/i, "").toLocaleLowerCase("tr-TR"), f]));
   const ustK = [...new Set(T.map(f => f.name.includes("/") ? f.name.split("/").slice(-2, -1)[0] : ""))];
-  const klasor = ustK.length === 1 && ustK[0] ? ustK[0] : file.name.replace(/\.zip$/i, "");
+  const klasor = ustK.length === 1 && ustK[0] ? ustK[0] : adlar.length === 1 ? adlar[0] : adlar.length ? adlar.join(", ") : "Telefondan eklenen";
   const P = await dji9(); const r5 = n => Math.round(Number(n) * 1e5) / 1e5;
   const ucus = [], hata = []; let i = 0;
   for(const f of T){ i++; if(ilerle) ilerle(i, T.length);
-    try{ const b = await f.async("uint8array"); const d = new P.DJILog(b).details;
+    try{ const b = await f.bayt(); const d = new P.DJILog(b).details;
       if(!d || !Number.isFinite(d.latitude) || !Number.isFinite(d.longitude) || (d.latitude === 0 && d.longitude === 0)){ hata.push(ad(f.name)); continue; }
       const t = new Date(d.startTime).getTime();
       const o = { a: r5(d.latitude), o: r5(d.longitude), t: Number.isFinite(t) ? t : 0, s: Math.round(Number(d.totalTime) || 0), m: Math.round(Number(d.totalDistance) || 0), k: klasor, d: ad(f.name) };
       const kf = K.get(ad(f.name).replace(/\.txt$/i, "").toLocaleLowerCase("tr-TR"));
-      if(kf){ const R = kmlRota9(await kf.async("string")); if(R){ const S = sadeles9(R, 0.00004).map(p => p.length > 2 ? [r5(p[0]), r5(p[1]), Math.round(p[2])] : [r5(p[0]), r5(p[1])]); if(S.length > 1) o.r = S; } }
+      if(kf){ const R = kmlRota9(await kf.yazi()); if(R){ const S = sadeles9(R, 0.00004).map(p => p.length > 2 ? [r5(p[0]), r5(p[1]), Math.round(p[2])] : [r5(p[0]), r5(p[1])]); if(S.length > 1) o.r = S; } }
       ucus.push(o);
     }catch(_){ hata.push(ad(f.name)); }
     if(i % 8 === 0) await new Promise(r => setTimeout(r, 0));
@@ -12072,14 +12091,14 @@ tanim9 = function(e){ if(e && e.tip === "drone") return ["Drone uçuşları gün
 function droneSayfa9(){
   const dr = D && D.katman && D.katman.drone, n = dr && dr.ucus ? dr.ucus.length : 0;
   const ov = altSayfa(IK("drone"), "Drone Uçuşları", n ? `${n} uçuş · ${(dr.klasorler || []).join(", ")}` : "Henüz drone uçuşu yok", `<div class="dr9">
-<p class="not" style="margin:0 2px 12px;font-size:13px;color:#64748b">Drone uçuş <b>.txt</b> klasörünü zipleyip seçin. Masaüstünün çözdüğü aynı adlı <b>.kml</b> dosyaları da zip'te varsa uçuş rotaları da gelir; yoksa yalnız kalkış noktaları güncellenir. Aynı adlı uçuşlar yenilenir, yeniler eklenir; zip'te olmayan uçuşlar silinmez.</p>
-<button class="btn" data-dr9sec>${IK("yukle")}Zip seç</button><div class="dr9s" id="dr9s"></div></div>`);
+<p class="not" style="margin:0 2px 12px;font-size:13px;color:#64748b">Drone uçuş <b>.txt</b> klasörünü <b>zip</b> ya da <b>rar</b> olarak seçin; ya da .txt dosyalarını doğrudan (birden çok) seçin. Masaüstünün çözdüğü aynı adlı <b>.kml</b> dosyaları da zip'te varsa uçuş rotaları da gelir; yoksa yalnız kalkış noktaları güncellenir. Aynı adlı uçuşlar yenilenir, yeniler eklenir; zip'te olmayan uçuşlar silinmez.</p>
+<button class="btn" data-dr9sec>${IK("yukle")}Dosya seç (zip / rar / txt)</button><div class="dr9s" id="dr9s"></div></div>`);
   let sonuc = null;
   ov.addEventListener("click", async ev => {
     const b = ev.target.closest("button"); if(!b) return;
     if(b.hasAttribute("data-dr9sec")){
-      const inp = document.createElement("input"); inp.type = "file"; inp.accept = ".zip,application/zip,application/x-zip-compressed";
-      inp.addEventListener("change", async () => { const f = inp.files && inp.files[0]; if(!f) return; const yer = ov.querySelector("#dr9s");
+      const inp = document.createElement("input"); inp.type = "file"; inp.multiple = true; inp.accept = ".zip,.rar,.txt,.kml,application/zip,application/x-zip-compressed,application/vnd.rar,application/x-rar-compressed,text/plain";
+      inp.addEventListener("change", async () => { const f = inp.files && inp.files.length ? [...inp.files] : null; if(!f) return; const yer = ov.querySelector("#dr9s");
         yer.innerHTML = `<div class="dr9i">Okunuyor…</div>`; b.disabled = true;
         try{
           const r = await droneZip9(f, (i, N) => { yer.innerHTML = `<div class="dr9i">Okunuyor… ${i} / ${N}</div>`; });
@@ -12087,7 +12106,7 @@ function droneSayfa9(){
           const yeniN = r.ucus.filter(u => !M.has(droneAnah9(u))).length, ayni = r.ucus.filter(u => { const v = M.get(droneAnah9(u)); return v && v.t === u.t && v.a === u.a && v.o === u.o && !!v.r === !!u.r; }).length;
           const degN = r.ucus.length - yeniN - ayni, rota = r.ucus.filter(u => u.r).length;
           sonuc = { ...r, yeniN, degN, ayni, eski: r.ucus.map(u => M.get(droneAnah9(u))).filter(Boolean), klasorYeni: !((D.katman && D.katman.drone && D.katman.drone.klasorler) || []).includes(r.klasor) };
-          yer.innerHTML = `<div class="dr9o"><div><b>${r.ucus.length}</b><small>uçuş okundu</small></div><div><b>${yeniN}</b><small>yeni</small></div><div><b>${degN}</b><small>yenilenen</small></div><div><b>${ayni}</b><small>değişmeyen</small></div></div>
+          yer.innerHTML = `<div class="dr9i" style="font-size:15px;color:inherit"><b>${r.ucus.length} uçuş okundu, ${yeniN ? `${yeniN} tanesi yeni` : "yeni uçuş yok"}</b>${degN ? ` · ${degN} tanesi yenilenecek` : ""}</div><div class="dr9o"><div><b>${r.ucus.length}</b><small>uçuş okundu</small></div><div><b>${yeniN}</b><small>yeni</small></div><div><b>${degN}</b><small>yenilenen</small></div><div><b>${ayni}</b><small>değişmeyen</small></div></div>
 <div class="dr9i">Klasör: <b>${esc(r.klasor)}</b> · Rotalı: ${rota}${r.hata.length ? ` · Okunamayan: ${r.hata.length}` : ""}</div>${r.hata.length ? `<div class="dr9h">${r.hata.slice(0, 12).map(esc).join("<br>")}${r.hata.length > 12 ? "<br>…" : ""}</div>` : ""}
 ${yeniN + degN ? `<button class="btn" data-dr9uy>Uygula</button>` : `<div class="dr9i">Güncellenecek uçuş yok.</div>`}`;
         }catch(err){ yer.innerHTML = `<div class="dr9h">${esc(err.message || "Zip okunamadı")}</div>`; }
@@ -12098,7 +12117,7 @@ ${yeniN + degN ? `<button class="btn" data-dr9uy>Uygula</button>` : `<div class=
       b.disabled = true; b.textContent = "Uygulanıyor…";
       const Y = new Set(sonuc.ucus.filter(u => !sonuc.eski.some(v => droneAnah9(v) === droneAnah9(u) && v.t === u.t && v.a === u.a && v.o === u.o && !!v.r === !!u.r)).map(droneAnah9));
       const liste = sonuc.ucus.filter(u => Y.has(droneAnah9(u))), eski = sonuc.eski.filter(u => Y.has(droneAnah9(u)));
-      try{ await degistir9({ tip: "drone", liste, eski, klasor: sonuc.klasor, klasorYeni: sonuc.klasorYeni, yeniN: sonuc.yeniN, degN: sonuc.degN }); kapatAlt(); bildir(`Drone uçuşları güncellendi: ${sonuc.yeniN} yeni, ${sonuc.degN} yenilenen`); }
+      try{ await degistir9({ tip: "drone", liste, eski, klasor: sonuc.klasor, klasorYeni: sonuc.klasorYeni, yeniN: sonuc.yeniN, degN: sonuc.degN }); kapatAlt(); bildir(sonuc.yeniN ? `${sonuc.yeniN} yeni uçuş eklendi` + (sonuc.degN ? `, ${sonuc.degN} uçuş yenilendi` : "") : `Yeni uçuş yok · ${sonuc.degN} uçuş yenilendi`); }
       catch(err){ bildir(err.message || "Uygulanamadı"); b.disabled = false; b.textContent = "Uygula"; }
     }
   });

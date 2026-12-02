@@ -1489,6 +1489,7 @@ input::placeholder{ font-size:var(--ph9, inherit); } input::-webkit-input-placeh
 .hatv .sagk{ background:rgba(12,18,34,.32) !important; }
 .hatv .sagk button:not(.on):not(.acik):not(.olc-on):not(.on6), html.dark .hatv .sagk button:not(.on):not(.acik):not(.olc-on):not(.on6), html.dark .hatv .sagk .kat:not(.on){ background:transparent !important; box-shadow:none !important; }
 .hatv .sagk button svg{ filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.7)); }
+.zoomda9 *{ -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
 .hatv .sagk button[data-et]::after{ text-shadow:0 1px 2px rgba(0,0,0,.85); }
 .hatv .sagk .ayr{ display:none !important; }
 /* v272: Boykesit açıkken düğme turuncu (saydam düğme kuralı bunu ezmesin) */
@@ -2882,6 +2883,16 @@ async function hatGoster(id, korun){
   // v312: donma ölçümü — haritanın her yakınlaştırma / kaydırma olayı kaç ms sürdü (teşhise yazılır)
   try{ const f0 = m.fire; let zs = 0; m.fire = function(tip){ if(tip === "zoomstart") zs = performance.now(); if(tip !== "zoomend" && tip !== "moveend" && tip !== "zoom" && tip !== "viewreset") return f0.apply(this, arguments);
     const t = performance.now(), r = f0.apply(this, arguments), d = performance.now() - t; ZM9.kay(tip, d, tip === "zoomend" && zs ? t - zs : 0, m); return r; }; }catch(_){}
+  // v314: kare ölçümü — ekran 150 ms'den uzun donarsa ne zaman (yakınlaştırma sırasında / bittikten sonra / harita parçası yüklenirken) olduğu yazılır.
+  // Yakınlaştırma sürerken düğmelerin buzlu cam (arka plan bulanıklaştırma) etkisi kapatılır — her karede haritayı yeniden bulanıklaştırmasın
+  try{ if(L.Canvas && !L.Canvas.prototype._t9){ const o9 = L.Canvas.prototype._redraw; L.Canvas.prototype._t9 = 1;
+      L.Canvas.prototype._redraw = function(){ const t = performance.now(), r = o9.apply(this, arguments), d = performance.now() - t; if(d > (ZM9.cv || 0)){ ZM9.cv = d; ZM9.cvn = Object.keys(this._layers || {}).length; } return r; }; } }catch(_){}
+  try{ let zd = 0, ze = 0, son = performance.now(); const hv = el.closest(".hatv") || document.body;
+    m.on("zoomstart movestart", () => { zd = 1; ZM9.cv = 0; hv.classList.add("zoomda9"); }); m.on("zoomend moveend", () => { zd = 0; ze = performance.now(); setTimeout(() => { if(!zd) hv.classList.remove("zoomda9"); }, 250); });
+    const kare = () => { if(!el.isConnected) return; const t = performance.now(), g = t - son; son = t;
+      if(g > 150 && document.visibilityState === "visible") ZM9.kare(g, zd ? "hareket sırasında" : ze && t - ze < 3000 ? `bittikten ${Math.round(t - g - ze)} ms sonra` : "durgunken",
+        el.querySelectorAll(".leaflet-tile:not(.leaflet-tile-loaded)").length, m);
+      requestAnimationFrame(kare); }; requestAnimationFrame(kare); }catch(_){}
   m.on("zoomend", () => { if(kat && kat.drone){ seritCiz(); droneNoktalar(); } });
   if(sinir.length) m.fitBounds(sinir, { padding: [30, 30], maxZoom: 16 }); else m.setView([40.7, 36.3], 8);
   etiketGuncelle();
@@ -10785,11 +10796,15 @@ const ZM9 = { K: [], son: null,
     if(d > 80) try{ let n = 0, p = 0, t = 0; m.eachLayer(l => { if(l instanceof L.Polyline){ n++; const ll = l.getLatLngs(); p += Array.isArray(ll) ? ll.flat(Infinity).length : 0; } if(l.getTooltip && l.getTooltip()) t++; }); o.n = n; o.p = p; o.t = t;
       o.dom = document.querySelectorAll(".leaflet-pane *").length; }catch(_){}
     ZM9.K.push(o); if(ZM9.K.length > 40) ZM9.K.shift(); },
-  rapor(){ const K = ZM9.K; if(!K.length) return ["— donma ölçümü —", "KMZ haritası açılıp yakınlaştırılmadı (ölçüm yok)"];
+  kare(g, faz, tl, m){ let n = 0, d = 0; try{ m.eachLayer(l => { if(l instanceof L.Polyline){ n++; const ll = l.getLatLngs(); d += Array.isArray(ll) ? ll.flat(Infinity).length : 0; } }); }catch(_){}
+    ZM9.K.push({ tip: "DONMA", d: Math.round(g), faz, tl, z: Math.round(m.getZoom() * 10) / 10, yol: n, dk: d, cv: Math.round(ZM9.cv || 0), cvn: ZM9.cvn || 0, dom: document.querySelectorAll(".leaflet-pane *").length }); ZM9.cv = 0; if(ZM9.K.length > 40) ZM9.K.shift(); },
+  rapor(){ const K0 = ZM9.K, DN = K0.filter(k => k.tip === "DONMA"), K = K0.filter(k => k.tip !== "DONMA");
+    const dn = ["— ekran donmaları (150 ms üstü) —", ...(DN.length ? DN.slice(-12).map(k => `DONMA ${k.d} ms · ${k.faz} · zoom ${k.z} · yüklenen harita parçası ${k.tl} · çizim ${k.cv} ms (${k.cvn} katman) · ${k.yol} çizgi / ${k.dk} nokta · ${k.dom} öğe`) : ["yok"])];
+    if(!K.length) return ["— donma ölçümü —", "KMZ haritası açılıp yakınlaştırılmadı (ölçüm yok)", ...dn]; if(!K.length) return ["— donma ölçümü —", "KMZ haritası açılıp yakınlaştırılmadı (ölçüm yok)"];
     const en = K.slice().sort((a, b) => b.d - a.d)[0], ort = t => { const x = K.filter(k => k.tip === t); return x.length ? Math.round(x.reduce((s, k) => s + k.d, 0) / x.length) + " ms (" + x.length + " kez)" : "–"; };
     return ["— donma ölçümü —", `yakınlaştırma bitişi ort. ${ort("zoomend")} · kaydırma bitişi ort. ${ort("moveend")} · zoom ort. ${ort("zoom")}`,
       `en uzun: ${en.tip} ${en.d} ms · zoom ${en.z}` + (en.n != null ? ` · ${en.n} çizgi / ${en.p} nokta · ${en.t} yazı · ${en.dom} öğe` : ""),
-      ...K.slice(-12).map(k => `${k.tip} ${k.d} ms` + (k.a ? ` (başlangıçtan ${k.a} ms)` : "") + ` · zoom ${k.z}` + (k.c != null ? ` · çakışma ${k.c} ms / ${k.cn} yazı` : "") + (k.n != null ? ` · ${k.n} çizgi / ${k.p} nokta / ${k.dom} öğe` : ""))]; } };
+      ...K.slice(-8).map(k => `${k.tip} ${k.d} ms` + (k.a ? ` (başlangıçtan ${k.a} ms)` : "") + ` · zoom ${k.z}` + (k.c != null ? ` · çakışma ${k.c} ms / ${k.cn} yazı` : "") + (k.n != null ? ` · ${k.n} çizgi / ${k.p} nokta / ${k.dom} öğe` : "")), ...dn]; } };
 function bkTeshis9(j, ek){
   const jj = bkJ9 ? bkJ9(j) : j; if(!jj || !jj.hat) return "Bu işte KMZ hattı yok";
   const eski = jj._bkM9; delete jj._bkM9; jj.__bkT9 = [];
@@ -10817,7 +10832,7 @@ function bkTeshis9(j, ek){
       gor.set(sat, (gor.get(sat) || 0) + 1); });
     B.push(...[...gor.keys()].slice(0, 60)); }catch(e){ B.push("boyama teşhisi hatası: " + (e.message || e)); }
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
-  return [`İşTakip boykesit teşhisi · v313`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v314`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...ZM9.rapor()].join("\n");
 }
 async function teshisKopyala9(metin){
   try{ await navigator.clipboard.writeText(metin); bildir("Teşhis kopyalandı · sohbete yapıştırabilirsiniz"); return; }catch(_){}
@@ -10865,7 +10880,7 @@ async function tumTeshis9(){
   if(eskiBol) bkBol9 = eskiBol;
   ov.remove();
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
-  const metin = [`İşTakip tüm işlerin teşhisi · v313 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v314 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   try{ if(navigator.canShare && navigator.canShare({ files: [dosya] })){ await navigator.share({ files: [dosya], title: "İşTakip teşhis" }); return; } }catch(e){ if(e && e.name === "AbortError") return; }
   try{ const a = document.createElement("a"); a.href = URL.createObjectURL(dosya); a.download = dosya.name; document.body.appendChild(a); a.click(); a.remove(); bildir(`Teşhis dosyası indirildi · ${sorunlu.length} işte sorun`); return; }catch(_){}

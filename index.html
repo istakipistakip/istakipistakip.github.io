@@ -10595,6 +10595,12 @@ function bkModel9(j){
       C9.forEach(c => { if(AT9.has(c.k)) return; const n = dSay.get(c.d) || 0; if(n >= (c.d.ic ? 2 : 1)) return; dSay.set(c.d, n + 1); AT9.set(c.k, c.d); });
       C9.forEach(c => { if(AT9.has(c.k) || c.k._fazla9) return; c.k._fazla9 = 1; c.k.kmF = null; c.k.L = []; c.k.E = [];
         if(TL) TL.push(`${c.k.ad || "kol"}: kavşaktaki (${kmT9(c.d.kav)}) itinerer dalları başka kollara gitti → itinererde karşılığı yok, KMZ renginde ince ve km'siz çizilir`); }); }
+    // v313: itinereri olan işte ana yolun başına / sonuna değen, kendi km'si olmayan kısa kollar (projenin bağlandığı mevcut çapraz yol)
+    // itinererde yok → kavşaktaki fazla kollar gibi KMZ renginde ince, km'siz, beyazsız
+    try{ const A0 = yollar[0]; if(A0 && A0.p && A0.p.length > 1 && ytKodlar9(j).length) kollar.forEach(k => { if(k._fazla9 || AT9.has(k) || k.kmF || !k.jp || !k.kum) return;
+      const T = k.kum[k.kum.length - 1]; if(!(T > 30 && T < 1500)) return;
+      if(Math.min(mesafe6(k.jp, A0.p[0]), mesafe6(k.jp, A0.p[A0.p.length - 1])) > 60) return;
+      k._fazla9 = 1; k.L = []; k.E = []; if(TL) TL.push(`${k.ad || "kol"}: ana yolun ucundaki km'siz yol (itinererde yok) → KMZ renginde ince çizilir`); }); }catch(_){}
     if(D9.length) kollar.forEach(k => {
     const { y, r } = enYakinYol(k.jp); if(r.d > 300 || y !== yollar[0] || !y.kmF) return;
     const av = y.kmF(y.kum[r.i]); if(!Number.isFinite(av)) return;
@@ -10811,7 +10817,7 @@ function bkTeshis9(j, ek){
       gor.set(sat, (gor.get(sat) || 0) + 1); });
     B.push(...[...gor.keys()].slice(0, 60)); }catch(e){ B.push("boyama teşhisi hatası: " + (e.message || e)); }
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
-  return [`İşTakip boykesit teşhisi · v312`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v313`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...ZM9.rapor()].join("\n");
 }
 async function teshisKopyala9(metin){
   try{ await navigator.clipboard.writeText(metin); bildir("Teşhis kopyalandı · sohbete yapıştırabilirsiniz"); return; }catch(_){}
@@ -10859,7 +10865,7 @@ async function tumTeshis9(){
   if(eskiBol) bkBol9 = eskiBol;
   ov.remove();
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
-  const metin = [`İşTakip tüm işlerin teşhisi · v312 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v313 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   try{ if(navigator.canShare && navigator.canShare({ files: [dosya] })){ await navigator.share({ files: [dosya], title: "İşTakip teşhis" }); return; } }catch(e){ if(e && e.name === "AbortError") return; }
   try{ const a = document.createElement("a"); a.href = URL.createObjectURL(dosya); a.download = dosya.name; document.body.appendChild(a); a.click(); a.remove(); bildir(`Teşhis dosyası indirildi · ${sorunlu.length} işte sorun`); return; }catch(_){}

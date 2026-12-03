@@ -7850,7 +7850,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v330";   // sw.js SURUM ile aynı tutulur
+const SURUM9 = "v331";   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
   clearTimeout(guncelBekle9);
@@ -10896,7 +10896,7 @@ function bkTeshis9(j, ek){
       gor.set(sat, (gor.get(sat) || 0) + 1); });
     B.push(...[...gor.keys()].slice(0, 60)); }catch(e){ B.push("boyama teşhisi hatası: " + (e.message || e)); }
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
-  return [`İşTakip boykesit teşhisi · v330`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v331`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 async function teshisKopyala9(metin){
   try{ await navigator.clipboard.writeText(metin); bildir("Teşhis kopyalandı · sohbete yapıştırabilirsiniz"); return; }catch(_){}
@@ -10944,7 +10944,7 @@ async function tumTeshis9(){
   if(eskiBol) bkBol9 = eskiBol;
   ov.remove();
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
-  const metin = [`İşTakip tüm işlerin teşhisi · v330 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v331 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   try{ if(navigator.canShare && navigator.canShare({ files: [dosya] })){ await navigator.share({ files: [dosya], title: "İşTakip teşhis" }); return; } }catch(e){ if(e && e.name === "AbortError") return; }
   try{ const a = document.createElement("a"); a.href = URL.createObjectURL(dosya); a.download = dosya.name; document.body.appendChild(a); a.click(); a.remove(); bildir(`Teşhis dosyası indirildi · ${sorunlu.length} işte sorun`); return; }catch(_){}
@@ -14948,23 +14948,32 @@ function itp9Dokun(a){
     // v268: önce dal (dikey) yollar
     // v330: 1) yapı yazısının üstü → o yapı  2) yolun 50 px yakını → yolun o km'si  3) uzak → en yakın hedef (yapı yazısı ya da yol); iki kavşağın arası ortadan bölünmüş olur
     ITP9.sonTik = { x, y }; setTimeout(() => { if(ITP9) ITP9.sonTik = null; }, 50);
-    const YY = ITP9.B.Y || [], yazi = YY.find(o => x >= o.l - 6 && x <= o.r + 6 && y >= o.t - 6 && y <= o.b + 6);
-    if(yazi){ itp9YapiGit9(yazi); return; }
-    { let en = null; for(const b of ITP9.B){ if(!b.dal) continue; const m = b.km(x, y); if(m != null && (!en || b._d < en.d)) en = { m, d: b._d }; }
-      // ana yol şeridinin tam üstüne dokunulduysa ana yol kazanır (kol yalnız payla tuttuysa)
-      if(en){ const AN0 = ITP9.B.filter(b => !b.dal), ust = AN0.some(b => y >= b.top && y <= b.top + b.h && (() => { const m = itiXKm9(b, x); return m >= b.lo && m <= b.hi; })());
-        if(!(ust && en.d > 0)){ itp9Git(en.m / 1000, 0, true); return; } } }
-    const AN = ITP9.B.filter(b => !b.dal); const bi = itiBandBul9(AN, y);
-    if(bi != null){ const b = AN[bi], m = itiXKm9(b, x), dy = y < b.top ? b.top - y : y > b.top + b.h ? y - b.top - b.h : 0;
-      if(dy <= 50 && m >= b.lo - 200 && m <= b.hi + 200){ itp9Git(Math.max(b.lo, Math.min(b.hi, m)) / 1000, bi, false); return; } }
-    // uzak dokunuş: en yakın hedef
+    // v331: sıra — 1) yolun tam üstü (yan yol önce)  2) yapı yazısının tam üstü  3) 50 px içinde en yakın yol (ana / yan eşit)
+    // 4) "en yakın kavşak" yalnız ana yolun yazı tarafında ve yakında yol yokken  5) yoksa en yakın yol
+    const YY = ITP9.B.Y || [], AN = ITP9.B.filter(b => !b.dal), Y9 = [];
+    ITP9.B.forEach(b => { if(!b.dal) return; const m = b.km(x, y); if(m != null) Y9.push({ d: b._d || 0, m, kol: true, n: 0, dal: 1 }); });
+    AN.forEach((b, i) => { const xs = b.anc.map(a => a.x), x0 = Math.min(...xs), x1 = Math.max(...xs); if(x < x0 - 50 || x > x1 + 50) return;
+      const dy = y < b.top ? b.top - y : y > b.top + b.h ? y - b.top - b.h : 0, dx = x < x0 ? x0 - x : x > x1 ? x - x1 : 0, d = Math.hypot(dx, dy); if(d > 50) return;
+      const m = itiXKm9(b, Math.max(x0, Math.min(x1, x))); Y9.push({ d, m: Math.max(b.lo, Math.min(b.hi, m)), kol: false, n: i, dal: 0 }); });
+    Y9.sort((p, q) => p.d - q.d || q.dal - p.dal);
+    // ana yolun şeridinin dışına dokunulduysa ve yakında yan yol varsa yan yol kazanır (kavşak ağzında ana yola daha yakın olsa da)
+    if(Y9.length && !Y9[0].dal && Y9[0].d > 0){ const k9 = Y9.find(h => h.dal); if(k9){ Y9.unshift(k9); } }
+    const git9 = h => itp9Git(h.m / 1000, h.n, h.kol);
+    if(Y9.length && Y9[0].d === 0){ git9(Y9[0]); return; }
+    const yazi = YY.find(o => x >= o.l - 4 && x <= o.r + 4 && y >= o.t - 4 && y <= o.b + 4); if(yazi && !Y9.some(h => h.dal && h.d <= 12)){ itp9YapiGit9(yazi); return; }
+    if(Y9.length){ git9(Y9[0]); return; }
+    // yazıların durduğu taraf: yazıların ortalaması ana yolun üstündeyse üst
+    const ana0 = AN.slice().sort((p, q) => Math.abs((p.top + p.h / 2) - y) - Math.abs((q.top + q.h / 2) - y))[0];
+    const YA = YY.filter(o => !o.dal);
+    if(ana0 && YA.length){ const ort = YA.reduce((t, o) => t + (o.t + o.b) / 2, 0) / YA.length, ustte = ort < ana0.top, yazTaraf = ustte ? y < ana0.top : y > ana0.top + ana0.h;
+      if(yazTaraf){ const o = YA.map(o => ({ o, d: Math.hypot(x < o.l ? o.l - x : x > o.r ? x - o.r : 0, y < o.t ? o.t - y : y > o.b ? y - o.b : 0) })).sort((p, q) => p.d - q.d)[0];
+        if(o){ itp9YapiGit9(o.o); return; } } }
+    // uzak: en yakın yol
     const H = [];
-    YY.forEach(o => { const dx = x < o.l ? o.l - x : x > o.r ? x - o.r : 0, dy = y < o.t ? o.t - y : y > o.b ? y - o.b : 0; H.push({ d: Math.hypot(dx, dy), y: o }); });
-    ITP9.B.forEach((b, i) => { if(b.dikey){ const cy = Math.max(b.top, Math.min(b.top + b.h, y)), dx = x < b.x0 ? b.x0 - x : x > b.x1 ? x - b.x1 : 0; H.push({ d: Math.hypot(dx, y - cy), m: itiXKm9(b, cy), kol: true, n: 0 }); }
+    ITP9.B.forEach(b => { if(b.dikey){ const cy = Math.max(b.top, Math.min(b.top + b.h, y)), dx = x < b.x0 ? b.x0 - x : x > b.x1 ? x - b.x1 : 0; H.push({ d: Math.hypot(dx, y - cy), m: itiXKm9(b, cy), kol: true, n: 0 }); }
       else if(!b.dal){ const xs = b.anc.map(a => a.x), x0 = Math.min(...xs), x1 = Math.max(...xs), cx = Math.max(x0, Math.min(x1, x)), dy = y < b.top ? b.top - y : y > b.top + b.h ? y - b.top - b.h : 0;
-        H.push({ d: Math.hypot(x - cx, dy), m: itiXKm9(b, cx), kol: false, n: AN.indexOf(b) }); } });
-    H.sort((a, b) => a.d - b.d); const h = H[0]; if(!h) return;
-    if(h.y) itp9YapiGit9(h.y); else { const b0 = h.kol ? null : AN[h.n]; const m = b0 ? Math.max(b0.lo, Math.min(b0.hi, h.m)) : h.m; itp9Git(m / 1000, h.n, h.kol); } });
+        H.push({ d: Math.hypot(x - cx, dy), m: Math.max(b.lo, Math.min(b.hi, itiXKm9(b, cx))), kol: false, n: AN.indexOf(b) }); } });
+    H.sort((p, q) => p.d - q.d); if(H[0]) git9(H[0]); });
 }
 // v261: panel yalnız başlık alanından (ince çizginin üstü: tutma çizgisi, ad, km, tuşlar) çekilerek büyür / küçülür; en aşağı çekilince kapanır.
 // Tuşa dokunup çekmeden bırakmak tuşa basmaktır; parmak oynarsa panel kayar. İtinererin içi yalnız kendi içinde kayar.

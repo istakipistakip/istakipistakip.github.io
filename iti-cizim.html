@@ -3071,8 +3071,11 @@ function drawIcon(cins, cx, cy, col, w){
     et.sort(function(a,b){ return a.cx-b.cx; });
     var orta=(x(bas)+x(bit))/2;
     var yon=function(o, sag){ o.sag=sag; o.A= sag ? [o.cx-4, o.cx+8+o.w] : [o.cx-8-o.w, o.cx+4]; };
-    var sigSol=function(o){ return o.cx-8-o.w>=2; }, sigSag=function(o){ return o.cx+8+o.w<=W-2; };
-    et.forEach(function(o){ var sol=o.cx<orta; if(sol && !sigSol(o)) sol=false; else if(!sol && !sigSag(o) && sigSol(o)) sol=true; yon(o, !sol); });
+    /* v335: yazılar Proje başı ile Proje sonu çizgilerinin arasında kalır (dik "Proje başı / sonu" yazısının üstüne binmez, dışa taşmaz) */
+    var _Lb=Math.max(2, Math.min(x(bas), x(bit))+12), _Rb=Math.min(W-2, Math.max(x(bas), x(bit))-12);
+    var sigSol=function(o){ return o.cx-8-o.w>=_Lb; }, sigSag=function(o){ return o.cx+8+o.w<=_Rb; };
+    et.forEach(function(o){ var sol=o.cx<orta; if(sol && !sigSol(o)) sol=false; else if(!sol && !sigSag(o) && sigSol(o)) sol=true;
+      if(!sigSol(o) && !sigSag(o)) sol=(o.cx-_Lb)>(_Rb-o.cx); yon(o, !sol); });
     /* karşılıklı örtüşme (biri sağa uzanıp öbürünün çizgisini, öbürü sola uzanıp bunun çizgisini kapsıyorsa) çözülemez —
        kenarda yön değiştirmek zorunda kalan yazının komşusu da aynı yöne çevrilir */
     for(var tur=0; tur<et.length*2; tur++){ var dg=false;

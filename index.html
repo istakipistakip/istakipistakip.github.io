@@ -3413,17 +3413,34 @@ function itiYapiCizgi9(svg){
   const ust = o => Math.min(+o.l.getAttribute("y1"), +o.l.getAttribute("y2"));
   const kesiyor = (cizen, yazi) => { const b = tk(yazi); return cizen !== yazi && cizen.cx > b.x1 + 1 && cizen.cx < b.x2 - 1 && ust(cizen) < b.y2 - 1 && cizen.alt > b.y1 + 1; };
   const carp = (a, c) => { const p = tk(a), q = tk(c); return a !== c && p.x1 < q.x2 + 3 && p.x2 > q.x1 - 3 && p.y1 < q.y2 && p.y2 > q.y1; };
-  const temiz = o => !G.some(f => kesiyor(f, o) || kesiyor(o, f) || carp(o, f));
+  // v335: Proje başı / sonu yazıları ve çizimin kenarları da engel — yapı yazısı onların üstüne binmez, dışarı taşmaz
+  const PJ = [...svg.querySelectorAll("text")].filter(t => /Proje (başı|sonu)/i.test(t.textContent) && !t.closest("g.yapi-etiket")).map(t => { try{ const b = t.getBBox(), m = t.getCTM(), k = svg.getCTM();
+      if(!m || !k){ return { x1: b.x, x2: b.x + b.width, y1: b.y, y2: b.y + b.height }; } const T = k.inverse().multiply(m); let x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9;
+      [[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]].forEach(([x, y]) => { const q = new DOMPoint(x, y).matrixTransform(T); x1 = Math.min(x1, q.x); x2 = Math.max(x2, q.x); y1 = Math.min(y1, q.y); y2 = Math.max(y2, q.y); });
+      return { x1, x2, y1, y2 }; }catch(_){ return null; } }).filter(Boolean);
+  const vb = svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.width ? svg.viewBox.baseVal : null, XL = vb ? vb.x + 2 : -1e9, XR = vb ? vb.x + vb.width - 2 : 1e9;
+  const engel = o => { const b = tk(o); return b.x1 < XL || b.x2 > XR || PJ.some(q => b.x1 < q.x2 + 3 && b.x2 > q.x1 - 3 && b.y1 < q.y2 && b.y2 > q.y1); };
+  const temiz = o => !engel(o) && !G.some(f => kesiyor(f, o) || kesiyor(o, f) || carp(o, f));
   const yan = (o, sag) => { o.t.setAttribute("text-anchor", sag ? "start" : "end"); o.t.setAttribute("x", sag ? o.cx + 8 : o.cx - 8); };
   const yuk = (o, y) => { o.t.setAttribute("y", y + 4); if(o.c) o.c.setAttribute("cy", y); const a = +o.l.getAttribute("y1"), b = +o.l.getAttribute("y2"); if(a < b) o.l.setAttribute("y1", y); else o.l.setAttribute("y2", y); };
-  let deg = false;
-  for(let tur = 0; tur < 4; tur++){ let kalan = false;
-    G.forEach(o => { if(!G.some(f => kesiyor(f, o))) return;
+  // toplam bozukluk: kesilen yazı + engele binen yazı + çakışan yazı çifti; her adımda bozukluğu azaltan en iyi taşıma (yukarı / aşağı satır, sağ / sol) seçilir
+  const toplam = () => { let n = 0; G.forEach(o => { if(engel(o)) n += 3; G.forEach(f => { if(kesiyor(f, o)) n += 2; if(o !== f && carp(o, f)) n += 1; }); }); return n; };
+  const yolUst = o => o.alt - 30;   // yazı noktası yolun en az 30 birim üstünde kalır
+  let deg = false, simdi = toplam();
+  const durum = () => G.map(o => (o.c ? o.c.getAttribute("cy") : o.t.getAttribute("y")) + o.t.getAttribute("text-anchor")).join("|"), gor = new Set([durum()]);
+  let enIyi = { t: simdi, d: G.map(o => [o.c ? +o.c.getAttribute("cy") : +o.t.getAttribute("y") - 4, o.t.getAttribute("text-anchor") !== "end"]) };
+  for(let tur = 0; tur < 60 && simdi > 0; tur++){
+    let en = null;
+    G.forEach(o => { const bozuk = engel(o) || G.some(f => kesiyor(f, o) || kesiyor(o, f) || carp(o, f)); if(!bozuk) return;
       const sag0 = o.t.getAttribute("text-anchor") !== "end", y0 = o.c ? +o.c.getAttribute("cy") : +o.t.getAttribute("y") - 4;
-      let bul = false;
-      for(let k = 0; k <= 10 && !bul; k++){ for(const sag of [!sag0, sag0]){ if(k === 0 && sag === sag0) continue; yuk(o, y0 - k * 19); yan(o, sag); if(temiz(o)){ bul = true; break; } } }
-      if(bul) deg = true; else { yuk(o, y0); yan(o, sag0); kalan = true; } });
-    if(!kalan) break; }
+      for(let k = -6; k <= 12; k++){ const y = y0 - k * 19; if(y > yolUst(o)) continue;
+        for(const sag of [sag0, !sag0]){ if(k === 0 && sag === sag0) continue; yuk(o, y); yan(o, sag); const t = toplam();
+          // iyileştiren ya da (takılınca) bozukluğu artırmayan, daha önce görülmemiş adım
+          if(t <= simdi && !gor.has(durum()) && (!en || t < en.t || (t === en.t && Math.abs(k) < Math.abs(en.k)))) en = { o, y, sag, t, k }; } }
+      yuk(o, y0); yan(o, sag0); });
+    if(!en) break; yuk(en.o, en.y); yan(en.o, en.sag); simdi = en.t; gor.add(durum()); deg = true;
+    if(simdi < enIyi.t) enIyi = { t: simdi, d: G.map(o => [o.c ? +o.c.getAttribute("cy") : +o.t.getAttribute("y") - 4, o.t.getAttribute("text-anchor") !== "end"]) }; }
+  if(simdi > enIyi.t) G.forEach((o, i) => { yuk(o, enIyi.d[i][0]); yan(o, enIyi.d[i][1]); });
   return deg;
 }
 // v305: son düzen — (a) ana yolun "Proje başı / sonu" yazısı, ucunda bağlı yol olduğu için yerinden kaçıp bağlı yolun yanına düştüyse
@@ -7922,7 +7939,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v334";   // sw.js SURUM ile aynı tutulur
+const SURUM9 = "v335";   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
   clearTimeout(guncelBekle9);
@@ -10968,7 +10985,7 @@ function bkTeshis9(j, ek){
       gor.set(sat, (gor.get(sat) || 0) + 1); });
     B.push(...[...gor.keys()].slice(0, 60)); }catch(e){ B.push("boyama teşhisi hatası: " + (e.message || e)); }
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
-  return [`İşTakip boykesit teşhisi · v334`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v335`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 async function teshisKopyala9(metin){
   try{ await navigator.clipboard.writeText(metin); bildir("Teşhis kopyalandı · sohbete yapıştırabilirsiniz"); return; }catch(_){}
@@ -11016,7 +11033,7 @@ async function tumTeshis9(){
   if(eskiBol) bkBol9 = eskiBol;
   ov.remove();
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
-  const metin = [`İşTakip tüm işlerin teşhisi · v334 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v335 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   try{ if(navigator.canShare && navigator.canShare({ files: [dosya] })){ await navigator.share({ files: [dosya], title: "İşTakip teşhis" }); return; } }catch(e){ if(e && e.name === "AbortError") return; }
   try{ const a = document.createElement("a"); a.href = URL.createObjectURL(dosya); a.download = dosya.name; document.body.appendChild(a); a.click(); a.remove(); bildir(`Teşhis dosyası indirildi · ${sorunlu.length} işte sorun`); return; }catch(_){}

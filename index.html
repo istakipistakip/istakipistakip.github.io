@@ -848,7 +848,9 @@ html.dark .tab{ color:#8a97ad; } html.dark .tab.on{ background:rgba(234,88,12,.1
 .gnc9{ position:fixed; left:50%; transform:translateX(-50%); bottom:calc(env(safe-area-inset-bottom) + 82px); z-index:10050; display:flex; align-items:center; gap:10px; padding:9px 10px 9px 14px; border-radius:16px; background:#0f172a; color:#fff; font-size:13px; font-weight:700; box-shadow:0 10px 30px rgba(0,0,0,.35); border:1px solid rgba(255,255,255,.12); white-space:nowrap; }
 .gnc9 button{ border:none; border-radius:11px; padding:7px 12px; background:#ea580c; color:#fff; font:inherit; font-weight:800; }
 .itd9yo{ display:flex; align-items:center; gap:8px; padding:7px 0; border-top:1px solid rgba(148,163,184,.25); }
-.itd9yot{ flex:1; min-width:0; } .itd9yot b{ display:block; font-size:13px; } .itd9yot small{ display:block; font-size:11px; opacity:.75; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.itd9yot{ flex:1; min-width:0; } button.itd9ytb{ text-align:left; background:none; border:none; color:inherit; font:inherit; padding:0; }
+.itd9geri{ position:fixed; left:50%; transform:translateX(-50%); bottom:calc(env(safe-area-inset-bottom) + 18px); z-index:10060; display:flex; align-items:center; gap:10px; padding:9px 10px 9px 14px; border-radius:14px; background:#0f172a; color:#fff; font-size:13px; font-weight:700; box-shadow:0 10px 30px rgba(0,0,0,.35); white-space:nowrap; }
+.itd9geri button{ border:none; border-radius:10px; padding:7px 12px; background:#ea580c; color:#fff; font:inherit; font-weight:800; } .itd9yot b{ display:block; font-size:13px; } .itd9yot small{ display:block; font-size:11px; opacity:.75; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .itd9yob{ display:flex; gap:5px; flex:none; } .itd9yob button{ border:none; border-radius:9px; padding:6px 9px; background:#ea580c; color:#fff; font:inherit; font-size:12px; font-weight:700; }
 .itd9yob button.gz{ background:rgba(148,163,184,.25); color:inherit; }
 .itd9yo select{ flex:none; max-width:44%; font:inherit; font-size:12px; padding:5px; border-radius:8px; }
@@ -7830,7 +7832,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v323";   // sw.js SURUM ile aynı tutulur
+const SURUM9 = "v324";   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
   clearTimeout(guncelBekle9);
@@ -10873,7 +10875,7 @@ function bkTeshis9(j, ek){
       gor.set(sat, (gor.get(sat) || 0) + 1); });
     B.push(...[...gor.keys()].slice(0, 60)); }catch(e){ B.push("boyama teşhisi hatası: " + (e.message || e)); }
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
-  return [`İşTakip boykesit teşhisi · v323`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v324`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...ZM9.rapor()].join("\n");
 }
 async function teshisKopyala9(metin){
   try{ await navigator.clipboard.writeText(metin); bildir("Teşhis kopyalandı · sohbete yapıştırabilirsiniz"); return; }catch(_){}
@@ -10921,7 +10923,7 @@ async function tumTeshis9(){
   if(eskiBol) bkBol9 = eskiBol;
   ov.remove();
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
-  const metin = [`İşTakip tüm işlerin teşhisi · v323 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v324 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   try{ if(navigator.canShare && navigator.canShare({ files: [dosya] })){ await navigator.share({ files: [dosya], title: "İşTakip teşhis" }); return; } }catch(e){ if(e && e.name === "AbortError") return; }
   try{ const a = document.createElement("a"); a.href = URL.createObjectURL(dosya); a.download = dosya.name; document.body.appendChild(a); a.click(); a.remove(); bildir(`Teşhis dosyası indirildi · ${sorunlu.length} işte sorun`); return; }catch(_){}
@@ -12539,6 +12541,18 @@ ${O.map((o, i) => `<div class="itd9yo"><div class="itd9yot"><b>${esc(o.tur)}${o.
 <div class="itd9yob"><button type="button" data-itd9yoe="${i}">＋ Ekle</button>${o.tur === "Kavşak" ? `<button type="button" data-itd9yob="${i}">＋ Bağlantı yolu</button>` : ""}<button type="button" class="gz" data-itd9yog="${i}">Gizle</button></div></div>`).join("")}
 ${O.length > 1 ? `<button type="button" class="itd9uyr itd9uyb hep" data-itd9yohep>＋ Hepsini ekle (${O.length})</button>` : ""}
 ${B9.length ? `<details class="itd9ybz"><summary>Tanınmayan KMZ yazıları (${B9.length}) — yapıysa türünü seç</summary>${B9.map((o, i) => `<div class="itd9yo"><div class="itd9yot"><b>${esc(o.t)}</b>${o.km !== null ? `<small>${mKm9(o.km)}</small>` : ""}</div><select data-itd9yt="${i}"><option value="">tür seç…</option>${["Köprü", "Viyadük", "Kavşak", "FSK", "Tünel", "Menfez", "Altgeçit", "Üstgeçit", "Aç Kapa"].map(x => `<option>${x}</option>`).join("")}</select></div>`).join("")}</details>` : ""}</div>`; };
+  // v324: itinererdeki yapılar — kaldır (geri alınabilir), dokununca düzenle, yeni yapı ekle
+  const yapiMi9 = t => !!yapiCins9(t) || /kopru|kavsak|viyaduk|tunel|menfez|gecit|fsk/.test(fold(t));
+  let geri9 = null, geriZ9 = 0;
+  const yapiListe9 = () => { const anaId = Array.isArray(P.yollar) && P.yollar.length ? P.yollar[0].id : null;
+    const K = P.kayitlar.map((r, k) => ({ r, k })).filter(({ r }) => yapiMi9(r.tur)).sort((a, b) => +a.r.bas - +b.r.bas);
+    return `<div class="itd9s"><b>İtinererdeki yapılar <small>(${K.length} · dokununca düzenlenir)</small></b>${K.length ? "" : `<div class="itd9not">İtinererde köprü, kavşak gibi yapı yok.</div>`}
+${K.map(({ r, k }) => `<div class="itd9yo"><button type="button" class="itd9yot itd9ytb" data-itd9r="${k}"><b>${esc(r.tur)}${r.altTur ? " " + esc(r.altTur) : ""} · ${mKm9(+r.bas)}${+r.bit > +r.bas + 1 ? " – " + mKm9(+r.bit) : ""}</b><small>${r.ad ? esc(r.ad) + " · " : ""}${esc(yapiYolAd9(r.yolId || anaId))}</small></button>
+<div class="itd9yob"><button type="button" class="gz" data-itd9yks="${k}">Kaldır</button></div></div>`).join("")}
+<button type="button" class="itd9ekl" data-itd9ekle="${esc(anaId || "")}">＋ Yapı ekle</button></div>`; };
+  const geriGoster9 = r => { clearTimeout(geriZ9); ov.querySelector(".itd9geri")?.remove(); const d = document.createElement("div"); d.className = "itd9geri";
+    d.innerHTML = `<span>${esc(r.tur)} ${mKm9(+r.bas)} kaldırıldı</span><button type="button" data-itd9geri>Geri al</button>`; ov.appendChild(d);
+    geriZ9 = setTimeout(() => { d.remove(); geri9 = null; }, 7000); };
   const yapiEkle9 = o => { const anaId = Array.isArray(P.yollar) && P.yollar.length ? P.yollar[0].id : null, yid = o.yid || anaId;
     const k0 = (P.kayitlar || []).find(r => !yapiCins9(r.tur) && (!anaId || (r.yolId || anaId) === yid) && +r.bas <= o.km + 1 && +r.bit >= o.km - 1);
     const ty = k0 ? k0.sinif === "TY" : false;
@@ -12568,7 +12582,7 @@ ${kay.length ? "" : `<div class="itd9bos"><span>Kayıt yok — yolun tamamını 
 ${kmL9.map((r, n) => ({ r, n })).filter(({ r }) => kok ? (r.yolId || P.yollar[0].id) === yid : true).map(({ r, n }) => { const k = r._k9 || {}; return `<div class="itd9rr itd9alt itd9kg"><button type="button" class="itd9r" data-itd9kmg="${n}"><span><b>KM girişinden · ${esc(k.s || r.tur)}</b><small>${esc(k.a || mKm9(r.bas))} – ${esc(k.e || mKm9(r.bit))}${k.y ? " · " + esc(k.ac || "yarısı") : ""} · ${esc(tarih(k.t))}</small></span></button><i class="itd9kr" style="background:${r.durum === "buyil" ? "#c41e3a" : "#1a1a1a"}"></i></div>`; }).join("")}
 ${kay.map(({ r, k: i }) => `<div class="itd9rr itd9alt"><button type="button" class="itd9r" data-itd9r="${i}"><span><b>${esc(r.sinif)} · ${esc(r.tur)}${r.ad ? " · " + esc(r.ad) : ""}</b><small>${mKm9(r.bas)} – ${mKm9(r.bit)} · ${esc((KONUM9.find(x => x[0] === r.konum) || [0, r.konum])[1])} · ${esc((DURUM9.find(x => x[0] === r.durum) || [0, r.durum])[1])}</small></span></button>${[["eski", "#1a1a1a"], ["buyil", "#c41e3a"], ["isyok", "#2980b9"]].map(([d, c]) => `<button type="button" class="itd9rk${r.durum === d ? " on" : ""}" data-itd9renk="${i}:${d}" style="background:${c}" aria-label="${esc((DURUM9.find(x => x[0] === d) || [0, d])[1])}"></button>`).join("")}</div>`).join("")}
 <button type="button" class="itd9ekl" data-itd9ekle="${kok ? esc(y.id) : ""}">＋ Bu yola kayıt ekle</button></div>`; }).join("")}<button type="button" class="btn ikinci" data-itd9yolekle>＋ Bağlantı yolu ekle</button></div>
-${ilkB ? yapiBolum9() : ""}
+${ilkB ? yapiListe9() + yapiBolum9() : ""}
 <div class="itd9s"><b>Km eşitlikleri <small>(İleri = Geri)</small></b>${(P.musavat || []).map((m, i) => musB(m, B) !== aktB ? "" : `<div class="itd9y"><input data-itd9m="${i}:ileri" inputmode="numeric" value="${esc(m.ileri || "")}" placeholder="İleri"><input data-itd9m="${i}:geri" inputmode="numeric" value="${esc(m.geri || "")}" placeholder="Geri"><button type="button" data-itd9msil="${i}" aria-label="Sil">✕</button></div>`).join("")}<button type="button" class="btn ikinci" data-itd9mekle>＋ Ekle</button></div>
 ${!ilkB ? "" : ["yerlesimler:Yerleşimler", "ilSinirlari:İl sınırları"].map(x => { const [k, ad] = x.split(":"); return `<div class="itd9s"><b>${ad}</b>${(P[k] || []).map((y, i) => `<div class="itd9y"><input data-itd9y="${k}:${i}:ad" value="${esc(y.ad || "")}" placeholder="Ad"><input data-itd9y="${k}:${i}:km" inputmode="numeric" value="${esc(y.km === undefined ? "" : mKm9(y.km))}" placeholder="km"><button type="button" data-itd9ysil="${k}:${i}" aria-label="Sil">✕</button></div>`).join("")}<button type="button" class="btn ikinci" data-itd9yekle="${k}">＋ Ekle</button></div>`; }).join("")}
 ${ilkB ? "" : `<button type="button" class="itd9sil" data-itd9bsil>Bu bölümü sil</button>`}
@@ -12779,6 +12793,9 @@ ${ana ? "" : `<div id="ityBag">${digerler.length > 1 ? `<label>Hangi yola bağl�
       const ok = await onay9("Boşluklar eklensin mi?", K.map(k => `${mKm9(k.bas)} – ${mKm9(k.bit)} · ${k.sinif} ${esc(k.tur)}`).join("<br>") + "<br><small>Durumu \"yapılmayan\" olarak eklenir; sonra tek tek değiştirebilirsin. Kalıcı olması için üstteki Kaydet.</small>", [{ t: "Vazgeç", v: false }, { t: `${K.length} kayıt ekle`, v: true, ana: 1 }]);
       if(!ok) return; K.forEach(k => P.kayitlar.push(k)); P.kayitlar.sort((x, z) => x.bas - z.bas); degisti = true; ciz(); onizle(); bildir(`${K.length} kayıt eklendi`); return; }
     if(b.dataset.itd9b !== undefined){ bolumGec(+b.dataset.itd9b); return; }
+    if(b.dataset.itd9yks !== undefined){ const k = +b.dataset.itd9yks, r = P.kayitlar[k]; if(!r) return; P.kayitlar.splice(k, 1); geri9 = { r, k };
+      degisti = true; ciz(); onizle(); geriGoster9(r); return; }
+    if(b.hasAttribute("data-itd9geri")){ if(geri9){ P.kayitlar.splice(Math.min(geri9.k, P.kayitlar.length), 0, geri9.r); geri9 = null; degisti = true; ciz(); onizle(); } clearTimeout(geriZ9); ov.querySelector(".itd9geri")?.remove(); return; }
     if(b.dataset.itd9yoe !== undefined || b.hasAttribute("data-itd9yohep")){ const L9 = b.hasAttribute("data-itd9yohep") ? YO9.out.slice() : [YO9.out[+b.dataset.itd9yoe]].filter(Boolean); if(!L9.length) return;
       L9.forEach(yapiEkle9); P.kayitlar.sort((x, z) => x.bas - z.bas); degisti = true; ciz(); onizle(); bildir(L9.length > 1 ? `${L9.length} yapı itinerere eklendi` : `${L9[0].tur} ${mKm9(L9[0].km)} itinerere eklendi`); return; }
     if(b.dataset.itd9yog !== undefined){ const o = YO9.out[+b.dataset.itd9yog]; if(!o) return; const G = yapiGizOku9(), k = String(j.id); G[k] = [...new Set([...(G[k] || []), o.anah])];

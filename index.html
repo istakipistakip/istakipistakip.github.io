@@ -7948,7 +7948,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v340";   // sw.js SURUM ile aynı tutulur
+const SURUM9 = "v341";   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
   clearTimeout(guncelBekle9);
@@ -10588,6 +10588,7 @@ function bkModel9(j){
   const zincirle = ilk => {
     let z = ilk.p.slice(), kop = [], adS = new Set([ilk.a].filter(Boolean));
     rem = rem.filter(q => q !== ilk);
+    let onc9 = null; const yasak9 = new Set();   // v341: son bitişik ekleme (çıkmaz kısa uç seçildiyse geri almak için)
     const icDokun = q => { // parçanın bir ucu bu yolun ortasına (uçlarına değil) değiyor mu → yan yol
       const c = bkKum9(z), T = c[c.length - 1];
       return [q.p[0], q.p[q.p.length - 1]].some(e => { const r = bkYakin9(e, z); return r.d < 80 && c[r.i] > 800 && T - c[r.i] > 800; });
@@ -10595,6 +10596,7 @@ function bkModel9(j){
     for(;;){
       let en = null; const sec = [];
       rem.forEach(q => {
+        if(yasak9.has(q)) return;
         const nq = q.p.length - 1, yak9 = TL ? [[z[z.length - 1], q.p[0]], [z[z.length - 1], q.p[nq]], [z[0], q.p[nq]], [z[0], q.p[0]]].some(([a, b2]) => mesafe6(a, b2) < 300) : false;
         const L9 = m => { if(yak9) TL.push(`yol${yollar.length + 1}+parça#${PID.get(q)}: ${m}`); };
         if(icDokun(q)){ L9("parçanın ucu yolun ortasına değiyor → yan yol sayıldı"); return; }
@@ -10629,6 +10631,19 @@ function bkModel9(j){
       const deg = sec.filter(o => o.d < 40), havuz = deg.length ? deg : sec;
       havuz.forEach(o => { if(!en || o.puan < en.puan) en = o; });
       if(!en) break;
+      // v341: bir önceki adımda bitişik iki parçadan kısa bir çıkmaz uç seçildiyse ve şimdi boşlukla atlanacaksa, o adımdaki öbür
+      // bitişik parça atlanacak yere zaten uzanıyorsa (gerçek yol) çıkmaz uç geri alınır, yerine o parça eklenir — düz çizgi çekilmez
+      if(en.d >= 40 && onc9 && onc9.uc === en.uc && rem.includes(en.q)){
+        const yon9 = o => o.ters ? o.q.p.slice().reverse() : o.q.p;
+        const pe = yon9(en), hedef = en.uc === "son" ? pe[0] : pe[pe.length - 1];
+        const alt = onc9.alts.find(o => rem.includes(o.q) && o.q.u >= onc9.q.u && (() => { const pa = yon9(o); return mesafe6(en.uc === "son" ? pa[pa.length - 1] : pa[0], hedef) < 80; })());
+        if(alt){
+          if(TL) TL.push(`→ yol${yollar.length + 1}: parça#${PID.get(onc9.q)} çıkmaz uç → geri alındı (kol); yerine parça#${PID.get(alt.q)} ${Math.round(en.d)} m boşluğu kapatıyor`);
+          z = onc9.z; kop = onc9.kop; rem.push(onc9.q); yasak9.add(onc9.q); en = alt; onc9 = null;
+        }
+      }
+      if(en.d < 40 && deg.length > 1) onc9 = { z, kop: kop.slice(), q: en.q, uc: en.uc, alts: deg.filter(o => o !== en && o.uc === en.uc && o.q !== en.q) };
+      else onc9 = null;
       if(TL) TL.push(`→ yol${yollar.length + 1}'e eklendi: parça#${PID.get(en.q)} (${en.uc}, ${Math.round(en.d)} m)`);
       rem = rem.filter(x => x !== en.q); let p = en.ters ? en.q.p.slice().reverse() : en.q.p;
       if(en.q.a) adS.add(en.q.a);
@@ -10998,7 +11013,7 @@ function bkTeshis9(j, ek){
       gor.set(sat, (gor.get(sat) || 0) + 1); });
     B.push(...[...gor.keys()].slice(0, 60)); }catch(e){ B.push("boyama teşhisi hatası: " + (e.message || e)); }
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
-  return [`İşTakip boykesit teşhisi · v340`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v341`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 async function teshisKopyala9(metin){
   try{ await navigator.clipboard.writeText(metin); bildir("Teşhis kopyalandı · sohbete yapıştırabilirsiniz"); return; }catch(_){}
@@ -11046,7 +11061,7 @@ async function tumTeshis9(){
   if(eskiBol) bkBol9 = eskiBol;
   ov.remove();
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
-  const metin = [`İşTakip tüm işlerin teşhisi · v340 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v341 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   try{ if(navigator.canShare && navigator.canShare({ files: [dosya] })){ await navigator.share({ files: [dosya], title: "İşTakip teşhis" }); return; } }catch(e){ if(e && e.name === "AbortError") return; }
   try{ const a = document.createElement("a"); a.href = URL.createObjectURL(dosya); a.download = dosya.name; document.body.appendChild(a); a.click(); a.remove(); bildir(`Teşhis dosyası indirildi · ${sorunlu.length} işte sorun`); return; }catch(_){}

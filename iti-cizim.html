@@ -3154,9 +3154,14 @@ function drawIcon(cins, cx, cy, col, w){
     (p.musavat||[]).forEach(function(m){
       var iKm=parseKm(m.ileri), gKm=parseKm(m.geri);
       var anchor=iKm!=null?iKm:gKm;
+      /* v339: itinererin kendi km'si esas — İleri aralık dışındaysa (ör. proje sonundaki 19+013 G / 23+600 İ, itinerer Geri km'li) Geri'ye
+         göre yerleşir; Geri dışındaysa İleri'ye. Yazı aralığın içinde kalır, çizim genişlemez */
+      var _lo=Math.min(bas,bit)-50, _hi=Math.max(bas,bit)+50, _ic=function(v){ return v!=null && v>=_lo && v<=_hi; };
+      if(!_ic(anchor)){ if(_ic(gKm)) anchor=gKm; else if(_ic(iKm)) anchor=iKm; }
       if(anchor==null)return;
+      if(!_ic(anchor)) anchor=Math.max(Math.min(bas,bit), Math.min(Math.max(bas,bit), anchor));
       var jumpPhys = musNoktaPhys(musR, m);
-      var xx = (jumpPhys!=null) ? (L+(jumpPhys/span)*plotW) : x(anchor);
+      var xx = (jumpPhys!=null) ? (L+(jumpPhys/span)*plotW) : x(Math.max(Math.min(bas,bit), Math.min(Math.max(bas,bit), anchor)));
       if(xx==null||isNaN(xx))return;
       var labI=m.ileri?(fmtKm(parseKm(m.ileri)||m.ileri)+" İ"):"";
       var labG=m.geri?(fmtKm(parseKm(m.geri)||m.geri)+" G"):"";
@@ -3169,7 +3174,7 @@ function drawIcon(cins, cx, cy, col, w){
         var farkTxt=(fark>=1000)?((Math.round(fark/10)/100)+" km"):(Math.round(fark)+" m");
         label += (gKm>iKm ? " (+"+farkTxt+" uzama)" : " (−"+farkTxt+" kısalma)");
       }
-      if(m.aciklama) label+=(label?" ":"")+String(m.aciklama);
+      if(m.aciklama && String(m.aciklama).trim()!=="KMZ") label+=(label?" ":"")+String(m.aciklama);   /* v339: "KMZ" kaynağı yalnız düzenleme ekranında yazılır */
       musItems.push({xx:xx, label:label, len:String(label).length*6.4+8, band:0});
     });
     if(!musItems.length) return;

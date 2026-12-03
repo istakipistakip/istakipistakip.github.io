@@ -258,6 +258,8 @@ tr.t td{ font-weight:800; background:#fff7ed; color:#7c2d12; }
 .mapin img{ display:block; width:100%; height:auto; user-select:none; -webkit-user-select:none; -webkit-user-drag:none; pointer-events:none; }
 .kutu{ position:absolute; border:2px solid #ea580c; background:rgba(234,88,12,.14); border-radius:3px; padding:0; }
 .kutu.on{ border-color:#16a34a; background:rgba(22,163,74,.22); }
+.kutu .tik9i{ position:absolute; top:-6px; right:-6px; width:13px; height:13px; border-radius:50%; background:#16a34a; border:1.5px solid #fff; box-shadow:0 1px 3px rgba(0,0,0,.45); pointer-events:none; z-index:2; }
+.kutu .tik9i::after{ content:""; position:absolute; left:4px; top:1.5px; width:3px; height:6px; border:solid #fff; border-width:0 1.8px 1.8px 0; transform:rotate(45deg); }
 .zoom{ position:absolute; right:12px; top:calc(12px + env(safe-area-inset-top)); display:flex; flex-direction:column; gap:6px; z-index:3; }
 .zoom button{ width:40px; height:40px; background:#fff; border-radius:10px; border:none; font-size:20px; font-weight:700; color:#374151; box-shadow:0 2px 6px rgba(0,0,0,.25); }
 .sheet{ position:absolute; left:10px; right:10px; bottom:10px; background:#fff; border-radius:18px; padding:12px 14px; box-shadow:0 -6px 24px rgba(0,0,0,.28); z-index:4; }
@@ -1377,6 +1379,7 @@ html.dark .durb{ background:#1a2335 !important; border-color:#2a3650 !important;
 .kd9d{ display:flex; gap:8px; } .kd9d .eb{ flex:1; margin:0; height:42px; padding:0 8px; border-radius:12px; border:1px solid #e2e8f0; background:#fff; color:#0f172a; font:700 14px/1 inherit; font-family:inherit; -webkit-appearance:none; appearance:none; } .kd9d .eb:disabled{ opacity:.4; }
 html.dark .kd9d .eb{ background:#273244; border-color:#334155; color:#f1f5f9; }
 .ot9bar .kd9d .eb.ana{ background:#a21caf; border-color:#a21caf; color:#fff; } .kd9d .eb.ana{ background:#2563eb; color:#fff; border-color:#2563eb; } .kd9d .eb.ana:disabled{ opacity:.45; } .kd9d .eb.sil{ color:#dc2626; }
+.zoom .ktik9{ position:relative; color:#16a34a; font-size:16px; font-weight:900; } .zoom .ktik9 b{ position:absolute; right:3px; top:1px; font-size:9.5px; color:#16a34a; }
 .zoom .kyeni9{ font-size:15px; position:relative; } .zoom .kyeni9 b{ position:absolute; right:5px; top:2px; font-size:11px; color:#2563eb; }
 html.dark .kd9bar{ background:#1f2937; } html.dark .kd9t{ color:#f3f4f6; } html.dark .kd9a{ color:#9ca3af; }
 
@@ -2604,8 +2607,8 @@ function harita(){
   const kutular = [];
   ISLER.forEach(x => x.kutular.forEach((k, ki) => kutular.push([x.id, k, ki])));
   return `<div class="mapwrap" id="mapwrap"><div class="mapin${typeof DUZ9 !== "undefined" && DUZ9 && YON9 ? " dz9k" : ""}" id="mapin"><img src="${D.harita}" id="mapimg" alt="">
-${kutular.map(([id, k, ki]) => { const ed = kd9Bu(id, ki); if(ed) k = KD9.k; const ote = otEski9(id, ki); return `<button class="kutu${secKutu === id && !ote ? " on" : ""}${ed ? " kd9" : ""}${ote ? " ot9e" : ""}" data-kutu="${esc(id)}" data-ki="${ki}" style="left:${k[0]}%;top:${k[1]}%;width:${k[2]}%;height:${k[3]}%" aria-label="${esc(byId(id).ad)}">${ed ? ["nw", "ne", "sw", "se"].map(c => `<i class="kh9 ${c}" data-kh="${c}"></i>`).join("") : ""}</button>`; }).join("")}${KD9 && KD9.ciz && KD9.k ? `<div class="kc9" id="kc9" style="left:${KD9.k[0]}%;top:${KD9.k[1]}%;width:${KD9.k[2]}%;height:${KD9.k[3]}%"></div>` : ""}${otOner9()}</div>
-${haritaUst()}<div class="zoom"><button class="sfr9" data-hsifir aria-label="Haritayı sıfırla"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button><button data-zoom="1.5">+</button><button data-zoom="0.667">−</button>${typeof DUZ9 !== "undefined" && DUZ9 && YON9 && !KD9 && !OT9 ? `<button class="kyeni9" data-kd9yeni aria-label="Yeni kutu">▭<b>+</b></button>` : ""}</div>
+${kutular.map(([id, k, ki]) => { const ed = kd9Bu(id, ki); if(ed) k = KD9.k; const ote = otEski9(id, ki), tk = tikVar9(id, ki); return `<button class="kutu${secKutu === id && !ote ? " on" : ""}${ed ? " kd9" : ""}${ote ? " ot9e" : ""}${tk ? " tik9" : ""}" data-kutu="${esc(id)}" data-ki="${ki}" style="left:${k[0]}%;top:${k[1]}%;width:${k[2]}%;height:${k[3]}%" aria-label="${esc(byId(id).ad)}">${tk ? '<i class="tik9i"></i>' : ""}${ed ? ["nw", "ne", "sw", "se"].map(c => `<i class="kh9 ${c}" data-kh="${c}"></i>`).join("") : ""}</button>`; }).join("")}${KD9 && KD9.ciz && KD9.k ? `<div class="kc9" id="kc9" style="left:${KD9.k[0]}%;top:${KD9.k[1]}%;width:${KD9.k[2]}%;height:${KD9.k[3]}%"></div>` : ""}${otOner9()}</div>
+${haritaUst()}<div class="zoom"><button class="sfr9" data-hsifir aria-label="Haritayı sıfırla"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button><button data-zoom="1.5">+</button><button data-zoom="0.667">−</button>${typeof DUZ9 !== "undefined" && DUZ9 && YON9 && !KD9 && !OT9 ? `<button class="kyeni9" data-kd9yeni aria-label="Yeni kutu">▭<b>+</b></button>${tikSay9() ? `<button class="ktik9" data-tik9sil aria-label="Tikleri temizle">✓<b>${tikSay9()}</b></button>` : ""}` : ""}</div>
 ${KD9 ? kd9Cubuk() : ""}${OT9 && !KD9 ? otCubuk9() : ""}${j && !KD9 && !OT9 ? `<div class="sheet"><div class="handle"></div><button class="x" data-kutukapat aria-label="Kapat">${IK("x")}</button><button class="nm nmac" data-is="${esc(j.id)}">${esc(j.ad)}<span>›</span></button><div class="mt" style="margin-bottom:0">${esc([j.il.join(" · "), j.firma].filter(Boolean).join(" · "))}</div>
 ${stdSatirlari(j, true)}
 <div class="hdalt">${daDugmeler(j)}</div>${typeof DUZ9 !== "undefined" && DUZ9 && YON9 && j.kutular.length ? `<button class="eb kd9ac" data-kd9duz>▭ Kutuyu düzenle${j.kutular.length > 1 ? ` <span>(${Math.min(secKi9 || 0, j.kutular.length - 1) + 1}/${j.kutular.length})</span>` : ""}</button>` : ""}</div>` : ""}
@@ -7179,16 +7182,30 @@ document.addEventListener("pointerdown", e => {
 }, true);
 ["pointerup", "pointercancel"].forEach(t => document.addEventListener(t, () => { clearTimeout(kutuTut9.z); kutuTut9.z = null; }, true));
 document.addEventListener("pointermove", e => { if(kutuTut9.z && Math.hypot(e.clientX - kutuTut9.x, e.clientY - kutuTut9.y) > 10){ clearTimeout(kutuTut9.z); kutuTut9.z = null; } }, true);
+// v325 (geçici): kutuya yeşil tik — yalnız bu telefonda, düzenleme açık / kapalı her zaman görünür
+const TIK9_ANAH = "istakip-kututik9";
+function tikOku9(){ try{ return new Set(JSON.parse(localStorage.getItem(TIK9_ANAH) || "[]")); }catch(_){ return new Set(); } }
+function tikYaz9(S){ try{ localStorage.setItem(TIK9_ANAH, JSON.stringify([...S])); }catch(_){} }
+let TIK9 = null;
+function tikAnah9(id, ki){ const j = byId(id), k = j && j.kutular && j.kutular[ki]; return k ? id + "|" + k.slice(0, 4).map(v => (+v).toFixed(2)).join(",") : null; }
+function tikVar9(id, ki){ if(!TIK9) TIK9 = tikOku9(); const a = tikAnah9(id, ki); return !!(a && TIK9.has(a)); }
+function tikSay9(){ if(!TIK9) TIK9 = tikOku9(); return TIK9.size; }
+document.addEventListener("click", async e => { if(!(e.target.closest && e.target.closest("[data-tik9sil]"))) return; e.stopPropagation(); e.preventDefault();
+  const ok = await onay9("Tikler temizlensin mi?", `${tikSay9()} kutudaki yeşil tik kaldırılacak.`, [{ t: "Vazgeç", v: false }, { t: "Temizle", v: true, ana: 1 }]); if(!ok) return;
+  TIK9 = new Set(); tikYaz9(TIK9); const keep = { ...mz }; ciz(); mz = keep; resimHazir(mapUygula); bildir("Tikler temizlendi"); }, true);
 function kutuIsDegistir9(id, ki){
   const j = byId(id); if(!j) return; const kutu = (j.kutular || [])[ki]; if(!kutu) return;
   const L = ISLER.filter(x => x.id !== id).map(x => ({ id: x.id, ad: x.ad, sef: x.sef || "", firma: x.firma || "", il: x.il || [] })).sort((a, b) => a.ad.localeCompare(b.ad, "tr"));
+  const tk9 = tikVar9(id, ki);
   secici9("Kutunun işini değiştir", `Şu an: ${j.ad}`, L, "", async v => {
+    if(v === "__tik9"){ const a = tikAnah9(id, ki); if(!a) return; if(!TIK9) TIK9 = tikOku9(); if(TIK9.has(a)) TIK9.delete(a); else TIK9.add(a); tikYaz9(TIK9);
+      const keep = { ...mz }; ciz(); mz = keep; resimHazir(mapUygula); bildir(TIK9.has(a) ? "Kutu işaretlendi ✓" : "İşaret kaldırıldı"); return; }
     if(!v || v === "-") return; const h = byId(v); if(!h) return;
     const ok = await onay9("Kutunun işi değiştirilsin mi?", `Şu anki iş: <b>${esc(j.ad)}</b><br>Yeni iş: <b>${esc(h.ad)}</b>`, [{ t: "Vazgeç", v: false }, { t: "Değiştir", v: true, ana: 1 }]);
     if(!ok) return;
     try{ await degistir9({ tip: "kutu", is: id, hedef: v, kutu: kutu.slice(0, 4), ad: j.ad, hedefAd: h.ad }); secKutu = v; ciz(); bildir(`Kutu ${h.ad} işine verildi`); }
     catch(err){ bildir(err.message || "Değiştirilemedi"); }
-  }, []);
+  }, [{ v: "__tik9", t: tk9 ? "✓ İşareti kaldır" : "✓ İşaretle (yeşil tik)" }]);
 }
 // v189: düzenleme modunda kutunun alanı: dokun → köşelerden boyutlandır, ortadan sürükleyip taşı; yeni kutu çiz; sil
 var KD9 = null, kd9S = null;
@@ -7832,7 +7849,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v324";   // sw.js SURUM ile aynı tutulur
+const SURUM9 = "v325";   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
   clearTimeout(guncelBekle9);
@@ -10875,7 +10892,7 @@ function bkTeshis9(j, ek){
       gor.set(sat, (gor.get(sat) || 0) + 1); });
     B.push(...[...gor.keys()].slice(0, 60)); }catch(e){ B.push("boyama teşhisi hatası: " + (e.message || e)); }
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
-  return [`İşTakip boykesit teşhisi · v324`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v325`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...ZM9.rapor()].join("\n");
 }
 async function teshisKopyala9(metin){
   try{ await navigator.clipboard.writeText(metin); bildir("Teşhis kopyalandı · sohbete yapıştırabilirsiniz"); return; }catch(_){}
@@ -10923,7 +10940,7 @@ async function tumTeshis9(){
   if(eskiBol) bkBol9 = eskiBol;
   ov.remove();
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
-  const metin = [`İşTakip tüm işlerin teşhisi · v324 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v325 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   try{ if(navigator.canShare && navigator.canShare({ files: [dosya] })){ await navigator.share({ files: [dosya], title: "İşTakip teşhis" }); return; } }catch(e){ if(e && e.name === "AbortError") return; }
   try{ const a = document.createElement("a"); a.href = URL.createObjectURL(dosya); a.download = dosya.name; document.body.appendChild(a); a.click(); a.remove(); bildir(`Teşhis dosyası indirildi · ${sorunlu.length} işte sorun`); return; }catch(_){}

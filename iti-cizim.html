@@ -2435,6 +2435,9 @@ function drawIti(p, allowSearch){
   }
   var solL=laneSegs("SOL"), sagL=laneSegs("SAG"), tyL=laneSegs("TY");
   var yolTip=projeYolTipi(p);
+  /* v334: BY yolda TY'de yalnız yapı (köprü, kavşak…) varsa TY şeridi açılmaz — SOL / SAĞ yan yana; yapılar yalnız üstten çizgiyle yazılır */
+  var _tyYapi9 = yolTip!=="TY" && !p._ince9 && tyL.length>0 && !tyL.some(function(s){ return !isYapi(s.tur); }) && !projeTyAraliklari(p).length;
+  if(_tyYapi9){ tyL=[]; if(yolTip==="KARISIK" || !yolTip) yolTip="BY"; }
   /* Proje tanımındaki TY aralıkları + kayıtlardaki TY birleşimi */
   var tyRanges=projeTyAraliklari(p);
   tyL.forEach(function(s){
@@ -3060,8 +3063,8 @@ function drawIcon(cins, cx, cy, col, w){
       raw=raw+tekCift(s, list, _ad, _alt ? trBaslik(_alt) : "");
       var gb=(s.b0!=null?s.b0:s.b), ge=(s.e0!=null?s.e0:s.e);
       var kmT=(Math.abs((ge||0)-(gb||0))<1) ? fmtKm(gb) : (fmtKm(gb)+" – "+fmtKm(ge));
-      var txt=raw+" "+kmT;
-      et.push({cx:cx, col:col, txt:txt, w:txt.length*fsY*0.6+10});
+      var txt=raw+(_tyYapi9 && (s.sinif==="TY" || String(s.konum||"").toUpperCase()==="TY") ? " · TY ·" : "")+" "+kmT;
+      et.push({cx:cx, col:col, txt:txt, w:txt.length*fsY*0.66+12});   /* v334: kalın yazı tahmini genişletildi (çizgiler yazının ucunu kesmesin) */
     });
     /* v180: düzenli sıralama — yolun ilk yarısındaki yazılar sola, ikinci yarısındakiler sağa uzar; bir yazının üstünden
        geçecek her çizgi o yazıdan alt satırda kalır (çizgiler yazıları kesmez). Başta ve sonda alçak, ortaya doğru yükselir. */

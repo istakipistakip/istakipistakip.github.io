@@ -1258,6 +1258,19 @@ function yolPseudoProje(p, yol){
   var _yi=(Array.isArray(p.yollar) ? p.yollar.indexOf(_yo) : -1), _dal=_yi>0 && (_yo.sekil==="L"||_yo.sekil==="T"||_yo.sekil==="+");
   var _ib=_dal ? (_yo.istikametBas||"") : (_yi>0 && _yo.istikametBas!==undefined ? (_yo.istikametBas||"") : p.istikametBas);
   var _ie=_dal ? (_yo.istikametBit||"") : (_yi>0 && _yo.istikametBas!==undefined ? (_yo.istikametBit||"") : p.istikametBit);
+  /* v326: "yalnız kavşak / köprü" yolu — imalat çizilmez, ince tek çizgi; çizgi ilk yapıdan son yapıya (bağlanan yolların km'leri dahil).
+     Yolun asıl bas / bit'i veride kalır; bağlantılar ona göre hesaplanmaya devam eder */
+  if(_yo.yapiYalniz){
+    var _yk=yolKayitlari(p, y.id).filter(function(k){ return isYapi(k.tur); });
+    var _km=[]; _yk.forEach(function(k){ _km.push(Number(k.bas)); _km.push(Number(k.bit)); });
+    (Array.isArray(p.yollar)?p.yollar:[]).forEach(function(q){ if(q!==_yo && q.bagliYolId===y.id && q.kavsakKm!=null && q.kavsakKm!=="") _km.push(Number(q.kavsakKm)); });
+    if(_dal) _km.push(_yo.dalKm!=null && _yo.dalKm!=="" ? Number(_yo.dalKm) : Number(y.bas));   /* bağlandığı nokta (dal km'si yoksa yolun başı) */
+    _km=_km.filter(function(v){ return isFinite(v) && v>=Number(y.bas)-1 && v<=Number(y.bit)+1; });
+    var _b0=_km.length ? Math.min.apply(null,_km) : Number(y.bas), _e0=_km.length ? Math.max.apply(null,_km) : Number(y.bit);
+    if(_e0-_b0<20){ var _o=(_b0+_e0)/2; _b0=Math.max(Number(y.bas),_o-10); _e0=Math.min(Number(y.bit),_o+10); }
+    return Object.assign({}, p, { istikametBas: _ib, istikametBit: _ie, bas: _b0, bit: _e0, _asilBas: y.bas, _asilBit: y.bit, yolTipi: "TY", yolTipAraliklari: [],
+      _kalinlik: null, _kalinlikK: null, _uzunluk: _yo.uzunluk || null, _ince9: 1, kayitlar: _yk, musavat: mus, _yolId: y.id, _yolAdi: y.adi, _kok: p._kok||p });
+  }
   return Object.assign({}, p, {
     istikametBas: _ib, istikametBit: _ie,
     bas: y.bas, bit: y.bit,
@@ -2392,6 +2405,7 @@ function drawIti(p, allowSearch){
   var _yo1=(!p._yolId && Array.isArray(p.yollar) && p.yollar.length===1) ? p.yollar[0] : null;
   var _kal=p._kalinlikK || (_yo1&&_yo1.kalinlikK) || {ince:0.7, kalin:1.35}[p._kalinlik || (_yo1&&_yo1.kalinlik)];
   if(_kal && _kal!==1 && !(window._pngExport && window._pngExport.W>0)){ h=Math.max(10, Math.round(h*_kal)); }
+  if(p._ince9) h=7;   /* v326: yalnız yapılar — ince çizgi */
   var _uzK=p._uzunluk || (_yo1&&_yo1.uzunluk) || 1;
   if(_uzK!==1 && !(window._pngExport && window._pngExport.W>0)){
     /* yazılar sığmazsa daha fazla kısalmaz: her ayrı km noktasına ~18 birim */
@@ -2445,6 +2459,7 @@ function drawIti(p, allowSearch){
   if(yolTip==="TY" && !tyRanges.length){
     tyRanges=[[bas, bit]];
   }
+  if(p._ince9) tyRanges=[[bas, bit]];   /* v326: yalnız yapılar yolu: baştan sona ince çizgi */
   var hasTY = (yolTip==="TY" || yolTip==="KARISIK" || tyL.length>0 || tyRanges.length>0);
   /* Saf BY: TY şeridi gösterme */
   if(yolTip==="BY"){ hasTY=false; tyRanges=[]; }
@@ -2728,9 +2743,10 @@ function drawIti(p, allowSearch){
     } else {
       /* v179: TY aralığında kaydı olmayan kısım da BY'deki gibi "çalışma yok" rengi (yol kopuk görünmesin) */
       var cvT=list.map(function(s){return [s.b,s.e]}).sort(function(a,b){return a[0]-b[0]});
+      var _bosR=p._ince9 ? "#94a3b8" : RENK.bos;   /* v326: yalnız yapılar yolu gri ince çizgi */
       tyRanges.forEach(function(tr){ var c2=tr[0];
-        cvT.forEach(function(ab){ if(ab[1]<=c2 || ab[0]>=tr[1]) return; if(ab[0]>c2+1) svg+='<rect x="'+x(c2)+'" y="'+y+'" width="'+Math.max(x(Math.min(ab[0],tr[1]))-x(c2),1)+'" height="'+h+'" fill="'+RENK.bos+'"/>'; c2=Math.max(c2,ab[1]); });
-        if(c2<tr[1]-1) svg+='<rect x="'+x(c2)+'" y="'+y+'" width="'+Math.max(x(tr[1])-x(c2),1)+'" height="'+h+'" fill="'+RENK.bos+'"/>';
+        cvT.forEach(function(ab){ if(ab[1]<=c2 || ab[0]>=tr[1]) return; if(ab[0]>c2+1) svg+='<rect x="'+x(c2)+'" y="'+y+'" width="'+Math.max(x(Math.min(ab[0],tr[1]))-x(c2),1)+'" height="'+h+'" fill="'+_bosR+'"/>'; c2=Math.max(c2,ab[1]); });
+        if(c2<tr[1]-1) svg+='<rect x="'+x(c2)+'" y="'+y+'" width="'+Math.max(x(tr[1])-x(c2),1)+'" height="'+h+'" fill="'+_bosR+'"/>';
       });
     }
     /* Katman sırası: alt→üst (BSK ve bu yıl biten en üstte) */

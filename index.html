@@ -7849,7 +7849,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v325";   // sw.js SURUM ile aynı tutulur
+const SURUM9 = "v326";   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
   clearTimeout(guncelBekle9);
@@ -10892,7 +10892,7 @@ function bkTeshis9(j, ek){
       gor.set(sat, (gor.get(sat) || 0) + 1); });
     B.push(...[...gor.keys()].slice(0, 60)); }catch(e){ B.push("boyama teşhisi hatası: " + (e.message || e)); }
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
-  return [`İşTakip boykesit teşhisi · v325`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v326`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...ZM9.rapor()].join("\n");
 }
 async function teshisKopyala9(metin){
   try{ await navigator.clipboard.writeText(metin); bildir("Teşhis kopyalandı · sohbete yapıştırabilirsiniz"); return; }catch(_){}
@@ -10940,7 +10940,7 @@ async function tumTeshis9(){
   if(eskiBol) bkBol9 = eskiBol;
   ov.remove();
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
-  const metin = [`İşTakip tüm işlerin teşhisi · v325 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v326 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   try{ if(navigator.canShare && navigator.canShare({ files: [dosya] })){ await navigator.share({ files: [dosya], title: "İşTakip teşhis" }); return; } }catch(e){ if(e && e.name === "AbortError") return; }
   try{ const a = document.createElement("a"); a.href = URL.createObjectURL(dosya); a.download = dosya.name; document.body.appendChild(a); a.click(); a.remove(); bildir(`Teşhis dosyası indirildi · ${sorunlu.length} işte sorun`); return; }catch(_){}
@@ -12667,6 +12667,7 @@ ${ana ? "" : `<div id="ityBag">${digerler.length > 1 ? `<label>Hangi yola bağl�
 <label>Yön <small class="kk9">(ekranda göründüğü gibi; ayrı yerdeki yol için "＋ Bölüm")</small></label>${ch("yn", [["ust", "Üstüne"], ["alt", "Altına"], ["sol", "Soluna"], ["sag", "Sağına"]], yon0)}
 <div class="ik2"><div><label>Bağlandığı yolda km</label>${kmIn("ityK", y.duz || y._yeni9 ? null : y.kavsakKm)}</div><div><label>Bu yolda km <small class="kk9">(boş bırakılabilir)</small></label>${kmIn("ityD", y.dalKm)}</div></div>
 <div id="ityOz" class="ityoz"></div></div>`}
+<label>Çizim <small class="kk9">(imalatı olmayan yol: ince çizgi, yalnız yapılar; km'ler ve bağlantılar değişmez)</small></label>${ch("yz", [["", "Normal"], ["1", "Yalnız kavşak / köprü"]], y.yapiYalniz ? "1" : "")}
 <label>Yol tipi</label>${ch("yy", [["", "Kayıtlara göre"], ["BY", "BY (bölünmüş)"], ["TY", "TY (tek yol)"]], y.yolTipi || "")}
 <label>Boyalı alan kalınlığı</label>${ch("yk", [["0.7", "İnce"], ["1", "Normal"], ["1.35", "Kalın"]], "")}<div class="ityad"><button type="button" data-ityad="kal:-1" aria-label="İncelt">−</button><span id="ityad_kal"></span><button type="button" data-ityad="kal:1" aria-label="Kalınlaştır">+</button></div>
 <label>Çizimdeki uzunluk <small class="kk9">(km değişmez, yalnız görünüş)</small></label>${ch("yu", [["0.7", "Kısa"], ["1", "Normal"], ["1.4", "Uzun"], ["1.8", "Çok uzun"]], "")}<div class="ityad"><button type="button" data-ityad="uz:-1" aria-label="Kısalt">−</button><span id="ityad_uz"></span><button type="button" data-ityad="uz:1" aria-label="Uzat">+</button></div>
@@ -12681,7 +12682,7 @@ ${ana ? "" : `<div id="ityBag">${digerler.length > 1 ? `<label>Hangi yola bağl�
     f.addEventListener("pointerup", e => { const b = e.target.closest("button[type=button]"); if(!b) return;
       if(b.dataset.ityad){ const [a, d] = b.dataset.ityad.split(":"); A[a] = Math.min(SINIR[a][1], Math.max(SINIR[a][0], Math.round((A[a] + .1 * +d) * 100) / 100)); guncelA(); return; }
       if(b.dataset.yk !== undefined || b.dataset.yu !== undefined){ if(b.dataset.yk !== undefined) A.kal = +b.dataset.yk; else A.uz = +b.dataset.yu; guncelA(); return; }
-      let deg = false; ["yn", "yb", "yy", "yk"].forEach(a => { if(b.dataset[a] !== undefined){ b.parentNode.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); deg = true; } });
+      let deg = false; ["yn", "yb", "yy", "yk", "yz"].forEach(a => { if(b.dataset[a] !== undefined){ b.parentNode.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); deg = true; } });
       if(deg) setTimeout(() => { try{ goster(); }catch(_){} }, 0); });
     const YONAD = { ust: "yukarı", alt: "aşağı", sol: "sola", sag: "sağa" };
     const hesap = () => { const sec = a => (f.querySelector(`[data-${a}].on`) || {}).dataset || {};
@@ -12745,7 +12746,7 @@ ${ana ? "" : `<div id="ityBag">${digerler.length > 1 ? `<label>Hangi yola bağl�
       const b0 = kmDeg9(f.querySelector("#ityB")), e0 = kmDeg9(f.querySelector("#ityE"));
       if(b0 === null || e0 === null || !(e0 > b0)){ bildir("Başlangıç ve bitiş km'sini doğru yazın"); return; }
       const n = { ...y, adi: f.querySelector("#ityA").value.trim(), bas: b0, bit: e0 }; delete n._yeni9;
-      { const sec = a => (f.querySelector(`[data-${a}].on`) || {}).dataset || {}; n.yolTipi = sec("yy").yy || null; delete n.kalinlik; delete n.kalinlikK; delete n.uzunluk; if(A.kal !== 1) n.kalinlikK = A.kal; if(A.uz !== 1) n.uzunluk = A.uz; if(!n.yolTipi) delete n.yolTipi; }
+      { const sec = a => (f.querySelector(`[data-${a}].on`) || {}).dataset || {}; n.yolTipi = sec("yy").yy || null; if(sec("yz").yz === "1") n.yapiYalniz = 1; else delete n.yapiYalniz; delete n.kalinlik; delete n.kalinlikK; delete n.uzunluk; if(A.kal !== 1) n.kalinlikK = A.kal; if(A.uz !== 1) n.uzunluk = A.uz; if(!n.yolTipi) delete n.yolTipi; }
       if(!ana){
         const h = hesap(); if(h.hata){ bildir(h.hata); return; }
         delete n.devam; delete n.duz; Object.assign(n, h.n); if(!n.duz) delete n.duz; if(n.dalKm == null) n.dalKm = null;

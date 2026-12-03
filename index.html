@@ -10853,7 +10853,7 @@ function bkTeshis9(j, ek){
       gor.set(sat, (gor.get(sat) || 0) + 1); });
     B.push(...[...gor.keys()].slice(0, 60)); }catch(e){ B.push("boyama teşhisi hatası: " + (e.message || e)); }
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
-  return [`İşTakip boykesit teşhisi · v320`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v321`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...ZM9.rapor()].join("\n");
 }
 async function teshisKopyala9(metin){
   try{ await navigator.clipboard.writeText(metin); bildir("Teşhis kopyalandı · sohbete yapıştırabilirsiniz"); return; }catch(_){}
@@ -10901,7 +10901,7 @@ async function tumTeshis9(){
   if(eskiBol) bkBol9 = eskiBol;
   ov.remove();
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
-  const metin = [`İşTakip tüm işlerin teşhisi · v320 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v321 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   try{ if(navigator.canShare && navigator.canShare({ files: [dosya] })){ await navigator.share({ files: [dosya], title: "İşTakip teşhis" }); return; } }catch(e){ if(e && e.name === "AbortError") return; }
   try{ const a = document.createElement("a"); a.href = URL.createObjectURL(dosya); a.download = dosya.name; document.body.appendChild(a); a.click(); a.remove(); bildir(`Teşhis dosyası indirildi · ${sorunlu.length} işte sorun`); return; }catch(_){}
@@ -14609,7 +14609,10 @@ function hariciTemizle9(){ if(!HRC9) return; const { j, eski } = HRC9; HRC9 = nu
   window._hrc9 = null; ISLER = (D && eski === D.isler) ? eski : ISLER.filter(x => x !== j); document.getElementById("hatv")?.classList.remove("hrc9"); }
 { const _hk318 = hatKapat; hatKapat = function(){ const r = _hk318.apply(this, arguments); try{ hariciTemizle9(); }catch(_){} return r; }; }
 async function hariciAc9(){
-  const f = await new Promise(ok => { const i = document.createElement("input"); i.type = "file"; i.style.display = "none";   // v320: accept yok — iPhone .kmz / .kml'i tanımadığı için seçtirmiyordu; uzantı seçince denetlenir document.body.appendChild(i);
+  const f = await new Promise(ok => { const i = document.createElement("input"); i.type = "file"; i.style.display = "none";
+    // v321: iPhone .kmz'yi tanımaz → genel "her dosya" türü (application/octet-stream) verilir; fotoğraf türü olmadığı için menü çıkmadan Dosyalar açılır.
+    // Android KMZ'yi kmz / octet-stream / zip diye görebilir → hepsi listede. Uzantı seçimden sonra denetlenir
+    i.accept = "application/octet-stream,application/vnd.google-earth.kmz,application/vnd.google-earth.kml+xml,application/zip,application/x-zip-compressed,application/xml,text/xml,.kmz,.kml"; document.body.appendChild(i);
     i.addEventListener("change", () => { const x = i.files && i.files[0]; i.remove(); ok(x || null); }); i.click(); });
   if(!f) return; if(!/\.(kmz|kml)$/i.test(f.name || "")){ bildir("Yalnız .kmz ya da .kml dosyası açılabilir"); return; }
   let hat; try{ bildir("KMZ açılıyor…"); hat = await kmzDosya9(f); }catch(err){ bildir(err.message || "KMZ okunamadı"); return; }

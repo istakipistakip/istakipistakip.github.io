@@ -52,6 +52,7 @@
 #ac9 svg.k9{ position:absolute; left:50%; bottom:calc(56px + var(--ac9b,0px)); transform:translateX(-50%); display:block; width:min(86vw,340px); height:auto; overflow:visible; }
 @supports (padding: env(safe-area-inset-top)){ #ac9{ --ac9t:env(safe-area-inset-top); --ac9b:env(safe-area-inset-bottom); } }
 .exsy9{font-weight:500;opacity:.75}
+.kmr9{display:flex;flex-direction:column;gap:4px;margin:6px 0;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.12)}.kmr9 button i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;border:2px solid #fff;vertical-align:-2px}
 </style>
 <style>
 *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -5439,6 +5440,10 @@ document.addEventListener("click", e => { const b = e.target.closest && e.target
 // Hatta (2B ya da 3B) basılı tutunca: KM + Buraya yol tarifi + koordinat
 function basiliMenu(lat, lng, uc3){
   const j = hatIs; if(!j) return;
+  // v353: düzenleme modunda bir noktaya basılı tutunca o noktanın menüsü (renk seçimi) açılır
+  if(DUZ9 && !uc3 && hatHarita && j.hat && j.hat.nok){ try{ const P = hatHarita.latLngToContainerPoint([lat, lng]); let en = null, ed = 28;
+    j.hat.nok.forEach(n => { const t = String(n[2] || ""); if(KMRX9.test(t) || bkEsit9(t)) return; const q = hatHarita.latLngToContainerPoint(kmzYer9(j, n)); const d = q.distanceTo(P); if(d < ed){ ed = d; en = n; } });
+    if(en){ kmMenu(hatHarita, en); return; } }catch(_){} }
   let p = [lat, lng], km = null;
   const en = hattaYer(lat, lng);
   const m = hatHarita;
@@ -5499,13 +5504,19 @@ document.addEventListener("input", e => { if(e.target.id === "hara2") haraOner9(
 // ---------- KMZ: KM noktasına dokununca menü ----------
 function kmMenu(m, n){
   const ll = `${n[0].toFixed(6)}, ${n[1].toFixed(6)}`;
-  const html = `<div class="kmm"><div class="h"><i>${esc(n[2] || "Nokta")}</i><small>${ll}</small></div><button data-kmyt="${n[0]},${n[1]}">${IK("yt")}Buraya yol tarifi</button><button data-kmkopya="${ll}">${IK("kopya")}Koordinatı kopyala</button></div>`;
+  // v353: düzenleme modunda km yazısı olmayan noktanın (heyelan vb.) rengi seçilir — yalnız bu telefonda; itinererden renk alan yapıda çıkmaz
+  let rk = ""; try{ const t = String(n[2] || ""); if(DUZ9 && hatIs && !n._e9 && !n._ek9 && !KMRX9.test(t) && !bkEsit9(t) && !(yapiRenk9(hatIs).get(n))){ const k = kmzNk9(n).replace(/"/g, "&quot;");
+    rk = `<div class="kmr9"><button data-kmr9="#dc2626" data-k="${k}"><i style="background:#dc2626"></i>Bitti (kırmızı)</button><button data-kmr9="#2563eb" data-k="${k}"><i style="background:#2563eb"></i>Bitmedi (mavi)</button><button data-kmr9="" data-k="${k}">KMZ'nin kendi rengi</button></div>`; } }catch(_){}
+  const html = `<div class="kmm"><div class="h"><i>${esc(n[2] || "Nokta")}</i><small>${ll}</small></div>${rk}<button data-kmyt="${n[0]},${n[1]}">${IK("yt")}Buraya yol tarifi</button><button data-kmkopya="${ll}">${IK("kopya")}Koordinatı kopyala</button></div>`;
   L.popup({ closeButton: false, className: "kmpop", offset: [0, -6] }).setLatLng([n[0], n[1]]).setContent(html).openOn(m);
 }
 document.addEventListener("click", async e => {
   const y = e.target.closest("[data-kmyt]");
   if(y){ const [a, b] = y.dataset.kmyt.split(",").map(Number); const app = yerel("istakip-mobil-harita-app") || (iosMu() ? "apple" : "google"); const ll = `${a.toFixed(6)},${b.toFixed(6)}`;
     const url = app === "apple" ? `https://maps.apple.com/?daddr=${ll}&dirflg=d` : `https://www.google.com/maps/dir/?api=1&destination=${ll}&travelmode=driving`; window.open(url, "_blank") || (location.href = url); return; }
+  const r9 = e.target.closest("[data-kmr9]");
+  if(r9 && hatIs){ const j = hatIs, r = r9.dataset.kmr9 || null; try{ hatHarita && hatHarita.closePopup(); }catch(_){}
+    await kmzOp9(j, { t: "nr", k: r9.dataset.k, r, z: Date.now() }, r === "#dc2626" ? "Nokta: bitti (kırmızı)" : r ? "Nokta: bitmedi (mavi)" : "Nokta: KMZ'nin kendi rengi"); return; }
   const k = e.target.closest("[data-kmkopya]");
   if(k){ const ok = await kopyala(k.dataset.kmkopya); bildir(ok ? "Koordinat kopyalandı" : "Kopyalanamadı"); if(hatHarita) hatHarita.closePopup(); }
 });
@@ -8041,7 +8052,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v352";   // sw.js SURUM ile aynı tutulur
+const SURUM9 = "v353";   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
   clearTimeout(guncelBekle9);
@@ -10505,6 +10516,8 @@ function bkOrtukEsit9_(nok, cz, IE){
       const [g2, i2] = Math.abs(uy.g - a.v) + Math.abs(uy.i - b2.v) <= Math.abs(uy.g - b2.v) + Math.abs(uy.i - a.v) ? [a.v, b2.v] : [b2.v, a.v];
       at.add(a.q); at.add(b2.q); const q = [P[0], P[1], `${kmT9(g2)} = ${kmT9(i2)}`]; q._e9 = 1; ek.push(q); return; }
     if(kavsak9(P)){ at.add(a.q); at.add(b2.q); const q = [P[0], P[1], `${kmT9(Math.max(a.v, b2.v))} = ${kmT9(Math.min(a.v, b2.v))}`]; q._e9 = 1; q._kav9 = 1; q._kq9 = [a.q, b2.q]; ek.push(q); return; }
+    // v353: fark küçükse (100 m altı) itinerer teyit etmedikçe eşitlik sayılmaz (ör. kavşak yazısı 46+055 km noktası 46+000'ın yanında)
+    if(Math.abs(a.v - b2.v) < 0.1) return;
     // G / İ: en yakın başka km yazısı hangi değere yakınsa o taraftadır; ondan küçükse o taraf öncedir (G)
     let g = Math.max(a.v, b2.v), i = Math.min(a.v, b2.v), kom = null;
     K.forEach(o => { if(o === a || o === b2) return; const d = mesafe6(o.p, P); if(d < 40 || d > 3000) return; const ya = Math.abs(o.v - a.v), yb = Math.abs(o.v - b2.v); const yk = Math.min(ya, yb); if(yk > d / 1000 * 1.6 + 0.4) return; if(!kom || d < kom.d) kom = { o, d, x: ya <= yb ? a : b2 }; });
@@ -11165,7 +11178,7 @@ function bkTeshis9(j, ek){
       gor.set(sat, (gor.get(sat) || 0) + 1); });
     B.push(...[...gor.keys()].slice(0, 60)); }catch(e){ B.push("boyama teşhisi hatası: " + (e.message || e)); }
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
-  return [`İşTakip boykesit teşhisi · v352`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v353`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 async function teshisKopyala9(metin){
   try{ await navigator.clipboard.writeText(metin); bildir("Teşhis kopyalandı · sohbete yapıştırabilirsiniz"); return; }catch(_){}
@@ -11213,7 +11226,7 @@ async function tumTeshis9(){
   if(eskiBol) bkBol9 = eskiBol;
   ov.remove();
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
-  const metin = [`İşTakip tüm işlerin teşhisi · v352 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v353 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   try{ if(navigator.canShare && navigator.canShare({ files: [dosya] })){ await navigator.share({ files: [dosya], title: "İşTakip teşhis" }); return; } }catch(e){ if(e && e.name === "AbortError") return; }
   try{ const a = document.createElement("a"); a.href = URL.createObjectURL(dosya); a.download = dosya.name; document.body.appendChild(a); a.click(); a.remove(); bildir(`Teşhis dosyası indirildi · ${sorunlu.length} işte sorun`); return; }catch(_){}
@@ -11584,6 +11597,8 @@ function kmzUygula9(j){
     if(o.t === "cs") h.cizgi = h.cizgi.filter(c => kmzCk9(c) !== o.k);
     if(o.t === "ns") h.nok = h.nok.filter(n => kmzNk9(n) !== o.k);
     if(o.t === "nd") h.nok = h.nok.map(n => { if(kmzNk9(n) !== o.k) return n; const q = n.slice(); q[2] = o.ad; return q; });
+    // v353: nokta rengi (heyelan vb.: bitti kırmızı / bitmedi mavi); r boşsa KMZ'nin kendi rengi
+    if(o.t === "nr") h.nok = h.nok.map(n => { if(kmzNk9(n) !== o.k) return n; const q = n.slice(); if(o.r) q[3] = o.r; else { const a = (j._hatAsil9 ? j._hatAsil9.nok : []).find(x => kmzNk9(x) === o.k); if(a && a[3]) q[3] = a[3]; else q.length = Math.min(q.length, 3); } return q; });
   });
   if(h && !h.cizgi.length && !h.nok.length) h = null;
   j.hat = h ? { ...((j._hatAsil9 && j.hat) || {}), cizgi: h.cizgi, nok: h.nok } : null;
@@ -14961,7 +14976,8 @@ async function kmzIndir9(j){
     let NK = j.hat.nok || [];
     try{ const r = bkOrtukEsit9(NK, anaCizgiler(j), itiEsit9(j)); if(r !== NK) NK = r; }catch(_){}
     try{ bkModel9(j); }catch(_){} NK = NK.concat(itiUcYazi9(j, NK));
-    const nk = NK.filter(n => (!n._kv9 || !NK.some(x => x._kav9)) && !n._yan9).map(n => { const g = n._g9 || (n._e9 ? n : kmzYer9(j, n)); return `<Placemark><name>${X(n[2] || "")}</name><styleUrl>#${n._e9 ? "ne" : "nk"}</styleUrl><Point><coordinates>${(+g[1]).toFixed(7)},${(+g[0]).toFixed(7)},0</coordinates></Point></Placemark>`; });
+    const nk = NK.filter(n => (!n._kv9 || !NK.some(x => x._kav9)) && !n._yan9).map(n => { const g = n._g9 || (n._e9 ? n : kmzYer9(j, n)); const rr = !n._e9 && /^#[0-9a-f]{6}$/i.test(n[3] || "") ? `<Style><IconStyle><color>ff${n[3].slice(5, 7)}${n[3].slice(3, 5)}${n[3].slice(1, 3)}</color><scale>0.6</scale><Icon><href>http://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon></IconStyle></Style>` : "";
+      return `<Placemark><name>${X(n[2] || "")}</name><styleUrl>#${n._e9 ? "ne" : "nk"}</styleUrl>${rr}<Point><coordinates>${(+g[1]).toFixed(7)},${(+g[0]).toFixed(7)},0</coordinates></Point></Placemark>`; });
     const stiller = [...stil].map(([k, id]) => { const [c, w] = k.split("|"); return `<Style id="${id}"><LineStyle><color>${c}</color><width>${w}</width></LineStyle></Style>`; }).join("")
       + `<Style id="nk"><IconStyle><color>ff2626dc</color><scale>0.6</scale><Icon><href>http://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon></IconStyle><LabelStyle><scale>0.8</scale></LabelStyle></Style>`
       + `<Style id="ne"><IconStyle><color>ff0b9ef5</color><scale>0.7</scale><Icon><href>http://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon></IconStyle><LabelStyle><color>ff0b9ef5</color><scale>0.9</scale></LabelStyle></Style>`;

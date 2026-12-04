@@ -51,6 +51,7 @@
 #ac9 .w9 span{ font-family:"AcTk",-apple-system,"SF Pro Display",system-ui,sans-serif; font-weight:300; letter-spacing:-.01em; }
 #ac9 svg.k9{ position:absolute; left:50%; bottom:calc(56px + var(--ac9b,0px)); transform:translateX(-50%); display:block; width:min(86vw,340px); height:auto; overflow:visible; }
 @supports (padding: env(safe-area-inset-top)){ #ac9{ --ac9t:env(safe-area-inset-top); --ac9b:env(safe-area-inset-bottom); } }
+.exsy9{font-weight:500;opacity:.75}
 </style>
 <style>
 *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -7952,7 +7953,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v343";   // sw.js SURUM ile aynı tutulur
+const SURUM9 = "v344";   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
   clearTimeout(guncelBekle9);
@@ -9065,7 +9066,7 @@ function exCiz9(){
   var pcYer9 = p => { const n = nrm9(p), d = nD.includes(n), b = nB.includes(n); return d || b ? `<em class="py9">${d && b ? "Devam · Biten" : d ? "Devam" : "Biten"}</em>` : ""; };
   const yeniMi = EX9.degisen.has(id);
   ov.innerHTML = `<div class="eh"><button data-ex9kapat aria-label="Kapat">${IK("geri")}</button><div class="et"><b>Haftalık Excel</b><small>${EX9.i + 1} / ${L.length} · <u data-ex9liste>${L.filter(gecti9).length} / ${L.length} bitti</u> · <u data-ex9esle>${EX9.bos.length ? EX9.bos.length + " eşleşmeyen" : "Eşleşmeler"}</u></small></div><button class="fl${EX9.filtre ? " on" : ""}" data-ex9filtre>Değişenler</button></div>
-<div class="eb" id="ex9b"><div class="ead">${gecti9(id) ? `<span class="gk9">✓ Gözden geçirildi</span>` : ""}<b>${esc(j.ad)}</b><small>${x.sef ? "Şef: " + esc(x.sef) + " · " : ""}${esc([...x.kaynak].join(", "))}${yeniMi && EX9.onceTarih ? " · <i>geçen haftadan beri değişti</i>" : ""}</small>${kmSatir9(j)}</div>
+<div class="eb" id="ex9b"><div class="ead">${gecti9(id) ? `<span class="gk9">✓ Gözden geçirildi</span>` : ""}<b>${esc(j.ad)}${(() => { const t = [j.sef, j.firma].map(v => String(v || "").trim()).filter(Boolean).join(" - "); return t ? ` <span class="exsy9">(${esc(t)})</span>` : ""; })()}</b><small>${x.sef ? "Şef: " + esc(x.sef) + " · " : ""}${esc([...x.kaynak].join(", "))}${yeniMi && EX9.onceTarih ? " · <i>geçen haftadan beri değişti</i>" : ""}</small>${kmSatir9(j)}</div>
 ${blok("devam", "Devam Eden", "Excel · Çalışmalar", j.devam || "", x.c)}<div class="on9x" data-on9="devam"></div>
 <div class="hz9"><small>Hazır cümle · Devam Eden'e eklenir</small>${HAZIR9.map((h, i) => `<button data-ex9hz="${i}">${esc(h)}</button>`).join("")}</div>
 ${blok("biten", D.yil + " Biten", "Excel · Biten", j.biten || "", x.b)}<div class="on9x" data-on9="biten"></div><div class="on9x" data-on9="km"></div></div>
@@ -11054,7 +11055,7 @@ function bkTeshis9(j, ek){
       gor.set(sat, (gor.get(sat) || 0) + 1); });
     B.push(...[...gor.keys()].slice(0, 60)); }catch(e){ B.push("boyama teşhisi hatası: " + (e.message || e)); }
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
-  return [`İşTakip boykesit teşhisi · v343`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v344`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 async function teshisKopyala9(metin){
   try{ await navigator.clipboard.writeText(metin); bildir("Teşhis kopyalandı · sohbete yapıştırabilirsiniz"); return; }catch(_){}
@@ -11102,7 +11103,7 @@ async function tumTeshis9(){
   if(eskiBol) bkBol9 = eskiBol;
   ov.remove();
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
-  const metin = [`İşTakip tüm işlerin teşhisi · v343 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v344 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   try{ if(navigator.canShare && navigator.canShare({ files: [dosya] })){ await navigator.share({ files: [dosya], title: "İşTakip teşhis" }); return; } }catch(e){ if(e && e.name === "AbortError") return; }
   try{ const a = document.createElement("a"); a.href = URL.createObjectURL(dosya); a.download = dosya.name; document.body.appendChild(a); a.click(); a.remove(); bildir(`Teşhis dosyası indirildi · ${sorunlu.length} işte sorun`); return; }catch(_){}

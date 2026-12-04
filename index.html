@@ -3428,7 +3428,9 @@ function itiYapiCizgi9(svg){
     // v346: yan yol şeridine denk gelen yazı 2 ya da 3 satır olabilir (üstte ad, en altta km; 3 satırda ad ikiye bölünür) — genişlik oranla bulunur
     const tx = String(o.t.textContent), m2 = /^(.*\S)\s+(\d+\+\d{3}.*)$/.exec(tx); o.L = { 1: [tx] };
     if(m2){ o.L[2] = [m2[1], m2[2]]; const W = m2[1].split(/\s+/); if(W.length > 1){ let en = null; for(let i = 1; i < W.length; i++){ const a = W.slice(0, i).join(" "), b = W.slice(i).join(" "), m = Math.max(a.length, b.length); if(!en || m < en.m) en = { a, b, m }; } o.L[3] = [en.a, en.b, m2[2]]; } }
-    o.W = {}; Object.keys(o.L).forEach(k => { o.W[k] = +k === 1 ? o.w : o.w * Math.max(...o.L[k].map(x => x.length)) / Math.max(1, tx.length) + 2; }); });
+    // v352: satır genişlikleri gerçekten ölçülür (oranla tahmin çok satırlıda yanlış çıkıp yazılar çakışıyordu)
+    const olc = x => { try{ o.t.textContent = x; return o.t.getBBox().width; }catch(_){ return o.w * x.length / Math.max(1, tx.length); } };
+    o.W = {}; Object.keys(o.L).forEach(k => { o.W[k] = +k === 1 ? o.w : Math.max(...o.L[k].map(olc)) + 1; }); o.t.textContent = tx; });
   // çok satırda son satır (km) noktanın hizasında kalır, üst satırlar yukarı doğru dizilir
   const tk = o => { const w = o.W[o.n], x1 = o.sag ? o.cx + 8 : o.cx - 8 - w, ek = (o.n - 1) * o.h * 1.15; return { x1, x2: x1 + w, y1: o.y + o.ty - ek, y2: o.y + o.ty + o.h }; };
   const kesiyor = (cizen, yazi) => { if(cizen === yazi) return false; const b = tk(yazi); return cizen.cx > b.x1 + 1 && cizen.cx < b.x2 - 1 && cizen.y < b.y2 - 1 && cizen.alt > b.y1 + 1; };
@@ -3442,34 +3444,67 @@ function itiYapiCizgi9(svg){
       return { x1, x2, y1, y2 }; }catch(_){ return null; } }).filter(Boolean);
   const vb = svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.width ? svg.viewBox.baseVal : null, SC = svg.getCTM(), VL = vb && LI && SC ? LI.multiply(SC) : null;
   const XL = vb ? (VL ? new DOMPoint(vb.x, 0).matrixTransform(VL).x : vb.x) + 2 : -1e9, XR = vb ? (VL ? new DOMPoint(vb.x + vb.width, 0).matrixTransform(VL).x : vb.x + vb.width) - 2 : 1e9;
+  const YT = vb ? (VL ? new DOMPoint(0, vb.y).matrixTransform(VL).y : vb.y) + 2 : -1e9;   // v352: yazı çizimin üst kenarından dışarı çıkmaz
   // v345: dikey çizilen bağlantı yollarının şeridi de engel (yapı yazısı şeridin üstüne binmez)
   const DK = [...svg.querySelectorAll("g.iti-dikey rect")].filter(r => !/^(#fff|#ffffff|white|none|transparent|#eef0f3|#f3eef8)$/i.test((r.getAttribute("fill") || "").trim()) && !/^url\(/.test(r.getAttribute("fill") || "")).map(r => { try{
       const b = r.getBBox(), m = r.getCTM(); if(!m || !LI) return null; const T = LI.multiply(m); let x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9;
       [[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]].forEach(([x, y]) => { const q = new DOMPoint(x, y).matrixTransform(T); x1 = Math.min(x1, q.x); x2 = Math.max(x2, q.x); y1 = Math.min(y1, q.y); y2 = Math.max(y2, q.y); });
       return (y2 - y1) > (x2 - x1) ? { x1, x2, y1, y2 } : null; }catch(_){ return null; } }).filter(Boolean);
-  const engel = o => { const b = tk(o); return b.x1 < XL || b.x2 > XR || PJ.some(q => b.x1 < q.x2 + 3 && b.x2 > q.x1 - 3 && b.y1 < q.y2 && b.y2 > q.y1) || DK.some(q => b.x1 < q.x2 + 3 && b.x2 > q.x1 - 3 && b.y1 < q.y2 && b.y2 > q.y1); };
+  const engel = o => { const b = tk(o); return b.x1 < XL || b.x2 > XR || b.y1 < YT || PJ.some(q => b.x1 < q.x2 + 3 && b.x2 > q.x1 - 3 && b.y1 < q.y2 && b.y2 > q.y1) || DK.some(q => b.x1 < q.x2 + 3 && b.x2 > q.x1 - 3 && b.y1 < q.y2 && b.y2 > q.y1); };
   // bir yazının payı: kendi engeli + onu ilgilendiren kesişme / çakışmalar (taşınınca toplam bozukluk bu pay kadar değişir)
   // v346: satıra bölme ve (yan yola denk gelen yazıda) yukarı kaçma bedeli — yazı köprünün yakınında kalır
   G.forEach(o => { const b = tk(o); o.dk = DK.some(q => b.x1 < q.x2 + 3 && b.x2 > q.x1 - 3 && b.y1 < q.y2 && b.y2 > q.y1); });
-  const bedel = o => (o.n - 1) * 0.7 + (o.dk ? Math.max(0, Math.round((o.y0 - o.y) / 19) - 1) * 0.6 : 0);
-  const pay = o => { let n = (engel(o) ? 3 : 0) + bedel(o); for(const f of G){ if(f === o) continue; if(kesiyor(f, o)) n += 2; if(kesiyor(o, f)) n += 2; if(carp(o, f)) n += 1; } return n; };
-  const toplam = () => { let n = 0; G.forEach(o => { if(engel(o)) n += 3; n += bedel(o); G.forEach(f => { if(kesiyor(f, o)) n += 2; }); }); for(let i = 0; i < G.length; i++) for(let k = i + 1; k < G.length; k++) if(carp(G[i], G[k])) n += 1; return n; };
+  // v352: kalabalıkta da (yalnız yan yol değil) satıra bölünebilir; yukarı kaçmanın küçük bir bedeli var (yazı yapısının yakınında kalsın)
+  const bedel = o => (o.n - 1) * 0.7 + Math.max(0, Math.round((o.y0 - o.y) / 19) - (o.dk ? 1 : 2)) * (o.dk ? 0.6 : 0.25);
+  const pay = o => { let n = (engel(o) ? 3 : 0) + bedel(o); for(const f of G){ if(f === o) continue; if(kesiyor(f, o)) n += 3; if(kesiyor(o, f)) n += 3; if(carp(o, f)) n += 3; } return n; };   // v352: kesişme / çakışma, kaçmaktan hep pahalı
+  const toplam = () => { let n = 0; G.forEach(o => { if(engel(o)) n += 3; n += bedel(o); G.forEach(f => { if(kesiyor(f, o)) n += 3; }); }); for(let i = 0; i < G.length; i++) for(let k = i + 1; k < G.length; k++) if(carp(G[i], G[k])) n += 3; return n; };
   const yolUst = o => o.alt - 30;   // yazı noktası yolun en az 30 birim üstünde kalır
   let simdi = toplam(); if(!simdi) return false;
-  const durum = () => G.map(o => o.y + (o.sag ? "s" : "e") + o.n).join("|"), gor = new Set([durum()]);
-  let enIyi = { t: simdi, d: G.map(o => [o.y, o.sag, o.n]) };
-  for(let tur = 0; tur < 60 && simdi > 0; tur++){
-    let en = null;
-    G.forEach(o => { const p0 = pay(o); if(!p0) return;
-      const sag0 = o.sag, y0 = o.y, n0 = o.n, NL = o.dk ? Object.keys(o.L).map(Number) : [1];
-      for(let k = -6; k <= 12; k++){ const y = y0 - k * 19; if(y > yolUst(o)) continue;
-        for(const sag of [sag0, !sag0]) for(const nn of NL){ if(k === 0 && sag === sag0 && nn === n0) continue; o.y = y; o.sag = sag; o.n = nn; const t = simdi - p0 + pay(o);
-          // iyileştiren ya da (takılınca) bozukluğu artırmayan, daha önce görülmemiş adım
-          if(t <= simdi + 1e-9 && (!en || t < en.t - 1e-9 || (Math.abs(t - en.t) < 1e-9 && Math.abs(k) < Math.abs(en.k))) && !gor.has(durum())) en = { o, y, sag, nn, t, k }; } }
-      o.y = y0; o.sag = sag0; o.n = n0; });
-    if(!en) break; en.o.y = en.y; en.o.sag = en.sag; en.o.n = en.nn; simdi = en.t; gor.add(durum());
-    if(simdi < enIyi.t - 1e-9) enIyi = { t: simdi, d: G.map(o => [o.y, o.sag, o.n]) }; }
-  if(simdi > enIyi.t + 1e-9) G.forEach((o, i) => { o.y = enIyi.d[i][0]; o.sag = enIyi.d[i][1]; o.n = enIyi.d[i][2]; });
+  const durum = () => G.map(o => o.y + (o.sag ? "s" : "e") + o.n).join("|");
+  // yerel arama: her adımda bir yazıyı en iyi yere taşır (bozukluğu artırmayan, görülmemiş adım); en iyi hâl döner
+  const ara = tmax => { const gor = new Set([durum()]); let enIyi = { t: simdi, d: G.map(o => [o.y, o.sag, o.n]) };
+    for(let tur = 0; tur < tmax && simdi > 1e-9; tur++){
+      let en = null;
+      G.forEach(o => { const p0 = pay(o); if(!p0) return;
+        const sag0 = o.sag, y0 = o.y, n0 = o.n, NL = Object.keys(o.L).map(Number);
+        for(let k = -6; k <= 12; k++){ const y = y0 - k * 19; if(y > yolUst(o)) continue;
+          for(const sag of [sag0, !sag0]) for(const nn of NL){ if(k === 0 && sag === sag0 && nn === n0) continue; o.y = y; o.sag = sag; o.n = nn; const t = simdi - p0 + pay(o);
+            if(t <= simdi + 1e-9 && (!en || t < en.t - 1e-9 || (Math.abs(t - en.t) < 1e-9 && Math.abs(k) < Math.abs(en.k))) && !gor.has(durum())) en = { o, y, sag, nn, t, k }; } }
+        o.y = y0; o.sag = sag0; o.n = n0; });
+      if(!en) break; en.o.y = en.y; en.o.sag = en.sag; en.o.n = en.nn; simdi = en.t; gor.add(durum());
+      if(simdi < enIyi.t - 1e-9) enIyi = { t: simdi, d: G.map(o => [o.y, o.sag, o.n]) }; }
+    G.forEach((o, i) => { o.y = enIyi.d[i][0]; o.sag = enIyi.d[i][1]; o.n = enIyi.d[i][2]; }); simdi = enIyi.t; return enIyi; };
+  let EN = ara(200);
+  // v352: takılırsa (bozukluk kaldıysa) bozuk yazı ve komşusu rastgele (her seferinde aynı sırayla) başka yere konup yeniden aranır
+  if(simdi > 1e-9){ let r9 = 12345; const rnd = n => { r9 = (r9 * 1103515245 + 12345) % 2147483648; return r9 % n; };
+    for(let d = 0; d < 80 && EN.t > 1e-9; d++){
+      G.forEach((o, i) => { o.y = EN.d[i][0]; o.sag = EN.d[i][1]; o.n = EN.d[i][2]; }); simdi = EN.t;
+      const B = G.filter(o => pay(o) > 1e-9); if(!B.length) break; const a = B[rnd(B.length)];
+      const kom = G.filter(o => o !== a && Math.abs(o.cx - a.cx) < 300); const S = [a].concat(kom.length ? [kom[rnd(kom.length)]] : []);
+      S.forEach(o => { const NL = Object.keys(o.L).map(Number); o.n = NL[rnd(NL.length)]; o.sag = !!rnd(2); o.y = Math.min(o.y0, yolUst(o)) - 19 * rnd(10); });
+      simdi = toplam(); const R = ara(120); if(R.t < EN.t - 1e-9) EN = R; }
+    G.forEach((o, i) => { o.y = EN.d[i][0]; o.sag = EN.d[i][1]; o.n = EN.d[i][2]; }); simdi = EN.t; }
+  // v352: hâlâ bozukluk varsa sıralı merdiven denenir — yazılar km sırasıyla, hep noktanın aynı yanında, bir yana doğru yükselerek
+  // dizilir (çizgiler yazıları kesmez); taşan yazı satıra bölünür. Toplam bozukluğu daha az olan düzen seçilir.
+  if(toplam() > 1e-9 && G.length > 2){
+    const once = G.map(o => [o.y, o.sag, o.n]), t0 = toplam(), adim = 3;
+    // tepesi ortada merdiven: pivotun solundakiler yazısı solda, sağındakiler yazısı sağda; çizgiler yazıları kesmez
+    const S0 = G.slice().sort((a, b) => a.cx - b.cx);
+    const yerlestir = (o, sag, K) => { let en = null;
+      for(const sg of [sag, !sag]) for(const nn of Object.keys(o.L).map(Number)){ o.sag = sg; o.n = nn; o.y = Math.min(o.y0, yolUst(o));
+        for(let k = 0; k < 200; k++){ const b = tk(o);
+          const bozuk = K.some(f => { const q = tk(f); return (b.x1 < q.x2 + 2 && b.x2 > q.x1 - 2 && b.y1 < q.y2 + 1 && b.y2 > q.y1 - 1) || (f.cx > b.x1 - 2 && f.cx < b.x2 + 2 && f.y < b.y2 + 2) || (o.cx > q.x1 - 2 && o.cx < q.x2 + 2 && o.y < q.y2 + 2); });
+          if(!bozuk || b.y1 < YT) break; o.y -= adim; }
+        const p2 = (engel(o) ? 3 : 0) + bedel(o) + (sg === sag ? 0 : 0.3); if(!en || p2 < en.p - 1e-9) en = { p: p2, y: o.y, n: o.n, sag: sg }; }
+      o.y = en.y; o.n = en.n; o.sag = en.sag; K.push(o); };
+    const merdiven = pv => { const K = [];
+      S0.slice(0, pv).forEach(o => yerlestir(o, false, K));          // sol grup: yazı noktanın solunda, soldan sağa yükselir
+      S0.slice(pv).reverse().forEach(o => yerlestir(o, true, K));    // sağ grup: yazı noktanın sağında, sağdan sola yükselir (tepe ortada)
+      return toplam(); };
+    let iyi = { t: t0, d: once };
+    for(let pv = 0; pv <= S0.length; pv++){ const t = merdiven(pv); if(t < iyi.t - 1e-9) iyi = { t, d: G.map(o => [o.y, o.sag, o.n]) }; if(iyi.t < 1e-9) break; }
+    G.forEach((o, i) => { o.y = iyi.d[i][0]; o.sag = iyi.d[i][1]; o.n = iyi.d[i][2]; });
+  }
   // DOM'a yaz
   let deg = false;
   G.forEach(o => { if(o.y === o.y0 && o.sag === o.sag0 && o.n === 1) return; deg = true;
@@ -8006,7 +8041,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v351";   // sw.js SURUM ile aynı tutulur
+const SURUM9 = "v352";   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
   clearTimeout(guncelBekle9);
@@ -11130,7 +11165,7 @@ function bkTeshis9(j, ek){
       gor.set(sat, (gor.get(sat) || 0) + 1); });
     B.push(...[...gor.keys()].slice(0, 60)); }catch(e){ B.push("boyama teşhisi hatası: " + (e.message || e)); }
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
-  return [`İşTakip boykesit teşhisi · v351`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v352`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 async function teshisKopyala9(metin){
   try{ await navigator.clipboard.writeText(metin); bildir("Teşhis kopyalandı · sohbete yapıştırabilirsiniz"); return; }catch(_){}
@@ -11178,7 +11213,7 @@ async function tumTeshis9(){
   if(eskiBol) bkBol9 = eskiBol;
   ov.remove();
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
-  const metin = [`İşTakip tüm işlerin teşhisi · v351 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v352 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   try{ if(navigator.canShare && navigator.canShare({ files: [dosya] })){ await navigator.share({ files: [dosya], title: "İşTakip teşhis" }); return; } }catch(e){ if(e && e.name === "AbortError") return; }
   try{ const a = document.createElement("a"); a.href = URL.createObjectURL(dosya); a.download = dosya.name; document.body.appendChild(a); a.click(); a.remove(); bildir(`Teşhis dosyası indirildi · ${sorunlu.length} işte sorun`); return; }catch(_){}

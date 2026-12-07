@@ -8146,7 +8146,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v365";   // sw.js SURUM ile aynı tutulur
+const SURUM9 = "v366";   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
   clearTimeout(guncelBekle9);
@@ -11285,7 +11285,7 @@ function bkTeshis9(j, ek){
     B.push(...[...gor.keys()].slice(0, 60)); }catch(e){ B.push("boyama teşhisi hatası: " + (e.message || e)); }
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
-  return [`İşTakip boykesit teşhisi · v365`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v366`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -11357,7 +11357,7 @@ async function tumTeshis9(){
   if(eskiBol) bkBol9 = eskiBol;
   ov.remove();
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
-  const metin = [`İşTakip tüm işlerin teşhisi · v365 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v366 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   try{ if(navigator.canShare && navigator.canShare({ files: [dosya] })){ await navigator.share({ files: [dosya], title: "İşTakip teşhis" }); return; } }catch(e){ if(e && e.name === "AbortError") return; }
   try{ const a = document.createElement("a"); a.href = URL.createObjectURL(dosya); a.download = dosya.name; document.body.appendChild(a); a.click(); a.remove(); bildir(`Teşhis dosyası indirildi · ${sorunlu.length} işte sorun`); return; }catch(_){}
@@ -14941,7 +14941,7 @@ function kbCiz10(m, hedef, j, W, WB, o){
     const Pq = xy(q), L2 = G.get(Math.floor(Pq[0] / H) + "," + Math.floor(Pq[1] / H)); if(!L2) return false;
     const dl = Math.hypot(d[0], d[1]) || 1;
     for(const [a, b, t, ilk, son] of L2){ const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy; let u = l ? ((Pq[0] - a[0]) * dx + (Pq[1] - a[1]) * dy) / l : 0;
-      if(u < -0.05 || u > 1.05) continue; u = Math.max(0, Math.min(1, u));   // yalnız parçanın yanında; ucundan öteye taşmaz
+      const sl = Math.sqrt(l) || 1; if(u * sl < -3 || (u - 1) * sl > 3) continue; u = Math.max(0, Math.min(1, u));   // yalnız parçanın yanında; ucundan öteye taşmaz (v366: pay 3 m — eskiden %5, uzun parçada ~90 m mavi siliyordu)
       if(Math.hypot(Pq[0] - a[0] - u * dx, Pq[1] - a[1] - u * dy) > KOR) continue;
       const cos = Math.abs(dx * d[0] + dy * d[1]) / ((Math.sqrt(l) || 1) * dl); if(cos > 0.8) return true; }
     return false;

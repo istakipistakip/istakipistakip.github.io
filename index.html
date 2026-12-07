@@ -2871,15 +2871,15 @@ async function hatGoster(id, korun){
     // v241: kırmızı / mavi yan yana ise kırmızının yanında mavi gösterilmez
     const yk = [], iti9 = itiModu9(j), RL = renkli.map(c => ({ p: c.p, r: c.r }));
     if(iti9){ const BYZ = [], koy = (() => { try{ return koyYolu9(j); }catch(_){ return false; } })(), YK = (() => { try{ return kbYollar9(j); }catch(_){ return []; } })();
-      kmzItiMavi9(RL, renkli).forEach(x => { L.polyline(x.p, { color: x.r, weight: 8, opacity: 1 }).addTo(m); if(!koy) beyazDilim9(j, x.p, YK).forEach(q => BYZ.push(q)); });   // v289: görünen her mavi parçada (yol üstündeyse) beyaz
+      kmzItiMavi9(RL, renkli).forEach(x => { L.polyline(x.p, { yum9: 1, color: x.r, weight: 8, opacity: 1 }).addTo(m); if(!koy) beyazDilim9(j, x.p, YK).forEach(q => BYZ.push(q)); });   // v289: görünen her mavi parçada (yol üstündeyse) beyaz
       itiBeyaz9(j).forEach(p => BYZ.push(p));
-      BYZ.forEach(p => L.polyline(p, { color: "#ffffff", weight: BYZG9, opacity: 1, lineCap: "butt" }).addTo(m));
+      BYZ.forEach(p => L.polyline(p, { yum9: 1, color: "#ffffff", weight: BYZG9, opacity: 1, lineCap: "butt" }).addTo(m));
       try{ Object.defineProperty(j, "_byz9", { value: { h: j.hat, P: BYZ }, configurable: true, writable: true, enumerable: false }); }catch(_){} }
-    else kmzKirMavi9(RL, (pp, r, yan) => { if(!yan) L.polyline(pp, { color: r, weight: 8, opacity: 1 }).addTo(m);
-      else { let ilk = pp; try{ ilk = kbKaydir9(m, pp, yan * 2); }catch(_){} const ly = L.polyline(ilk, { color: r, weight: 4, opacity: 1, lineCap: "butt", uc3bHam: pp, uc3bOfs: yan * 2 }).addTo(m); yk.push([ly, pp, yan]); } });
+    else kmzKirMavi9(RL, (pp, r, yan) => { if(!yan) L.polyline(pp, { yum9: 1, color: r, weight: 8, opacity: 1 }).addTo(m);
+      else { let ilk = pp; try{ ilk = kbKaydir9(m, pp, yan * 2); }catch(_){} const ly = L.polyline(ilk, { yum9: 1, color: r, weight: 4, opacity: 1, lineCap: "butt", uc3bHam: pp, uc3bOfs: yan * 2 }).addTo(m); yk.push([ly, pp, yan]); } });
     if(yk.length){ const f = () => yk.forEach(([ly, pp, yan]) => { try{ ly.setLatLngs(kbKaydir9(m, pp, yan * 2)); }catch(_){} }); m.on("zoomend", f); m.on("viewreset", f); }
     try{ kmzBoya9(m, j); }catch(_){}
-    if(!iti9) beyaz.forEach(c => L.polyline(c.p, { color: c.r, weight: BYZG9, opacity: 1 }).addTo(m));   // v269: itinereri olan işte KMZ'nin kendi beyazı çizilmez
+    if(!iti9) beyaz.forEach(c => L.polyline(c.p, { yum9: 1, color: c.r, weight: BYZG9, opacity: 1 }).addTo(m));   // v269: itinereri olan işte KMZ'nin kendi beyazı çizilmez
   }
   // v290: en son — haritada görünen her kalın yol çizgisinin (hangi adımda çizilmiş olursa olsun: KMZ parçası, boşluk dolgusu, boyalı parça)
   // ana yol üstündeki ve itinererde BY olan dilimlerine beyaz; böylece mavinin / kırmızının olduğu her yerde beyaz kesintisiz
@@ -2887,7 +2887,7 @@ async function hatGoster(id, korun){
     m.eachLayer(l => { if(once9.has(l) || !(l instanceof L.Polyline) || l instanceof L.Polygon || !l.options) return; const c = String(l.options.color || "").toLowerCase();
       if(/^#fff(fff)?$|^white$/.test(c) || (+l.options.weight || 0) < 6) return; yeni.push(l.getLatLngs().flat(Infinity).map(q => [q.lat, q.lng])); });
     yeni.forEach(pp => beyazDilim9(j, pp, YK, 400).forEach(q => BY.push(q)));
-    BY.forEach(q => L.polyline(q, { color: "#ffffff", weight: BYZG9, opacity: 1, lineCap: "butt", lineJoin: "round", interactive: false }).addTo(m));
+    BY.forEach(q => L.polyline(q, { yum9: 1, color: "#ffffff", weight: BYZG9, opacity: 1, lineCap: "butt", lineJoin: "round", interactive: false }).addTo(m));
     const Z = j._byz9; if(Z && Z.h === j.hat) BY.forEach(q => Z.P.push(q)); else try{ Object.defineProperty(j, "_byz9", { value: { h: j.hat, P: BY }, configurable: true, writable: true, enumerable: false }); }catch(_){}
     try{ Object.defineProperty(j, "_mavi9", { value: { h: j.hat, P: yeni }, configurable: true, writable: true, enumerable: false }); }catch(_){} } }catch(_){}
   renkli.forEach(c => sinir.push(...c.p)); beyaz.forEach(c => sinir.push(...c.p));
@@ -3125,7 +3125,7 @@ function seritCiz(){
   const lat = m.getCenter().lat, mpp = 40075016.686 * Math.cos(lat * Math.PI / 180) / Math.pow(2, m.getZoom() + 8);
   const w = Math.min(3000, 2000 / mpp);
   const g = L.layerGroup();
-  anaCizgiler(hatIs).forEach(c => L.polyline(c.p, { color: "#ffffff", weight: w, opacity: .13, lineCap: "round", lineJoin: "round", pane: "serit", renderer: kat.rSerit, interactive: false, uc3b: false }).addTo(g));
+  anaCizgiler(hatIs).forEach(c => L.polyline(c.p, { yum9: 1, color: "#ffffff", weight: w, opacity: .13, lineCap: "round", lineJoin: "round", pane: "serit", renderer: kat.rSerit, interactive: false, uc3b: false }).addTo(g));
   g.addTo(m); kat.seritGrup = g;
 }
 function droneNoktalar(){
@@ -5394,11 +5394,11 @@ function kbImza9(x){
 function kbYakala9(m, x){
   const g = L.layerGroup(), yd = [], tik = () => {}; let ok = false;
   try{ ok = kbCiz10(m, g, x, 5, BYZG9, { op: .6, isId: x.id, yarimDis: yd }); }catch(_){ ok = false; }
-  if(!ok){ g.clearLayers(); const cz = c => { if(c.p.length > 1) L.polyline(c.p, { color: c.r, weight: c.i ? 2 : 5 }).addTo(g); };
+  if(!ok){ g.clearLayers(); const cz = c => { if(c.p.length > 1) L.polyline(c.p, { yum9: 1, color: c.r, weight: c.i ? 2 : 5 }).addTo(g); };
     const iti = itiModu9(x), rk = x.hat.cizgi.filter(c => !c.i);
-    if(iti) kmzItiMavi9(rk.map(c => ({ p: c.p, r: c.r })), rk).forEach(q => { if(q.p.length > 1) L.polyline(q.p, { color: q.r, weight: 5 }).addTo(g); }); else rk.forEach(cz);
+    if(iti) kmzItiMavi9(rk.map(c => ({ p: c.p, r: c.r })), rk).forEach(q => { if(q.p.length > 1) L.polyline(q.p, { yum9: 1, color: q.r, weight: 5 }).addTo(g); }); else rk.forEach(cz);
     try{ kmzBoya9(g, x, { w: 5, op: .6, isId: x.id, yarimDis: yd }); }catch(_){}
-    if(iti) itiBeyaz9(x).forEach(q => L.polyline(q, { color: "#ffffff", weight: BYZG9 }).addTo(g)); else x.hat.cizgi.filter(c => c.i).forEach(cz); }
+    if(iti) itiBeyaz9(x).forEach(q => L.polyline(q, { yum9: 1, color: "#ffffff", weight: BYZG9 }).addTo(g)); else x.hat.cizgi.filter(c => c.i).forEach(cz); }
   const r6 = v => Math.round(v * 1e6) / 1e6, out = [];
   g.eachLayer(ly => { if(!(ly instanceof L.Polyline)) return; const o = ly.options;
     let p = o.uc3bHam; if(!p){ let a = ly.getLatLngs(); if(a.length && Array.isArray(a[0])) a = a.flat(); p = a.map(q => [q.lat, q.lng]); }
@@ -5407,14 +5407,14 @@ function kbYakala9(m, x){
 }
 function kbcCiz9(g, x, Lst){
   const tik = e => { L.DomEvent.stopPropagation(e); tumSec(x.id); };
-  Lst.forEach(([p, c, w, f, k]) => { const ly = L.polyline(p, { color: c, weight: w, opacity: .6, isId: x.id, lineCap: k ? "round" : "butt", lineJoin: "round", ...(f ? { uc3bHam: p, uc3bOfs: f } : {}) });
+  Lst.forEach(([p, c, w, f, k]) => { const ly = L.polyline(p, { yum9: 1, color: c, weight: w, opacity: .6, isId: x.id, lineCap: k ? "round" : "butt", lineJoin: "round", ...(f ? { uc3bHam: p, uc3bOfs: f } : {}) });
     ly.on("click", tik); ly.addTo(g);
     if(f){ let a0 = 90, a1 = -90, o0 = 180, o1 = -180; p.forEach(q => { if(q[0] < a0) a0 = q[0]; if(q[0] > a1) a1 = q[0]; if(q[1] < o0) o0 = q[1]; if(q[1] > o1) o1 = q[1]; });
       tumYarim9.push({ ly, p, f, id: x.id, bb: L.latLngBounds([a0, o0], [a1, o1]), z: null }); } });
 }
 function hamCiz9(g, x){
   const tik = e => { L.DomEvent.stopPropagation(e); tumSec(x.id); };
-  const cz = c => { if(c.p.length > 1) L.polyline(c.p, { color: c.r, weight: c.i ? 2 : 5, opacity: .6, isId: x.id }).on("click", tik).addTo(g); };
+  const cz = c => { if(c.p.length > 1) L.polyline(c.p, { yum9: 1, color: c.r, weight: c.i ? 2 : 5, opacity: .6, isId: x.id }).on("click", tik).addTo(g); };
   x.hat.cizgi.filter(c => !c.i).forEach(cz); if(!itiModu9(x)) x.hat.cizgi.filter(c => c.i).forEach(cz);
 }
 // yarım çizgilerin yana kayması yalnız ekranda görünenlerde ve yakınlaştırma değişince
@@ -5844,13 +5844,41 @@ function agirHazir(){
   }).catch(() => { D._agirTam = true; });
   return agirSoz;
 }
+// v363: KMZ çizgisi virajda köşeli görünmesin — yalnız görüntüde köşeler hafifçe yuvarlanır (en çok ~6 m); km, boykesit, ölçüm KMZ'nin kendi noktalarıyla aynı kalır
+function yumusat9(ll){
+  if(!Array.isArray(ll) || ll.length < 3) return ll;
+  if(Array.isArray(ll[0]) && Array.isArray(ll[0][0])) return ll.map(yumusat9);
+  const P = ll.map(q => Array.isArray(q) ? [q[0], q[1]] : [q.lat, q.lng]);
+  if(!P.every(q => isFinite(q[0]) && isFinite(q[1]))) return ll;
+  const kx = Math.cos(P[0][0] * Math.PI / 180) * 111320, ky = 110540, out = [P[0]];
+  for(let i = 1; i < P.length - 1; i++){
+    const a = P[i - 1], b = P[i], c = P[i + 1];
+    const ux = (b[1] - a[1]) * kx, uy = (b[0] - a[0]) * ky, vx = (c[1] - b[1]) * kx, vy = (c[0] - b[0]) * ky;
+    const l1 = Math.hypot(ux, uy), l2 = Math.hypot(vx, vy);
+    if(l1 < 3 || l2 < 3){ out.push(b); continue; }
+    const tur = Math.acos(Math.max(-1, Math.min(1, (ux * vx + uy * vy) / (l1 * l2))));
+    if(tur < 0.06 || tur > 1.75){ out.push(b); continue; }
+    const d = Math.min(35, l1 * 0.45, l2 * 0.45, 12 / Math.sin(tur / 2));
+    const A = [b[0] - (b[0] - a[0]) * d / l1, b[1] - (b[1] - a[1]) * d / l1], C = [b[0] + (c[0] - b[0]) * d / l2, b[1] + (c[1] - b[1]) * d / l2];
+    const n = Math.max(3, Math.min(10, Math.ceil(tur * 12)));
+    for(let k = 0; k <= n; k++){ const t = k / n, u = 1 - t; out.push([u * u * A[0] + 2 * u * t * b[0] + t * t * C[0], u * u * A[1] + 2 * u * t * b[1] + t * t * C[1]]); }
+  }
+  out.push(P[P.length - 1]);
+  return out;
+}
+function yumKur9(){
+  if(typeof L === "undefined" || !L.Polyline || L.Polyline.prototype._yum9) return;
+  const o = L.Polyline.prototype._setLatLngs;
+  L.Polyline.prototype._setLatLngs = function(ll){ if(this.options && this.options.yum9 && !(this instanceof L.Polygon)) ll = yumusat9(ll); return o.call(this, ll); };
+  L.Polyline.prototype._yum9 = 1;
+}
 // Harita bileşeni (Leaflet) yalnız KMZ ekranı açılınca yüklenir
 let leafletSoz = null;
 function leafletHazir(){
-  if(typeof L !== "undefined") return Promise.resolve();
+  if(typeof L !== "undefined"){ yumKur9(); return Promise.resolve(); }
   const yukle = src => new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = src; sc.onload = ok; sc.onerror = () => no(new Error("Harita bileşeni yüklenemedi")); document.head.appendChild(sc); });
   // leaflet-rotate: 2B'de iki parmakla döndürme
-  if(!leafletSoz){ leafletSoz = yukle("leaflet.js").then(() => yukle("leaflet-rotate.js").catch(() => {})); leafletSoz.catch(() => { leafletSoz = null; }); }
+  if(!leafletSoz){ leafletSoz = yukle("leaflet.js").then(() => yukle("leaflet-rotate.js").catch(() => {})).then(() => { try{ yumKur9(); }catch(_){} }); leafletSoz.catch(() => { leafletSoz = null; }); }
   return leafletSoz;
 }
 // Eski (1. sürüm) dosyalar da açılsın
@@ -8115,7 +8143,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v362";   // sw.js SURUM ile aynı tutulur
+const SURUM9 = "v363";   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
   clearTimeout(guncelBekle9);
@@ -11253,7 +11281,7 @@ function bkTeshis9(j, ek){
       gor.set(sat, (gor.get(sat) || 0) + 1); });
     B.push(...[...gor.keys()].slice(0, 60)); }catch(e){ B.push("boyama teşhisi hatası: " + (e.message || e)); }
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
-  return [`İşTakip boykesit teşhisi · v362`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v363`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 async function teshisKopyala9(metin){
   try{ await navigator.clipboard.writeText(metin); bildir("Teşhis kopyalandı · sohbete yapıştırabilirsiniz"); return; }catch(_){}
@@ -11301,7 +11329,7 @@ async function tumTeshis9(){
   if(eskiBol) bkBol9 = eskiBol;
   ov.remove();
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
-  const metin = [`İşTakip tüm işlerin teşhisi · v362 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v363 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   try{ if(navigator.canShare && navigator.canShare({ files: [dosya] })){ await navigator.share({ files: [dosya], title: "İşTakip teşhis" }); return; } }catch(e){ if(e && e.name === "AbortError") return; }
   try{ const a = document.createElement("a"); a.href = URL.createObjectURL(dosya); a.download = dosya.name; document.body.appendChild(a); a.click(); a.remove(); bildir(`Teşhis dosyası indirildi · ${sorunlu.length} işte sorun`); return; }catch(_){}
@@ -11320,7 +11348,7 @@ function bkVurgula9(h){
   const parca = []; { let cur = []; h.p.forEach((q, i) => { if(i && h.kop && h.kop.has(i)){ if(cur.length > 1) parca.push(cur); cur = []; } cur.push(q); }); if(cur.length > 1) parca.push(cur); }
   if(uc && uc.map && hatMod !== "2b"){ try{ uc.map.addSource("bk9kol", { type: "geojson", data: { type: "Feature", geometry: { type: "MultiLineString", coordinates: parca.map(pp => pp.map(q => [q[1], q[0]])) } } });
       uc.map.addLayer({ id: "bk9kol", type: "line", source: "bk9kol", paint: { "line-color": "#f97316", "line-width": 9, "line-opacity": .55 }, layout: { "line-cap": "round", "line-join": "round" } }); }catch(_){} return; }
-  if(hatHarita) try{ bkVurgu9 = L.polyline(parca, { color: "#f97316", weight: 10, opacity: .5, lineCap: "round", interactive: false }).addTo(hatHarita); }catch(_){}
+  if(hatHarita) try{ bkVurgu9 = L.polyline(parca, { yum9: 1, color: "#f97316", weight: 10, opacity: .5, lineCap: "round", interactive: false }).addTo(hatHarita); }catch(_){}
 }
 async function bkKolSec9(k){
   if(!hatIs) return; bkSec9 = { id: hatIs.id, k };
@@ -11757,7 +11785,7 @@ function kmzParca9(j, ac){
     (j.hat && j.hat.cizgi || []).forEach(c => { const d = bkHatUzak9(pt, c.p); if(!en || d < en.d) en = { d, c }; });
     const px = 40 * 156543 * Math.cos(pt[0] * Math.PI / 180) / Math.pow(2, hatHarita.getZoom());   // ~40 piksel
     try{ KZP9.sec && KZP9.sec.remove(); }catch(_){} KZP9.sec = null; KZP9.c = null;
-    if(en && en.d <= Math.max(15, px)){ KZP9.c = en.c; KZP9.sec = L.polyline(en.c.p, { color: "#facc15", weight: 10, opacity: .9, interactive: false }).addTo(hatHarita); }
+    if(en && en.d <= Math.max(15, px)){ KZP9.c = en.c; KZP9.sec = L.polyline(en.c.p, { yum9: 1, color: "#facc15", weight: 10, opacity: .9, interactive: false }).addTo(hatHarita); }
     goster(); };
   hatHarita.on("click", KZP9.tik);
   p.addEventListener("click", async ev => { const b = ev.target.closest("[data-kz]"); if(!b || !KZP9) return; const ne = b.dataset.kz;
@@ -12838,7 +12866,7 @@ async function itiDuzenle9(j, kod){
     const m = L.map(d.querySelector("#kz9m"), { zoomControl: false, attributionControl: false, rotate: false, rotateControl: false }); KZ.m = m;
     L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, maxNativeZoom: 17 }).addTo(m);
     const sin = [];
-    (j.hat.cizgi || []).forEach(c => { if(!c.p || c.p.length < 2) return; L.polyline(c.p, { color: /^#?f{3,6}$|255,\s*255,\s*255/i.test(c.r || "") ? "#ffffff" : (c.r || "#2563eb"), weight: c.i ? 2 : 5, opacity: .95, interactive: false }).addTo(m); sin.push(...c.p); });
+    (j.hat.cizgi || []).forEach(c => { if(!c.p || c.p.length < 2) return; L.polyline(c.p, { yum9: 1, color: /^#?f{3,6}$|255,\s*255,\s*255/i.test(c.r || "") ? "#ffffff" : (c.r || "#2563eb"), weight: c.i ? 2 : 5, opacity: .95, interactive: false }).addTo(m); sin.push(...c.p); });
     (j.hat.nok || []).forEach(q => { if(q._yan9) return; const mk = L.circleMarker([q[0], q[1]], { radius: 4, color: "#fff", weight: 1.5, fillColor: q[3] || "#dc2626", fillOpacity: 1, interactive: false }).addTo(m);
       if(q[2]) mk.bindTooltip(String(q[2]), { permanent: true, direction: "top", className: "kmz-km-label kz9l", offset: [0, -5] }); sin.push([q[0], q[1]]); });
     const et = () => d.classList.toggle("etiketsiz", m.getZoom() < 14); m.on("zoomend", et);
@@ -13481,7 +13509,7 @@ function kmzBoya9(hedef, j, o){
   const W = o.w || KB9.kalin, yarim = [];
   P.forEach(s => {
     if(o.atla && o.atla.has(s)) return;   // v127: KMZ çizgisinin kendi üstünde çizildi
-    const op = { color: s.r, weight: s.yan ? W / 2 : W, opacity: o.op == null ? 1 : o.op, interactive: !!o.tik, lineCap: s.yan ? "butt" : "round", lineJoin: "round" };
+    const op = { yum9: 1, color: s.r, weight: s.yan ? W / 2 : W, opacity: o.op == null ? 1 : o.op, interactive: !!o.tik, lineCap: s.yan ? "butt" : "round", lineJoin: "round" };
     if(o.isId) op.isId = o.isId;
     if(s.yan){ op.uc3bHam = s.p; op.uc3bOfs = s.yan * W / 4; }   // v125: 3B yolun kendi koordinatıyla + piksel kaydırma (line-offset)
     const ly = L.polyline(s.yan ? kbKaydir9(m, s.p, s.yan * W / 4) : s.p, op);
@@ -14716,9 +14744,9 @@ function kbKesCiz9(m, hedef, parcalar, c, W, o){
   const ortak = { opacity: o.op == null ? 1 : o.op, ...(o.isId ? { isId: o.isId } : {}), ...(o.tik ? {} : {}) };
   (parcalar || []).forEach(pr => {
     const sol = pr.sol || c.r, sag = pr.sag || c.r;
-    if(sol === sag){ ek(L.polyline(pr.p, { ...ortak, color: sol, weight: W, lineCap: pr.sol || pr.sag ? "butt" : "round", lineJoin: "round" })); return; }
+    if(sol === sag){ ek(L.polyline(pr.p, { yum9: 1, ...ortak, color: sol, weight: W, lineCap: pr.sol || pr.sag ? "butt" : "round", lineJoin: "round" })); return; }
     [[-1, sol], [1, sag]].forEach(([y, r]) => {
-      const ly = ek(L.polyline(kbKaydir9(m, pr.p, y * W / 4), { ...ortak, color: r, weight: W / 2, lineCap: "butt", lineJoin: "round", uc3bHam: pr.p, uc3bOfs: y * W / 4 }));
+      const ly = ek(L.polyline(kbKaydir9(m, pr.p, y * W / 4), { yum9: 1, ...ortak, color: r, weight: W / 2, lineCap: "butt", lineJoin: "round", uc3bHam: pr.p, uc3bOfs: y * W / 4 }));
       yarim.push([ly, pr.p, y]);
     });
   });
@@ -14958,12 +14986,12 @@ function kbCiz10(m, hedef, j, W, WB, o){
   // v311: itinererde karşılığı olmayan fazla kavşak kolları (bkModel9 fazla9): itinerere göre boyanmaz, beyazı yok — KMZ'deki kendi renginde ince
   if(iti9) try{ const FZ = ((bkModel9(j) || {}).kollar || []).filter(h => h.fazla9 && h.p && h.p.length > 1); if(FZ.length){
     const fz = x => { const P = x.p || []; if(P.length < 2) return false; const q = P[Math.floor(P.length / 2)]; return FZ.some(h => bkHatUzak9(q, h.p) < 12) && !YK9.some(y => bkHatUzak9(q, y.h.p) < 12); };
-    for(let i = kalan.length - 1; i >= 0; i--) if(fz(kalan[i])){ const x = kalan.splice(i, 1)[0]; ekle(L.polyline(x.p, { ...ortak, color: x.r, weight: Math.max(2, W * 0.4), lineCap: "round", lineJoin: "round" })); } } }catch(_){}
+    for(let i = kalan.length - 1; i >= 0; i--) if(fz(kalan[i])){ const x = kalan.splice(i, 1)[0]; ekle(L.polyline(x.p, { yum9: 1, ...ortak, color: x.r, weight: Math.max(2, W * 0.4), lineCap: "round", lineJoin: "round" })); } } }catch(_){}
   cizK(kalan, (pp, r, yan, x) => {
     const { uz, u0, u1 } = x; let ly;
-    if(!yan) ly = ekle(L.polyline(pp, { ...ortak, color: r, weight: W, lineCap: "butt", lineJoin: "round" }));
+    if(!yan) ly = ekle(L.polyline(pp, { yum9: 1, ...ortak, color: r, weight: W, lineCap: "butt", lineJoin: "round" }));
     if(!yan && bz9) beyazDilim9(j, pp, YK9).forEach(q => beyazK.push(q));   // v288/v289: yolun üstündeki boyasız KMZ parçasında da beyaz (itinererde BY olan dilimlerde)
-    else { ly = ekle(L.polyline(kbKaydir9(m, pp, yan * W / 4), { ...ortak, color: r, weight: W / 2, lineCap: "butt", lineJoin: "round", uc3bHam: pp, uc3bOfs: yan * W / 4 })); yarimK.push([ly, pp, yan]); }
+    else { ly = ekle(L.polyline(kbKaydir9(m, pp, yan * W / 4), { yum9: 1, ...ortak, color: r, weight: W / 2, lineCap: "butt", lineJoin: "round", uc3bHam: pp, uc3bOfs: yan * W / 4 })); yarimK.push([ly, pp, yan]); }
     // teşhis (yalnız düzenleme modunda): boyanmayan parçaya dokununca neden boyanmadığı yazılır
     try{ if(typeof DUZ9 !== "undefined" && DUZ9 && !o.tik) ly.on("click", ev => { L.DomEvent.stopPropagation(ev);
       const f = v => v == null ? "?" : mKm9(Math.round(v));
@@ -14982,20 +15010,20 @@ function kbCiz10(m, hedef, j, W, WB, o){
   const yarim = yarimK;
   parcalar.forEach(t => {
     const sol = t.sol || MAVI, sag = t.sag || MAVI;
-    if(sol === sag) ekle(L.polyline(t.p, { ...ortak, color: sol, weight: W, lineCap: "round", lineJoin: "round" }));
-    else [[-1, sol], [1, sag]].forEach(([y, r]) => { const ly = ekle(L.polyline(kbKaydir9(m, t.p, y * W / 4), { ...ortak, color: r, weight: W / 2, lineCap: "butt", lineJoin: "round", uc3bHam: t.p, uc3bOfs: y * W / 4 })); yarim.push([ly, t.p, y]); });
+    if(sol === sag) ekle(L.polyline(t.p, { yum9: 1, ...ortak, color: sol, weight: W, lineCap: "round", lineJoin: "round" }));
+    else [[-1, sol], [1, sag]].forEach(([y, r]) => { const ly = ekle(L.polyline(kbKaydir9(m, t.p, y * W / 4), { yum9: 1, ...ortak, color: r, weight: W / 2, lineCap: "butt", lineJoin: "round", uc3bHam: t.p, uc3bOfs: y * W / 4 })); yarim.push([ly, t.p, y]); });
   });
   // 5) KMZ'nin beyazı (koridor dışı) + boyalı yerlerde tam ortada kendi beyazımız
-  if(!iti9) beyaz.forEach(c => ayir(c).forEach(p => ekle(L.polyline(p, { ...ortak, color: c.r, weight: WB, lineCap: "butt", lineJoin: "round" }))));   // v269: itinereri olan işte beyaz yalnız itinererden (BY km'leri)
+  if(!iti9) beyaz.forEach(c => ayir(c).forEach(p => ekle(L.polyline(p, { yum9: 1, ...ortak, color: c.r, weight: WB, lineCap: "butt", lineJoin: "round" }))));   // v269: itinereri olan işte beyaz yalnız itinererden (BY km'leri)
   // v265: boyanmayan yerde beyaz orta çizgi yalnız itinererde BY olan km'lerde (TY olan yerde yok)
   if(bz9) itiBeyaz9(j, YY).forEach(p => beyazK.push(p));
   const BYZ9 = []; if(!o.hafif) try{ Object.defineProperty(j, "_byz9", { value: { h: j.hat, P: BYZ9 }, configurable: true, writable: true, enumerable: false }); }catch(_){}
   if(!iti9) beyaz.forEach(c => BYZ9.push(c.p));
-  beyazK.forEach(p => { BYZ9.push(p); ekle(L.polyline(p, { ...ortak, color: "#ffffff", weight: WB, lineCap: "butt", lineJoin: "round" })); });
+  beyazK.forEach(p => { BYZ9.push(p); ekle(L.polyline(p, { yum9: 1, ...ortak, color: "#ffffff", weight: WB, lineCap: "butt", lineJoin: "round" })); });
   // v286: doldurulan boşlukta da beyaz — boşluğun km'si itinererde BY ise (TY ise yok)
   const byN9 = pp => { try{ const q = pp[Math.floor(pp.length / 2)], r = noktadanKm9(j, q[0], q[1]); if(!r || !Number.isFinite(r.km)) return true; return itiTipYol9(j, r.r, r.km * 1000) !== "TY"; }catch(_){ return true; } };
   // v292: itinereri olan işte boyalı / dolgu parçaların beyazı da itinererden (TY dilimde yok) — km girişinin kendi "BY" bilgisine bakılmaz
-  parcalar.forEach(t => { const cz = q => { BYZ9.push(q); ekle(L.polyline(q, { ...ortak, color: "#ffffff", weight: WB, lineCap: "butt", lineJoin: "round" })); };
+  parcalar.forEach(t => { const cz = q => { BYZ9.push(q); ekle(L.polyline(q, { yum9: 1, ...ortak, color: "#ffffff", weight: WB, lineCap: "butt", lineJoin: "round" })); };
     if(iti9){ if(bz9) beyazDilim9(j, t.p, YK9, 400).forEach(cz); } else if(t.by) cz(t.p); });
   // yarımlar yalnız yakınlaştırma BİTİNCE yeniden yerleşir (sürerken çizim yenilenirse tuval kayar)
   if(yarim.length){ if(o.yarimDis) o.yarimDis.push(...yarim); else { const f = () => yarim.forEach(([ly, p, y]) => { try{ ly.setLatLngs(kbKaydir9(m, p, y * W / 4)); }catch(_){} }); m.on("zoomend", f); m.on("viewreset", f); } }

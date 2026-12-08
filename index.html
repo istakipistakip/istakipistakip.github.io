@@ -90,7 +90,8 @@ html body #hatv, html body #hatmap{ background:#0f172a; }
 .hatv .konumkart.km9 b{ font-size:27px; line-height:1.12; font-weight:800; letter-spacing:.2px; } .hatv .konumkart.km9 #konums{ color:#7dd3fc !important; }
 @media (orientation: landscape) and (max-height: 540px){ .hatv .konumkart.km9 b{ font-size:19px; } .konumkart.km9 .ku9{ display:none; } }
 .kmi9{ position:relative; width:0; height:0; } .kmi9 i{ position:absolute; left:-12px; top:-12px; width:24px; height:24px; box-sizing:border-box; border:3px solid #ea580c; border-radius:50%; background:rgba(234,88,12,.28); box-shadow:0 0 0 2px rgba(255,255,255,.85); }
-.kmi9 b{ position:absolute; left:0; bottom:18px; transform:translateX(-50%); background:#ea580c; color:#fff; font-size:14px; font-weight:800; padding:3px 9px; border-radius:8px; white-space:nowrap; box-shadow:0 2px 6px rgba(0,0,0,.45); }
+.kmi9 b{ position:absolute; left:0; bottom:18px; transform:translateX(-50%); display:flex; align-items:center; gap:7px; background:#ea580c; color:#fff; font-size:15px; font-weight:800; padding:4px 5px 4px 11px; border-radius:10px; white-space:nowrap; box-shadow:0 2px 6px rgba(0,0,0,.45); cursor:default; }
+.kmi9 .kx9{ position:relative; width:24px; height:24px; border-radius:50%; background:rgba(255,255,255,.28); display:flex; align-items:center; justify-content:center; font-size:18px; line-height:1; font-weight:700; cursor:pointer; } .kmi9 .kx9::after{ content:""; position:absolute; inset:-10px; }
 .zm10 .zs{ display:flex; align-items:center; gap:10px; }
 .zm10 .zo{ flex:none; width:44px; height:44px; border-radius:22px; border:0; background:#ea580c; color:#fff; font-size:17px; font-family:inherit; }
 .zm10 .zx{ flex:none; width:36px; height:36px; border-radius:18px; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.08); color:#fff; font-size:14px; font-family:inherit; }
@@ -5594,8 +5595,10 @@ function kmGit9(m, kapat){
   if(kapat){ try{ haraKapat9(); }catch(_){} }
   if(uc){ try{ uc.git([p]); uc.popup({ lat: p[0], lng: p[1] }, `<b>${esc(mKm9(m))}</b>`); }catch(_){} return; }
   const h = hatHarita; if(!h) return; kmiSil9();
-  KMI9 = L.marker(p, { keyboard: false, zIndexOffset: 900, icon: L.divIcon({ className: "", iconSize: [0, 0], html: `<div class="kmi9"><i></i><b>${esc(mKm9(m))}</b></div>` }) }).addTo(h);
-  KMI9.on("click", kmiSil9);
+  // v374: kutu KMZ'nin km yazılarının (650) üstünde kendi katmanında; yalnız içindeki çarpıya basınca kapanır
+  if(!h.getPane("kmi9")) h.createPane("kmi9").style.zIndex = 680;
+  KMI9 = L.marker(p, { pane: "kmi9", keyboard: false, icon: L.divIcon({ className: "", iconSize: [0, 0], html: `<div class="kmi9"><i></i><b>${esc(mKm9(m))}<span class="kx9" role="button" aria-label="Kapat">×</span></b></div>` }) }).addTo(h);
+  KMI9.on("click", ev => { const t = ev.originalEvent && ev.originalEvent.target; if(t && t.closest && t.closest(".kx9")) kmiSil9(); });
   const z = Math.max(h.getZoom(), 16); let hedef = p;
   // klavye açıkken (arama kutusunda yazarken) işaret klavyenin arkasında kalmasın: ekranın üst üçte birine gelsin
   if(!kapat && document.activeElement && document.activeElement.id === "hara2"){ try{ const P = h.project(L.latLng(p[0], p[1]), z); hedef = h.unproject(L.point(P.x, P.y + h.getSize().y * 0.13), z); }catch(_){} }
@@ -8222,7 +8225,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v373";
+const SURUM9 = "v374";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -11362,7 +11365,7 @@ function bkTeshis9(j, ek){
     B.push(...[...gor.keys()].slice(0, 60)); }catch(e){ B.push("boyama teşhisi hatası: " + (e.message || e)); }
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
-  return [`İşTakip boykesit teşhisi · v373`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v374`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -11434,7 +11437,7 @@ async function tumTeshis9(){
   if(eskiBol) bkBol9 = eskiBol;
   ov.remove();
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
-  const metin = [`İşTakip tüm işlerin teşhisi · v373 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v374 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   try{ if(navigator.canShare && navigator.canShare({ files: [dosya] })){ await navigator.share({ files: [dosya], title: "İşTakip teşhis" }); return; } }catch(e){ if(e && e.name === "AbortError") return; }
   try{ const a = document.createElement("a"); a.href = URL.createObjectURL(dosya); a.download = dosya.name; document.body.appendChild(a); a.click(); a.remove(); bildir(`Teşhis dosyası indirildi · ${sorunlu.length} işte sorun`); return; }catch(_){}

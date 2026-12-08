@@ -2893,6 +2893,7 @@ async function hatGoster(id, korun){
   const sinir = [];
   const renkli = j.hat.cizgi.filter(c => !c.i), beyaz = j.hat.cizgi.filter(c => c.i);
   const once9 = new Set(); m.eachLayer(l => once9.add(l));   // v290: bu çizimin katmanlarını ayırmak için
+  try{ yumYolEkle9(j); }catch(_){}
   let ciz10 = false; try{ ciz10 = kbCiz10(m, m, j, 8, BYZG9, {}); }catch(e){ ciz10 = false; }
   if(!ciz10){
     // v241: kırmızı / mavi yan yana ise kırmızının yanında mavi gösterilmez
@@ -5425,6 +5426,7 @@ function kbImza9(x){
 }
 // bir işin boyanmış halini çizgi listesi olarak çıkar: [noktalar, renk, kalınlık, yarım kaydırma (px), uç]
 function kbYakala9(m, x){
+  try{ yumYolEkle9(x); }catch(_){}
   const g = L.layerGroup(), yd = [], tik = () => {}; let ok = false;
   try{ ok = kbCiz10(m, g, x, 5, BYZG9, { op: .6, isId: x.id, yarimDis: yd }); }catch(_){ ok = false; }
   if(!ok){ g.clearLayers(); const cz = c => { if(c.p.length > 1) L.polyline(c.p, { yum9: 1, color: c.r, weight: c.i ? 2 : 5 }).addTo(g); };
@@ -5446,6 +5448,7 @@ function kbcCiz9(g, x, Lst){
       tumYarim9.push({ ly, p, f, id: x.id, bb: L.latLngBounds([a0, o0], [a1, o1]), z: null }); } });
 }
 function hamCiz9(g, x){
+  try{ yumYolEkle9(x); }catch(_){}
   const tik = e => { L.DomEvent.stopPropagation(e); tumSec(x.id); };
   const cz = c => { if(c.p.length > 1) L.polyline(c.p, { yum9: 1, color: c.r, weight: c.i ? 2 : 5, opacity: .6, isId: x.id }).on("click", tik).addTo(g); };
   x.hat.cizgi.filter(c => !c.i).forEach(cz); if(!itiModu9(x)) x.hat.cizgi.filter(c => c.i).forEach(cz);
@@ -5927,9 +5930,11 @@ function agirHazir(){
 function yumusat9(ll){
   if(!Array.isArray(ll) || ll.length < 3) return ll;
   if(Array.isArray(ll[0]) && Array.isArray(ll[0][0])) return ll.map(yumusat9);
-  const P = ll.map(q => Array.isArray(q) ? [q[0], q[1]] : [q.lat, q.lng]);
+  let P = ll.map(q => Array.isArray(q) ? [q[0], q[1]] : [q.lat, q.lng]);
   if(!P.every(q => isFinite(q[0]) && isFinite(q[1]))) return ll;
-  const kx = Math.cos(P[0][0] * Math.PI / 180) * 111320, ky = 110540, out = [P[0]];
+  const kx = Math.cos(P[0][0] * Math.PI / 180) * 111320, ky = 110540;
+  P = kancaSil9(P, kx, ky); if(P.length < 3) return P;
+  const out = [P[0]];
   for(let i = 1; i < P.length - 1; i++){
     const a = P[i - 1], b = P[i], c = P[i + 1];
     const ux = (b[1] - a[1]) * kx, uy = (b[0] - a[0]) * ky, vx = (c[1] - b[1]) * kx, vy = (c[0] - b[0]) * ky;
@@ -5945,10 +5950,93 @@ function yumusat9(ll){
   out.push(P[P.length - 1]);
   return out;
 }
+// v376: KMZ çiziminde kalmış kanca (yol 130°'den fazla geri dönüyor ve bir bacağı 30 m'den kısa) çizimde atlanır — dosya ve km hesabı değişmez
+function kancaSil9(P, kx, ky){
+  if(P.length < 3) return P; const out = [P[0]];
+  for(let i = 1; i < P.length - 1; i++){ const a = out[out.length - 1], b = P[i], c = P[i + 1];
+    const ux = (b[1] - a[1]) * kx, uy = (b[0] - a[0]) * ky, vx = (c[1] - b[1]) * kx, vy = (c[0] - b[0]) * ky, l1 = Math.hypot(ux, uy), l2 = Math.hypot(vx, vy);
+    if(l1 > 0.05 && l2 > 0.05 && Math.min(l1, l2) < 30 && (ux * vx + uy * vy) / (l1 * l2) < -0.6428) continue;   // cos 130°
+    out.push(b); }
+  out.push(P[P.length - 1]); return out; }
+// ---------- v376: yumuşatma parçaya değil yolun bütününe göre ----------
+// Çizilen her parça (kırmızı / mavi / beyaz / yarım) ucunda yolun devamını bilir: parça, yolun komşu noktalarıyla uzatılıp yumuşatılır,
+// sonra kendi ucuna geri kesilir. Böylece renk sınırı ya da iki KMZ parçasının birleşimi tam kurba gelse de iki parça aynı kavisi paylaşır.
+const YY9 = { g: new Map(), is: new Map(), H: 0.001, no: 0 };
+function yyHucre9(la, ln){ return Math.round(la / YY9.H) + ":" + Math.round(ln / (YY9.H * 1.33)); }
+function yumYolEkle9(j){
+  if(!j || !j.hat || !j.id) return; const es = YY9.is.get(j.id); if(es === j.hat) return;
+  if(es) YY9.g.forEach((L2, k) => { const y = L2.filter(x => x[2] !== j.id); if(y.length) YY9.g.set(k, y); else YY9.g.delete(k); });
+  YY9.is.set(j.id, j.hat);
+  const Ls = (j.hat.cizgi || []).filter(c => !c.i && c.p && c.p.length > 1).map(c => c.p);
+  try{ kbYollar9(j).forEach(y => { if(y.h && y.h.p && y.h.p.length > 1) Ls.push(y.h.p); }); }catch(_){}
+  Ls.forEach(P => { let son = "";
+    for(let i = 0; i < P.length - 1; i++){ const a = P[i], b = P[i + 1]; if(!a || !b || !isFinite(a[0]) || !isFinite(b[0])) continue;
+      const n = Math.max(1, Math.ceil(Math.hypot((b[0] - a[0]) * 110540, (b[1] - a[1]) * 84000) / 70));
+      for(let k = 0; k <= n; k++){ const t = k / n, key = yyHucre9(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t); if(key === son + "|" + i) continue; son = key; 
+        let L2 = YY9.g.get(key); if(!L2) YY9.g.set(key, L2 = []); const sn = L2[L2.length - 1]; if(!sn || sn[0] !== P || sn[1] !== i) L2.push([P, i, j.id]); } } });
+}
+// e ucundan (u: parçanın dışa bakan yönü, metre) yolun devamı: en çok 5 nokta / 90 m; yoksa null
+function yyDevam9(e, u, kx, ky){
+  const X = q => [(q[1] - e[1]) * kx, (q[0] - e[0]) * ky], k0 = Math.round(e[0] / YY9.H), k1 = Math.round(e[1] / (YY9.H * 1.33)), gor = new Set(); let en = null;
+  for(let dy = -1; dy <= 1; dy++) for(let dx = -1; dx <= 1; dx++){ const L2 = YY9.g.get((k0 + dy) + ":" + (k1 + dx)); if(!L2) continue;
+    for(const [P, i] of L2){ if(!P._yy) Object.defineProperty(P, "_yy", { value: ++YY9.no, enumerable: false }); const tg = P._yy + ":" + i; if(gor.has(tg)) continue; gor.add(tg);
+      const a = X(P[i]), b = X(P[i + 1]), sx = b[0] - a[0], sy = b[1] - a[1], LL = sx * sx + sy * sy; if(LL < 1e-6) continue;
+      const t = Math.max(0, Math.min(1, -(a[0] * sx + a[1] * sy) / LL)); if(Math.hypot(a[0] + t * sx, a[1] + t * sy) > 1.5) continue;
+      const yon = k => { const pts = k > 0 ? P.slice(i + 1) : P.slice(0, i + 1).reverse(); let s0 = 0; while(s0 < pts.length && Math.hypot(...X(pts[s0])) < 0.6) s0++; if(s0 >= pts.length) return null;
+        const w = X(pts[s0]), wl = Math.hypot(w[0], w[1]); return { cos: (u[0] * w[0] + u[1] * w[1]) / wl, pts: pts.slice(s0) }; };
+      const ileri = yon(1), geri = yon(-1);
+      [[ileri, geri], [geri, ileri]].forEach(([d, o]) => { if(!d) return;
+        // parça bu çizginin içindeyse (iki yön de var) öbür yön parçanın kendi gövdesi olmalı; değilse bu bir kavşaktır (T / Y), devam sayılmaz
+        if(o){ if(o.cos > -0.94 || d.cos < -0.174) return; }
+        else if(d.cos < 0.707) return;   // ayrı parçanın ucu: en çok 45° dönüş
+        if(!en || d.cos > en.cos) en = d; }); } }
+  if(!en) return null; const out = []; let len = 0, pr = [0, 0];
+  // uzatma en çok 90 m: daha uzun bacak 90 m'de kesilir (köşe yuvarlama en çok 35 m kullanır, kavis değişmez)
+  for(const q of en.pts){ const x = X(q), l = Math.hypot(x[0] - pr[0], x[1] - pr[1]);
+    if(len + l > 90){ const t = (90 - len) / l, px = pr[0] + (x[0] - pr[0]) * t, py = pr[1] + (x[1] - pr[1]) * t; out.push([e[0] + py / ky, e[1] + px / kx]); break; }
+    len += l; out.push([q[0], q[1]]); pr = x; if(out.length >= 5) break; }
+  return out;
+}
+function yumTam9(ll, o){
+  if(!Array.isArray(ll) || ll.length < 2) return ll;
+  if(Array.isArray(ll[0]) && Array.isArray(ll[0][0])) return ll.map(x => yumTam9(x, null));
+  if(!YY9.g.size) return yumusat9(ll);
+  const P = ll.map(q => Array.isArray(q) ? [q[0], q[1]] : [q.lat, q.lng]); if(!P.every(q => isFinite(q[0]) && isFinite(q[1]))) return yumusat9(ll);
+  const n = P.length, kx = Math.cos(P[0][0] * Math.PI / 180) * 111320, ky = 110540, M = (a, b) => [(b[1] - a[1]) * kx, (b[0] - a[0]) * ky];
+  const ham = o && Array.isArray(o.ham) && o.ham.length === n ? o.ham.map(q => [q[0], q[1]]) : null, R = ham || P;
+  const yonu = (uc, adim) => { for(let k = uc + adim; k >= 0 && k < n; k += adim){ const v = M(R[k], R[uc]), l = Math.hypot(v[0], v[1]); if(l > 0.3) return [v[0] / l, v[1] / l]; } return null; };
+  const uS = yonu(0, 1), uE = yonu(n - 1, -1); if(!uS || !uE) return yumusat9(ll);
+  const pre = yyDevam9(R[0], uS, kx, ky), post = yyDevam9(R[n - 1], uE, kx, ky);
+  if(!pre && !post) return yumusat9(ll);
+  const np = pre ? pre.length : 0, EX = [...(pre ? pre.slice().reverse() : []), ...R, ...(post || [])];
+  let E = EX, refS = P[0], refE = P[n - 1];
+  if(ham){   // yarım (kaydırılmış) çizgi: uzatma noktaları da aynı yana, aynı kadar kaydırılır (kbKaydir9 ile aynı kural: komşu noktaların kirişine dik)
+    const v0 = M(ham[0], P[0]), om = Math.hypot(v0[0], v0[1]);
+    if(om > 0.05){ const d0 = M(ham[0], ham[Math.min(n - 1, 1)]), yan = (d0[0] * v0[1] - d0[1] * v0[0]) >= 0 ? 1 : -1, m2 = EX.length;
+      const kay = i => { const d = M(EX[Math.max(0, i - 1)], EX[Math.min(m2 - 1, i + 1)]), l = Math.hypot(d[0], d[1]) || 1; return [EX[i][0] + yan * (d[0] / l) * om / ky, EX[i][1] - yan * (d[1] / l) * om / kx]; };
+      E = EX.map((q, i) => (i > np && i < np + n - 1) ? P[i - np] : (i === np && !pre) || (i === np + n - 1 && !post) ? P[i - np] : kay(i));
+      refS = E[np]; refE = E[np + n - 1]; } }
+  // kesim noktaları (düz bacağın ortasına düşen uçlar) köşe değildir: bacak uzunluğunu bölmesinler
+  E = E.filter((q, i) => { if(i === 0 || i === E.length - 1) return true; const u = M(E[i - 1], q), v = M(q, E[i + 1]), l1 = Math.hypot(u[0], u[1]), l2 = Math.hypot(v[0], v[1]); if(l1 < 0.02 || l2 < 0.02) return false;
+    return Math.abs(u[0] * v[1] - u[1] * v[0]) / (l1 * l2) > 0.004 || (u[0] * v[0] + u[1] * v[1]) < 0; });
+  const S = yumusat9(E).map(q => Array.isArray(q) ? q : [q.lat, q.lng]); if(S.length < 2) return yumusat9(ll);
+  // kendi ucuna geri kes: yumuşatılmış çizgide eski uca en yakın yer (uç tam köşedeyse kavisin ortası)
+  const yakin = (ref, bas, bit) => { let en = null; for(let i = bas; i < bit; i++){ const a = M(ref, S[i]), b = M(ref, S[i + 1]), sx = b[0] - a[0], sy = b[1] - a[1], LL = sx * sx + sy * sy;
+      const t = LL < 1e-9 ? 0 : Math.max(0, Math.min(1, -(a[0] * sx + a[1] * sy) / LL)), d = Math.hypot(a[0] + t * sx, a[1] + t * sy); if(!en || d < en.d) en = { d, i, t }; } return en; };
+  const sinir = (bastan) => { let len = 0, k = 0; const hedef = 170; if(bastan){ for(k = 0; k < S.length - 1 && len < hedef; k++){ const v = M(S[k], S[k + 1]); len += Math.hypot(v[0], v[1]); } return k; }
+    for(k = S.length - 1; k > 0 && len < hedef; k--){ const v = M(S[k], S[k - 1]); len += Math.hypot(v[0], v[1]); } return k; };
+  const a = pre ? yakin(refS, 0, Math.max(1, sinir(true))) : { i: 0, t: 0, d: 0 }, b = post ? yakin(refE, Math.min(S.length - 2, sinir(false)), S.length - 1) : { i: S.length - 2, t: 1, d: 0 };
+  if(!a || !b || a.d > 40 || b.d > 40 || a.i + a.t >= b.i + b.t) return yumusat9(ll);
+  const ara = (x) => [S[x.i][0] + (S[x.i + 1][0] - S[x.i][0]) * x.t, S[x.i][1] + (S[x.i + 1][1] - S[x.i][1]) * x.t];
+  const out = [ara(a)]; for(let i = a.i + 1; i <= b.i; i++) out.push(S[i]); out.push(ara(b));
+  return out.filter((q, i) => i === 0 || Math.hypot(...M(out[i - 1], q)) > 0.02 || i === out.length - 1);
+}
 function yumKur9(){
   if(typeof L === "undefined" || !L.Polyline || L.Polyline.prototype._yum9) return;
   const o = L.Polyline.prototype._setLatLngs;
-  L.Polyline.prototype._setLatLngs = function(ll){ if(this.options && this.options.yum9 && !(this instanceof L.Polygon)) ll = yumusat9(ll); return o.call(this, ll); };
+  L.Polyline.prototype._setLatLngs = function(ll){ if(this.options && this.options.yum9 && !(this instanceof L.Polygon)){ try{ ll = yumTam9(ll, { ham: this.options.uc3bHam }); }catch(_){ try{ ll = yumusat9(ll); }catch(__){} }
+      if(this.options.smoothFactor === 1) this.options.smoothFactor = 0.35; }   // harita uzaklaşınca kavis noktalarını atmasın
+    return o.call(this, ll); };
   L.Polyline.prototype._yum9 = 1;
 }
 // v369: harita kaydırılınca yeni yer boş kalıp kare kare dolmasın — altta aynı görüntünün 8 kat kaba (bulanık) hali durur,
@@ -8226,7 +8314,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v375";
+const SURUM9 = "v376";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -11366,7 +11454,7 @@ function bkTeshis9(j, ek){
     B.push(...[...gor.keys()].slice(0, 60)); }catch(e){ B.push("boyama teşhisi hatası: " + (e.message || e)); }
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
-  return [`İşTakip boykesit teşhisi · v375`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v376`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -11423,7 +11511,7 @@ function keskinHarita9(){ if(KSM9) return KSM9.m; const d = document.createEleme
 function keskinKapat9(){ if(!KSM9) return; try{ KSM9.m.remove(); }catch(_){} try{ KSM9.d.remove(); }catch(_){} KSM9 = null; }
 function keskin9(j){
   const cz = (j.hat && j.hat.cizgi) || [], renkli = cz.filter(c => !c.i && c.p && c.p.length > 1); if(!renkli.length) return [];
-  try{ yumKur9(); }catch(_){}
+  try{ yumKur9(); }catch(_){} try{ yumYolEkle9(j); }catch(_){}
   const m = keskinHarita9(), ilk = renkli[0].p[0]; m.setView([ilk[0], ilk[1]], 16, { animate: false });
   const g = L.layerGroup(), HAM = [];   // HAM: yumuşatılmamış çizilen parçalar
   let ok = false; try{ ok = kbCiz10(m, g, j, 8, BYZG9, {}); }catch(_){ ok = false; }
@@ -11436,14 +11524,13 @@ function keskin9(j){
   const kx = Math.cos(ilk[0] * Math.PI / 180) * 111320, ky = 110540, xy = q => [q[1] * kx, q[0] * ky];
   const aci = (a, b, c) => { const ux = b[0] - a[0], uy = b[1] - a[1], vx = c[0] - b[0], vy = c[1] - b[1], l1 = Math.hypot(ux, uy), l2 = Math.hypot(vx, vy); if(l1 < 0.05 || l2 < 0.05) return [0, l1, l2];
     return [Math.acos(Math.max(-1, Math.min(1, (ux * vx + uy * vy) / (l1 * l2)))), l1, l2]; };
-  const B = [], ekle = (q, t, neden) => { B.push({ q, t, neden }); };
-  const C = [];   // çizilen (yumuşatılmış) parçalar, metre
-  HAM.forEach(h => { const ham = h.hazir ? null : h, son = h.hazir || yumusat9(h).map(q => Array.isArray(q) ? q : [q.lat, q.lng]); if(son.length < 2) return; C.push(son);
-    // 1) parçanın içinde kalan köşeler (yumuşatmanın dokunmadıkları): ham noktalar üzerinden sebep
-    if(ham) for(let i = 1; i < ham.length - 1; i++){ const [t, l1, l2] = aci(xy(ham[i - 1]), xy(ham[i]), xy(ham[i + 1]));
-        if(t > 1.75 && t < 2.97 && l1 >= 3 && l2 >= 3) ekle(ham[i], t, "çok sert dönüş");
-        else if(t >= 0.26 && t < 2.97 && (l1 < 3 || l2 < 3) && Math.max(l1, l2) >= 3) ekle(ham[i], t, "çok kısa parça"); }
-    else for(let i = 1; i < son.length - 1; i++){ const [t, l1, l2] = aci(xy(son[i - 1]), xy(son[i]), xy(son[i + 1])); if(t >= 0.35 && t < 2.97 && Math.max(l1, l2) >= 3) ekle(son[i], t, t > 1.75 ? "çok sert dönüş" : "renk sınırına denk gelen köşe"); } });
+  const B = [], ekle = (q, t, neden, l1, l2) => { B.push({ q, t, neden, l1, l2 }); };
+  const C = [];   // çizilen (yumuşatılmış) parçalar
+  // 1) çizilen parçanın içinde kalan köşeler — ekrana giden son hal üzerinden (15°'den keskin)
+  HAM.forEach(h => { const son = h.hazir || yumTam9(h, null).map(q => Array.isArray(q) ? q : [q.lat, q.lng]); if(son.length < 2) return; C.push(son);
+    for(let i = 1; i < son.length - 1; i++){ const [t, l1, l2] = aci(xy(son[i - 1]), xy(son[i]), xy(son[i + 1])); if(t < 0.26 || t >= 2.97 || Math.max(l1, l2) < 3) continue;
+      const uc = Math.min(Math.hypot(xy(son[i])[0] - xy(son[0])[0], xy(son[i])[1] - xy(son[0])[1]), Math.hypot(xy(son[i])[0] - xy(son[son.length - 1])[0], xy(son[i])[1] - xy(son[son.length - 1])[1]));
+      ekle(son[i], t, t > 1.75 ? "çok sert dönüş" : uc < 4 ? "renk sınırına denk gelen köşe" : "çok kısa parça", l1, l2); } });
   // 2) iki çizilen parçanın uç uca birleştiği köşe (ayrı KMZ parçaları ya da renk sınırı): her parça kendi içinde yumuşar, birleşim yumuşamaz
   const U = []; C.forEach((c, k) => { const n = c.length; U.push({ k, p: c[0], d: [xy(c[0]), xy(c[1])], bas: 1 }, { k, p: c[n - 1], d: [xy(c[n - 2]), xy(c[n - 1])], bas: 0 }); });
   for(let a = 0; a < U.length; a++) for(let b = a + 1; b < U.length; b++){ const A = U[a], Bu = U[b]; if(A.k === Bu.k) continue;
@@ -11458,7 +11545,7 @@ function keskin9(j){
   const gor = new Map();
   B.forEach(x => { let km = null; try{ const r = noktadanKm9(j, x.q[0], x.q[1]); if(r && r.d < 60 && Number.isFinite(r.km)) km = Math.round(r.km * 100) * 10; }catch(_){}
     const an = km == null ? "km? " + Math.round(xy(x.q)[0] / 10) + ":" + Math.round(xy(x.q)[1] / 10) : String(km), e = gor.get(an);
-    if(!e || x.t > e.t) gor.set(an, { km, t: x.t, neden: x.neden }); });
+    if(!e || x.t > e.t) gor.set(an, { km, t: x.t, neden: x.neden, l1: x.l1, l2: x.l2 }); });
   return [...gor.values()].sort((a, b) => (a.km == null) - (b.km == null) || a.km - b.km);
 }
 async function tumTeshis9(){
@@ -11483,14 +11570,14 @@ async function tumTeshis9(){
       BL.push(`===== ${ad} =====`, t.split("\n— donma ölçümü —")[0], ""); }
     // v375: keskin kalan kurplar (iş adı yok — yalnız sıra no, km, açı, sebep)
     let K = null; try{ K = keskin9(j); }catch(e){ K = null; BL.push(`— keskin kalan kurplar (İş ${no}) —`, "HATA: " + (e.message || e), ""); }
-    if(K){ KS.push({ no, ad: j.ad, K }); BL.push(`— keskin kalan kurplar (İş ${no}) —`, ...(K.length ? K.slice(0, 60).map(x => `${x.km == null ? "km bilinmiyor" : mKm9(x.km)} · ${Math.round(x.t * 180 / Math.PI)}° · ${x.neden}`) : ["yok"]), ...(K.length > 60 ? [`… ${K.length - 60} yer daha`] : []), ""); } }
+    if(K){ KS.push({ no, ad: j.ad, K }); BL.push(`— keskin kalan kurplar (İş ${no}) —`, ...(K.length ? K.slice(0, 60).map(x => `${x.km == null ? "km bilinmiyor" : mKm9(x.km)} · ${Math.round(x.t * 180 / Math.PI)}° · ${x.neden}${x.l1 != null ? ` · bacak ${Math.round(x.l1)}/${Math.round(x.l2)} m` : ""}`) : ["yok"]), ...(K.length > 60 ? [`… ${K.length - 60} yer daha`] : []), ""); } }
   try{ keskinKapat9(); }catch(_){}
   if(eskiBol) bkBol9 = eskiBol;
   ov.remove();
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v375 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v376 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -13032,6 +13119,7 @@ async function itiDuzenle9(j, kod){
     bulanikAlt9("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", 17).addTo(m);
     L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, maxNativeZoom: 17, ...KARE9 }).addTo(m);
     const sin = [];
+    try{ yumYolEkle9(j); }catch(_){}
     (j.hat.cizgi || []).forEach(c => { if(!c.p || c.p.length < 2) return; L.polyline(c.p, { yum9: 1, color: /^#?f{3,6}$|255,\s*255,\s*255/i.test(c.r || "") ? "#ffffff" : (c.r || "#2563eb"), weight: c.i ? 2 : 5, opacity: .95, interactive: false }).addTo(m); sin.push(...c.p); });
     (j.hat.nok || []).forEach(q => { if(q._yan9) return; const mk = L.circleMarker([q[0], q[1]], { radius: 4, color: "#fff", weight: 1.5, fillColor: q[3] || "#dc2626", fillOpacity: 1, interactive: false }).addTo(m);
       if(q[2]) mk.bindTooltip(String(q[2]), { permanent: true, direction: "top", className: "kmz-km-label kz9l", offset: [0, -5] }); sin.push([q[0], q[1]]); });
@@ -15035,7 +15123,7 @@ function kbBoslukDoldur9(j, bolgeler, YY){
 // v310: BY orta çizgisi (beyaz) eskisinin yarısı; açılan pay iki yanın rengine kalır (yarım çizgiler zaten ortada birleşiyor). En az 1,5 px.
 const BYZG9 = 1.5;
 function kbCiz10(m, hedef, j, W, WB, o){
-  o = o || {};
+  o = o || {}; try{ yumYolEkle9(j); }catch(_){}
   const P = kbHesap9(j); if(!P.length) return false;
   const cz = (j.hat && j.hat.cizgi) || [], renkli = cz.filter(c => !c.i), beyaz = cz.filter(c => c.i);
   const lat0 = (P[0].p[0] || [0])[0] * Math.PI / 180, kx = 111320 * Math.cos(lat0), ky = 110540, xy = q => [q[1] * kx, q[0] * ky];

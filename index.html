@@ -1800,6 +1800,7 @@ html.dark .qo9 .kut{ background:#141c2b; } html.dark .qo9 .kut > b{ color:#e2e8f
 .on9{ position:fixed; inset:0; z-index:85; background:rgba(15,23,42,.55); display:flex; align-items:center; justify-content:center; padding:22px; }
 .on9 .kut{ background:#fff; border-radius:18px; width:100%; max-width:400px; max-height:86vh; overflow:auto; padding:18px 16px 14px; box-shadow:0 20px 50px rgba(0,0,0,.35); animation:bsUp .18s ease; }
 .on9 .kut > b{ display:block; font-size:16.5px; color:#0f172a; }
+.on9 .ks9{ margin:8px 0 4px; border-top:1px solid #e2e8f0; } .on9 .ks9 div{ display:flex; gap:8px; align-items:baseline; padding:7px 0; border-bottom:1px solid #e2e8f0; font-size:13.5px; color:#0f172a; } .on9 .ks9 i{ font-style:normal; font-weight:700; flex:none; min-width:46px; } .on9 .ks9 span{ flex:1; min-width:0; } .on9 .ks9 em{ font-style:normal; color:#ea580c; font-weight:700; flex:none; }
 .on9 .kut p{ font-size:13.5px; color:#475569; line-height:1.45; margin:7px 0 0; }
 .on9 .dg{ display:flex; gap:8px; margin-top:16px; }
 .on9 .dg button{ flex:1; height:44px; border-radius:12px; border:1px solid #d6dbe3; background:#fff; font-weight:800; font-size:14px; color:#334155; }
@@ -8225,7 +8226,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v374";
+const SURUM9 = "v375";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -11365,7 +11366,7 @@ function bkTeshis9(j, ek){
     B.push(...[...gor.keys()].slice(0, 60)); }catch(e){ B.push("boyama teşhisi hatası: " + (e.message || e)); }
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
-  return [`İşTakip boykesit teşhisi · v374`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v375`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -11414,14 +11415,60 @@ function teshisOzet9(t, kod){
   { const i = L.indexOf("— beyaz çizilmeyen yerler (itinererde BY) —"); if(i >= 0){ const b = []; for(let k = i + 1; k < L.length && !/^(Görünen|Yola katılmayan|KMZ haritası|itinerer yok)/.test(L[k]); k++) if(L[k] !== "yok") b.push(L[k]); if(b.length) S.push("beyaz eksik: " + b.slice(0, 4).join(" | ")); } }
   return [...new Set(S)];
 }
+// ---------- v375 teşhis: haritada çizilen KMZ çizgilerinde yumuşatmadan sonra da keskin kalan kurplar ----------
+// Çizimin kendisi taranır (ekran dışı bir haritaya kbCiz10 / eski boyama ile çizilen parçalar); iş adı ve koordinat yazılmaz, yalnız km · açı · sebep.
+let KSM9 = null;
+function keskinHarita9(){ if(KSM9) return KSM9.m; const d = document.createElement("div"); d.style.cssText = "position:fixed;left:-9999px;top:0;width:400px;height:600px;visibility:hidden;pointer-events:none"; document.body.appendChild(d);
+  KSM9 = { d, m: L.map(d, { zoomControl: false, attributionControl: false, zoomAnimation: false, fadeAnimation: false }) }; return KSM9.m; }
+function keskinKapat9(){ if(!KSM9) return; try{ KSM9.m.remove(); }catch(_){} try{ KSM9.d.remove(); }catch(_){} KSM9 = null; }
+function keskin9(j){
+  const cz = (j.hat && j.hat.cizgi) || [], renkli = cz.filter(c => !c.i && c.p && c.p.length > 1); if(!renkli.length) return [];
+  try{ yumKur9(); }catch(_){}
+  const m = keskinHarita9(), ilk = renkli[0].p[0]; m.setView([ilk[0], ilk[1]], 16, { animate: false });
+  const g = L.layerGroup(), HAM = [];   // HAM: yumuşatılmamış çizilen parçalar
+  let ok = false; try{ ok = kbCiz10(m, g, j, 8, BYZG9, {}); }catch(_){ ok = false; }
+  if(ok) g.eachLayer(l => { if(!(l instanceof L.Polyline) || l instanceof L.Polygon || !l.options || !l.options.yum9) return; if(/^#?f{3,6}$/i.test(l.options.color || "")) return;
+      if(l.options.uc3bHam){ HAM.push(l.options.uc3bHam.map(q => [q[0], q[1]])); return; } });
+  if(ok && !HAM.length || ok){ g.eachLayer(l => { if(!(l instanceof L.Polyline) || l instanceof L.Polygon || !l.options || !l.options.yum9 || l.options.uc3bHam) return; if(/^#?f{3,6}$/i.test(l.options.color || "")) return;
+      let P = l.getLatLngs(); if(P.length && Array.isArray(P[0])) P = P.flat(); HAM.push({ hazir: P.map(q => [q.lat, q.lng]) }); }); }
+  if(!ok){ const RL = renkli.map(c => ({ p: c.p, r: c.r })); try{ if(itiModu9(j)) kmzItiMavi9(RL, renkli).forEach(x => HAM.push(x.p)); else kmzKirMavi9(RL, pp => HAM.push(pp)); }catch(_){ renkli.forEach(c => HAM.push(c.p)); } }
+  try{ g.clearLayers(); }catch(_){}
+  const kx = Math.cos(ilk[0] * Math.PI / 180) * 111320, ky = 110540, xy = q => [q[1] * kx, q[0] * ky];
+  const aci = (a, b, c) => { const ux = b[0] - a[0], uy = b[1] - a[1], vx = c[0] - b[0], vy = c[1] - b[1], l1 = Math.hypot(ux, uy), l2 = Math.hypot(vx, vy); if(l1 < 0.05 || l2 < 0.05) return [0, l1, l2];
+    return [Math.acos(Math.max(-1, Math.min(1, (ux * vx + uy * vy) / (l1 * l2)))), l1, l2]; };
+  const B = [], ekle = (q, t, neden) => { B.push({ q, t, neden }); };
+  const C = [];   // çizilen (yumuşatılmış) parçalar, metre
+  HAM.forEach(h => { const ham = h.hazir ? null : h, son = h.hazir || yumusat9(h).map(q => Array.isArray(q) ? q : [q.lat, q.lng]); if(son.length < 2) return; C.push(son);
+    // 1) parçanın içinde kalan köşeler (yumuşatmanın dokunmadıkları): ham noktalar üzerinden sebep
+    if(ham) for(let i = 1; i < ham.length - 1; i++){ const [t, l1, l2] = aci(xy(ham[i - 1]), xy(ham[i]), xy(ham[i + 1]));
+        if(t > 1.75 && t < 2.97 && l1 >= 3 && l2 >= 3) ekle(ham[i], t, "çok sert dönüş");
+        else if(t >= 0.26 && t < 2.97 && (l1 < 3 || l2 < 3) && Math.max(l1, l2) >= 3) ekle(ham[i], t, "çok kısa parça"); }
+    else for(let i = 1; i < son.length - 1; i++){ const [t, l1, l2] = aci(xy(son[i - 1]), xy(son[i]), xy(son[i + 1])); if(t >= 0.35 && t < 2.97 && Math.max(l1, l2) >= 3) ekle(son[i], t, t > 1.75 ? "çok sert dönüş" : "renk sınırına denk gelen köşe"); } });
+  // 2) iki çizilen parçanın uç uca birleştiği köşe (ayrı KMZ parçaları ya da renk sınırı): her parça kendi içinde yumuşar, birleşim yumuşamaz
+  const U = []; C.forEach((c, k) => { const n = c.length; U.push({ k, p: c[0], d: [xy(c[0]), xy(c[1])], bas: 1 }, { k, p: c[n - 1], d: [xy(c[n - 2]), xy(c[n - 1])], bas: 0 }); });
+  for(let a = 0; a < U.length; a++) for(let b = a + 1; b < U.length; b++){ const A = U[a], Bu = U[b]; if(A.k === Bu.k) continue;
+    const pa = xy(A.p), pb = xy(Bu.p); if(Math.hypot(pa[0] - pb[0], pa[1] - pb[1]) > 1.5) continue;
+    // A'nın birleşime geliş yönü ile B'nin birleşimden çıkış yönü
+    const ga = A.bas ? [A.d[1][0] - A.d[0][0], A.d[1][1] - A.d[0][1]].map(v => -v) : [A.d[1][0] - A.d[0][0], A.d[1][1] - A.d[0][1]];
+    const cb = Bu.bas ? [Bu.d[1][0] - Bu.d[0][0], Bu.d[1][1] - Bu.d[0][1]] : [Bu.d[1][0] - Bu.d[0][0], Bu.d[1][1] - Bu.d[0][1]].map(v => -v);
+    const la = Math.hypot(ga[0], ga[1]), lb = Math.hypot(cb[0], cb[1]); if(la < 0.05 || lb < 0.05) continue;
+    const t = Math.acos(Math.max(-1, Math.min(1, (ga[0] * cb[0] + ga[1] * cb[1]) / (la * lb))));
+    if(t >= 0.21 && t <= 1.75) ekle(A.p, t, "iki parçanın birleşimi"); }
+  // km'ye çevir, aynı yeri (10 m) bir kez yaz
+  const gor = new Map();
+  B.forEach(x => { let km = null; try{ const r = noktadanKm9(j, x.q[0], x.q[1]); if(r && r.d < 60 && Number.isFinite(r.km)) km = Math.round(r.km * 100) * 10; }catch(_){}
+    const an = km == null ? "km? " + Math.round(xy(x.q)[0] / 10) + ":" + Math.round(xy(x.q)[1] / 10) : String(km), e = gor.get(an);
+    if(!e || x.t > e.t) gor.set(an, { km, t: x.t, neden: x.neden }); });
+  return [...gor.values()].sort((a, b) => (a.km == null) - (b.km == null) || a.km - b.km);
+}
 async function tumTeshis9(){
-  try{ await agirHazir(); }catch(_){} try{ await ytOku9(); }catch(_){}
+  try{ await agirHazir(); }catch(_){} try{ await ytOku9(); }catch(_){} try{ await leafletHazir(); }catch(_){}
   const isler = ISLER.filter(j => j && j.hat);
   if(!isler.length){ bildir("KMZ'si olan iş yok"); return; }
   const ov = document.createElement("div"); ov.className = "on9"; ov.id = "on9"; document.getElementById("on9")?.remove();
   ov.innerHTML = `<div class="kut"><b>Tüm işlerin teşhisi</b><p id="tt9d">Hazırlanıyor…</p><div style="height:6px;border-radius:3px;background:#e2e8f0;overflow:hidden"><i id="tt9b" style="display:block;height:100%;width:0;background:#ea580c"></i></div><div class="dg"><button data-x>Vazgeç</button></div></div>`;
   document.body.appendChild(ov); let dur = false; ov.querySelector("[data-x]").onclick = () => { dur = true; ov.remove(); };
-  const OZ = [], BL = [], eskiBol = typeof bkBol9 !== "undefined" ? { ...bkBol9 } : null;
+  const OZ = [], BL = [], KS = [], eskiBol = typeof bkBol9 !== "undefined" ? { ...bkBol9 } : null;
   for(let i = 0; i < isler.length; i++){ if(dur) return; const j = isler[i];
     const d = document.getElementById("tt9d"), b = document.getElementById("tt9b"); if(d) d.textContent = `${i + 1} / ${isler.length}`; if(b) b.style.width = ((i + 1) / isler.length * 100).toFixed(1) + "%";
     await new Promise(r => setTimeout(r, 0));
@@ -11433,15 +11480,25 @@ async function tumTeshis9(){
       try{ if(n > 1) bkBol9 = { id: j.id, b: k }; t = bkTeshis9(j); }catch(e){ t = "HATA: " + (e.message || e); }
       const ad = `İş ${no}${n > 1 ? "/" + (k + 1) : ""} (${kod})`, oz = teshisOzet9(t, kod);
       OZ.push(/itinerer yok/.test(kod) ? `${ad}: itinerer yok` : oz.length ? `${ad}: ${oz.join(" · ")}` : `${ad}: sorun görünmüyor`);
-      BL.push(`===== ${ad} =====`, t.split("\n— donma ölçümü —")[0], ""); } }
+      BL.push(`===== ${ad} =====`, t.split("\n— donma ölçümü —")[0], ""); }
+    // v375: keskin kalan kurplar (iş adı yok — yalnız sıra no, km, açı, sebep)
+    let K = null; try{ K = keskin9(j); }catch(e){ K = null; BL.push(`— keskin kalan kurplar (İş ${no}) —`, "HATA: " + (e.message || e), ""); }
+    if(K){ KS.push({ no, ad: j.ad, K }); BL.push(`— keskin kalan kurplar (İş ${no}) —`, ...(K.length ? K.slice(0, 60).map(x => `${x.km == null ? "km bilinmiyor" : mKm9(x.km)} · ${Math.round(x.t * 180 / Math.PI)}° · ${x.neden}`) : ["yok"]), ...(K.length > 60 ? [`… ${K.length - 60} yer daha`] : []), ""); } }
+  try{ keskinKapat9(); }catch(_){}
   if(eskiBol) bkBol9 = eskiBol;
   ov.remove();
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
-  const metin = [`İşTakip tüm işlerin teşhisi · v374 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
+  const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
+  const metin = [`İşTakip tüm işlerin teşhisi · v375 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
-  try{ if(navigator.canShare && navigator.canShare({ files: [dosya] })){ await navigator.share({ files: [dosya], title: "İşTakip teşhis" }); return; } }catch(e){ if(e && e.name === "AbortError") return; }
-  try{ const a = document.createElement("a"); a.href = URL.createObjectURL(dosya); a.download = dosya.name; document.body.appendChild(a); a.click(); a.remove(); bildir(`Teşhis dosyası indirildi · ${sorunlu.length} işte sorun`); return; }catch(_){}
-  teshisKopyala9(metin);
+  // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
+  const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
+    o2.innerHTML = `<div class="kut"><b>Keskin kalan kurplar</b><p>${ksV.length} işte ${ksT} yer. İş adları yalnız bu ekranda görünür, dosyada yazmaz.</p><div class="ks9">${ksV.map(x => `<div><i>İş ${x.no}</i><span>${esc(x.ad || "")}</span><em>${x.K.length} yer</em></div>`).join("")}</div><div class="dg"><button data-x>Kapat</button></div></div>`;
+    document.body.appendChild(o2); o2.querySelector("[data-x]").onclick = () => o2.remove(); };
+  try{ if(navigator.canShare && navigator.canShare({ files: [dosya] })){ await navigator.share({ files: [dosya], title: "İşTakip teşhis" }); ksEkran(); return; } }catch(e){ if(e && e.name === "AbortError"){ ksEkran(); return; } }
+  try{ const a = document.createElement("a"); a.href = URL.createObjectURL(dosya); a.download = dosya.name; document.body.appendChild(a); a.click(); a.remove(); bildir(`Teşhis dosyası indirildi · ${sorunlu.length} işte sorun`); ksEkran(); return; }catch(_){}
+  teshisKopyala9(metin); ksEkran();
 }
 window.__tumTeshis9 = tumTeshis9;
 bkZincir9 = function(j){ const M = bkModel9(j); return M ? M.ana : null; };

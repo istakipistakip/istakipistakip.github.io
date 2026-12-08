@@ -2,17 +2,28 @@
 // Açılış hızlı olsun diye uygulama dosyaları ÖNCE ÖNBELLEKTEN verilir (internet beklenmez).
 // Yeni sürüm (bu dosyadaki SURUM değişince) arka planda indirilir; hazır olunca
 // sayfa "Yeni sürüm yüklendi" notunu gösterir.
-const SURUM = "istakip-mobil-v368";
+const SURUM = "istakip-mobil-v369";
 const DOSYALAR = ["./", "index.html", "lib/qrcode.min.js", "lib/jszip.min.js", "manifest.json", "leaflet.js", "leaflet.css", "ikon-180.png", "ikon-192.png", "ikon-512.png", "jspdf.min.js", "DejaVuSans-tr.ttf", "DejaVuSans-Bold-tr.ttf", "maplibre-gl.js", "maplibre-gl.css", "leaflet-rotate.js", "pdf.min.js", "pdf.worker.min.js", "iti-cizim.html"];
+const KARE = "istakip-kare-1", KARE_MAX = 1500; let kareN = 0;
+async function kareKirp(){ if(++kareN % 50) return; const c = await caches.open(KARE), k = await c.keys(); for(let i = 0; i < k.length - KARE_MAX; i++) await c.delete(k[i]); }
 self.addEventListener("install", e => {
   // tarayıcının HTTP önbelleği atlanır: yeni sürümün dosyaları gerçekten yeni gelsin
   e.waitUntil(caches.open(SURUM).then(c => c.addAll(DOSYALAR.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("istakip-mobil-") && k !== SURUM).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
-// Yalnızca uygulamanın kendi dosyaları. Harita karoları (uydu/sokak) burada önbelleğe alınmaz.
+// Uygulamanın kendi dosyaları + harita kareleri (ayrı önbellek, sürüm değişince silinmez).
 self.addEventListener("fetch", e => {
   if(e.request.method !== "GET") return;
   const url = new URL(e.request.url);
+  // v369: harita kareleri (uydu / yer adları / sokak) telefonda saklanır — bakılan yerler internete gitmeden gelir
+  if((url.hostname === "server.arcgisonline.com" && url.pathname.includes("/tile/")) || url.hostname.endsWith(".tile.openstreetmap.org")){
+    e.respondWith((async () => {
+      let c = null; try{ c = await caches.open(KARE); const hit = await c.match(url.href); if(hit) return hit; }catch(_){}
+      let r; try{ r = await fetch(url.href, { mode: "cors", credentials: "omit" }); }catch(_){ return fetch(e.request); }
+      if(r.ok && c){ try{ c.put(url.href, r.clone()).then(kareKirp).catch(() => {}); }catch(_){} }
+      return r;
+    })()); return;
+  }
   if(url.origin !== self.location.origin) return;
   if(url.pathname.endsWith("/erisim.json")) return;   // engel listesi hep güncel okunur
   const sayfa = e.request.mode === "navigate";

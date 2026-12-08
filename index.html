@@ -80,13 +80,8 @@ html.dark .sl361r{ border-color:#222d41; } html.dark .sl361r code{ color:#e2e8f0
 /* v362: iPhone üst şeridi sayfanın düz zemin renginden boyar — düz renkler şerit rengi (#2b4774), görünen zeminler renk geçişi; üst kenar şerit renginden yumuşak geçer */
 html{ background-color:#2b4774; }
 .dh::before{ content:""; position:absolute; left:0; right:0; top:0; height:80px; background:linear-gradient(180deg, #2b4774 0, rgba(43,71,116,0) 80px); pointer-events:none; z-index:1; }
-/* v364: KMZ ekranında üst şerit — düz renk şerit rengi, haritanın üst kenarı şerit renginden yumuşak geçer */
-/* v367: iPhone tek renkli geçişi de düz renk sayıp şeridi ondan boyuyor (#0f172a çıkıyordu) — geçiş tek renkli olmamalı */
-html body #hatv{ background:#2b4774; }
-/* v368: KMZ ekranının kendi zemininde koyu renk hiç kalmasın (şerit ondan boyanıyordu); koyu zemin ayrı bir alt katmanda */
-html body #hatmap{ background:#2b4774; }
-#hatmap::before{ content:""; position:absolute; inset:0; z-index:0; pointer-events:none; background:linear-gradient(180deg,#2b4774 0,#0f172a 80px,#0f172a 100%); }
-#hatmap::after{ content:""; position:absolute; left:0; right:0; top:0; height:80px; background:linear-gradient(180deg, #2b4774 0, rgba(43,71,116,0) 80px); pointer-events:none; z-index:450; }
+/* v369: KMZ ekranında üst şerit keskin — düz koyu zemin, geçiş yok */
+html body #hatv, html body #hatmap{ background:#0f172a; }
 </style>
 <style>
 *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -2858,17 +2853,19 @@ async function hatGoster(id, korun){
   [["serit", 350], ["genel", 380], ["drone", 450]].forEach(([ad, z]) => { m.createPane(ad).style.zIndex = z; });
   kat = { kmz: new Set(), drone: false, alan: "is", zaman: "3", gruplar: {}, droneGrup: null, seritGrup: null,
           rGenel: L.canvas({ pane: "genel" }), rDrone: L.svg({ pane: "drone" }), rSerit: L.canvas({ pane: "serit" }) };
-  const uydu = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, maxNativeZoom: 17, attribution: "Esri" });
+  const uydu = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, maxNativeZoom: 17, attribution: "Esri", ...KARE9 });
+  const uyduAlt = bulanikAlt9("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", 17);
   const etiket = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, maxNativeZoom: 16, zIndex: 650 });
-  const sokak = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" });
+  const sokak = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap", ...KARE9 });
+  const sokakAlt = bulanikAlt9("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", 19);
   let hata = 0;
   [uydu, sokak].forEach(t => t.on("tileerror", () => { const n = document.getElementById("hatnot"); if(++hata === 4 && n) n.style.display = ""; }));
-  uydu.addTo(m); etiket.addTo(m);
+  uyduAlt.addTo(m); uydu.addTo(m); etiket.addTo(m);
   v.querySelector(".katman").addEventListener("click", e => {
     const b = e.target.closest("[data-katman]"); if(!b) return;
     v.querySelectorAll("[data-katman]").forEach(x => x.classList.toggle("on", x === b));
-    if(b.dataset.katman === "uydu"){ m.removeLayer(sokak); uydu.addTo(m); etiket.addTo(m); }
-    else{ m.removeLayer(uydu); m.removeLayer(etiket); sokak.addTo(m); }
+    if(b.dataset.katman === "uydu"){ m.removeLayer(sokak); m.removeLayer(sokakAlt); uyduAlt.addTo(m); uydu.addTo(m); etiket.addTo(m); }
+    else{ m.removeLayer(uydu); m.removeLayer(uyduAlt); m.removeLayer(etiket); sokakAlt.addTo(m); sokak.addTo(m); }
   });
   const sinir = [];
   const renkli = j.hat.cizgi.filter(c => !c.i), beyaz = j.hat.cizgi.filter(c => c.i);
@@ -5022,7 +5019,7 @@ const UC3B = (() => {
           uydu: { type: "raster", tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"], tileSize: 256, maxzoom: 18, attribution: "Esri" },
           dem: { type: "raster-dem", tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"], tileSize: 256, maxzoom: 12, encoding: "terrarium", attribution: "Arazi: Mapzen/AWS" }
         },
-        layers: [{ id: "uydu", type: "raster", source: "uydu" }],
+        layers: [{ id: "uydu", type: "raster", source: "uydu", paint: { "raster-fade-duration": 250 } }],
         sky: { "sky-color": "#9fc0e6", "horizon-color": "#dbe8f5", "sky-horizon-blend": .6 }
       },
       pitch: 60, maxPitch: 80, bearing: -15
@@ -5879,6 +5876,10 @@ function yumKur9(){
   L.Polyline.prototype._setLatLngs = function(ll){ if(this.options && this.options.yum9 && !(this instanceof L.Polygon)) ll = yumusat9(ll); return o.call(this, ll); };
   L.Polyline.prototype._yum9 = 1;
 }
+// v369: harita kaydırılınca yeni yer boş kalıp kare kare dolmasın — altta aynı görüntünün 8 kat kaba (bulanık) hali durur,
+// net kareler onun üstüne eriyerek gelir; net kareler parmak çekilmeden de yüklenir, ekran dışı pay geniş
+const KARE9 = { updateWhenIdle: false, keepBuffer: 3 };
+function bulanikAlt9(url, mnz){ return L.tileLayer(url, { tileSize: 2048, zoomOffset: -3, minZoom: 4, maxZoom: 19, maxNativeZoom: mnz, zIndex: 0, updateWhenIdle: false, keepBuffer: 1, className: "bul9" }); }
 // Harita bileşeni (Leaflet) yalnız KMZ ekranı açılınca yüklenir
 let leafletSoz = null;
 function leafletHazir(){
@@ -8150,7 +8151,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v368";   // sw.js SURUM ile aynı tutulur
+const SURUM9 = "v369";   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
   clearTimeout(guncelBekle9);
@@ -11289,7 +11290,7 @@ function bkTeshis9(j, ek){
     B.push(...[...gor.keys()].slice(0, 60)); }catch(e){ B.push("boyama teşhisi hatası: " + (e.message || e)); }
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
-  return [`İşTakip boykesit teşhisi · v368`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v369`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -11361,7 +11362,7 @@ async function tumTeshis9(){
   if(eskiBol) bkBol9 = eskiBol;
   ov.remove();
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
-  const metin = [`İşTakip tüm işlerin teşhisi · v368 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v369 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   try{ if(navigator.canShare && navigator.canShare({ files: [dosya] })){ await navigator.share({ files: [dosya], title: "İşTakip teşhis" }); return; } }catch(e){ if(e && e.name === "AbortError") return; }
   try{ const a = document.createElement("a"); a.href = URL.createObjectURL(dosya); a.download = dosya.name; document.body.appendChild(a); a.click(); a.remove(); bildir(`Teşhis dosyası indirildi · ${sorunlu.length} işte sorun`); return; }catch(_){}
@@ -12896,7 +12897,8 @@ async function itiDuzenle9(j, kod){
     d.innerHTML = `<div class="kz9h"><span id="kz9km">${KZ.inp ? "" : "Bir km kutusuna dokunun"}</span><button type="button" id="kz9yaz" disabled>Bu km'yi yaz</button></div><div class="kz9m" id="kz9m"></div><div class="kz9n" id="kz9n">Yola dokunun → km'si çıkar</div>`;
     $("#kz9s").insertBefore(d, $("#kz9t2"));
     const m = L.map(d.querySelector("#kz9m"), { zoomControl: false, attributionControl: false, rotate: false, rotateControl: false }); KZ.m = m;
-    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, maxNativeZoom: 17 }).addTo(m);
+    bulanikAlt9("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", 17).addTo(m);
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, maxNativeZoom: 17, ...KARE9 }).addTo(m);
     const sin = [];
     (j.hat.cizgi || []).forEach(c => { if(!c.p || c.p.length < 2) return; L.polyline(c.p, { yum9: 1, color: /^#?f{3,6}$|255,\s*255,\s*255/i.test(c.r || "") ? "#ffffff" : (c.r || "#2563eb"), weight: c.i ? 2 : 5, opacity: .95, interactive: false }).addTo(m); sin.push(...c.p); });
     (j.hat.nok || []).forEach(q => { if(q._yan9) return; const mk = L.circleMarker([q[0], q[1]], { radius: 4, color: "#fff", weight: 1.5, fillColor: q[3] || "#dc2626", fillOpacity: 1, interactive: false }).addTo(m);

@@ -2,7 +2,7 @@
 // Açılış hızlı olsun diye uygulama dosyaları ÖNCE ÖNBELLEKTEN verilir (internet beklenmez).
 // Yeni sürüm (bu dosyadaki SURUM değişince) arka planda indirilir; hazır olunca
 // sayfa "Yeni sürüm yüklendi" notunu gösterir.
-const SURUM = "istakip-mobil-v380";
+const SURUM = "istakip-mobil-v381";
 const DOSYALAR = ["./", "index.html", "lib/qrcode.min.js", "lib/jszip.min.js", "manifest.json", "leaflet.js", "leaflet.css", "ikon-180.png", "ikon-192.png", "ikon-512.png", "jspdf.min.js", "DejaVuSans-tr.ttf", "DejaVuSans-Bold-tr.ttf", "maplibre-gl.js", "maplibre-gl.css", "leaflet-rotate.js", "pdf.min.js", "pdf.worker.min.js", "iti-cizim.html"];
 const KARE = "istakip-kare-1", KARE_MAX = 1500; let kareN = 0;
 async function kareKirp(){ if(++kareN % 50) return; const c = await caches.open(KARE), k = await c.keys(); for(let i = 0; i < k.length - KARE_MAX; i++) await c.delete(k[i]); }

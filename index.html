@@ -86,7 +86,9 @@ html body #hatv, html body #hatmap{ background:#0f172a; }
 .hatv .zm10{ position:absolute; left:10px; right:10px; bottom:calc(14px + env(safe-area-inset-bottom)); z-index:1100; background:rgba(12,18,34,.72); border:1px solid rgba(255,255,255,.1); border-radius:18px; padding:10px 12px 8px; color:#fff; touch-action:pan-x; }
 .hatv.zm10a .konumkart{ display:none !important; }
 .hatv .hb2 .hara.h9:not(.acik){ padding-left:4px !important; padding-right:8px !important; gap:2px !important; }   /* v373: "İş, yüklenici, km ara" daha büyük sığsın */
-.mh9{ position:absolute; left:12px; bottom:calc(26px + env(safe-area-inset-bottom)); width:87px; height:105px; z-index:1000; border-radius:12px; overflow:hidden; background:rgba(12,18,34,.5); -webkit-backdrop-filter:blur(3.6px); backdrop-filter:blur(3.6px); border:1px solid rgba(255,255,255,.16); box-shadow:0 3px 10px rgba(0,0,0,.25); touch-action:none; -webkit-user-select:none; user-select:none; transition:opacity .2s; }
+/* v385: konum kartı en altta (iPhone ev çubuğuna değmeyecek kadar pay); mini harita onunla iner */
+.hatv .konumkart{ bottom:max(6px, calc(env(safe-area-inset-bottom) - 14px)); }
+.mh9{ position:absolute; left:12px; bottom:max(6px, calc(env(safe-area-inset-bottom) - 14px)); width:87px; height:105px; z-index:1000; border-radius:12px; overflow:hidden; background:rgba(12,18,34,.5); -webkit-backdrop-filter:blur(3.6px); backdrop-filter:blur(3.6px); border:1px solid rgba(255,255,255,.16); box-shadow:0 3px 10px rgba(0,0,0,.25); touch-action:none; -webkit-user-select:none; user-select:none; transition:opacity .2s; }
 .ko9{ position:absolute; z-index:1000; display:flex; align-items:center; gap:5px; height:30px; padding:0 10px 0 8px; border-radius:15px; border:1px solid rgba(255,255,255,.18); background:rgba(12,18,34,.62); -webkit-backdrop-filter:blur(3.6px); backdrop-filter:blur(3.6px); color:#f8fafc; font:inherit; font-size:12.5px; font-weight:700; white-space:nowrap; box-shadow:0 3px 10px rgba(0,0,0,.25); }
 .ko9 i{ font-style:normal; color:#fb923c; font-size:13px; line-height:1; display:inline-block; } .hatv.uc .ko9, .hatv.zm10a .ko9{ display:none !important; }
 .mh9 svg{ display:block; width:100%; height:100%; } .mh9.gizli{ opacity:0; pointer-events:none; }
@@ -3412,7 +3414,9 @@ function koCiz9(){
     if(!v || hatTum || (typeof uc !== "undefined" && uc) || (typeof EKS9 !== "undefined" && EKS9)){ gizle(); return; }
     const W = sz.x, H = sz.y; let en = null; const SEG = [];   // SEG: ekranda görünen bütün KMZ çizgi parçaları (kutu hiçbirinin üstüne gelmez)
     const vr = v.getBoundingClientRect(), mr = m.getContainer().getBoundingClientRect(), hb = v.querySelector(".hatbar"), ox = mr.left - vr.left, oy = mr.top - vr.top;
-    const ust = (hb ? hb.getBoundingClientRect().bottom - vr.top : 110) + 8, alt = vr.height - 12;
+    const ust = (hb ? hb.getBoundingClientRect().bottom - vr.top : 110) + 8; let alt = vr.height - 12;
+    // v385: kutular konum kartının altına inemez — en alt sınır kartın üst kenarı
+    try{ const kk = document.getElementById("konumkart"); if(kk && getComputedStyle(kk).display !== "none"){ const kr = kk.getBoundingClientRect(); if(kr.height) alt = Math.min(alt, kr.top - vr.top - 6); } }catch(_){}
     // v384: yolun "ekrandan çıktığı yer" haritanın gerçekten görünen alanına göre bulunur (üstte başlık / arama satırının altı) — dik telefonda yukarı–aşağı uzanan yolda da kutu çıkar
     const gx0 = 6 - ox, gy0 = ust - oy, gx1 = vr.width - 6 - ox, gy1 = alt - oy;
     const topla = P => { let o = null; for(let i = 0; i < P.length; i++){ let q; try{ q = m.latLngToContainerPoint(P[i]); }catch(_){ return; } const n = [q.x, q.y];
@@ -3492,7 +3496,7 @@ function mhKur9(m, j){
   ["click", "dblclick", "touchstart", "touchmove", "wheel", "contextmenu"].forEach(a => el.addEventListener(a, e => { e.stopPropagation(); }, { passive: true }));
   m.on("move zoom resize rotate", mhCiz9);
   // alttaki kartlar (konum kartı, boykesit, itinerer paneli) açılıp kapanınca yer yeniden hesaplanır
-  try{ MH9.goz = new MutationObserver(() => { if(MH9){ MH9.yerT = 0; mhCiz9(); } }); MH9.goz.observe(v, { childList: true }); const kk = document.getElementById("konumkart"); if(kk) MH9.goz.observe(kk, { attributes: true, attributeFilter: ["style", "class"], childList: true, subtree: true, characterData: true }); }catch(_){}
+  try{ MH9.goz = new MutationObserver(() => { if(MH9){ MH9.yerT = 0; mhCiz9(); } try{ koCiz9(); }catch(_){} }); MH9.goz.observe(v, { childList: true }); const kk = document.getElementById("konumkart"); if(kk) MH9.goz.observe(kk, { attributes: true, attributeFilter: ["style", "class"], childList: true, subtree: true, characterData: true }); }catch(_){}
   mhCiz9();
 }
 function mhYer9(){
@@ -3501,6 +3505,9 @@ function mhYer9(){
     if(r.left - vr.left > 120 || r.top - vr.top < vr.height * 0.3) return; if(ust == null || r.top < ust) ust = r.top; if(e.id === "konumkart") sol = r.left - vr.left; });
   M.el.style.bottom = ust == null ? "" : Math.round(vr.bottom - ust + 8) + "px"; M.el.style.left = sol == null ? "" : Math.round(sol) + "px";
   const r2 = M.el.getBoundingClientRect(); M.dar = r2.top - vr.top < 150;   // üstte yer kalmadıysa (panel ekranı kaplıyor) gösterilmez
+  // v385: kart en altta olduğu için haritanın kaynak yazısı kartın altında kalmasın — kart görünürken hemen üstüne çıkar
+  try{ const at = v.querySelector("#hatmap .leaflet-bottom.leaflet-right"), kk = document.getElementById("konumkart"), hm = document.getElementById("hatmap");
+    if(at && hm){ let b = ""; if(kk && getComputedStyle(kk).display !== "none"){ const kr = kk.getBoundingClientRect(), hr = hm.getBoundingClientRect(); if(kr.height && kr.right > hr.right - 120) b = Math.max(0, Math.round(hr.bottom - kr.top + 2)) + "px"; } if(at.style.bottom !== b) at.style.bottom = b; } }catch(_){}
 }
 function mhCiz9(){
   const M = MH9; if(!M || M.kare) return;
@@ -8469,7 +8476,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v384";
+const SURUM9 = "v385";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -11609,7 +11616,7 @@ function bkTeshis9(j, ek){
     B.push(...[...gor.keys()].slice(0, 60)); }catch(e){ B.push("boyama teşhisi hatası: " + (e.message || e)); }
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
-  return [`İşTakip boykesit teşhisi · v384`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v385`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -11732,7 +11739,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v384 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v385 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();

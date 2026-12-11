@@ -3391,12 +3391,12 @@ function kmBul(j, lat, lon){
   if(!isFinite(d) && !en) return null;
   return { d: isFinite(d) ? d : en.d, km: en ? en.km : null };
 }
-// ---------- v381: kenar okları — yol ekranın dışına taşıyorsa kenarda "başa 4,2 km" / "sona 11 km" (şimdilik yalnız yönetici) ----------
+// ---------- v381: kenar okları — yol ekranın dışına taşıyorsa kenarda "başa 4,2 km" / "sona 11 km" ----------
 // Uzaklık yol boyunca ölçülür (gerçek km); proje km'leri çıkarılmaz, geri / ileri km'li yolda da doğru kalır.
 let KO9 = null;
 function koKapat9(){ if(!KO9) return; const K = KO9; KO9 = null; try{ K.m.off("move zoom resize rotate", koCiz9); }catch(_){} try{ K.a.remove(); K.b.remove(); }catch(_){} }
 function koKur9(m, j){
-  koKapat9(); const v = document.getElementById("hatv"); if(!v || !m || !j || !j.hat || hatTum || !YON9) return;
+  koKapat9(); const v = document.getElementById("hatv"); if(!v || !m || !j || !j.hat || hatTum) return;   // v383: herkese açık
   let R = []; try{ R = kbYollar9(j).map(y => y.h).filter(h => h && h.p && h.p.length > 1).map(h => ({ P: h.p, K: h.kum || bkKum9(h.p, h.kop) })); }catch(_){ R = []; }
   if(!R.length){ const c = (j.hat.cizgi || []).filter(x => !x.i && x.p && x.p.length > 1).sort((x, y) => y.p.length - x.p.length)[0]; if(!c) return; R = [{ P: c.p, K: bkKum9(c.p, null) }]; }
   const yap = () => { const e = document.createElement("button"); e.type = "button"; e.className = "ko9"; e.style.display = "none"; e.innerHTML = '<i>➤</i><span></span>'; v.appendChild(e);
@@ -8458,7 +8458,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v382";
+const SURUM9 = "v383";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -11598,7 +11598,7 @@ function bkTeshis9(j, ek){
     B.push(...[...gor.keys()].slice(0, 60)); }catch(e){ B.push("boyama teşhisi hatası: " + (e.message || e)); }
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
-  return [`İşTakip boykesit teşhisi · v382`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v383`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -11721,7 +11721,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v382 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v383 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -11861,6 +11861,17 @@ boyKesit = async function(j){
 const _bkTemizle77 = bkTemizle9;
 bkTemizle9 = function(){ _bkTemizle77(); bkVurguTemizle9(); };
 
+// v383: "Km eşitliği" düğmesi Sokak / Uydu ile aynı satırda, Uydu'nun sağında (12 px boşlukla); sağ menüye sığmıyorsa eskisi gibi alt satırda kalır
+function kesYer9(){
+  const v = document.getElementById("hatv"); if(!v) return; const b = v.querySelector(".solk .kesy9"), k = v.querySelector(".katman"), sk = v.querySelector(".solk"); if(!b || !sk) return;
+  b.style.position = ""; b.style.left = ""; b.style.top = ""; if(!k) return;
+  const kr = k.getBoundingClientRect(), sr = sk.getBoundingClientRect(); if(!kr.width || !kr.height || !sr.width || getComputedStyle(k).display === "none") return;
+  const sag = v.querySelector(".sagk"), sinir = (sag && sag.getBoundingClientRect().width ? sag.getBoundingClientRect().left : v.getBoundingClientRect().right) - 8;
+  b.style.position = "absolute"; const w = b.offsetWidth, h = b.offsetHeight;
+  if(kr.right + 12 + w > sinir){ b.style.position = ""; return; }
+  b.style.left = Math.round(kr.right - sr.left + 12) + "px"; b.style.top = Math.round(kr.top - sr.top + (kr.height - h) / 2) + "px";
+}
+window.addEventListener("resize", () => { try{ kesYer9(); setTimeout(kesYer9, 350); }catch(_){} });
 // ---------- v83: KMZ'de "Km eşitliği" düğmesi: kaç eşitlik varsa gösterir, basınca oraya gider ----------
 function kmEsitDugme9(){
   const v = document.getElementById("hatv"); if(!v) return;
@@ -11883,6 +11894,7 @@ function kmEsitDugme9(){
   const b = document.createElement("button"); b.type = "button"; b.className = "kes9";
   b.innerHTML = `<span>${sb}</span>${ad}<i>${L.length}</i>`;
   solk.appendChild(b);
+  if(ad === "Km eşitliği"){ b.classList.add("kesy9"); try{ kesYer9(); setTimeout(kesYer9, 300); }catch(_){} }
   const git = x => {
     try{ yolaYak9(false); konumYak9(false); }catch(_){}
     if(uc && uc.map && hatMod !== "2b"){ try{ uc.map.flyTo({ center: [x.p[1], x.p[0]], zoom: Math.max(uc.map.getZoom(), 16.5), duration: 900 }); }catch(_){} }

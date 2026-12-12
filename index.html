@@ -8742,7 +8742,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v408";
+const SURUM9 = "v409";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -10689,8 +10689,8 @@ async function prr9Pdf(sec, alanlar, dizilis){
     if(cur) out.push(cur); return out.length ? out : [""]; };
   const t = new Date(), tarih = `${p2(t.getDate())}.${p2(t.getMonth() + 1)}.${t.getFullYear()}`;
   const lh = fs * 0.42, sh = Math.max(4.4, fs * 0.72), fp = Math.max(4.4, fs - 1.5);
-  /* zebra: işler (ve il grubundaki satırlar) bir açık bir koyu; çok illi işin il satırları hep aynı açık mavi */
-  { let z = 0; R.forEach(r => { if(r.tip === "grup"){ z = 0; return; } if(r.tip === "is" || r.tip === "alt"){ z++; r.zb = z % 2 === 0; } }); }
+  /* zebra iş bazında: her iş tek renk, bir açık bir koyu; çok illi işin toplam + il satırları aynı renkte (v409) */
+  { let z = 0; R.forEach(r => { if(r.tip === "grup"){ z = 0; return; } if(r.tip === "is" || r.tip === "alt") z++; if(r.tip === "is" || r.tip === "alt" || r.tip === "il") r.zb = z % 2 === 0; }); }
   let y = 0, sw = 0, iw = 0, pad = 0, kul = 0, L = hepsi, ilkSayfa = true, fH = 8, HB = [], bh = 9.2;
   const baslik = () => {
     if(ilkSayfa){ yaz("Parasal Rapor", X0, 19, { k: 1, f: 17 }); yaz(tarih, X1, milyon ? 16.5 : 19, { k: 1, f: 10.5, r: 1 }); yaz(`${sec.length} iş`, X0, 25, { f: 9, c: GRI });
@@ -10701,14 +10701,22 @@ async function prr9Pdf(sec, alanlar, dizilis){
     yaz(dizilis === "il" ? "İl / İş" : "İş / İl", X0 + 3, y + bh / 2 + fH * 0.13, { k: 1, f: Math.min(8.6, fH + 0.4), c: [255, 255, 255] });
     L.forEach((ai, i) => { const xr = X0 + iw + sw * (i + 1) - (pad > 3 ? pad : Math.max(0.7, pad - 0.9)), S = HB[i], y0 = y + (bh - (S.length - 1) * fH * 0.42) / 2 + fH * 0.13;
       S.forEach((s, k) => yaz(s, xr, y0 + k * fH * 0.42, { k: 1, f: fH, c: [255, 255, 255], r: 1 })); });
+    doc.setDrawColor(71, 85, 105); doc.setLineWidth(0.15); for(let i = 0; i < L.length; i++){ const x = X0 + iw + sw * i; doc.line(x, y, x, y + bh); }
     y += bh; };
   const olcSatir = r => { const kalin = r.tip !== "alt" && r.tip !== "il", girinti = r.tip === "alt" || r.tip === "il" || r.tip === "ara" ? 4 : 0;
     const S = bol(r.ad, iw - 5 - girinti, fs, kalin), P = r.pay ? bol(("Yalnız " + r.pay + " payı").toLocaleUpperCase("tr-TR"), iw - 5, fp, true) : [];
-    return { S, P, kalin, girinti, yuk: Math.max(sh, S.length * lh + P.length * fp * 0.42 + (P.length ? 0.5 : 0) + 2.2) }; };
-  const satir = (r, ek = 0) => {
-    const { S, P, kalin, girinti, yuk } = olcSatir(r);
-    if(y + yuk + ek > ALT){ doc.addPage(); baslik(); }
-    const bg = r.tip === "grup" ? [215, 225, 238] : r.tip === "il" ? [232, 240, 254] : r.tip === "top" ? [220, 252, 231] : r.tip === "ara" ? [241, 245, 249] : r.zb ? [238, 241, 246] : null;
+    const metin = S.length * lh + P.length * fp * 0.42 + (P.length ? 0.5 : 0);
+    return { S, P, kalin, girinti, yuk: Math.max(sh, metin + 2.2), enaz: Math.max(sh * 0.86, metin + 1.2) }; };
+  /* v409: satır yüksekliği — son sayfayı açmamak için hafif sıkıştırma (kis) uygulanabilir, yazı hiç sıkışmaz */
+  let KIS = new Map(), YS = new Set();
+  const yukOf = (r, i) => { const o = olcSatir(r), k = i != null && KIS.get(i); return k ? Math.max(o.enaz, o.yuk * k) : o.yuk; };
+  const CIZ = [203, 213, 225];
+  const izgara = (yy, h, dikey, renk) => { doc.setDrawColor(...(renk || CIZ)); doc.setLineWidth(0.15); doc.line(X0, yy, X0, yy + h); doc.line(X1, yy, X1, yy + h);
+    if(dikey) for(let i = 0; i < L.length; i++){ const x = X0 + iw + sw * i; doc.line(x, yy, x, yy + h); } };
+  const satir = (r, ek = 0, ix = null) => {
+    const { S, P, kalin, girinti } = olcSatir(r), yuk = yukOf(r, ix);
+    if((ix != null && YS.has(ix)) || y + yuk + ek > ALT){ doc.addPage(); baslik(); }
+    const bg = r.tip === "grup" ? [215, 225, 238] : r.tip === "top" ? [220, 252, 231] : r.tip === "ara" ? [226, 232, 240] : r.zb ? [236, 240, 246] : null;
     if(bg){ doc.setFillColor(...bg); doc.rect(X0, y, gen, yuk, "F"); }
     if(r.tip === "top"){ doc.setDrawColor(...YESIL); doc.setLineWidth(0.6); doc.line(X0, y, X1, y); }
     const c = r.tip === "top" ? [20, 83, 45] : KOYU, blok = (S.length - 1) * lh + (P.length ? P.length * fp * 0.42 + 0.5 : 0), y0 = y + (yuk - blok) / 2 + fs * 0.13;
@@ -10716,24 +10724,41 @@ async function prr9Pdf(sec, alanlar, dizilis){
     P.forEach((s, k) => yaz(s, X0 + 3, y0 + (S.length - 1) * lh + 0.5 + (k + 1) * fp * 0.42, { k: 1, f: fp, c: TURUNCU }));
     const kd = r.tip === "ara" || r.tip === "top" || !!r.cok;
     L.forEach((ai, i) => { const d = r.D[ai]; if(d.t) yaz(d.t, X0 + iw + sw * (i + 1) - pad, y + yuk / 2 + fs * 0.13, { k: kd, c, r: 1 }); });
+    izgara(y, yuk, r.tip !== "grup", r.tip === "top" ? [134, 197, 153] : null);
     y += yuk;
-    if(r.tip !== "top"){ doc.setDrawColor(226, 232, 240); doc.setLineWidth(0.15); doc.line(X0, y, X1, y); } };
-  const payVar = R.some(r => r.pay);
+    doc.setDrawColor(...(r.tip === "top" ? [134, 197, 153] : CIZ)); doc.setLineWidth(0.15); doc.line(X0, y, X1, y); };
+  const payVar = R.some(r => r.pay); let TY9 = null;
   parcalar.forEach((P, pi) => { L = P; ({ sw, iw, pad, kul } = bolge(P.length));
     const kulB = sw - 1.4;   /* başlık, tutarlardan biraz daha geniş yer kullanır */
     fH = Math.max(5, Math.min(8, fs + 0.3, ...P.map(i => 10 * kulB / kelime(i))));
     HB = P.map(i => bol(alanlar[i].ad, kulB, fH, true)); bh = Math.max(9.2, Math.max(...HB.map(x => x.length)) * fH * 0.42 + 3.4);
+    const topVar = P.some(i => sayi[i]), TOP = { tip: "top", ad: "Genel toplam", D: top }, dip = payVar && pi === parcalar.length - 1 ? 6 : 0;
+    const ekOf = (r, i) => { let ek = 0;   /* grup başlığı ve çok illi işin toplam satırı, altındakilerden ayrı düşmez */
+      if(r.tip === "grup" && R[i + 1]) ek = yukOf(R[i + 1], i + 1);
+      if(r.cok){ let h = 0; for(let k = 1; k <= r.cok; k++) h += yukOf(R[i + k], i + k); if(h < 90) ek = h; }
+      return ek; };
+    /* v409: genel toplam son sayfada tek başına kalmasın — önce son sayfa hafifçe sıkıştırılır (en çok %10),
+       olmuyorsa son iş (çok illiyse bloğu) toplamla birlikte yeni sayfaya alınır */
+    KIS = new Map(); YS = new Set();
+    const yb = (pi === 0 ? 33 : milyon ? 18 : 14) + bh, yd = (milyon ? 18 : 14) + bh;
+    const dene = () => { let yy = yb, bas = yb, son = [];
+      R.forEach((r, i) => { const h = yukOf(r, i); if(YS.has(i) || yy + h + ekOf(r, i) > ALT){ yy = yd; bas = yd; son = []; } son.push(i); yy += h; });
+      const hT = topVar ? olcSatir(TOP).yuk : 0; return { yalniz: (topVar || dip) && son.length > 0 && yy + hT + dip > ALT, son, bas, yy, hT }; };
+    let d = dene();
+    if(d.yalniz){ const kul2 = d.yy - d.bas, gerek = kul2 + d.hT + dip - (ALT - d.bas);
+      if(gerek <= kul2 * 0.1){ const f = (ALT - d.bas - d.hT - dip - 0.05) / kul2; d.son.forEach(i => KIS.set(i, f)); if(dene().yalniz) KIS = new Map(); }
+      if(dene().yalniz){ let b = -1; for(let i = R.length - 1; i >= 0; i--) if(R[i].tip === "is" || R[i].tip === "alt"){ b = i; break; }
+        if(b > 0 && R[b - 1].tip === "grup") b--;
+        if(b > 0 && b !== d.son[0]) YS.add(b); } }
+    TY9 = [d.yalniz ? 1 : 0, KIS.size, YS.size];
     if(pi) doc.addPage(); baslik();
-    R.forEach((r, i) => { let ek = 0;   /* grup başlığı ve çok illi işin toplam satırı, altındakilerden ayrı düşmez */
-      if(r.tip === "grup" && R[i + 1]) ek = olcSatir(R[i + 1]).yuk;
-      if(r.cok){ let h = 0; for(let k = 1; k <= r.cok; k++) h += olcSatir(R[i + k]).yuk; if(h < 90) ek = h; }
-      satir(r, ek); });
-    if(P.some(i => sayi[i])) satir({ tip: "top", ad: "Genel toplam", D: top });
-    if(payVar && pi === parcalar.length - 1){ if(y + 6 > ALT){ doc.addPage(); baslik(); } yaz("Turuncu işaretli işlerde tutar, işin yalnız o ile düşen payıdır.", X0, y + 4.6, { f: 7, c: GRI }); y += 6; } });
+    R.forEach((r, i) => satir(r, ekOf(r, i), i));
+    if(topVar) satir(TOP);
+    if(dip){ if(y + 6 > ALT){ doc.addPage(); baslik(); } yaz("Turuncu işaretli işlerde tutar, işin yalnız o ile düşen payıdır.", X0, y + 4.6, { f: 7, c: GRI }); y += 6; } });
   pdfCerceve(doc);
   const ad = dosyaGuvenli(`Parasal Rapor (${tarih})`) + ".pdf", bytes = doc.output("arraybuffer");
   pdfDurum = { tek: true, j: null, sec: new Set(), bol: {}, ara: "", ad, blob: new Blob([bytes.slice(0)], { type: "application/pdf" }), dosya: new File([bytes.slice(0)], ad, { type: "application/pdf" }), rapor: 1 };
-  return { satir: R.length, sayfa: doc.getNumberOfPages(), milyon, parca: parcalar.length, fs: Math.round(fs * 10) / 10 };
+  return { satir: R.length, sayfa: doc.getNumberOfPages(), milyon, parca: parcalar.length, fs: Math.round(fs * 10) / 10, toplamYeri: TY9 };
 }
 function prr9Dugme(){ return YON9 ? `<button class="rp9b" data-prapor aria-label="Parasal rapor">${IK("pdf")}<span>Rapor (parasal)</span></button>` : ""; }
 function prr9Sayfa(){
@@ -12118,7 +12143,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v408`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v409`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -12243,7 +12268,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v408 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v409 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();

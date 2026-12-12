@@ -2084,9 +2084,11 @@ html.dark .exr9 .kmp9 .kt9, html.dark .exr9 .kpa9{ background:#111a2e; border-co
 .kr9{ width:100%; display:flex; align-items:center; gap:12px; text-align:left; font:inherit; color:#111827; background:#fff; border:0; border-radius:18px; padding:12px 14px; box-shadow:0 1px 3px rgba(15,23,42,.06); }
 .kr9 .ic{ width:40px; height:40px; flex:none; border-radius:12px; background:#fff1e8; color:#ea580c; display:flex; align-items:center; justify-content:center; } .kr9 .ic svg{ width:21px; height:21px; }
 .kr9 div{ flex:1; min-width:0; } .kr9 b{ display:block; font-size:14px; font-weight:800; } .kr9 small{ display:block; font-size:12px; color:#64748b; margin-top:1px; } .kr9 em{ font-style:normal; font-size:22px; color:#94a3b8; }
-html.dark .kr9b{ background:#2a1a0e; color:#fb923c; }
+html.dark .kr9b{ background:rgba(251,146,60,.08); color:#fb923c; box-shadow:inset 0 0 0 1px rgba(251,146,60,.85); }
 .hk .bs5{ align-items:center; gap:8px; } .bsl9{ display:flex; flex-direction:column; min-width:0; } .bsl9 b,.bsl9 small{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.kr9b{ display:inline-flex; align-items:center; gap:4px; font:inherit; font-size:12px; font-weight:800; color:#ea580c; background:#fff1e8; border:0; border-radius:999px; padding:5px 10px 5px 8px; flex:none; } .kr9b svg{ width:14px; height:14px; }
+/* v412: üstteki "Rapor (parasal)" ile aynı biçim (yazı, çerçeve, yükseklik) ve aynı sağ hiza; renk turuncu kalır, zemin dolu değil */
+.kr9b{ display:inline-flex; align-items:center; gap:3px; height:20px; font:inherit; font-size:11.5px; font-weight:800; color:#ea580c; background:rgba(234,88,12,.06); box-shadow:inset 0 0 0 1px rgba(234,88,12,.85); border:0; border-radius:6px; padding:0 8px; flex:none; white-space:nowrap; position:relative; margin-right:-10px; }
+.kr9b::after{ content:""; position:absolute; inset:-12px -4px; } .kr9b svg{ width:13px; height:13px; flex:none; }
 html.dark .kr9{ background:#141c2b; color:#e6ebf3; } html.dark .kr9 .ic{ background:#2a1a0e; }
 .krs9 label{ display:block; font-size:12px; font-weight:800; color:#64748b; text-transform:uppercase; margin:4px 0 6px; }
 .krd9{ display:flex; align-items:center; gap:8px; } .krd9 input{ flex:1; min-width:0; height:46px; border:1px solid #d6dbe3; border-radius:12px; padding:0 10px; font:inherit; font-size:16px; font-weight:700; background:#fff; color:#0f172a; } .krd9 span{ color:#94a3b8; font-weight:800; }
@@ -8742,7 +8744,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v411";
+const SURUM9 = "v412";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -12158,7 +12160,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v411`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v412`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -12283,7 +12285,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v411 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v412 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();

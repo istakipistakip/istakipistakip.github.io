@@ -8742,7 +8742,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v407";
+const SURUM9 = "v408";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -10182,13 +10182,14 @@ async function ihaleOku9(f){
   const S = {
     sayfa: en.ad, dosya: f.name, hs, rows: en.rows, raws: en.raws, bas: en.i,
     ad: kay.ad && hs.some(h => nb9(h) === kay.ad) ? hs.findIndex(h => nb9(h) === kay.ad) : tahmin([/ihale ?ad/, /is(in)? ?ad|proje ?ad|^ad/, /isin|yol|proje|is$/]),   // v187: "İhale Adı" önce
-    il: tahmin([/^il$|^il ad|^iller?$|^il\b/]),
+    il: tahmin([/^il$|^il ad|^iller?$|^il\b/, /^il[il]$|^illeri$|bulundugu il|^il ?\(/]),
     ihale: bedel("ihale"), proje: bedel("proje"), uz: tahmin([/ihale\s*uzunlu/, /uzunlu/]),
     // listede gösterilecek sütunlar: programda seçilmiş olanlar (Excel sırasıyla)
     sec: hs.map((h, i) => bilinen.has(nb9(h)) ? i : -1).filter(i => i >= 0)
   };
   S.kayip = [...bilinen].filter(b => !hs.some(h => nb9(h) === b));
   if(S.ad < 0){ bildir("İş adı sütunu bulunamadı"); return; }
+  if(S.il < 0) S.il = ilSutBul9(S);
   ihaleSatirlar9(S);
   // v183: son Excel bu telefonda saklanır (internete gitmez) — üstteki "yeni iş" şeridinden yeniden açmak için
   try{ await idbYaz9("ihale9-dosya", { ad: f.name, veri: await f.arrayBuffer(), t: Date.now() }); }catch(_){}
@@ -10301,10 +10302,38 @@ function programBag9(S, G){
     il(g, ilYazi){ return g.dkey ? ilEsle[g.dkey + "|" + bosluk(ilYazi)] || "" : ""; }
   };
 }
+// v408: başlığı "İl" olmayan dosyada il sütunu içeriğinden bulunur — hücreleri yalnız il adlarından oluşan sütun
+function ilSutBul9(S){
+  const IL = new Set([...(typeof IL_SIRA !== "undefined" ? IL_SIRA : []), ...ISLER.flatMap(j => j.il || [])].map(x => fold(x)).filter(Boolean)); if(!IL.size) return -1;
+  const R = S.rows.slice(S.bas + 1); let en = null;
+  S.hs.forEach((h, c) => { if(c === S.ad) return; let dolu = 0, il = 0, cok = 0;
+    R.forEach(r => { const v = fold(String(r[c] ?? "")).trim(); if(!v) return; dolu++; const P = v.split(/[\s,;\/\-–—+&]+/).filter(Boolean); if(P.length && P.every(w => IL.has(w))){ il++; if(P.length > 1) cok++; } });
+    if(il < 3 || il < dolu * 0.6) return;
+    const puan = (/(^|\s)il/.test(fold(h)) ? 1e6 : 0) + cok * 1e3 + il;
+    if(!en || puan > en.puan) en = { c, puan }; });
+  return en ? en.c : -1;
+}
+// İl satırları → işin illeri. v408: bir il yalnız bir satıra verilir (iki satır aynı ile düşüp biri kaybolmasın);
+// önce il hücresi tam tutan, sonra programda kaydedilmiş eşleme, sonra içinde geçen; tek satır + tek il kalırsa birbirine verilir.
 function ilAta9(S, g){
   const j = ISLER.find(x => x.id === g.sec), iller = j ? j.il || [] : [];
-  const PB = S._pb;
-  g.iller.forEach(s => { const pk = PB && g.tur === "program" ? PB.il(g, s.ilYazi) : ""; if(pk && iller.includes(pk)){ s.sec = pk; return; } const y = fold(s.ilYazi), tum = fold(s.r.join(" ")); s.sec = iller.find(il => y && (y === fold(il) || y.includes(fold(il)))) || iller.find(il => tum.includes(fold(il))) || ""; });
+  const PB = S._pb, alindi = new Set();
+  g.iller.forEach(x => { x.sec = ""; });
+  if(!iller.length) return;
+  const A = g.iller.map(x => { const y = fold(x.ilYazi).trim(), huc = x.r.map(c => fold(String(c ?? "")).trim()), tum = huc.join(" ");
+    const pk = PB && g.tur === "program" && y ? PB.il(g, x.ilYazi) : "";
+    return { x, pk: pk && iller.includes(pk) ? pk : "",
+      tam: iller.filter(il => y ? y === fold(il) : huc.includes(fold(il))),
+      icer: y ? iller.filter(il => y.includes(fold(il))) : [],
+      zayif: iller.filter(il => tum.includes(fold(il))) }; });
+  const ver = (a, il) => { a.x.sec = il; alindi.add(il); };
+  const tur = sec => { let d = true; while(d){ d = false; A.forEach(a => { if(a.x.sec) return; const L = sec(a).filter(il => !alindi.has(il)); if(L.length === 1){ ver(a, L[0]); d = true; } }); } };
+  tur(a => a.tam);
+  A.forEach(a => { if(!a.x.sec && a.pk && !alindi.has(a.pk)) ver(a, a.pk); });
+  tur(a => a.icer); tur(a => a.zayif);
+  const kS = A.filter(a => !a.x.sec), kI = iller.filter(il => !alindi.has(il));
+  /* satırda başka bir ilin adı açıkça yazıyorsa kalan ile verilmez (uyarıda görünür) */
+  if(kS.length === 1 && kI.length === 1){ const y = fold(kS[0].x.ilYazi).trim(), baska = y && [...IL_SIRA, ...ISLER.flatMap(q => q.il || [])].some(il => fold(il) === y); if(!baska) ver(kS[0], kI[0]); }
 }
 // Kaydedilecek yeni değerler (masaüstündeki kaydet() ile aynı)
 function ihaleYeni9(S, g){
@@ -10388,6 +10417,7 @@ function ihaleCiz9(){
   const uyari = [
     yeniDis.length ? `<div class="ihu9 y"><b>Excel'de ${yeniDis.length} yeni iş var:</b> ${yeniDis.slice(0, 8).map(g => esc(g.ad)).join(" · ")}${yeniDis.length > 8 ? ` ve ${yeniDis.length - 8} iş daha` : ""}<small>Programdaki bir işe aitse o işe dokunup bu satırı seçin.</small></div>` : "",
     S.silinen.length ? `<div class="ihu9 s"><b>${S.silinen.length} iş bu Excel'de artık yok</b> (geçen yüklemede vardı): ${S.silinen.slice(0, 6).map(esc).join(" · ")}${S.silinen.length > 6 ? ` ve ${S.silinen.length - 6} iş daha` : ""}<small>Uygulamadaki değerleri korunur.</small></div>` : "",
+    (() => { const E = S.G.filter(g => g.sec && g.sec !== "-" && g.iller.some(x => !x.sec)); return E.length ? `<div class="ihu9 y"><b>${E.length} işte il satırı eşleşmedi:</b> ${E.slice(0, 6).map(g => esc(g.ad)).join(" · ")}${E.length > 6 ? ` ve ${E.length - 6} iş daha` : ""}<small>Bu işlerde il dağılımı eksik kaydedilir; Excel'deki il yazısı işin illeriyle aynı olmalı.</small></div>` : ""; })(),
     S.kayip.length ? `<div class="ihu9"><b>Bu Excel'de bulunamayan sütunlar:</b> ${S.kayip.map(esc).join(" · ")}<small>Bu sütunların uygulamadaki değerleri korunur.</small></div>` : ""
   ].join("");
   const chip = (k, t) => `<button data-ih9f="${k}"${f === k ? ' class="on"' : ""}>${t}</button>`;
@@ -10587,6 +10617,7 @@ function prr9Deger(j, alan, il){
   return { t: v.replace(/\s*(TL|₺)\s*$/i, ""), n: null };
 }
 // seçim → satırlar. sec: [{ j, iller: [gösterilecek iller], tam: işin bütün illeri mi }]
+// v408: çok illi işte toplam üstte (iş adının satırında), iller altında; tek illi işte il yazılmaz; kısmi seçimde "pay" etiketi
 function prr9Satirlar(sec, alanlar, dizilis){
   const R = [], bos = () => alanlar.map(() => ({ t: "", n: null })), top = alanlar.map(() => 0), sayi = alanlar.map(() => false);
   const ekleTop = (T, D) => D.forEach((d, i) => { if(d.n != null){ T[i] += d.n; sayi[i] = true; } });
@@ -10604,76 +10635,101 @@ function prr9Satirlar(sec, alanlar, dizilis){
       if(sira.length > 1) R.push({ tip: "ara", ad: il + " toplamı", D: yaz(T) }); });
   } else {
     sec.forEach(s => { const j = s.j, cok = ilVar(j);
-      if(!cok){ const D = alanlar.map(a => prr9Deger(j, a, null)); ekleTop(top, D); R.push({ tip: "is", ad: j.ad, ek: (j.il || []).join(", "), D }); return; }
-      if(s.iller.length === 1 && !s.tam){ const D = alanlar.map(a => prr9Deger(j, a, s.iller[0])); ekleTop(top, D); R.push({ tip: "is", ad: j.ad, ek: s.iller[0] + " payı", D }); return; }
-      R.push({ tip: "grup", ad: j.ad, D: bos() });
+      if(!cok){ const D = alanlar.map(a => prr9Deger(j, a, null)); ekleTop(top, D); R.push({ tip: "is", ad: j.ad, D }); return; }
+      if(s.iller.length === 1 && !s.tam){ const D = alanlar.map(a => prr9Deger(j, a, s.iller[0])); ekleTop(top, D); R.push({ tip: "is", ad: j.ad, pay: s.iller[0], D }); return; }
       const T = alanlar.map(() => 0), TS = alanlar.map(() => false);
-      s.iller.forEach(il => { const D = alanlar.map(a => prr9Deger(j, a, il)); D.forEach((d, i) => { if(d.n != null){ T[i] += d.n; TS[i] = true; } }); R.push({ tip: "alt", ad: il, D }); });
+      const alt = s.iller.map(il => { const D = alanlar.map(a => prr9Deger(j, a, il)); D.forEach((d, i) => { if(d.n != null){ T[i] += d.n; TS[i] = true; } }); return { tip: "il", ad: il, D }; });
       // iş toplamı: bütün iller gösteriliyorsa işin kendi toplamı (yoksa illerin toplamı); kısmi seçimde gösterilen illerin toplamı
       const D = alanlar.map((a, i) => { const d = s.tam ? prr9Deger(j, a, null) : { t: "", n: null }; if(d.n != null) return d; return TS[i] ? { t: f2(T[i]), n: T[i] } : { t: "", n: null }; });
-      ekleTop(top, D); R.push({ tip: "ara", ad: s.tam ? "İş toplamı" : "Seçili iller toplamı", D }); });
+      ekleTop(top, D); R.push({ tip: "is", cok: alt.length, ad: j.ad, pay: s.tam ? "" : s.iller.join(", "), D }, ...alt); });
   }
   return { R, top: yaz(top), sayi };
 }
-// milyon TL yazımı: tam milyon küsuratsız (858), değilse 2 hane (12,35 · 0,45)
-function prr9Mn(n){ const v = Math.round(n / 1e4) / 100; return Number.isInteger(v) && (v !== 0 || !n) ? v.toLocaleString("tr-TR", { maximumFractionDigits: 0 }) : v.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-// çok sayfalı, yatay A4 tablo. Tutarlar olduğu gibi yazılır; sütunlar sayfaya sığmazsa rapor tümüyle milyon TL'ye geçer (her sayfada kırmızı "(MİLYON TL)").
-// Milyon TL'de de sığmazsa kalan sütunlar sonraki sayfalarda, iş adları yinelenerek sürer; yazı okunmaz boyuta küçültülmez.
+// milyon TL yazımı: 1 ve üstü küsuratsız yuvarlanır (785,66 → 786), 1'in altı 2 hane (0,45)
+function prr9Mn(n){ const v = n / 1e6, r2 = Math.round(v * 100) / 100;
+  if(Math.abs(r2) >= 1) return Math.round(v).toLocaleString("tr-TR", { maximumFractionDigits: 0 });
+  return n ? r2.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "0"; }
+// çok sayfalı, yatay A4 tablo. Tutarlar olduğu gibi yazılır; sütunlar sığmazsa rapor tümüyle milyon TL'ye geçer (her sayfada kırmızı "(MİLYON TL)").
+// v408: iş sütunu dar ve sınırlı (ad kesilmez, alt satıra iner), tutar sütunları kalan genişliği eşit paylaşır — seçilen bütün
+// alanlar tek tabloda yan yana; başlıklar kesilmez, alt satıra iner; zebra desen. Ancak yazı okunmaz boya inecekse sütunlar bölünür.
 async function prr9Pdf(sec, alanlar, dizilis){
   const font = await pdfHazirla();
   const doc = new window.jspdf.jsPDF({ unit: "mm", format: "a4", orientation: "landscape", compress: true });
   doc.addFileToVFS("dv.ttf", font.normal); doc.addFont("dv.ttf", "DV", "normal"); doc.addFileToVFS("dvb.ttf", font.kalin); doc.addFont("dvb.ttf", "DV", "bold");
-  const W = 297, H = 210, X0 = 12, X1 = W - 12, ALT = H - 14, KOYU = [15, 26, 46], GRI = [100, 116, 139], YESIL = [22, 163, 74], KIRMIZI = [220, 38, 38];
+  const W = 297, H = 210, X0 = 12, X1 = W - 12, ALT = H - 14, KOYU = [15, 26, 46], GRI = [100, 116, 139], YESIL = [22, 163, 74], KIRMIZI = [220, 38, 38], TURUNCU = [234, 88, 12];
   const { R, top, sayi } = prr9Satirlar(sec, alanlar, dizilis);
-  const n = alanlar.length, gen = X1 - X0, FMIN = 7, FMAX = 8.6, TUM = R.concat([{ D: top }]);
+  const n = alanlar.length, gen = X1 - X0, FTAM = 7, FMIN = 4.8, FMAX = 8.6, TUM = R.concat([{ D: top }]);
   const olc = (t, kalin) => { doc.setFont("DV", kalin ? "bold" : "normal"); doc.setFontSize(10); return doc.getTextWidth(String(t || "")); };
-  const bolge = k => { const ilkMin = k <= 3 ? 90 : k <= 5 ? 70 : 54, sw = Math.min(46, (gen - ilkMin) / k); return { sw, iw: gen - sw * k }; };
-  const genislik = i => Math.max(1, ...TUM.map(r => olc(r.D[i].t, true)));                       /* sütunun en uzun değeri (10 pt) */
-  const kelime = i => Math.max(1, ...String(alanlar[i].ad).split(/\s+/).map(w => olc(w, true)));   /* başlığın en uzun kelimesi */
-  const boy = (k, L) => { const { sw } = bolge(k); return Math.min(FMAX, ...L.map(i => 10 * (sw - 3) / genislik(i)), ...L.map(i => 10 * (sw - 4) / kelime(i) - 0.2)); };
+  const isGen = k => k <= 4 ? 70 : k <= 6 ? 62 : k <= 8 ? 54 : k <= 11 ? 46 : k <= 14 ? 42 : 38;
+  const bolge = k => { const iw = isGen(k), sw = (gen - iw) / k, pad = Math.max(Math.min(sw * 0.12, 3), (sw - 36) / 2); return { iw, sw, pad, kul: sw - pad - 1 }; };
+  const genislik = i => Math.max(1, ...TUM.map(r => olc(r.D[i].t, true)));                         /* sütunun en uzun değeri (10 pt) */
+  const kelime = i => Math.max(1, ...String(alanlar[i].ad).split(/\s+/).map(w => olc(w, true)));     /* başlığın en uzun kelimesi */
+  const boy = (k, L) => { const { kul } = bolge(k); return Math.min(FMAX, ...L.map(i => 10 * kul / genislik(i))); };
   const hepsi = alanlar.map((_, i) => i);
   let milyon = false, parcalar = [hepsi];
-  if(boy(n, hepsi) < FMIN && sayi.some(Boolean)){
-    milyon = true; TUM.forEach(r => r.D.forEach(d => { if(d.n != null) d.t = prr9Mn(d.n); }));
-  }
-  if(boy(n, hepsi) < FMIN){   /* hâlâ sığmıyor: sayfa başına sığan sütun sayısı bulunur, sütunlar eşit bölünür */
+  if(boy(n, hepsi) < FTAM && sayi.some(Boolean)){ milyon = true; TUM.forEach(r => r.D.forEach(d => { if(d.n != null) d.t = prr9Mn(d.n); })); }
+  if(boy(n, hepsi) < FMIN){   /* milyon TL'de de okunmaz boya iniyor: sütunlar eşit bölünür, iş adları yinelenir */
     let k = n; while(k > 1 && boy(k, hepsi) < FMIN) k--;
     const adet = Math.ceil(n / k), her = Math.ceil(n / adet); parcalar = [];
     for(let i = 0; i < n; i += her) parcalar.push(hepsi.slice(i, i + her));
   }
-  const fs = Math.max(5.6, Math.min(...parcalar.map(L => boy(L.length, L))));
+  const fs = Math.max(FMIN, Math.min(...parcalar.map(L => boy(L.length, L))));
   const yaz = (t, x, y, o = {}) => { doc.setFont("DV", o.k ? "bold" : "normal"); doc.setFontSize(o.f || fs); doc.setTextColor(...(o.c || KOYU)); doc.text(String(t), x, y, o.r ? { align: "right" } : undefined); };
+  /* satıra bölme: kelime ortasından rastgele kesilmez — önce boşluk, sonra tire / eğik çizgi, sığmayan tek kelime heceden tireyle */
+  const UNLU9 = /[aeıioöuüâîûAEIİOÖUÜÂÎÛ]/, HARF9 = /[a-zçğıöşüâîûA-ZÇĞİÖŞÜÂÎÛ]/;
+  const bol = (t, w0, f, kalin) => { doc.setFont("DV", kalin ? "bold" : "normal"); doc.setFontSize(f); const w = Math.max(4, w0), gw = x => doc.getTextWidth(x), out = []; let cur = "";
+    const hece = k => { const P = []; for(let i = 2; i < k.length - 1; i++) if(HARF9.test(k[i]) && !UNLU9.test(k[i]) && UNLU9.test(k[i + 1]) && HARF9.test(k[i - 1])) P.push(i); return P; };
+    const koy = (parca, bosluk) => { const aday = cur ? cur + (bosluk ? " " : "") + parca : parca; if(gw(aday) <= w){ cur = aday; return; }
+      if(cur){ out.push(cur); cur = ""; }
+      let tur = 0; while(gw(parca) > w && parca.length > 2 && tur++ < 40){ let ix = -1; for(const i of hece(parca)) if(gw(parca.slice(0, i) + "-") <= w) ix = i;
+        if(ix > 0){ out.push(parca.slice(0, ix) + "-"); parca = parca.slice(ix); }
+        else { let i = parca.length - 1; while(i > 1 && gw(parca.slice(0, i)) > w) i--; out.push(parca.slice(0, i)); parca = parca.slice(i); } }
+      cur = parca; };
+    String(t).split(/\s+/).filter(Boolean).forEach(kel => (kel.match(/[^\/-]+[\/-]*|[\/-]+/g) || [kel]).forEach((x, i) => koy(x, i === 0)));
+    if(cur) out.push(cur); return out.length ? out : [""]; };
   const t = new Date(), tarih = `${p2(t.getDate())}.${p2(t.getMonth() + 1)}.${t.getFullYear()}`;
-  const sh = Math.max(5.4, fs * 0.72), bh = 9.2;
-  let y = 0, sw = 0, iw = 0, L = hepsi, ilkSayfa = true;
+  const lh = fs * 0.42, sh = Math.max(4.4, fs * 0.72), fp = Math.max(4.4, fs - 1.5);
+  /* zebra: işler (ve il grubundaki satırlar) bir açık bir koyu; çok illi işin il satırları hep aynı açık mavi */
+  { let z = 0; R.forEach(r => { if(r.tip === "grup"){ z = 0; return; } if(r.tip === "is" || r.tip === "alt"){ z++; r.zb = z % 2 === 0; } }); }
+  let y = 0, sw = 0, iw = 0, pad = 0, kul = 0, L = hepsi, ilkSayfa = true, fH = 8, HB = [], bh = 9.2;
   const baslik = () => {
     if(ilkSayfa){ yaz("Parasal Rapor", X0, 19, { k: 1, f: 17 }); yaz(tarih, X1, milyon ? 16.5 : 19, { k: 1, f: 10.5, r: 1 }); yaz(`${sec.length} iş`, X0, 25, { f: 9, c: GRI });
       if(milyon) yaz("(MİLYON TL)", X1, 24.5, { k: 1, f: 13, c: KIRMIZI, r: 1 });
       doc.setDrawColor(...YESIL); doc.setLineWidth(0.9); doc.line(X0, 28.5, X1, 28.5); y = 33; ilkSayfa = false; }
     else if(milyon){ yaz("(MİLYON TL)", X1, 14.5, { k: 1, f: 13, c: KIRMIZI, r: 1 }); y = 18; } else y = 14;
     doc.setFillColor(...KOYU); doc.rect(X0, y, gen, bh, "F");
-    yaz(dizilis === "il" ? "İl / İş" : "İş / İl", X0 + 3, y + bh / 2 + 1.1, { k: 1, f: Math.min(8.6, fs + 0.6), c: [255, 255, 255] });
-    L.forEach((ai, i) => { const xr = X0 + iw + sw * (i + 1) - 2.5, f = Math.min(8, fs + 0.2); doc.setFont("DV", "bold"); doc.setFontSize(f);
-      let S = doc.splitTextToSize(alanlar[ai].ad, sw - 4); if(S.length > 2){ S = S.slice(0, 2); S[1] = S[1].replace(/.{2}$/, "…"); }
-      S.forEach((s, k) => yaz(s, xr, y + (S.length === 1 ? bh / 2 + 1.1 : 3.9 + k * 3.6), { k: 1, f, c: [255, 255, 255], r: 1 })); });
+    yaz(dizilis === "il" ? "İl / İş" : "İş / İl", X0 + 3, y + bh / 2 + fH * 0.13, { k: 1, f: Math.min(8.6, fH + 0.4), c: [255, 255, 255] });
+    L.forEach((ai, i) => { const xr = X0 + iw + sw * (i + 1) - (pad > 3 ? pad : Math.max(0.7, pad - 0.9)), S = HB[i], y0 = y + (bh - (S.length - 1) * fH * 0.42) / 2 + fH * 0.13;
+      S.forEach((s, k) => yaz(s, xr, y0 + k * fH * 0.42, { k: 1, f: fH, c: [255, 255, 255], r: 1 })); });
     y += bh; };
-  const satir = (r) => {
-    const kalin = r.tip === "grup" || r.tip === "ara" || r.tip === "top" || r.tip === "is", girinti = r.tip === "alt" || r.tip === "ara" ? 5 : 0;
-    doc.setFont("DV", kalin ? "bold" : "normal"); doc.setFontSize(fs);
-    let S = doc.splitTextToSize(r.ad, iw - 6 - girinti); if(S.length > 2){ S = S.slice(0, 2); S[1] = S[1].replace(/.{2}$/, "…"); }
-    const ekSatir = r.ek ? 1 : 0, yuk = Math.max(sh, (S.length + ekSatir) * (fs * 0.42) + 2.6);
-    if(y + yuk + (r.tip === "grup" ? sh : 0) > ALT){ doc.addPage(); baslik(); }   /* grup başlığı sayfa sonunda tek kalmaz */
-    if(r.tip === "grup"){ doc.setFillColor(241, 245, 249); doc.rect(X0, y, gen, yuk, "F"); }
-    if(r.tip === "top"){ doc.setFillColor(220, 252, 231); doc.rect(X0, y, gen, yuk, "F"); doc.setDrawColor(...YESIL); doc.setLineWidth(0.6); doc.line(X0, y, X1, y); }
-    const c = r.tip === "top" ? [20, 83, 45] : KOYU, y0 = y + (yuk - (S.length + ekSatir - 1) * (fs * 0.42)) / 2 + fs * 0.13;
-    S.forEach((s, k) => yaz(s, X0 + 3 + girinti, y0 + k * (fs * 0.42), { k: kalin, c }));
-    if(r.ek) yaz(r.ek, X0 + 3 + girinti, y0 + S.length * (fs * 0.42), { f: Math.max(5, fs - 1.2), c: GRI });
-    L.forEach((ai, i) => { const d = r.D[ai]; if(d.t) yaz(d.t, X0 + iw + sw * (i + 1) - 2.5, y + yuk / 2 + fs * 0.13, { k: r.tip === "ara" || r.tip === "top", c, r: 1 }); });
+  const olcSatir = r => { const kalin = r.tip !== "alt" && r.tip !== "il", girinti = r.tip === "alt" || r.tip === "il" || r.tip === "ara" ? 4 : 0;
+    const S = bol(r.ad, iw - 5 - girinti, fs, kalin), P = r.pay ? bol(("Yalnız " + r.pay + " payı").toLocaleUpperCase("tr-TR"), iw - 5, fp, true) : [];
+    return { S, P, kalin, girinti, yuk: Math.max(sh, S.length * lh + P.length * fp * 0.42 + (P.length ? 0.5 : 0) + 2.2) }; };
+  const satir = (r, ek = 0) => {
+    const { S, P, kalin, girinti, yuk } = olcSatir(r);
+    if(y + yuk + ek > ALT){ doc.addPage(); baslik(); }
+    const bg = r.tip === "grup" ? [215, 225, 238] : r.tip === "il" ? [232, 240, 254] : r.tip === "top" ? [220, 252, 231] : r.tip === "ara" ? [241, 245, 249] : r.zb ? [238, 241, 246] : null;
+    if(bg){ doc.setFillColor(...bg); doc.rect(X0, y, gen, yuk, "F"); }
+    if(r.tip === "top"){ doc.setDrawColor(...YESIL); doc.setLineWidth(0.6); doc.line(X0, y, X1, y); }
+    const c = r.tip === "top" ? [20, 83, 45] : KOYU, blok = (S.length - 1) * lh + (P.length ? P.length * fp * 0.42 + 0.5 : 0), y0 = y + (yuk - blok) / 2 + fs * 0.13;
+    S.forEach((s, k) => yaz(s, X0 + 3 + girinti, y0 + k * lh, { k: kalin, c }));
+    P.forEach((s, k) => yaz(s, X0 + 3, y0 + (S.length - 1) * lh + 0.5 + (k + 1) * fp * 0.42, { k: 1, f: fp, c: TURUNCU }));
+    const kd = r.tip === "ara" || r.tip === "top" || !!r.cok;
+    L.forEach((ai, i) => { const d = r.D[ai]; if(d.t) yaz(d.t, X0 + iw + sw * (i + 1) - pad, y + yuk / 2 + fs * 0.13, { k: kd, c, r: 1 }); });
     y += yuk;
-    if(r.tip !== "top"){ doc.setDrawColor(r.tip === "ara" || r.tip === "is" ? 148 : 226, r.tip === "ara" || r.tip === "is" ? 163 : 232, r.tip === "ara" || r.tip === "is" ? 184 : 240); doc.setLineWidth(0.2); doc.line(X0, y, X1, y); } };
-  parcalar.forEach((P, pi) => { L = P; ({ sw, iw } = bolge(P.length)); if(pi) doc.addPage(); baslik();
-    R.forEach(satir);
-    if(P.some(i => sayi[i])) satir({ tip: "top", ad: "Genel toplam", D: top }); });
+    if(r.tip !== "top"){ doc.setDrawColor(226, 232, 240); doc.setLineWidth(0.15); doc.line(X0, y, X1, y); } };
+  const payVar = R.some(r => r.pay);
+  parcalar.forEach((P, pi) => { L = P; ({ sw, iw, pad, kul } = bolge(P.length));
+    const kulB = sw - 1.4;   /* başlık, tutarlardan biraz daha geniş yer kullanır */
+    fH = Math.max(5, Math.min(8, fs + 0.3, ...P.map(i => 10 * kulB / kelime(i))));
+    HB = P.map(i => bol(alanlar[i].ad, kulB, fH, true)); bh = Math.max(9.2, Math.max(...HB.map(x => x.length)) * fH * 0.42 + 3.4);
+    if(pi) doc.addPage(); baslik();
+    R.forEach((r, i) => { let ek = 0;   /* grup başlığı ve çok illi işin toplam satırı, altındakilerden ayrı düşmez */
+      if(r.tip === "grup" && R[i + 1]) ek = olcSatir(R[i + 1]).yuk;
+      if(r.cok){ let h = 0; for(let k = 1; k <= r.cok; k++) h += olcSatir(R[i + k]).yuk; if(h < 90) ek = h; }
+      satir(r, ek); });
+    if(P.some(i => sayi[i])) satir({ tip: "top", ad: "Genel toplam", D: top });
+    if(payVar && pi === parcalar.length - 1){ if(y + 6 > ALT){ doc.addPage(); baslik(); } yaz("Turuncu işaretli işlerde tutar, işin yalnız o ile düşen payıdır.", X0, y + 4.6, { f: 7, c: GRI }); y += 6; } });
   pdfCerceve(doc);
   const ad = dosyaGuvenli(`Parasal Rapor (${tarih})`) + ".pdf", bytes = doc.output("arraybuffer");
   pdfDurum = { tek: true, j: null, sec: new Set(), bol: {}, ara: "", ad, blob: new Blob([bytes.slice(0)], { type: "application/pdf" }), dosya: new File([bytes.slice(0)], ad, { type: "application/pdf" }), rapor: 1 };
@@ -12062,7 +12118,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v407`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v408`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -12187,7 +12243,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v407 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v408 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();

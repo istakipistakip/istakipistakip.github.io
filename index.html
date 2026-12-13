@@ -8744,7 +8744,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v414";
+const SURUM9 = "v415";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -10656,19 +10656,23 @@ function prr9Mn(n){ const v = n / 1e6, r2 = Math.round(v * 100) / 100;
 // alanlar tek tabloda yan yana; başlıklar kesilmez, alt satıra iner; zebra desen. Ancak yazı okunmaz boya inecekse sütunlar bölünür.
 async function prr9Pdf(sec, alanlar, dizilis){
   const font = await pdfHazirla();
-  const doc = new window.jspdf.jsPDF({ unit: "mm", format: "a4", orientation: "landscape", compress: true });
-  doc.addFileToVFS("dv.ttf", font.normal); doc.addFont("dv.ttf", "DV", "normal"); doc.addFileToVFS("dvb.ttf", font.kalin); doc.addFont("dvb.ttf", "DV", "bold");
-  const W = 297, H = 210, X0 = 12, X1 = W - 12, ALT = H - 14, KOYU = [15, 26, 46], GRI = [100, 116, 139], YESIL = [22, 163, 74], KIRMIZI = [220, 38, 38], TURUNCU = [234, 88, 12];
+  /* v415: 5 alana kadar (5 dahil) sayfa dikey, 6 ve üstünde yatay. Dikeyde tutarlar sığmazsa yazı 6,5 puntoya kadar küçülür;
+     o da yetmezse yataya dönülür. Milyon TL en son çare: yatayda da sığmazsa. */
+  const yeniDoc = dik => { const d = new window.jspdf.jsPDF({ unit: "mm", format: "a4", orientation: dik ? "portrait" : "landscape", compress: true });
+    d.addFileToVFS("dv.ttf", font.normal); d.addFont("dv.ttf", "DV", "normal"); d.addFileToVFS("dvb.ttf", font.kalin); d.addFont("dvb.ttf", "DV", "bold"); return d; };
+  let dikey = alanlar.length <= 5, doc = yeniDoc(dikey), W = dikey ? 210 : 297, H = dikey ? 297 : 210, X1 = W - 12, ALT = H - 14, gen = X1 - 12;
+  const X0 = 12, KOYU = [15, 26, 46], GRI = [100, 116, 139], YESIL = [22, 163, 74], KIRMIZI = [220, 38, 38], TURUNCU = [234, 88, 12];
   const { R, top, sayi } = prr9Satirlar(sec, alanlar, dizilis);
-  const n = alanlar.length, gen = X1 - X0, FTAM = 7, FMIN = 4.8, FMAX = 8.6, TUM = R.concat([{ D: top }]);
+  const n = alanlar.length, FMIN = 4.8, FMAX = 8.6, TUM = R.concat([{ D: top }]); let FTAM = dikey ? 6.5 : 7;
   const olc = (t, kalin) => { doc.setFont("DV", kalin ? "bold" : "normal"); doc.setFontSize(10); return doc.getTextWidth(String(t || "")); };
-  const isGen = k => k <= 4 ? 70 : k <= 6 ? 62 : k <= 8 ? 54 : k <= 11 ? 46 : k <= 14 ? 42 : 38;
+  const isGen = k => dikey ? (k <= 2 ? 62 : k === 3 ? 54 : k === 4 ? 48 : 43) : k <= 4 ? 70 : k <= 6 ? 62 : k <= 8 ? 54 : k <= 11 ? 46 : k <= 14 ? 42 : 38;
   const bolge = k => { const iw = isGen(k), sw = (gen - iw) / k, pad = Math.max(Math.min(sw * 0.12, 3), (sw - 36) / 2); return { iw, sw, pad, kul: sw - pad - 1 }; };
   const genislik = i => Math.max(1, ...TUM.map(r => olc(r.D[i].t, true)));                         /* sütunun en uzun değeri (10 pt) */
   const kelime = i => Math.max(1, ...String(alanlar[i].ad).split(/\s+/).map(w => olc(w, true)));     /* başlığın en uzun kelimesi */
   const boy = (k, L) => { const { kul } = bolge(k); return Math.min(FMAX, ...L.map(i => 10 * kul / genislik(i))); };
   const hepsi = alanlar.map((_, i) => i);
   let milyon = false, parcalar = [hepsi];
+  if(dikey && boy(n, hepsi) < FTAM){ dikey = false; doc = yeniDoc(false); W = 297; H = 210; X1 = W - 12; ALT = H - 14; gen = X1 - X0; FTAM = 7; }
   if(boy(n, hepsi) < FTAM && sayi.some(Boolean)){ milyon = true; TUM.forEach(r => r.D.forEach(d => { if(d.n != null) d.t = prr9Mn(d.n); })); }
   if(boy(n, hepsi) < FMIN){   /* milyon TL'de de okunmaz boya iniyor: sütunlar eşit bölünür, iş adları yinelenir */
     let k = n; while(k > 1 && boy(k, hepsi) < FMIN) k--;
@@ -10691,7 +10695,7 @@ async function prr9Pdf(sec, alanlar, dizilis){
     if(cur) out.push(cur); return out.length ? out : [""]; };
   const t = new Date(), tarih = `${p2(t.getDate())}.${p2(t.getMonth() + 1)}.${t.getFullYear()}`;
   let lh = fs * 0.42, sh = Math.max(4.4, fs * 0.72), fp = Math.max(4.4, fs - 1.5);
-  const olcekle = k => { fs = Math.max(Math.min(FMIN, fs0), fs0 * k); lh = fs * 0.42; sh = Math.max(4.4 * k, fs * 0.72); fp = Math.max(4.4 * k, fs - 1.5); };
+  const olcekle = k => { fs = Math.max(Math.min(dikey ? 6.5 : FMIN, fs0), fs0 * k);   /* dikeyde 6,5 puntonun altına inilmez */ lh = fs * 0.42; sh = Math.max(4.4 * k, fs * 0.72); fp = Math.max(4.4 * k, fs - 1.5); };
   /* zebra iş bazında: her iş tek renk, bir açık bir koyu; çok illi işin toplam + il satırları aynı renkte (v409) */
   { let z = 0; R.forEach(r => { if(r.tip === "grup"){ z = 0; return; } if(r.tip === "is" || r.tip === "alt") z++; if(r.tip === "is" || r.tip === "alt" || r.tip === "il") r.zb = z % 2 === 0; }); }
   let y = 0, sw = 0, iw = 0, pad = 0, kul = 0, L = hepsi, ilkSayfa = true, fH = 8, HB = [], bh = 9.2;
@@ -10775,7 +10779,7 @@ async function prr9Pdf(sec, alanlar, dizilis){
   pdfCerceve(doc);
   const ad = dosyaGuvenli(`Parasal Rapor (${tarih})`) + ".pdf", bytes = doc.output("arraybuffer");
   pdfDurum = { tek: true, j: null, sec: new Set(), bol: {}, ara: "", ad, blob: new Blob([bytes.slice(0)], { type: "application/pdf" }), dosya: new File([bytes.slice(0)], ad, { type: "application/pdf" }), rapor: 1 };
-  return { satir: R.length, sayfa: doc.getNumberOfPages(), milyon, parca: parcalar.length, fs: Math.round(fs * 10) / 10, toplamYeri: TY9, sonY: Math.round(y) };
+  return { satir: R.length, sayfa: doc.getNumberOfPages(), milyon, parca: parcalar.length, fs: Math.round(fs * 10) / 10, toplamYeri: TY9, sonY: Math.round(y), dikey };
 }
 // v413: herkese açık — yalnız "İhale Bilgileri" yetkisi kapalı olanlar ve "Sadece KMZ" kullanıcıları göremez (PDF yetkisine bakılmaz)
 function prr9Izin(){ if(YON9) return true; if(!D || kmzMi9()) return false; const y = yetkiBul9(); return !(y && y.o && y.o.ihale === false); }
@@ -12162,7 +12166,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v414`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v415`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -12287,7 +12291,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v414 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v415 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();

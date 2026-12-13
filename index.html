@@ -8744,7 +8744,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v416";
+const SURUM9 = "v417";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -10785,13 +10785,19 @@ async function prr9Pdf(sec, alanlar, dizilis){
 // v413: herkese açık — yalnız "İhale Bilgileri" yetkisi kapalı olanlar ve "Sadece KMZ" kullanıcıları göremez (PDF yetkisine bakılmaz)
 function prr9Izin(){ if(YON9) return true; if(!D || kmzMi9()) return false; const y = yetkiBul9(); return !(y && y.o && y.o.ihale === false); }
 function prr9Dugme(){ return prr9Izin() ? `<button class="rp9b" data-prapor aria-label="Parasal rapor">${IK("pdf")}<span>Rapor (parasal)</span></button>` : ""; }
+// v417: rapor ekranındaki seçimler (alanlar, işler, filtreler, diziliş) uygulama açık kaldığı sürece bellekte durur;
+// uygulama kapanınca sıfırlanır (kalıcı kayıt yok). PDF önizlemesi kapanınca rapor ekranı bırakıldığı gibi görünür.
+let PRR9D = null;
 function prr9Sayfa(){
   if(!prr9Izin()) return;
   const A = prr9Alanlar().filter(a => a.para); let kayit = {}; try{ kayit = JSON.parse(localStorage.getItem(PRR9K) || "{}") || {}; }catch(_){ kayit = {}; }
-  const secA = new Set();   /* v411: alanlar her açılışta boş gelir (önceki seçim hatırlanmaz) */
-  let dizilis = "is";   /* v414: her açılışta "İşe göre" (son seçim hatırlanmaz) */
-  const fIl = new Set(), fBir = new Set(), fStd = new Set(), elle = new Map(); let ara = "";
+  if(!PRR9D || PRR9D.kk !== (KK9 || "")) PRR9D = { kk: KK9 || "", secA: new Set(), fIl: new Set(), fBir: new Set(), fStd: new Set(), elle: new Map(), dizilis: "is", ara: "" };   /* ilk açılış: alanlar boş, diziliş "İşe göre" */
+  const st = PRR9D, secA = st.secA, fIl = st.fIl, fBir = st.fBir, fStd = st.fStd, elle = st.elle;
+  let dizilis = st.dizilis === "il" ? "il" : "is", ara = st.ara || "";
   const iller = IL_SIRA.length ? IL_SIRA.slice() : [...new Set(ISLER.flatMap(j => j.il || []))], birimler = [...new Set(ISLER.map(j => String(j.birim || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "tr")), stdler = [...new Set(ISLER.flatMap(j => (j.cats || []).map(c => c.ad)).filter(Boolean))];
+  /* veri değiştiyse artık olmayan il / birim / standart / iş / alan seçimleri atılır */
+  [[fIl, iller], [fBir, birimler], [fStd, stdler]].forEach(([S, L]) => S.forEach(v => { if(!L.includes(v)) S.delete(v); }));
+  elle.forEach((_, id) => { if(!ISLER.some(j => j.id === id)) elle.delete(id); }); secA.forEach(k => { if(!A.some(a => a.k === k)) secA.delete(k); });
   const filtreVar = () => fIl.size || fBir.size || fStd.size;
   const uyar = j => (!fIl.size || (j.il || []).some(i => fIl.has(i))) && (!fBir.size || fBir.has(String(j.birim || "").trim())) && (!fStd.size || (j.cats || []).some(c => fStd.has(c.ad)));
   const secili = j => elle.has(j.id) ? elle.get(j.id) : !!(filtreVar() && uyar(j));
@@ -10806,7 +10812,7 @@ function prr9Sayfa(){
 ${iller.length ? `<small>İl</small><div class="krc9">${cip(iller, fIl, "il")}</div>` : ""}
 ${birimler.length ? `<small>Birim</small><div class="krc9">${cip(birimler, fBir, "bir")}</div>` : ""}
 ${stdler.length ? `<small>Standart</small><div class="krc9">${cip(stdler, fStd, "std")}</div>` : ""}
-<input type="search" id="prr9q" placeholder="İş, yüklenici ara" autocomplete="off" aria-label="İş ara">
+<input type="search" id="prr9q" placeholder="İş, yüklenici ara" autocomplete="off" aria-label="İş ara" value="${esc(ara)}">
 <div class="prl9 pri9" id="prr9j"></div>
 <div class="krc9 prh9"><button type="button" data-prj="hepsi">Hepsini seç</button><button type="button" data-prj="sil">Temizle</button></div>
 <label>3 · Diziliş</label>
@@ -10822,7 +10828,7 @@ ${stdler.length ? `<small>Standart</small><div class="krc9">${cip(stdler, fStd, 
     ov.querySelectorAll("[data-prd]").forEach(b => b.classList.toggle("on", b.dataset.prd === dizilis));
     $("#prr9h").hidden = true; };
   ciz();
-  $("#prr9q").addEventListener("input", e => { ara = e.target.value; ciz(); const q = $("#prr9q"); q.focus(); });
+  $("#prr9q").addEventListener("input", e => { ara = st.ara = e.target.value; ciz(); const q = $("#prr9q"); q.focus(); });
   ov.addEventListener("change", e => { const a = e.target.closest("[data-pral]"), j = e.target.closest("[data-prjs]");
     if(a){ if(a.checked) secA.add(a.dataset.pral); else secA.delete(a.dataset.pral); $("#prr9h").hidden = true; }
     if(j){ elle.set(j.dataset.prjs, j.checked); $("#prr9n").textContent = "· " + ISLER.filter(secili).length + " iş seçili"; $("#prr9h").hidden = true; } });
@@ -10831,15 +10837,16 @@ ${stdler.length ? `<small>Standart</small><div class="krc9">${cip(stdler, fStd, 
     if(c){ const S = c.dataset.prc === "il" ? fIl : c.dataset.prc === "bir" ? fBir : fStd, v = c.dataset.v; if(S.has(v)) S.delete(v); else S.add(v); c.classList.toggle("on", S.has(v)); elle.forEach((d, id) => { if(d === false) elle.delete(id); }); ciz(); return; }
     if(pa){ secA.clear(); if(pa.dataset.pra === "hepsi") A.forEach(a => secA.add(a.k)); ciz(); return; }
     if(pj){ if(pj.dataset.prj === "hepsi"){ const q = fold(ara).trim(); ISLER.forEach(j => { if((!q || fold([j.ad, j.firma, (j.il || []).join(" "), j.birim || ""].join(" ")).includes(q)) && (!filtreVar() || uyar(j))){ if(!(filtreVar() && uyar(j))) elle.set(j.id, true); else elle.delete(j.id); } }); } else { elle.clear(); fIl.clear(); fBir.clear(); fStd.clear(); ov.querySelectorAll("[data-prc]").forEach(b => b.classList.remove("on")); } ciz(); return; }
-    if(pd){ dizilis = pd.dataset.prd; ciz(); return; }
+    if(pd){ dizilis = st.dizilis = pd.dataset.prd; ciz(); return; }
     if(e.target.closest("#prr9git")){ const h = $("#prr9h"), hata = m => { h.textContent = m; h.hidden = false; h.scrollIntoView({ block: "nearest" }); };
       const al = A.filter(a => secA.has(a.k)), sc = secim();
       if(!al.length) return hata("En az bir alan seçin.");
       if(!sc.length) return hata("En az bir iş seçin (il / birim / standart ile ya da listeden işaretleyerek).");
       try{ localStorage.setItem(PRR9K, JSON.stringify({ a: [...secA], d: dizilis })); }catch(_){}
       const btn = $("#prr9git"); btn.disabled = true; btn.textContent = "Hazırlanıyor…";
-      try{ await prr9Pdf(sc, al, dizilis); kapatAlt(); pdfOnizle(); }
-      catch(err){ hata("PDF oluşturulamadı: " + (err.message || err)); btn.disabled = false; btn.innerHTML = IK("pdf") + "PDF oluştur"; } } });
+      try{ await prr9Pdf(sc, al, dizilis); pdfOnizle(); }   /* rapor ekranı önizlemenin altında açık kalır: PDF kapanınca buraya dönülür */
+      catch(err){ hata("PDF oluşturulamadı: " + (err.message || err)); }
+      btn.disabled = false; btn.innerHTML = IK("pdf") + "PDF oluştur"; } });
 }
 document.addEventListener("click", e => { if(e.target.closest && e.target.closest("[data-prapor]")){ e.stopPropagation(); if(prr9Izin()) prr9Sayfa(); } }, true);
 
@@ -12167,7 +12174,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v416`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v417`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -12292,7 +12299,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v416 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v417 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();

@@ -8901,7 +8901,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v420";
+const SURUM9 = "v421";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -12342,7 +12342,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v420`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v421`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -12467,7 +12467,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v420 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v421 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -16845,38 +16845,61 @@ async function cihazAl9(olustur){
   await idbYaz9("cihaz9", c);
   return c;
 }
+// v421: telefonun ikinci, gizli parçası (32 bayt rastgele). Tanıtma koduyla yalnız yöneticiye gider. Yeni tanıtmada kayıt iki kat
+// kilitlenir: içte bu parçayla (AES-256), dışta telefonun içinde kalan cihaz anahtarıyla (ECDH): açmak için ikisi birden gerekir.
+// Kuantum bilgisayar ECDH'yi kırsa bile iç kilit (AES-256) durur; bugünkü güvenlik de hiç azalmaz. Yalnız telefonun zaten
+// kullandığı işlemler (AES-GCM, ECDH deriveKey) kullanılır.
+const ICKAT9 = 28;   /* iç katın eklediği bayt (12 iv + 16 etiket): kayıt boyu değişmesin diye içerik o kadar kısa doldurulur */
+async function cihazQ9(c){
+  if(c.q) return c.q;
+  c.q = b64_9(rb9(32)); await idbYaz9("cihaz9", c);
+  return c.q;
+}
+async function icKat9(q, bayt){
+  const k = await crypto.subtle.importKey("raw", unb64_9(q), "AES-GCM", false, ["encrypt"]);
+  const iv = rb9(12), ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, k, bayt));
+  const o = new Uint8Array(12 + ct.length); o.set(iv); o.set(ct, 12); return o;
+}
+async function icAc9(q, bayt){
+  const k = await crypto.subtle.importKey("raw", unb64_9(q), "AES-GCM", false, ["decrypt"]);
+  return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: bayt.subarray(0, 12) }, k, bayt.subarray(12)));
+}
 async function parmakIzi9(pB64){ return hex9(new Uint8Array(await crypto.subtle.digest("SHA-256", unb64_9(pB64))).subarray(0, 8)); }
 // v215: giriş yapmış kullanıcının kodunda kullanıcı adı ve adı da olur: yönetici okutunca kişi kendiliğinden bulunur
 const kodYaz9 = x => encodeURIComponent(x || "").replace(/\./g, "%2E");
 async function tanitKod9(kadi, ad){
-  const c = await cihazAl9(true), t = Date.now(), m = modelAd9().replace(/\./g, ",");
+  const c = await cihazAl9(true), t = Date.now(), m = modelAd9().replace(/\./g, ","), q = await cihazQ9(c);
   const k = kadi ? GIRIS.norm(kadi) : "", a = k ? String(ad || "").trim() : "";
-  const g = b64_9(new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, c.imza.privateKey, enc9.encode(c.p + "|" + c.s + "|" + t + (k ? "|" + k + "|" + a : "")))));
-  return ["IT9", b64u9(c.p), b64u9(c.s), t.toString(36), b64u9(g), encodeURIComponent(m), ...(k ? [kodYaz9(k), kodYaz9(a)] : [])].join(".");
+  const g = b64_9(new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, c.imza.privateKey, enc9.encode(c.p + "|" + c.s + "|" + t + "|" + q + (k ? "|" + k + "|" + a : "")))));
+  return ["IT10", b64u9(c.p), b64u9(c.s), t.toString(36), b64u9(g), encodeURIComponent(m), b64u9(q), ...(k ? [kodYaz9(k), kodYaz9(a)] : [])].join(".");
 }
 async function tanitCoz9(metin){
   const p0 = String(metin || "").trim().replace(/\s+/g, "").split(".");
-  if(p0[0] !== "IT9" || p0.length < 5) throw new Error("Bu bir İşTakip telefon kodu değil.");
+  const y10 = p0[0] === "IT10";   /* v421: IT10 kodunda telefonun gizli parçası (q) da var; IT9 eski tür */
+  if(!(y10 || p0[0] === "IT9") || p0.length < (y10 ? 7 : 5)) throw new Error("Bu bir İşTakip telefon kodu değil.");
   const p = ub64u9(p0[1]), s = ub64u9(p0[2]), t = parseInt(p0[3], 36), g = ub64u9(p0[4]), m = decodeURIComponent(p0[5] || "").replace(/,/g, ".");
-  let kk = "", ka = ""; try{ kk = decodeURIComponent(p0[6] || ""); ka = decodeURIComponent(p0[7] || ""); }catch(_){ throw new Error("Kod bozuk."); }
+  let q = "", kk = "", ka = "", o = 6;
+  if(y10){ try{ q = ub64u9(p0[6]); }catch(_){ throw new Error("Kod bozuk."); } o = 7; if(unb64_9(q).length !== 32) throw new Error("Kod bozuk."); }
+  try{ kk = decodeURIComponent(p0[o] || ""); ka = decodeURIComponent(p0[o + 1] || ""); }catch(_){ throw new Error("Kod bozuk."); }
   if(!Number.isFinite(t)) throw new Error("Kod bozuk.");
   const simdi = Date.now();
   if(simdi - t > GUN24_9) throw new Error("Bu kodun süresi dolmuş (24 saat). Kişiden yeni kod isteyin.");
   if(t - simdi > 10 * 60e3) throw new Error("Kodun tarihi ileride; telefonların saatini kontrol edin.");
   try{
     const sk = await crypto.subtle.importKey("raw", unb64_9(s), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
-    const ok = await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, sk, unb64_9(g), enc9.encode(p + "|" + s + "|" + t + (kk ? "|" + kk + "|" + ka : "")));
+    const ok = await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, sk, unb64_9(g), enc9.encode(p + "|" + s + "|" + t + (y10 ? "|" + q : "") + (kk ? "|" + kk + "|" + ka : "")));
     if(!ok) throw 0;
     await crypto.subtle.importKey("raw", unb64_9(p), { name: "ECDH", namedCurve: "P-256" }, false, []);
   }catch(_){ throw new Error("Kod doğrulanamadı; yeniden okutun."); }
-  return { p, t, m, fp: await parmakIzi9(p), kadi: kk, ad: ka };
+  return { p, t, m, fp: await parmakIzi9(p), kadi: kk, ad: ka, q };
 }
 // kullanıcının şifreyle kilitli anahtarını (w) bir kat daha o telefona kilitle
 async function bagla9(e, w, kod){
   const dev = await crypto.subtle.importKey("raw", unb64_9(kod.p), { name: "ECDH", namedCurve: "P-256" }, false, []);
   const eph = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveKey"]);
   const key = await crypto.subtle.deriveKey({ name: "ECDH", public: dev }, eph.privateKey, { name: "AES-GCM", length: 256 }, false, ["encrypt"]);
-  const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, enc9.encode(w)));
+  const ic = kod.q ? await icKat9(kod.q, enc9.encode(w)) : enc9.encode(w);
+  const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, ic));
   const o = new Uint8Array(12 + ct.length); o.set(iv); o.set(ct, 12);
   const n = { ...e, c: kod.fp, cm: kod.m, ep: b64_9(new Uint8Array(await crypto.subtle.exportKey("raw", eph.publicKey))), x: b64_9(o), tb: Date.now() };
   delete n.w; return n;
@@ -16888,7 +16911,10 @@ async function cihazAc9(e){
   const ep = await crypto.subtle.importKey("raw", unb64_9(e.ep), { name: "ECDH", namedCurve: "P-256" }, false, []);
   const key = await crypto.subtle.deriveKey({ name: "ECDH", public: ep }, c.ecdh.privateKey, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
   const a = unb64_9(e.x);
-  return dec9.decode(new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: a.subarray(0, 12) }, key, a.subarray(12))));
+  const dis = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: a.subarray(0, 12) }, key, a.subarray(12)));
+  /* v421: yeni tür kayıtta iç kat telefonun gizli parçasıyla açılır; açılmazsa eski tür (yeniden tanıtmadan önceki dosyalar) */
+  if(c.q && dis.length > ICKAT9){ try{ return dec9.decode(await icAc9(c.q, dis)); }catch(_){} }
+  return dec9.decode(dis);
 }
 
 // ---------- v361: anahtar yenileme ve tek tip kullanıcı kayıtları ----------
@@ -16897,11 +16923,12 @@ async function cihazAc9(e){
 const rb9 = n => crypto.getRandomValues(new Uint8Array(n));
 const XBOY9 = 256;
 async function rastEp9(){ const k = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveKey"]); return b64_9(new Uint8Array(await crypto.subtle.exportKey("raw", k.publicKey))); }
-async function cihazSar9(p, metin){
+async function cihazSar9(p, metin, q){
   const dev = await crypto.subtle.importKey("raw", unb64_9(p), { name: "ECDH", namedCurve: "P-256" }, false, []);
   const eph = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveKey"]);
   const key = await crypto.subtle.deriveKey({ name: "ECDH", public: dev }, eph.privateKey, { name: "AES-GCM", length: 256 }, false, ["encrypt"]);
-  const iv = rb9(12), ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, enc9.encode(metin)));
+  const ic = q ? await icKat9(q, enc9.encode(metin)) : enc9.encode(metin);
+  const iv = rb9(12), ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, ic));
   const o = new Uint8Array(12 + ct.length); o.set(iv); o.set(ct, 12);
   return { ep: b64_9(new Uint8Array(await crypto.subtle.exportKey("raw", eph.publicKey))), x: b64_9(o) };
 }
@@ -16912,8 +16939,8 @@ async function kayitYap9(tip, o){
     n.w = await GIRIS.sifrele(o.kek, o.K); n.a = await GIRIS.sifrele(o.kek, GIRIS.padAd(o.ad));
     n.c = hex9(rb9(8)); n.ep = await rastEp9(); n.x = b64_9(rb9(12 + XBOY9 + 16));
   }else if(tip === "d"){
-    const m = ("D1|" + b64_9(o.K) + "|" + encodeURIComponent(adKisa9(o.ad))).padEnd(XBOY9, " ");
-    const r = await cihazSar9(o.p, m); n.c = o.fp; n.ep = r.ep; n.x = r.x;
+    const m = ("D1|" + b64_9(o.K) + "|" + encodeURIComponent(adKisa9(o.ad))).padEnd(XBOY9 - (o.q ? ICKAT9 : 0), " ");
+    const r = await cihazSar9(o.p, m, o.q); n.c = o.fp; n.ep = r.ep; n.x = r.x;
     n.w = b64_9(rb9(60)); n.a = b64_9(rb9(92));
   }else{
     n.k = hex9(rb9(16)); n.v = 1 + rb9(1)[0] % 4;
@@ -16928,7 +16955,7 @@ async function kulPaket9(d, L){
   const benK = await GIRIS.kulKod(oturumK9() || ""), o = oturumBilgi() || {};
   for(const e of L){
     const t = (d.tip || {})[e.k], ad = d.ad[e.k] || (e.k === benK ? o.ad || "" : "");
-    if(t === "d" && (d.cp || {})[e.k] && e.c) out.push(await kayitYap9("d", { k: e.k, v: e.v, K, ad, p: d.cp[e.k], fp: e.c }));
+    if(t === "d" && (d.cp || {})[e.k] && e.c) out.push(await kayitYap9("d", { k: e.k, v: e.v, K, ad, p: d.cp[e.k], fp: e.c, q: (d.cq || {})[e.k] || "" }));
     else if(t === "s" && (d.kek || {})[e.k]) out.push(await kayitYap9("s", { k: e.k, v: e.v, K, ad, kek: unb64_9(d.kek[e.k]) }));
     else disi.push(e.k);
   }
@@ -16956,7 +16983,7 @@ async function sifreYenile9(d, ciz2){
       if(e.cm) d.cm[e.k] = e.cm;
       if(e.y === "kmz" && !d.erisim.yetki[e.k]) d.erisim.yetki[e.k] = { o: { km: false, ihale: false, pdf: false, iti: false, rapor: false } };
       if(e.k !== benK && bagli && d.cp[e.k] && e.c){
-        d.tip[e.k] = "d"; d.ekle[e.k] = await kayitYap9("d", { k: e.k, v: e.v, K, ad: d.ad[e.k] || "", p: d.cp[e.k], fp: e.c });
+        d.tip[e.k] = "d"; d.ekle[e.k] = await kayitYap9("d", { k: e.k, v: e.v, K, ad: d.ad[e.k] || "", p: d.cp[e.k], fp: e.c, q: (d.cq || {})[e.k] || "" });
       }else{
         const pw = sifreUret20_9(), kek = await GIRIS.turet("istakip-mobil:" + e.k, pw, GIRIS.ITER2), v = (Number(e.v) || 1) + 1;
         const ad = e.k === benK ? (o.ad || d.ad[e.k] || "") : (d.ad[e.k] || "");
@@ -17203,7 +17230,7 @@ async function qrSvg9(metin){
 }
 async function tanitSayfa9(){
   const ov = altSayfa(IK("kisi"), "Bu telefonu tanıt", "Kod 24 saat geçerli", `<div class="tq9"><div class="qr" id="tq9qr"><div class="dr9i">Hazırlanıyor…</div></div>
-<p>Bu kodu yöneticinize gösterin; o kendi telefonunda okutacak. Uzaktaysanız ekran görüntüsünü ya da aşağıdaki yazıyı gönderebilirsiniz. Kodda şifre ya da veri yoktur.</p>
+<p>Bu kodu yöneticinize gösterin; o kendi telefonunda okutacak. Uzaktaysanız ekran görüntüsünü ya da aşağıdaki yazıyı gönderebilirsiniz. Kodda şifre ya da veri yoktur; kodu yalnız yöneticinize gönderin.</p>
 <div class="kod" id="tq9kod"></div><div class="dg"><button class="eb" data-tq9kop>Kodu kopyala</button><button class="eb" data-tq9yen>Yenile</button></div>
 <p class="alt">Telefon: ${esc(modelAd9())}</p></div>`);
   const o = oturumBilgi(), gk = document.getElementById("gkadi");
@@ -17225,7 +17252,7 @@ function qrOkut9(){
     const ov = document.createElement("div"); ov.className = "qo9"; ov.id = "qo9";
     ov.innerHTML = `<div class="kut"><b>Telefon kodunu okut</b><div class="kam" id="qo9kam"><video playsinline muted></video><i></i><span id="qo9d">Kamera açılıyor…</span></div>
 <div class="dg"><button class="eb" data-qo9foto>Fotoğraftan seç</button><button class="eb" data-qo9yaz>Kodu yapıştır</button></div>
-<textarea id="qo9t" placeholder="IT9.… ile başlayan kodu yapıştırın" hidden></textarea><button class="eb ana" data-qo9tamam hidden>Tamam</button>
+<textarea id="qo9t" placeholder="IT10.… ya da IT9.… ile başlayan kodu yapıştırın" hidden></textarea><button class="eb ana" data-qo9tamam hidden>Tamam</button>
 <button class="eb" data-qo9kapat>Vazgeç</button></div>`;
     document.body.appendChild(ov);
     const v = ov.querySelector("video"), d = ov.querySelector("#qo9d"), cv = document.createElement("canvas"), cx = cv.getContext("2d", { willReadFrequently: true });
@@ -17248,7 +17275,7 @@ function qrOkut9(){
 function kulDurum9(e, d){
   const L = [];
   const bagli = e.u ? (d.tip || {})[e.k] === "d" : !!e.x, cm = e.cm || (d.cm || {})[e.k];
-  if(bagli) L.push(`<i class="ok">Tanıtıldı${cm ? " · " + esc(cm) : ""}</i>`); else L.push(`<i class="bek">Tanıtılmadı</i>`);
+  if(bagli) L.push(`<i class="ok">Tanıtıldı${cm ? " · " + esc(cm) : ""}</i>`, (d.cq || {})[e.k] ? `<i class="ok">Yeni tür</i>` : `<i class="bek">Eski tür</i>`); else L.push(`<i class="bek">Tanıtılmadı</i>`);
   if(e.y === "kmz") L.push(`<i>Sadece KMZ</i>`);
   const y = d.erisim.yetki[e.k]; if(y && ((y.o && Object.values(y.o).includes(false)) || (y.i && y.i.t === "sec"))) L.push(`<i>Kısıtlı yetki</i>`);
   return L.join("");
@@ -17316,14 +17343,15 @@ async function kulEkle9(d, ciz2){
     const kk = await GIRIS.kulKod(kod.kadi), e = L.find(x => x.k === kk);
     if(e){
       const ad = kod.ad || d.ad[kk] || kod.kadi;
-      if(e.c === kod.fp){ if(kod.ad && d.ad[kk] !== kod.ad){ d.ad[kk] = kod.ad; await yonDepoYaz9(d); await ciz2(); } bildir(`${ad} bu telefonda zaten tanıtılmış`); return; }
+      if(e.c === kod.fp && !(kod.q && (d.cq || {})[kk] !== kod.q)){ if(kod.ad && d.ad[kk] !== kod.ad){ d.ad[kk] = kod.ad; await yonDepoYaz9(d); await ciz2(); } bildir(`${ad} bu telefonda zaten tanıtılmış`); return; }
+      if(e.c === kod.fp){ if(kod.ad) d.ad[kk] = kod.ad; return kulTanit9(d, e, ciz2, kod); }   /* v421: aynı telefon, yeni tür koda geçiş */
       const ok = await onay9("Telefonu tanıt", `<b>${esc(ad)}</b> (${esc(kod.kadi)})${e.x ? " başka bir telefona tanıtılmış. Bu telefonla değiştirilsin mi?" : " bu telefona tanıtılsın mı?"}<br><small>Telefon: ${esc(kod.m || "")}</small>`, [{ t: "Vazgeç", v: false }, { t: "Tanıt", v: true, ana: 1 }]);
       if(!ok) return;
       if(kod.ad){ d.ad[kk] = kod.ad; await yonDepoYaz9(d); }
       return kulTanit9(d, e, ciz2, kod);
     }
   }
-  if(L.some(e => e.c === kod.fp)){ const e = L.find(x => x.c === kod.fp); await onay9("Bu telefon zaten tanıtılmış", `Bu telefon <b>${esc(d.ad[e.k] || "bir kullanıcıya")}</b> bağlı. Bir telefona yalnız bir kullanıcı bağlanabilir.`, [{ t: "Tamam", v: true, ana: 1 }]); return; }
+  if(L.some(e => e.c === kod.fp)){ const e = L.find(x => x.c === kod.fp); if(kod.q && (d.cq || {})[e.k] !== kod.q) return kulTanit9(d, e, ciz2, kod); await onay9("Bu telefon zaten tanıtılmış", `Bu telefon <b>${esc(d.ad[e.k] || "bir kullanıcıya")}</b> bağlı. Bir telefona yalnız bir kullanıcı bağlanabilir.`, [{ t: "Tamam", v: true, ana: 1 }]); return; }
   const p = kulForm9("Yeni kullanıcı", `<p class="kfn">Telefon: ${esc(kod.m || "")} · kod ${esc(kod.fp.slice(0, 6))}</p>
 <label>Ad soyad</label><input data-a="ad" type="text" autocomplete="off" value="${esc(kod.ad || "")}">
 <label>Kullanıcı adı</label><input data-a="kadi" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" value="${esc(kod.kadi || "")}">
@@ -17339,13 +17367,14 @@ ${sifreHtml9}
     const kek = await GIRIS.turet("istakip-mobil:" + kadi, v.sifre);
     const w = await GIRIS.sifrele(kek, K), a = await GIRIS.sifrele(kek, enc9.encode(v.ad.trim()));
     const e = await bagla9({ k, v: 1, a }, w, kod);
-    d.ekle[k] = e; d.w[k] = w; d.ad[k] = v.ad.trim(); (d.cp = d.cp || {})[k] = kod.p; delete d.sil[k];
+    d.ekle[k] = e; d.w[k] = w; d.ad[k] = v.ad.trim(); (d.cp = d.cp || {})[k] = kod.p; cqYaz9(d, k, kod.q); delete d.sil[k];
     if(d.yeni9){ (d.tip = d.tip || {})[k] = "d"; (d.cm = d.cm || {})[k] = kod.m; }
     if(v.kmz){ d.erisim.yetki[k] = { o: { km: false, ihale: false, pdf: false, iti: false, rapor: false, kmz: true } }; }
     await kulYaz9(d); await erisimYaz9(d); await ciz2();
     await onay9("Kullanıcı eklendi", `<b>${esc(v.ad.trim())}</b> · kullanıcı adı <b>${esc(kadi)}</b><br>Şifre: <b>${esc(v.sifre)}</b><br><br>Şifreyi kişiye iletin, sonra <b>Veri Aktar → Diğer telefonlar için → Tam dosya</b> gönderin. Dosya yalnız tanıttığınız telefonda açılır.`, [{ t: "Tamam", v: true, ana: 1 }]);
   }catch(err){ bildir(err.message || "Eklenemedi"); }
 }
+function cqYaz9(d, k, q){ d.cq = d.cq || {}; if(q) d.cq[k] = q; else delete d.cq[k]; }
 async function kulDetay9(d, k, ciz2){
   const e = kulBirlestir9(KILIT.kul, d).find(x => x.k === k); if(!e) return;
   const ad = d.ad[k];
@@ -17388,10 +17417,10 @@ async function kulTanit9(d, e, ciz2, hazirKod){
   if(baska){ bildir(`Bu telefon ${d.ad[baska.k] || "başka bir kullanıcıya"} bağlı`); return; }
   try{
     let n;
-    if(d.yeni9){ n = await kayitYap9("d", { k: e.k, v: e.v, K: await yonK9(), ad: d.ad[e.k] || "", p: kod.p, fp: kod.fp }); (d.tip = d.tip || {})[e.k] = "d"; (d.cm = d.cm || {})[e.k] = kod.m; if(d.sifre9) delete d.sifre9[e.k]; }
+    if(d.yeni9){ n = await kayitYap9("d", { k: e.k, v: e.v, K: await yonK9(), ad: d.ad[e.k] || "", p: kod.p, fp: kod.fp, q: kod.q || "" }); (d.tip = d.tip || {})[e.k] = "d"; (d.cm = d.cm || {})[e.k] = kod.m; if(d.sifre9) delete d.sifre9[e.k]; }
     else { n = await bagla9(e, w, kod); d.w[e.k] = w; }
-    d.ekle[e.k] = n; (d.cp = d.cp || {})[e.k] = kod.p; await kulYaz9(d); await ciz2();
-    bildir((d.ad[e.k] ? d.ad[e.k] + " · " : "") + "telefon tanıtıldı · dosyayı gönderdiğinizde geçerli olur");
+    d.ekle[e.k] = n; (d.cp = d.cp || {})[e.k] = kod.p; cqYaz9(d, e.k, kod.q); await kulYaz9(d); await ciz2();
+    bildir((d.ad[e.k] ? d.ad[e.k] + " · " : "") + (kod.q ? "telefon yeni türde tanıtıldı" : "telefon tanıtıldı") + " · dosyayı gönderdiğinizde geçerli olur");
   }catch(err){ bildir(err.message || "Tanıtılamadı"); }
 }
 async function kulSifre9(d, e, ciz2){
@@ -17422,7 +17451,7 @@ async function kulSifre9(d, e, ciz2){
       const ayni = await onay9("Telefon bağı", "Kullanıcı aynı telefonda mı kalacak?", [{ t: "Yeni telefon okut", v: false }, { t: "Aynı telefon", v: true, ana: 1 }]);
       const p = (d.cp || {})[e.k];
       delete n.x; delete n.ep; delete n.c; delete n.cm;
-      if(ayni && p){ n = await bagla9(n, w, { p, fp: e.c, m: e.cm }); }
+      if(ayni && p){ n = await bagla9(n, w, { p, fp: e.c, m: e.cm, q: (d.cq || {})[e.k] || "" }); }
       else { d.ekle[e.k] = n; d.w[e.k] = w; await kulYaz9(d); await onay9("Şifre değişti", `Yeni şifre: <b>${esc(v.sifre)}</b><br>Şimdi kişinin telefonundaki kodu okutun.`, [{ t: "Tamam", v: true, ana: 1 }]); return kulTanit9(d, n, ciz2); }
     }
     d.ekle[e.k] = n; d.w[e.k] = w; await kulYaz9(d); await ciz2();

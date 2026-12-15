@@ -2426,7 +2426,7 @@ function buHafta(){
   const gun = d => `${p2(d.getDate())}.${p2(d.getMonth() + 1)}`;
   return `<div class="bh"><h5>Bu Hafta Girilen KM'ler <em>${gun(w.pt)} – ${gun(w.pz)} · ${l.length} giriş</em></h5><div class="bhl">${l.length ? l.map(x => {
     const d = new Date(x.k.g);
-    return `<button class="bi" data-is="${esc(x.j.id)}"><span class="a"><b>${esc(x.j.ad)}</b><span>${p2(d.getDate())}.${p2(d.getMonth() + 1)}.${d.getFullYear()} · ${esc(x.k.s)} · ${esc(x.k.a)} – ${esc(x.k.e)}${x.k.y ? " · yarısı" : ""}</span></span><span class="k">+${f2(x.km)} km<span>${D.yil}: ${f2(sum(x.j, "b"))}</span></span></button>`;
+    return `<button class="bi" data-is="${esc(x.j.id)}"><span class="a"><b>${esc(x.j.ad)}</b><span>${p2(d.getDate())}.${p2(d.getMonth() + 1)}.${d.getFullYear()} · ${esc(x.k.s)} · ${esc(x.k.a)} – ${esc(x.k.e)}${x.k.y ? " · " + yYaz9(x.k) : ""}</span></span><span class="k">+${f2(x.km)} km<span>${D.yil}: ${f2(sum(x.j, "b"))}</span></span></button>`;
   }).join("") : '<div class="bos">Bu hafta henüz KM girilmedi.</div>'}</div></div>`;
 }
 function gdYenile(korunsun){ const g = document.getElementById("gd"); if(!g) return; const y = korunsun ? (document.getElementById("gdg")?.scrollTop || 0) : 0; g.outerHTML = genelDurum(); const n = document.getElementById("gdg"); if(n) n.scrollTop = y; }
@@ -2497,7 +2497,7 @@ function detaySayfa(j, from){
   const uzBlok = (label, fn, cls) => `<div class="kv uz${cls || ""}"><span>${label}</span><b>${uz.map(r => `<span class="uzs">${r.s ? `<em>${esc(r.s)}</em>` : ""}<i>${fn(r)}</i></span>`).join("")}</b></div>`;
   const kalan = r => r.u === null || r.u === undefined ? "–" : f2(Math.max(0, r.u - (r.o || 0) - (r.y || 0))) + " km";
   const arBtn = j.kmler.length ? ` <button class="arb${kmAcik ? " on" : ""}" data-kmac>Aralıklar ${j.kmler.length} ${kmAcik ? "▴" : "▾"}</button>` : "";
-  const arListe = j.kmler.length ? `<div class="kml${kmAcik ? " acik" : ""}">${j.kmler.map(k => `<div class="rng2"><div class="r1"><b>${cokStd ? `<em>${esc(k.s)}</em> ` : ""}${esc(k.a)} – ${esc(k.e)}${k.y ? " (yarısı)" : ""}</b><span>${tarih(k.t)}</span></div>${(k.ac || "").trim() ? `<div class="r2">${esc(k.ac.trim())}</div>` : ""}</div>`).join("")}</div>` : "";
+  const arListe = j.kmler.length ? `<div class="kml${kmAcik ? " acik" : ""}">${j.kmler.map(k => `<div class="rng2"><div class="r1"><b>${cokStd ? `<em>${esc(k.s)}</em> ` : ""}${esc(k.a)} – ${esc(k.e)}${k.y ? " (" + yYaz9(k) + ")" : ""}</b><span>${tarih(k.t)}</span></div>${(k.ac || "").trim() ? `<div class="r2">${esc(k.ac.trim())}</div>` : ""}</div>`).join("")}</div>` : "";
   const durumAc = () => `<button class="durb${durumAcik ? " on" : ""}" data-durac><span>KM Bilgileri</span><i>${durumAcik ? "▴" : "▾"}</i></button><div class="dur${durumAcik ? " acik" : ""}">`;
   const yilKalan = r => (r.h || 0) > 0 ? f2(Math.max(0, r.h - (r.y || 0))) + " km" : "–";
   const parHtml = "";   // İhale/Sözleşme Tarihi iş kartında gösterilmez (İhale Bilgileri'nde Excel'den)
@@ -2673,7 +2673,7 @@ function yaziPenceresi(j, k){
 // KM aralığının açıklaması (yalnızca okunur)
 function aciklamaPenceresi(j, i){
   const k = j.kmler[i]; if(!k) return;
-  pencere(`${j.cats.length > 1 ? k.s + " · " : ""}${k.a} – ${k.e}${k.y ? " (yarısı)" : ""}`, [tarih(k.t), j.ad].filter(Boolean).join(" · "), (k.ac || "").trim(), false);
+  pencere(`${j.cats.length > 1 ? k.s + " · " : ""}${k.a} – ${k.e}${k.y ? " (" + yYaz9(k) + ")" : ""}`, [tarih(k.t), j.ad].filter(Boolean).join(" · "), (k.ac || "").trim(), false);
 }
 function pencere(ad, alt, metin, kopyalanir, html){
   kapatPop();
@@ -6947,7 +6947,7 @@ function hikGrupAc9(id){
   const sil = YON9 && DUZ9;
   const govde = std.map(sd => { const L = G.u.filter(u => (u.x.k.s || "") === sd).sort((a, b) => b.x.k.g - a.x.k.g), t = L.reduce((q, u) => q + u.x.km, 0);
     return `<div class="hg9s"><div class="hg9b"><b>${esc(sd || "Standart yok")}</b><span>${L.length > 1 ? L.length + " giriş · " : ""}+${f2(t)} km</span></div>${L.map(u => { const k = u.x.k, d = new Date(k.g);
-      return `<div class="hg9r"><button data-hg9="${esc(hikAnahtar(u.x))}"><span class="a"><b>${esc(k.a)} – ${esc(k.e)}</b><small>${d.getDate()} ${AYK[d.getMonth()]}${k.y ? " · yarısı" : ""}${k.ac ? " · " + esc(k.ac) : ""}</small>${k.dn ? `<small class="dn">${esc(k.dn)}</small>` : ""}</span><span class="k">+${f2(u.x.km)}<small>km</small></span></button>${sil ? `<button class="hg9x" data-hg9sil="${esc(hikAnahtar(u.x))}" aria-label="Listeden kaldır">${IK("x")}</button>` : ""}</div>`; }).join("")}</div>`; }).join("");
+      return `<div class="hg9r"><button data-hg9="${esc(hikAnahtar(u.x))}"><span class="a"><b>${esc(k.a)} – ${esc(k.e)}</b><small>${d.getDate()} ${AYK[d.getMonth()]}${k.y ? " · " + yYaz9(k) : ""}${k.ac ? " · " + esc(k.ac) : ""}</small>${k.dn ? `<small class="dn">${esc(k.dn)}</small>` : ""}</span><span class="k">+${f2(u.x.km)}<small>km</small></span></button>${sil ? `<button class="hg9x" data-hg9sil="${esc(hikAnahtar(u.x))}" aria-label="Listeden kaldır">${IK("x")}</button>` : ""}</div>`; }).join("")}</div>`; }).join("");
   const ov = altSayfa(IK("yol"), j.ad, `Bu hafta · ${G.u.length} giriş · +${f2(top)} km`, `${govde}<button class="hg9git" data-hg9is>İşi aç ›</button>`);
   const hk = document.getElementById("hk"); if(hk) hk.outerHTML = hikayeSatiri();
   ov.addEventListener("click", async e => {
@@ -7010,7 +7010,7 @@ function hikGoster(i){
     mini = `<div class="mini"><i style="left:4%;right:4%;background:rgba(255,255,255,.16)"></i>${ar.map(r => `<i style="left:${yz(r[0])}%;width:${Math.max(.6, yz(r[1]) - yz(r[0]))}%;background:#ef4444"></i>`).join("")}<i style="left:${yz(a)}%;width:${Math.max(1.2, yz(b) - yz(a))}%;background:#fb923c;box-shadow:0 0 12px #fb923c"></i><span style="left:6%">${esc(kmYaz(lo))}</span>${yz(a) > 18 && yz(a) < 82 ? `<span style="left:${yz(a)}%">${esc(k.a)}</span>` : ""}<span style="left:94%">${esc(kmYaz(hi))}</span></div>`;
   }
   const c = j.cats.find(cc => cc.ad === k.s);
-  document.getElementById("hikic").innerHTML = `<div class="km">${f2(x.km)}<small>km</small></div><div class="ad">${esc(j.ad)}</div><div class="ar">${esc(k.a)} – ${esc(k.e)}${k.y ? " · yarısı" : ""}${j.firma ? " · " + esc(j.firma) : ""}</div><div class="ch"><span>${esc(k.s || "")}</span>${c ? `<span>${D.yil}: ${f2(c.b)}${c.h > 0 ? " / " + f2(c.h) : ""} km</span>` : ""}</div>${mini}`;
+  document.getElementById("hikic").innerHTML = `<div class="km">${f2(x.km)}<small>km</small></div><div class="ad">${esc(j.ad)}</div><div class="ar">${esc(k.a)} – ${esc(k.e)}${k.y ? " · " + yYaz9(k) : ""}${j.firma ? " · " + esc(j.firma) : ""}</div><div class="ch"><span>${esc(k.s || "")}</span>${c ? `<span>${D.yil}: ${f2(c.b)}${c.h > 0 ? " / " + f2(c.h) : ""} km</span>` : ""}</div>${mini}`;
 }
 function hikKare(n){
   if(!hikD) return;
@@ -7123,7 +7123,7 @@ function isAc(id, from){
 function detaySayfa(j, from){
   const cokStd = j.cats.length > 1;
   const arBtn = j.kmler.length ? ` <button class="arb${kmAcik ? " on" : ""}" data-kmac>Aralıklar ${j.kmler.length} ${kmAcik ? "▴" : "▾"}</button>` : "";
-  const arListe = j.kmler.length ? `<div class="kml${kmAcik ? " acik" : ""}">${j.kmler.map(k => `<div class="rng2"><div class="r1"><b>${cokStd ? `<em>${esc(k.s)}</em> ` : ""}${esc(k.a)} – ${esc(k.e)}${k.y ? " (yarısı)" : ""}</b><span>${tarih(k.t)}</span></div>${(k.ac || "").trim() ? `<div class="r2">${esc(k.ac.trim())}</div>` : ""}</div>`).join("")}</div>` : "";
+  const arListe = j.kmler.length ? `<div class="kml${kmAcik ? " acik" : ""}">${j.kmler.map(k => `<div class="rng2"><div class="r1"><b>${cokStd ? `<em>${esc(k.s)}</em> ` : ""}${esc(k.a)} – ${esc(k.e)}${k.y ? " (" + yYaz9(k) + ")" : ""}</b><span>${tarih(k.t)}</span></div>${(k.ac || "").trim() ? `<div class="r2">${esc(k.ac.trim())}</div>` : ""}</div>`).join("")}</div>` : "";
   const durumAc = () => `<button class="durb${durumAcik ? " on" : ""}" data-durac><span>KM Bilgileri</span><i>${durumAcik ? "▴" : "▾"}</i></button><div class="dur${durumAcik ? " acik" : ""}">`;
   const oz = kmOzet(j);
   const kol = (oz.u !== null && kmKolonlar(j)) || j.cats, kolCok = kol.length > 1;
@@ -7781,7 +7781,7 @@ hikGoster = function(i){
   const ar = ic.querySelector(".ar"); if(ar) ar.textContent = j.firma || "";
   if(ar && !j.firma) ar.remove();
   const kutu = document.createElement("div"); kutu.className = "kar6";
-  kutu.innerHTML = `<em>GİRİLEN KM ARALIĞI</em><div>${k.s ? `<span class="st">${esc(k.s)}</span>` : ""}<span class="r">${esc(k.a)} – ${esc(k.e)}</span><span class="u">${f2(x.km)} km${k.y ? " · yarısı" : ""}</span></div>`;
+  kutu.innerHTML = `<em>GİRİLEN KM ARALIĞI</em><div>${k.s ? `<span class="st">${esc(k.s)}</span>` : ""}<span class="r">${esc(k.a)} – ${esc(k.e)}</span><span class="u">${f2(x.km)} km${k.y ? " · " + yYaz9(k) : ""}</span></div>`;
   const ad = ic.querySelector(".ad"); (ar && ar.parentNode ? ar : ad).insertAdjacentElement("afterend", kutu);
 };
 
@@ -8079,7 +8079,7 @@ hikGoster = function(i){
   ic.querySelector(".mini")?.remove();
   const ch = ic.querySelector(".ch"), sp = ch ? ch.querySelectorAll("span") : [];
   let yil = ""; if(sp.length > 1) yil = sp[1].textContent.replace(/^(\d{4}):\s*/, "$1 toplamı: "); ch?.remove();
-  const u = ic.querySelector(".kar6 .u"); if(u){ if(x.k.y) u.textContent = "yarısı"; else u.remove(); }
+  const u = ic.querySelector(".kar6 .u"); if(u){ if(x.k.y) u.textContent = yYaz9(x.k); else u.remove(); }
   const k = ic.querySelector(".kar6"); if(k && yil) k.insertAdjacentHTML("beforeend", `<div class="yt8">${esc(yil)}</div>`);
 };
 // dipnot hikâyede tam metin
@@ -8715,6 +8715,11 @@ document.addEventListener("touchstart", e => {
   const ic = e.target.closest(".gdg, .gac, .bhl");
   if(ic && ic.scrollTop > 0) return;
   if(e.target.closest("input, .hs2")) return;
+  // v422: Genel Durum kutusunun içinde ve kendi içinde kayan her listede aşağı çekmek aramayı açmaz (liste yalnız kendi içinde kayar)
+  if(e.target.closest("#gd")) return;
+  for(let el = e.target; el && el !== m; el = el.parentElement){
+    if(el.scrollHeight > el.clientHeight + 2){ const oy = getComputedStyle(el).overflowY; if(oy === "auto" || oy === "scroll") return; }
+  }
   anaCek9 = { y: e.touches[0].clientY, x: e.touches[0].clientX, d: 0 };
 }, { passive: true });
 document.addEventListener("touchmove", e => {
@@ -8901,7 +8906,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v421";
+const SURUM9 = "v422";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -9298,6 +9303,8 @@ function dnTekrar9(R, e){
   const j = isBul9(R, e.is); if(!j) return false;
   let var_ = false;
   kaplar9(R, j, yilOf9(R, km.t), false).forEach(o => o.kmler.forEach(k => { if(kmEsit9(k, km) && String(k.dn || "") !== String(km.dn || "")){ if(km.dn) k.dn = km.dn; else delete k.dn; var_ = true; } }));
+  // v422: telefonda seçilen taraf (tf) gelen dosyada yoksa yeniden yazılır (program henüz taşımıyorsa kaybolmasın)
+  kaplar9(R, j, yilOf9(R, km.t), false).forEach(o => o.kmler.forEach(k => { if(kmEsit9(k, km) && String(k.tf || "") !== String(km.tf || "")){ if(km.tf) k.tf = km.tf; else delete k.tf; var_ = true; } }));
   return var_;
 }
 function tekrar9(R, e){
@@ -9350,7 +9357,7 @@ async function geriAl9(id){
   bildir("Geri alındı");
 }
 let tanim9 = e => {
-  const km = k => `${k.s} ${k.a} – ${k.e}${k.y ? " (yarısı)" : ""}`;
+  const km = k => `${k.s} ${k.a} – ${k.e}${k.y ? " (" + yYaz9(k) + ")" : ""}`;
   if(e.tip === "ekle") return ["KM eklendi", km(e.km)];
   if(e.tip === "sil") return ["KM silindi", km(e.km)];
   if(e.tip === "duz") return ["KM düzenlendi", km(e.eski) + " → " + km(e.yeni)];
@@ -9404,7 +9411,7 @@ detaySayfa = function(j, from){
 };
 function kart9(j){
   const cok = new Set(j.kmler.map(k => k.s)).size > 1 || j.cats.length > 1;
-  const sat = j.kmler.map((k, i) => `<div class="dz9r"><button class="m" data-dz9km="${i}"><b>${cok ? `<em>${esc(k.s)}</em>` : ""}${esc(k.a)} – ${esc(k.e)}${k.y ? " <u>yarısı</u>" : ""}</b><small>${[tarih(k.t), f2(kmUz9(k)) + " km", k.gz === 0 ? "anasayfada gizli" : "", k.kk ? "K.K.No " + k.kk : "", (k.ac || "").trim()].filter(Boolean).map(esc).join(" · ")}</small></button><button class="x" data-dz9sil="${i}" aria-label="Sil">${IK("x")}</button></div>`).join("");
+  const sat = j.kmler.map((k, i) => `<div class="dz9r"><button class="m" data-dz9km="${i}"><b>${cok ? `<em>${esc(k.s)}</em>` : ""}${esc(k.a)} – ${esc(k.e)}${k.y ? " <u>" + (!kmTaraf9(k) && !/^TY/i.test(k.s || "") && !koyYolu9(j) ? "yarısı · taraf seçilmedi" : yYaz9(k)) + "</u>" : ""}</b><small>${[tarih(k.t), f2(kmUz9(k)) + " km", k.gz === 0 ? "anasayfada gizli" : "", k.kk ? "K.K.No " + k.kk : "", (k.ac || "").trim()].filter(Boolean).map(esc).join(" · ")}</small></button><button class="x" data-dz9sil="${i}" aria-label="Sil">${IK("x")}</button></div>`).join("");
   const yz = (alan, ad) => { const v = (j[alan] || "").trim(); return `<div class="yzw9"><button class="yz" data-dz9yazi="${alan}"><span><b>${ad}</b><small>${v ? esc(v.slice(0, 90)) + (v.length > 90 ? "…" : "") : "Boş"}</small></span>${IK("kalem")}</button>${v ? `<button class="ys9" data-dz9cs="${alan}" aria-label="Cümle sil">${IK("cop")}</button>` : ""}</div>`; };
   return `<div class="card dz9k"><div class="dz9h">${IK("kalem")}<b>Düzenle</b><span>${D.yil}</span></div>
 <div class="dz9l">${sat || '<div class="bos">Bu yıl KM aralığı yok</div>'}</div>
@@ -9419,12 +9426,18 @@ function kmForm9(id, idx, on, ops){
   const stdler = [...new Set(j.cats.map(c => c.ad).concat(j.kmler.map(x => x.s)).concat(STD9))];
   const sec = k ? k.s : (on && on.s) || (j.cats[0] && j.cats[0].ad) || (j.kmler[0] && j.kmler[0].s) || "BY-BSK";
   const yarim = k ? !!k.y : !!(on && on.y), goster = k ? k.gz !== 0 : true;
+  // v422: taraf seçimi — TY'de hiçbir şey sorulmaz (tam sayılır); BY'de Sol / Sağ (yarım sayılır) ya da Her iki taraf (tam)
+  const tyMi = st => /^TY/i.test(st || "") || (() => { try{ return koyYolu9(j); }catch(_){ return false; } })();
+  const kTf = k ? kmTaraf9(k) : on ? (on.tf || (on.y ? taraf9(on.ac) : null)) : null;
+  const ilkTaraf = yarim ? (kTf || "") : "HER";
+  const tyEskiYarim = !!(k && k.y && tyMi(k.s));   // eski TY girişinde "yarısı" varsa korunur
   const t = k && /^\d{4}-\d{2}-\d{2}/.test(k.t || "") ? k.t.slice(0, 10) : (on && on.t) || bugun9();
   const govde = `<form class="kf9" id="kf9" autocomplete="off">
 <label>Standart</label><div class="ch" id="kf9s">${stdler.map(s => `<button type="button" class="${s === sec ? "on" : ""}${j.cats.some(c => c.ad === s) ? " is" : ""}" data-s="${esc(s)}">${esc(s)}</button>`).join("")}</div>
 <div class="ik2"><div><label for="kf9a">Başlangıç KM</label><input id="kf9a" inputmode="numeric" pattern="[0-9+]*" placeholder="12500 → 12+500" value="${esc(k ? k.a : on ? on.a : "")}"></div><div><label for="kf9e">Bitiş KM</label><input id="kf9e" inputmode="numeric" pattern="[0-9+]*" placeholder="14000 → 14+000" value="${esc(k ? k.e : on ? on.e : "")}"></div></div>
 <div class="uz" id="kf9u"></div>
-<label>Oran</label><div class="seg" id="kf9o"><button type="button" class="${yarim ? "" : "on"}" data-o="0">Tamamı</button><button type="button" class="${yarim ? "on" : ""}" data-o="1">Yarısı</button></div>
+<div id="kf9tw"${tyMi(sec) ? " hidden" : ""}><label>Taraf</label><div class="seg" id="kf9o"><button type="button" class="${ilkTaraf === "SOL" ? "on" : ""}" data-o="SOL">Sol</button><button type="button" class="${ilkTaraf === "SAG" ? "on" : ""}" data-o="SAG">Sağ</button><button type="button" class="${ilkTaraf === "HER" ? "on" : ""}" data-o="HER">Her iki taraf</button></div><small class="kk9 tf9n">Sol ya da sağ tek taraf yarım sayılır.</small></div>
+${tyEskiYarim ? '<small class="kk9 tf9n" id="kf9tye">Bu eski girişte "yarısı" kayıtlı; olduğu gibi korunur.</small>' : ""}
 <label for="kf9t">Tarih</label><input id="kf9t" type="date" value="${esc(t)}">
 <label for="kf9c">Açıklama</label><textarea id="kf9c" rows="3" placeholder="İsteğe bağlı">${esc(k ? k.ac || "" : on && on.ac || "")}</textarea>
 <label for="kf9k">K.K.No <small class="kk9">(bu girişe özel)</small></label><input id="kf9k" autocomplete="off" placeholder="${esc(j.kk ? "Boşsa işin K.K.No'su: " + j.kk : "İsteğe bağlı")}" value="${esc(k ? k.kk || "" : "")}">
@@ -9437,20 +9450,20 @@ ${k && !(ops && ops.silYok) ? `<button type="button" class="sil" data-kf9sil>${I
 </form>`;
   const ov = altSayfa(IK("kalem"), k ? "KM Aralığını Düzenle" : "KM Ekle", j.ad, govde, null, "kf9s");
   const $ = s => ov.querySelector(s);
-  let std = sec, oran = yarim ? 1 : 0;
-  const uzGoster = () => { const x = { a: $("#kf9a").value, e: $("#kf9e").value, y: oran }; const s = kmSayi(x.a), e = kmSayi(x.e);
-    $("#kf9u").innerHTML = s !== null && e !== null && $("#kf9a").value.trim() && $("#kf9e").value.trim() ? `Uzunluk <b>${f2(kmUz9(x))} km</b>${oran ? " (yarısı)" : ""}` : ""; };
+  let std = sec, taraf = ilkTaraf;
+  const oranAl = () => tyMi(std) ? (tyEskiYarim && std === k.s ? 1 : 0) : (taraf === "SOL" || taraf === "SAG" ? 1 : 0);
+  const tarafGoster = () => { const ty = tyMi(std); $("#kf9tw").hidden = ty; const e = $("#kf9tye"); if(e) e.hidden = !(ty && std === k.s); };
+  const uzGoster = () => { const oran = oranAl(), x = { a: $("#kf9a").value, e: $("#kf9e").value, y: oran }; const s = kmSayi(x.a), e = kmSayi(x.e);
+    $("#kf9u").innerHTML = s !== null && e !== null && $("#kf9a").value.trim() && $("#kf9e").value.trim() ? `Uzunluk <b>${f2(kmUz9(x))} km</b>${oran ? (tyMi(std) ? " (yarısı)" : taraf === "SOL" ? " (sol taraf)" : " (sağ taraf)") : ""}` : ""; };
   // seçim dokununca hemen (iPhone'da tıklama gecikmesi / kaçması olmasın)
   const sec9 = ev => {
-    const s = ev.target.closest("#kf9s [data-s]"); if(s){ std = s.dataset.s; ov.querySelectorAll("#kf9s button").forEach(b => b.classList.toggle("on", b === s)); return true; }
-    const o = ev.target.closest("#kf9o [data-o]"); if(o){ oran = +o.dataset.o; ov.querySelectorAll("#kf9o button").forEach(b => b.classList.toggle("on", b === o)); uzGoster(); return true; }
+    const s = ev.target.closest("#kf9s [data-s]"); if(s){ std = s.dataset.s; ov.querySelectorAll("#kf9s button").forEach(b => b.classList.toggle("on", b === s)); tarafGoster(); uzGoster(); return true; }
+    const o = ev.target.closest("#kf9o [data-o]"); if(o){ taraf = o.dataset.o; ov.querySelectorAll("#kf9o button").forEach(b => b.classList.toggle("on", b === o)); $("#kf9h").hidden = true; uzGoster(); return true; }
     return false;
   };
   ov.addEventListener("pointerup", ev => { sec9(ev); });
   ov.addEventListener("click", ev => {
     if(sec9(ev)) return;
-    const s = ev.target.closest("#kf9s [data-s]"); if(s){ std = s.dataset.s; ov.querySelectorAll("#kf9s button").forEach(b => b.classList.toggle("on", b === s)); return; }
-    const o = ev.target.closest("#kf9o [data-o]"); if(o){ oran = +o.dataset.o; ov.querySelectorAll("#kf9o button").forEach(b => b.classList.toggle("on", b === o)); uzGoster(); return; }
     if(ev.target.closest("[data-kf9sil]")){ kapatAlt(); kmSilSor9(id, idx); }
     const dnb = ev.target.closest("[data-kf9dn]"); if(dnb){ dnb.hidden = true; $("#kf9dnw").hidden = false; $("#kf9dn").focus(); dnSay(); }
   });
@@ -9469,11 +9482,13 @@ ${k && !(ops && ops.silYok) ? `<button type="button" class="sil" data-kf9sil>${I
     if(kmSayi(a) === null || kmSayi(e) === null || !a || !e) return hata("Başlangıç ve bitiş KM'yi girin (ör. 12+500).");
     if(!/^\d{4}-\d{2}-\d{2}$/.test(tt)) return hata("Tarihi seçin.");
     if(kmSayi(a) === kmSayi(e)) return hata("Başlangıç ve bitiş aynı olamaz.");
-    const yeni = { s: std, a, e, t: tt, y: oran, ac: $("#kf9c").value.trim(), g: k ? (Number(k.g) || 0) : Date.now(), ...($("#kf9g").checked ? {} : { gz: 0 }), ...($("#kf9k").value.trim() ? { kk: $("#kf9k").value.trim() } : {}), ...($("#kf9dn").value.replace(/\s+/g, " ").trim() ? { dn: $("#kf9dn").value.replace(/\s+/g, " ").trim().slice(0, 80) } : {}) };
+    if(!tyMi(std) && !taraf) return hata("Tarafı seçin: Sol, Sağ ya da Her iki taraf.");
+    const oran = oranAl(), tf = !tyMi(std) && (taraf === "SOL" || taraf === "SAG") ? taraf : "";
+    const yeni = { s: std, a, e, t: tt, y: oran, ...(tf ? { tf } : {}), ac: $("#kf9c").value.trim(), g: k ? (Number(k.g) || 0) : Date.now(), ...($("#kf9g").checked ? {} : { gz: 0 }), ...($("#kf9k").value.trim() ? { kk: $("#kf9k").value.trim() } : {}), ...($("#kf9dn").value.replace(/\s+/g, " ").trim() ? { dn: $("#kf9dn").value.replace(/\s+/g, " ").trim().slice(0, 80) } : {}) };
     { const yl = await yolSor9(j, yeni, k); if(yl === false) return; if(yl) yeni.yl = yl; }
     { const zc = await esitSor9(j, yeni, k); if(zc === false) return; if(zc) yeni.zc = zc; }
     try{
-      if(k){ const eski = { ...k }; if(kmEsit9(eski, yeni) && (eski.gz === 0) === (yeni.gz === 0) && String(eski.kk || "") === String(yeni.kk || "") && String(eski.dn || "") === String(yeni.dn || "") && String(eski.zc || "") === String(yeni.zc || "") && String(eski.yl || "") === String(yeni.yl || "")){ kapatAlt(); return; }
+      if(k){ const eski = { ...k }; if(kmEsit9(eski, yeni) && (eski.gz === 0) === (yeni.gz === 0) && String(eski.kk || "") === String(yeni.kk || "") && String(eski.dn || "") === String(yeni.dn || "") && String(eski.zc || "") === String(yeni.zc || "") && String(eski.yl || "") === String(yeni.yl || "") && String(eski.tf || "") === String(yeni.tf || "")){ kapatAlt(); return; }
         await degistir9({ tip: "duz", is: id, ad: j.ad, eski, yeni }); kapatAlt(); bildir("KM aralığı güncellendi"); }
       else{ await degistir9({ tip: "ekle", is: id, ad: j.ad, km: yeni }); kapatAlt(); bildir("KM eklendi · " + f2(kmUz9(yeni)) + " km"); }
     }catch(err){ hata(err.message || "Kaydedilemedi"); }
@@ -9481,7 +9496,7 @@ ${k && !(ops && ops.silYok) ? `<button type="button" class="sil" data-kf9sil>${I
 }
 async function kmSilSor9(id, idx){
   const j = ISLER.find(x => x.id === id); const k = j && (idx && typeof idx === "object" ? idx : j.kmler[idx]); if(!k) return;
-  const ok = await onay9("KM aralığı silinsin mi?", `<b>${esc(k.s)} ${esc(k.a)} – ${esc(k.e)}</b>${k.y ? " (yarısı)" : ""} · ${esc(tarih(k.t))}<br>Değişiklik listesinden geri alabilirsiniz.`, [{ t: "Vazgeç", v: false }, { t: "Sil", v: true, ana: 1, tehlike: 1 }]);
+  const ok = await onay9("KM aralığı silinsin mi?", `<b>${esc(k.s)} ${esc(k.a)} – ${esc(k.e)}</b>${k.y ? " (" + yYaz9(k) + ")" : ""} · ${esc(tarih(k.t))}<br>Değişiklik listesinden geri alabilirsiniz.`, [{ t: "Vazgeç", v: false }, { t: "Sil", v: true, ana: 1, tehlike: 1 }]);
   if(!ok) return;
   try{ const e = await degistir9({ tip: "sil", is: id, ad: j.ad, km: { ...k } }); geriNot9("Silindi", e.id); }
   catch(err){ bildir(err.message || "Silinemedi"); }
@@ -10126,12 +10141,28 @@ function oneriler9(ov){
     });
   });
   // Excel'deki aralık uygulamanın KM kayıtlarında yoksa
-  const kmler = (j.kmler || []).map(k => { const a = kmSayi(k.a), e = kmSayi(k.e); return a === null || e === null ? null : [Math.min(a, e), Math.max(a, e)]; }).filter(Boolean);
+  // v422: bütün yılların KM girişleri birleştirilerek bakılır (40–45 beş ayrı girişle girildiyse de tamam sayılır); yalnız eksik parçalar önerilir.
+  // Bölünmüş yolda sol / sağ ayrı: tek taraf girilmişse öbür taraf eksik önerilir. TY, "her iki taraf" ve tarafı bilinmeyen eski "yarısı" girişleri iki yanı da kapatır.
+  const tumK = [], gk = new Set(), kEkle = k => { const a = kmSayi(k.a), e = kmSayi(k.e); if(a === null || e === null || a === e) return; const an = [k.s, k.a, k.e, k.t, k.y, k.tf || ""].join("|"); if(gk.has(an)) return; gk.add(an); tumK.push({ k, a: Math.min(a, e), b: Math.max(a, e) }); };
+  (j.kmler || []).forEach(kEkle); if(j.yillik) Object.keys(j.yillik).forEach(y => ((j.yillik[y] || {}).kmler || []).forEach(kEkle));
+  const birlesik = L => { L = L.slice().sort((x, y) => x[0] - y[0]); const o = []; L.forEach(r => { const s = o[o.length - 1]; if(s && r[0] <= s[1] + 0.0015) s[1] = Math.max(s[1], r[1]); else o.push([r[0], r[1]]); }); return o; };
+  const yan = t => birlesik(tumK.filter(x => { const tf = x.k.y && !/^TY/i.test(x.k.s || "") ? kmTaraf9(x.k) : null; return !tf || tf === t; }).map(x => [x.a, x.b]));
+  const KS = yan("SOL"), KG = yan("SAG");
+  const eksik = (U, s0, b0) => { const o = []; let c = s0; U.forEach(([a, b]) => { if(b <= c || a >= b0) return; if(a > c + 0.0015) o.push([c, Math.min(a, b0)]); c = Math.max(c, b); }); if(c < b0 - 0.0015) o.push([c, b0]); return o.filter(([a, b]) => b - a > 0.0015); };
   const gor = new Set();
   araliklar9(parca9(x.c).concat(parca9(x.b)).flatMap(p => cumleler9(p).map(y => y.c)).filter(yolTab9).join("\n")).forEach(r => {
     const k = r.a + "|" + r.e; if(gor.has(k)) return; gor.add(k);
-    if(kmler.some(([a, e]) => a <= r.s + 0.0005 && e >= r.b - 0.0005)) return;
-    out.km.push({ tip: "km", a: r.a, e: r.e, yazi: `${r.a} – ${r.e} (${f2(r.b - r.s)} km)` });
+    const ES = eksik(KS, r.s, r.b), EG = eksik(KG, r.s, r.b);
+    // iki yanda da eksik olan parçalar (tam), yalnız bir yanda eksik olanlar (o taraf)
+    const ikisi = [], tek = [];
+    const kes = (A, B) => { const o = []; A.forEach(([a1, b1]) => B.forEach(([a2, b2]) => { const a = Math.max(a1, a2), b = Math.min(b1, b2); if(b - a > 0.0015) o.push([a, b]); })); return o; };
+    const cik = (A, B) => { let o = A.map(x => x.slice()); B.forEach(([a2, b2]) => { o = o.flatMap(([a, b]) => { if(b2 <= a || a2 >= b) return [[a, b]]; const z = []; if(a2 > a + 0.0015) z.push([a, a2]); if(b2 < b - 0.0015) z.push([b2, b]); return z; }); }); return o; };
+    kes(ES, EG).forEach(p => ikisi.push(p));
+    cik(ES, ikisi).forEach(p => tek.push([p[0], p[1], "SOL"]));
+    cik(EG, ikisi).forEach(p => tek.push([p[0], p[1], "SAG"]));
+    const kismi = ikisi.length + tek.length > 0 && !(ikisi.length === 1 && Math.abs(ikisi[0][0] - r.s) < 0.002 && Math.abs(ikisi[0][1] - r.b) < 0.002);
+    ikisi.forEach(([a, b]) => { const A = kmYaz(a), E = kmYaz(b); out.km.push({ tip: "km", a: A, e: E, yazi: `${A} – ${E} (${f2(b - a)} km)${kismi ? ` · Excel'de ${r.a} – ${r.e}` : ""}` }); });
+    tek.forEach(([a, b, t]) => { const A = kmYaz(a), E = kmYaz(b); out.km.push({ tip: "km", a: A, e: E, y: 1, tf: t, yazi: `${A} – ${E} · ${t === "SOL" ? "sol" : "sağ"} taraf eksik (${f2((b - a) / 2)} km) · Excel'de ${r.a} – ${r.e}` }); });
   });
   return out;
 }
@@ -10140,7 +10171,7 @@ function onerCiz9(ov){
   const O = oneriler9(ov); EX9.oner = O;
   ov.querySelectorAll("[data-on9]").forEach(d => {
     const alan = d.dataset.on9, L = O[alan] || [];
-    d.innerHTML = !L.length ? "" : `<div class="onb9"><small>${alan === "km" ? "Excel'deki aralık KM kayıtlarında yok" : "Öneri · " + (alan === "devam" ? "Devam Eden" : "Biten")}</small>${L.map((o, i) =>
+    d.innerHTML = !L.length ? "" : `<div class="onb9"><small>${alan === "km" ? "Excel'deki aralığın KM kayıtlarında eksik kalan kısmı" : "Öneri · " + (alan === "devam" ? "Devam Eden" : "Biten")}</small>${L.map((o, i) =>
       o.tip === "km" ? `<button data-ex9on="km:${i}"><b>KM olarak ekle</b><span>${esc(o.yazi)}</span></button>`
       : `<button data-ex9on="${alan}:${i}"><b>${o.tip === "guncelle" ? "Güncelle" : "Aralığı genişlet"}</b><span>${esc(o.yazi)}</span><em>${esc(o.yeni.length > 120 ? o.yeni.slice(0, 120) + "…" : o.yeni)}</em></button>`).join("")}</div>`;
   });
@@ -10192,7 +10223,7 @@ function exOlay9(ov){
     }
     if((b = t.closest("[data-ex9on]"))){
       const [alan, i] = b.dataset.ex9on.split(":"), o = ((EX9.oner || {})[alan] || [])[+i]; if(!o) return;
-      if(o.tip === "km"){ await exKaydet9(); if(EX9 && EX9.cur) kmForm9(EX9.cur.id, null, { a: o.a, e: o.e }); return; }
+      if(o.tip === "km"){ await exKaydet9(); if(EX9 && EX9.cur) kmForm9(EX9.cur.id, null, { a: o.a, e: o.e, ...(o.tf ? { y: 1, tf: o.tf } : {}) }); return; }
       const ta = ov.querySelector(`[data-ex9ta="${alan}"]`); if(!ta) return;
       const L = ta.value.split("\n"), k = L.indexOf(o.eski);
       if(k >= 0){ L[k] = o.yeni; ta.value = L.join("\n"); }
@@ -10740,7 +10771,7 @@ ${onc ? sat("Önceki yıllar", f2(onc) + " km") : ""}
 ${sat("Toplam biten", f2(onc + yap) + " km", "t")}
 ${o.u !== null ? sat("İhale uzunluğu", f2(o.u) + " km") + sat("Kalan", f2(o.kalan) + " km", "k") : ""}
 <div class="kpb9">KM aralıkları · ${D.yil} <span>${L.length} aralık · dokunarak düzenleyin</span></div>
-${L.length ? L.map(({ k, i }) => `<button class="kpa9" data-kmp9d="${i}"><div><b>${esc(k.a)} – ${esc(k.e)}${k.y ? " <em>yarısı</em>" : ""}</b><span>${f2(kmUz9(k))} km</span></div><small><i>${esc(k.s)}</i> · ${tarih(k.t) || "tarih yok"}${k.gz === 0 ? " · anasayfada gizli" : ""}${k.kk ? " · K.K.No " + esc(k.kk) : ""}</small>${(k.ac || "").trim() ? `<p>${esc(k.ac.trim())}</p>` : ""}</button>`).join("") : `<div class="kpy9">Bu yıl girilmiş KM aralığı yok.</div>`}
+${L.length ? L.map(({ k, i }) => `<button class="kpa9" data-kmp9d="${i}"><div><b>${esc(k.a)} – ${esc(k.e)}${k.y ? " <em>" + yYaz9(k) + "</em>" : ""}</b><span>${f2(kmUz9(k))} km</span></div><small><i>${esc(k.s)}</i> · ${tarih(k.t) || "tarih yok"}${k.gz === 0 ? " · anasayfada gizli" : ""}${k.kk ? " · K.K.No " + esc(k.kk) : ""}</small>${(k.ac || "").trim() ? `<p>${esc(k.ac.trim())}</p>` : ""}</button>`).join("") : `<div class="kpy9">Bu yıl girilmiş KM aralığı yok.</div>`}
 </div>
 <button class="kpe9" data-kmp9ekle>${IK("arti")}KM Ekle</button></div>`;
   ov.appendChild(d);
@@ -11089,7 +11120,7 @@ function kmRaporSayfa9(){
 <label>Tarih aralığı</label><div class="krd9"><input type="date" id="kr9a" value="${isoG9(a0)}"><span>→</span><input type="date" id="kr9b" value="${isoG9(b0)}"></div>
 <div class="krc9">${[["hafta", "Bu hafta"], ["gecenhafta", "Geçen hafta"], ["ay", "Bu ay"], ["gecenay", "Geçen ay"], ["yil", "Yıl başından"]].map(([k, t]) => `<button type="button" data-kr9="${k}"${k === "ay" ? ' class="on"' : ""}>${t}</button>`).join("")}</div>
 <label class="sw"><input type="checkbox" id="kr9ar"><span></span>KM aralıklarını göster</label>
-<p class="krn9">KM aralığının tarihine göre hesaplanır. "Yarısı" girilen aralıklar yarım sayılır.</p>
+<p class="krn9">KM aralığının tarihine göre hesaplanır. Bölünmüş yolda tek taraf (sol ya da sağ) girilen aralıklar yarım sayılır.</p>
 <div class="krh9" id="kr9h" hidden></div>
 <button class="btn" id="kr9git">${IK("pdf")}PDF'i Aç</button></div>`);
   const $ = s => ov.querySelector(s);
@@ -11209,7 +11240,7 @@ function kmRaporCiz9(doc, V, a, b, sec, Wg){
       yaz(f2(g.km), C.km, y + 4.6 + r * 4.3, { k: 1, f: 8, r: 1 });
       if(!AR){ r++; return; }
       g.ar.forEach(x => {
-        const ty = y + 4.6 + r * 4.3, metin = `${x.a} – ${x.e}${x.y ? " (yarısı)" : ""}`;
+        const ty = y + 4.6 + r * 4.3, metin = `${x.a} – ${x.e}${x.y ? " (" + yYaz9(x) + ")" : ""}`;
         yaz(metin, C.ar, ty, { f: 7.8 }); doc.setFontSize(7.8); const w = doc.getTextWidth(metin);
         yaz(trG9(x.t).slice(0, 5), C.ar + w + 2, ty, { f: 6.6, c: GRI }); r++;
       });
@@ -11431,7 +11462,7 @@ kmRaporSayfa9 = function(){
 <div class="krfg9" id="kr9fg" hidden>${grup("Birim", "b", O.bir)}${grup("İl", "i", O.il)}${grup("Standart", "s", O.std)}${`<div class="fg9"><div class="ksg9">${SEFL.length ? `<div><label>Kontrol Şefi</label><div class="ks9"><input type="search" id="kr9ks" placeholder="Şef adı yazın" autocomplete="off" enterkeyhint="search"></div></div>` : ""}<div><label>İş</label><div class="ks9"><input type="search" id="kr9js" placeholder="İş veya yüklenici" autocomplete="off" enterkeyhint="search"></div></div></div><div class="ksl9" id="kr9ksl" hidden></div><div class="ksl9" id="kr9jsl" hidden></div><div class="krc9 ksc9" id="kr9ksc"></div></div>`}<button type="button" class="krfs9" data-kr9fsil>Filtreyi temizle</button></div>
 <label class="sw" id="kr9sw"><input type="checkbox" id="kr9ar"><span></span>KM aralıklarını göster</label>
 <label class="sw" id="kr9isw" hidden><input type="checkbox" id="kr9is" checked><span></span>İşleri göster</label>
-<p class="krn9">KM aralığının tarihine göre hesaplanır. "Yarısı" girilen aralıklar yarım sayılır. Birden fazla ildeki işte il filtresi seçilirse o ilin payı sayılır.</p>
+<p class="krn9">KM aralığının tarihine göre hesaplanır. Bölünmüş yolda tek taraf (sol ya da sağ) girilen aralıklar yarım sayılır. Birden fazla ildeki işte il filtresi seçilirse o ilin payı sayılır.</p>
 <div class="krh9" id="kr9h" hidden></div>
 <button class="btn" id="kr9git">${IK("pdf")}PDF'i Aç</button></div>`);
   const $ = s => ov.querySelector(s);
@@ -12342,7 +12373,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v421`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v422`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -12467,7 +12498,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v421 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v422 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -13335,6 +13366,9 @@ const mKm9 = m => { m = Math.round(m); const n = m < 0 ? "-" : ""; m = Math.abs(
 const turStd9 = s => { const t = String(s || "").toUpperCase().replace(/^(BY|TY)-/, ""); return t === "BSK" ? "BSK" : t === "SK" ? "SK" : t === "SK-BSK" ? "SK>BSK" : t === "BSK-ON" ? "BSK-On" : null; };
 const stdTur9 = (sinif, tur) => { const t = { "BSK": "BSK", "SK": "SK", "SK>BSK": "SK-BSK", "BSK-On": "BSK-ON" }[tur]; return t ? sinif + "-" + t : null; };
 const YOLTUR9 = new Set(["BSK", "SK", "SK>BSK", "BSK-On"]);
+// v422: km girişinin tarafı — formda seçilen (tf: SOL / SAG); seçim yoksa eski girişlerde açıklamadaki "sol / sağ"
+function kmTaraf9(k){ return k && (k.tf === "SOL" || k.tf === "SAG") ? k.tf : taraf9(k && k.ac); }
+function yYaz9(k){ const t = kmTaraf9(k); return t === "SOL" ? "sol taraf" : t === "SAG" ? "sağ taraf" : "yarısı"; }
 function taraf9(ac){ const t = fold(ac || ""); const sl = /\bsol/.test(t), sg = /\bsag/.test(t); return sl && !sg ? "SOL" : sg && !sl ? "SAG" : null; }
 // işin bütün yıllardaki KM girişleri (tarih yılıyla)
 function tumKmIti9(j){
@@ -13353,7 +13387,7 @@ function kmKayitlar9(j, p){
     if(x.yil > D.yil) return;
     if(x.e < p.bas - 1 || x.a > p.bit + 1) return;              // bu projenin aralığında değil
     const sinif = /^TY/i.test(x.k.s) || koyYolu9(j) ? "TY" : "BY", tur = turStd9(x.k.s); if(!tur) return;   // köy yolları tek yol: sağ / sol yok
-    const konum = sinif === "TY" ? "TY" : (x.k.y ? (taraf9(x.k.ac) || "HER") : "HER");
+    const konum = sinif === "TY" ? "TY" : (x.k.y ? (kmTaraf9(x.k) || "HER") : "HER");
     let yolId = null; try{ const r = kbYolId9(j, p, x.k.yl); if(r === false) return; yolId = r; }catch(_){}
     out.push({ sinif, byTip: sinif === "BY" ? (by && by.byTip) || "2x2" : "", tyTip: sinif === "TY" ? (ty && ty.tyTip) || "2x1" : "", tur, altTur: "", konum,
       durum: x.yil === D.yil ? "buyil" : "eski", bas: Math.max(p.bas, x.a), bit: Math.min(p.bit, x.e), ad: "", ...(x.k.zc ? { zincir: x.k.zc } : {}), ...(yolId ? { yolId } : {}), _km9: 1 });
@@ -13795,11 +13829,11 @@ function farklar9(j){
     km.forEach(x => {
       const sinif = /^TY/i.test(x.k.s) ? "TY" : "BY", tur = turStd9(x.k.s);
       const ust = el.filter(r => r.sinif === sinif && ort(r.bas, r.bit, x.a, x.e) > 0);
-      const ad = `${x.k.s} ${mKm9(x.a)} – ${mKm9(x.e)}${x.k.y ? " (yarısı)" : ""} · ${x.yil}`;
-      if(x.k.y && sinif === "BY" && !taraf9(x.k.ac)) F.push({ tip: "taraf0", kod, x, m: ad + " · açıklamada sol / sağ yok" });
+      const ad = `${x.k.s} ${mKm9(x.a)} – ${mKm9(x.e)}${x.k.y ? " (" + yYaz9(x.k) + ")" : ""} · ${x.yil}`;
+      if(x.k.y && sinif === "BY" && !kmTaraf9(x.k)) F.push({ tip: "taraf0", kod, x, m: ad + " · taraf seçilmemiş (KM girişinde Sol / Sağ seçin)" });
       if(!ust.length){ F.push({ tip: "itiyok", kod, x, m: ad + " · Yol Takip'te çizili değil (artık KM'den boyanıyor)" }); return; }
       if(tur && ust.every(r => r.tur !== tur)) F.push({ tip: "std", kod, x, m: `${ad} · itinererde ${ust[0].tur}` });
-      const tf = x.k.y ? taraf9(x.k.ac) : null;
+      const tf = x.k.y ? kmTaraf9(x.k) : null;
       if(tf && ust.every(r => r.konum !== tf && r.konum !== "HER")) F.push({ tip: "taraf", kod, x, m: `${ad} · itinererde ${ust[0].konum === "SAG" ? "sağ" : "sol"} taraf` });
       const dz = x.yil === D.yil ? "buyil" : "eski";
       if(ust.every(r => r.durum !== dz)) F.push({ tip: "yil", kod, x, m: `${ad} · itinererde ${ust[0].durum === "buyil" ? "Bu yıl biten" : "Önceki yıllar"}` });
@@ -14683,7 +14717,7 @@ function kbHesap9(j){
       km.slice().sort((x, y) => (x.yil === D.yil) - (y.yil === D.yil)).forEach(x0 => {
         const hb = kbHatAralik9(Y, x0).find(z => z[0] === yo); if(!hb) return;
         const x = { ...x0, a: hb[1], e: hb[2] };
-        const ty = /^TY/i.test(x.k.s || "") || koyYolu9(j), t = !ty && x.k.y ? taraf9(x.k.ac) : null;
+        const ty = /^TY/i.test(x.k.s || "") || koyYolu9(j), t = !ty && x.k.y ? kmTaraf9(x.k) : null;
         const yan = t === "SOL" ? -1 : t === "SAG" ? 1 : 0, buyil = x.yil === D.yil;
         let tip = null; try{ tip = koyYolu9(j) ? "TY" : itiTip9(j, (x.a + x.e) / 2); }catch(_){}
         const by = tip ? tip === "BY" : !ty;
@@ -16154,7 +16188,7 @@ function kbCiz10(m, hedef, j, W, WB, o){
   const yolUyar9 = (x, h) => { if(!h) return true; const ri = YY.findIndex(y => y.h === h), yo = YY[ri]; if(!yo) return true;
     if(x.k && x.k.yl) return yo.ad === x.k.yl; return !(ri > 0 && E9 && E9.road.has(ri)); };
   const yanRenk = (lo, hi, yanIst, h9) => { let r = null; KMx.forEach(x => { const a = Math.min(x.a, x.e), e = Math.max(x.a, x.e); if(a > lo + 60 || e < hi - 60 || !yolUyar9(x, h9)) return;
-    const ty = /^TY/i.test(x.k.s || "") || koyYolu9(j), t2 = !ty && x.k.y ? taraf9(x.k.ac) : null, yan = t2 === "SOL" ? -1 : t2 === "SAG" ? 1 : 0;
+    const ty = /^TY/i.test(x.k.s || "") || koyYolu9(j), t2 = !ty && x.k.y ? kmTaraf9(x.k) : null, yan = t2 === "SOL" ? -1 : t2 === "SAG" ? 1 : 0;
     if(yan === 0 || yan === yanIst) r = RK[x.yil === D.yil ? "buyil" : "eski"]; }); return r; };
   renkli.forEach(c => ayir(c).forEach(p => {
     let uz = 0; for(let i = 1; i < p.length; i++){ const A = xy(p[i - 1]), B = xy(p[i]); uz += Math.hypot(B[0] - A[0], B[1] - A[1]); }

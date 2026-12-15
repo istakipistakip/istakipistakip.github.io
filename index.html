@@ -1749,6 +1749,33 @@ html.dark .dz9k .yz{ border-color:#222d41; }
 .kf9 .uz b{ color:#c2410c; }
 .kf9 .seg{ display:grid; grid-template-columns:1fr 1fr; gap:6px; }
 .kf9 .seg button{ height:40px; border:1px solid #d6dbe3; background:#fff; border-radius:11px; font-weight:800; font-size:13.5px; color:#475569; }
+/* v422: taraf seçimi üç düğme */
+#kf9o{ grid-template-columns:1fr 1fr 1.35fr; } .kf9 .tf9n{ display:block; margin-top:4px; color:#64748b; font-size:11.5px; }
+/* v423: İllere böl */
+.dz9e.ilb9d{ background:#fff; color:#ea580c; border:1.5px solid #ea580c; margin-bottom:0; }
+.ilb9{ display:flex; flex-direction:column; gap:10px; padding-bottom:6px; }
+.ilb9 .card{ padding:12px; margin:0; display:flex; flex-direction:column; gap:6px; }
+.ilb9 label{ font-size:12px; font-weight:800; color:#475569; margin-top:4px; }
+.ilb9t{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; } .ilb9t b{ font-size:14px; } .ilb9t small{ color:#64748b; font-weight:700; font-size:12px; }
+.ilb9 .ch{ display:flex; flex-wrap:wrap; gap:6px; }
+.ilb9 .ch button{ border:1px solid #d6dbe3; background:#fff; border-radius:9px; padding:7px 10px; font-size:12.5px; font-weight:800; color:#475569; }
+.ilb9 .ch button.on{ background:#ea580c; border-color:#ea580c; color:#fff; }
+.ilb9s{ border-top:1px dashed #e2e8f0; padding-top:6px; display:flex; flex-direction:column; gap:5px; }
+.ilb9r{ display:flex; align-items:center; gap:8px; } .ilb9r input{ width:120px; height:38px; border:1px solid #d6dbe3; border-radius:10px; padding:0 10px; font-size:15px; font-weight:700; }
+.ilb9r span{ font-size:12.5px; color:#475569; font-weight:700; flex:1; } .ilb9r .x{ width:34px; height:34px; border:none; border-radius:9px; background:#f1f5f9; color:#64748b; display:grid; place-items:center; } .ilb9r .x svg{ width:16px; height:16px; }
+.ilb9e{ height:38px; border:1.5px dashed #fdba74; background:#fff; color:#ea580c; border-radius:10px; font-weight:800; font-size:13px; }
+.ilb9o{ text-align:left; border:1px dashed #fb923c; background:#fff7ed; color:#9a3412; border-radius:10px; padding:8px 10px; font-size:12.5px; } .ilb9o small{ color:#c2410c; }
+.ilb9h > b{ font-size:13.5px; } .ilb9 .kk9{ color:#64748b; font-size:11.5px; line-height:1.4; }
+.ilb9tb{ display:grid; gap:5px 6px; align-items:center; margin-top:4px; }
+.ilb9tb .b{ font-size:11.5px; font-weight:800; color:#334155; text-align:center; } .ilb9tb .s{ font-size:12px; font-weight:800; color:#334155; display:flex; flex-direction:column; } .ilb9tb .s small{ font-weight:600; color:#64748b; font-size:10.5px; }
+.ilb9tb input{ width:100%; min-width:0; height:36px; border:1px solid #d6dbe3; border-radius:9px; padding:0 8px; font-size:14px; font-weight:700; text-align:right; }
+.ilb9tb .v{ text-align:right; font-weight:800; font-size:13px; color:#0f172a; padding-right:8px; }
+.ilb9y{ border:none; background:none; color:#ea580c; font-weight:800; font-size:11.5px; padding:0; text-decoration:underline; }
+.ilb9 .hata{ background:#fef2f2; color:#b91c1c; border-radius:10px; padding:9px 11px; font-size:13px; font-weight:700; }
+.ilb9 .sil{ border:none; background:none; color:#b91c1c; font-weight:800; font-size:13px; display:flex; align-items:center; justify-content:center; gap:6px; padding:8px; } .ilb9 .sil svg{ width:16px; height:16px; }
+.ilb9k{ margin-top:8px; border-top:1px solid #e5e7eb; padding-top:6px; } .ilb9kb{ font-size:11px; font-weight:800; letter-spacing:.06em; color:#64748b; text-transform:uppercase; margin:2px 0 2px; }
+.ilb9ki{ margin-top:6px; } .ilb9ki b{ font-size:13px; color:#ea580c; }
+.ilb9p{ color:#c2410c !important; font-weight:800; }
 .kf9 .sw{ display:flex; align-items:center; gap:10px; font-size:14px; font-weight:700; color:#0f172a; margin:10px 0 4px; }
 .kf9 .sw input{ position:absolute; opacity:0; width:0; height:0; }
 .kf9 .sw span{ width:44px; height:26px; border-radius:13px; background:#cbd5e1; position:relative; flex:none; transition:background .15s; }
@@ -2346,7 +2373,7 @@ function isMiniIl(j, ilGoster){
   const tek = cs.length === 1 ? cs[0] : null;
   const pc = c => c.h === 0 && c.b > 0 ? "–" : "%" + yuzde(c.b, c.h);
   const alt = cs.map(c => `<small>${cs.length > 1 ? `<span style="font-weight:700">${esc(c.ad)}</span> · ` : ""}Biten ${f2(c.b)} · Hedef ${c.h > 0 ? f2(c.h) : "–"} km${cs.length > 1 ? ` · ${pc(c)}` : ""}${tek && ilGoster ? ` · ${esc(j.il.join(" · "))}` : ""}</small>`).join("");
-  const ilSatir = ilGoster && !tek ? `<small>${esc(j.il.join(" · "))}</small>` : "";
+  const ilSatir = (ilGoster && !tek ? `<small>${esc(j.il.join(" · "))}</small>` : "") + (j._ilPay9 ? `<small class="ilb9p">Yalnız ${esc(j._ilPay9)} payı</small>` : "");
   return `<button class="gi" data-is="${esc(j.id)}"><div class="st"><b>${esc(j.ad)}</b>${tek ? `<i>${pc(tek)}</i>` : ""}</div>${alt}${ilSatir}</button>`;
 }
 // ---------- Genel Durum (profesyonel görünüm) ----------
@@ -2382,7 +2409,7 @@ function genelDurum(){
     bas = `<div class="tbh il"><span>İL</span><span>${IKON_IS}İŞ</span><span>${IKON_HEDEF}FİZ.</span></div>`;
     // İş sayıları bütün işlerle ("toplam KM'ye ekleme" seçililer dahil); KM tablosu yalnız toplama eklenenlerle
     const tumIs = ISLER;
-    const iller = IL_SIRA.concat([...new Set(tumIs.filter(j => j.il.length === 1).flatMap(j => j.il))].filter(il => !IL_SIRA.includes(il)).sort((a, b) => a.localeCompare(b, "tr")));
+    const iller = IL_SIRA.concat([...new Set(tumIs.filter(j => j.il.length === 1 || (j.il.length > 1 && ilbTamam9(j))).flatMap(j => j.il.length === 1 ? j.il : ilbIller9(j)))].filter(il => !IL_SIRA.includes(il)).sort((a, b) => a.localeCompare(b, "tr")));
     const satir = (key, ad, liste, ic) => { const acik = gdSec === key;
       return `<button class="tr2 ilr2${acik ? " acik" : ""}" data-gd="${esc(key)}"><div class="l"><b><em>${acik ? "▾" : "▸"}</em>${esc(ad)}</b><span>${liste.length}</span><span>${liste.filter(j => j.fh).length}</span></div></button>${acik ? `<div class="gac">${ic()}</div>` : ""}`; };
     govde = iller.map(il => {
@@ -2511,7 +2538,7 @@ function detaySayfa(j, from){
     + (oz.o !== null ? (kol !== j.cats && kol.length ? catBlok(`${D.yil} Öncesi Yapılan`, c => f2(c.o || 0) + " km") : tek(`${D.yil} Öncesi Yapılan`, f2(oz.o) + " km")) : "")
     + (fhYok9(j) ? tek(`${D.yil} Hedef`, "Yok") : catBlok(`${D.yil} Hedef`, c => c.h > 0 ? f2(c.h) + " km" : "–")) + catBlok(`${yilEki(D.yil)} Yapılan${arBtn}`, c => f2(c.b) + " km") + arListe
     + (fhYok9(j) ? "" : catBlok(`${D.yil} Kalan`, c => c.h > 0 ? f2(Math.max(0, c.h - c.b)) + " km" : "–", " kln"))
-    + (oz.u !== null ? tek("Toplam Kalan", f2(oz.kalan) + " km", " kln") : "") + `</div>` : "";
+    + (oz.u !== null ? tek("Toplam Kalan", f2(oz.kalan) + " km", " kln") : "") + ilbBilgi9(j) + `</div>` : "";
   const yb = (k, ad, kisa) => `<button class="${kisa ? "mb" : "hc"}${(j[k] || "").trim() ? "" : " bos"}" data-yazi="${k}">${kisa ? ad : D.yil + " " + ad}</button>`;
   const haritada = from !== "map" && j.kutular.length;
   // standart çubukları (ince)
@@ -6893,16 +6920,18 @@ function genelDurum(){
     const tumIs = ISLER;
     // il / birden fazla il altında iş listesi (İşler düğmesi)
     const isL = (L, ilGoster) => L.length ? L.slice().sort((a, b) => String(a.ad).localeCompare(String(b.ad), "tr")).map(j => isMiniIl(j, ilGoster)).join("") : '<div class="gbos">Bu ilde iş yok.</div>';
-    const iller = IL_SIRA.concat([...new Set(tumIs.filter(j => j.il.length === 1).flatMap(j => j.il))].filter(il => !IL_SIRA.includes(il)).sort((a, b) => a.localeCompare(b, "tr")));
+    const iller = IL_SIRA.concat([...new Set(tumIs.filter(j => j.il.length === 1 || (j.il.length > 1 && ilbTamam9(j))).flatMap(j => j.il.length === 1 ? j.il : ilbIller9(j)))].filter(il => !IL_SIRA.includes(il)).sort((a, b) => a.localeCompare(b, "tr")));
     const satir = (key, ad, liste, ic) => { const acik = gdSec === key;
       return `<button class="tr2 ilr2${acik ? " acik" : ""}" data-gd="${esc(key)}"><div class="l"><b><em>${acik ? "▾" : "▸"}</em>${esc(ad)}</b><span>${liste.length}</span><span>${liste.filter(j => j.fh).length}</span></div></button>${acik ? `<div class="gac">${ic()}</div>` : ""}`; };
+    // v423: illere bölünüp il hedefleri girilen çok illi iş, kendi illerinde o ilin payıyla görünür ("Birden Fazla İl"den çıkar)
+    const bolunen = j => j.il.length > 1 && ilbTamam9(j), ilSanal = (L, il) => L.filter(j => bolunen(j) && ilbIller9(j).includes(il)).map(j => ilbSanal9(j, il)).filter(Boolean);
     govde = iller.map(il => {
       const tekIl = j => j.il.length === 1 && j.il[0] === il;
-      const ilJobs = tumIs.filter(tekIl);
-      return satir("i:" + il, il, ilJobs, () => gdIlMod === "is" ? isL(ilJobs, false) : `<div class="tbh" style="padding:4px 0 2px"><span>STANDART</span><span>BİTEN</span><span>HEDEF</span><span>%</span></div>` + stdTablo(jobs.filter(tekIl), false));
+      const ilJobs = tumIs.filter(tekIl).concat(ilSanal(tumIs, il));
+      return satir("i:" + il, il, ilJobs, () => gdIlMod === "is" ? isL(ilJobs, false) : `<div class="tbh" style="padding:4px 0 2px"><span>STANDART</span><span>BİTEN</span><span>HEDEF</span><span>%</span></div>` + stdTablo(jobs.filter(tekIl).concat(ilSanal(jobs, il)), false));
     }).join("");
-    const cok = tumIs.filter(j => j.il.length > 1);
-    govde += `<div class="ayrac"></div>` + satir("cok", "Birden Fazla İl", cok, () => !cok.length ? '<div class="gbos">Birden fazla ilde iş yok.</div>' : gdIlMod === "is" ? isL(cok, true) : `<div class="tbh" style="padding:4px 0 2px"><span>STANDART</span><span>BİTEN</span><span>HEDEF</span><span>%</span></div>` + stdTablo(jobs.filter(j => j.il.length > 1), false));
+    const cok = tumIs.filter(j => j.il.length > 1 && !bolunen(j));
+    govde += `<div class="ayrac"></div>` + satir("cok", "Birden Fazla İl", cok, () => !cok.length ? '<div class="gbos">Birden fazla ilde iş yok.</div>' : gdIlMod === "is" ? isL(cok, true) : `<div class="tbh" style="padding:4px 0 2px"><span>STANDART</span><span>BİTEN</span><span>HEDEF</span><span>%</span></div>` + stdTablo(jobs.filter(j => j.il.length > 1 && !bolunen(j)), false));
   }
   return `<div class="gd" id="gd"><div class="gsek"><button data-gdsekme="std"${gdSekme === "std" ? ' class="on"' : ""}>Standartlar</button><button data-gdsekme="il"${gdSekme === "il" ? ' class="on"' : ""}>İl Bazlı</button></div>${bas}<div class="gdg" id="gdg">${govde}</div></div>`;
 }
@@ -7134,7 +7163,7 @@ function detaySayfa(j, from){
     + (oz.o !== null ? (kol !== j.cats && kol.length ? catBlok(`${D.yil} Öncesi Yapılan`, c => f2(c.o || 0) + " km") : tek(`${D.yil} Öncesi Yapılan`, f2(oz.o) + " km")) : "")
     + (fhYok9(j) ? tek(`${D.yil} Hedef`, "Yok") : catBlok(`${D.yil} Hedef`, c => c.h > 0 ? f2(c.h) + " km" : "–")) + catBlok(`${yilEki(D.yil)} Yapılan${arBtn}`, c => f2(c.b) + " km") + arListe
     + (fhYok9(j) ? "" : catBlok(`${D.yil} Kalan`, c => c.h > 0 ? f2(Math.max(0, c.h - c.b)) + " km" : "–", " kln"))
-    + (oz.u !== null ? tek("Toplam Kalan", f2(oz.kalan) + " km", " kln") : "") + `</div>` : "";
+    + (oz.u !== null ? tek("Toplam Kalan", f2(oz.kalan) + " km", " kln") : "") + ilbBilgi9(j) + `</div>` : "";
   const yb = (k, ad, kisa) => `<button class="${kisa ? "mb" : "hc"}${(j[k] || "").trim() ? "" : " bos"}" data-yazi="${k}">${ad}</button>`;
   const haritada = from !== "map" && j.kutular.length;
   const std2 = j.cats.map(c => { const p = yuzde(c.b, c.h), yok = c.h === 0 && c.b > 0;
@@ -8714,17 +8743,20 @@ document.addEventListener("touchstart", e => {
   if(tab !== "home" || detay || aramaAcik || !D || (D.yetki === "kmz") || !m || m.scrollTop > 0 || e.touches.length !== 1 || !m.contains(e.target)) return;
   const ic = e.target.closest(".gdg, .gac, .bhl");
   if(ic && ic.scrollTop > 0) return;
-  if(e.target.closest("input, .hs2")) return;
+  if(e.target.closest("input")) return;
+  const hs = !!e.target.closest(".hs2");   // v423: km ilerleme yuvarlaklarında da çalışır (yalnız belirgin dikey çekişte)
   // v422: Genel Durum kutusunun içinde ve kendi içinde kayan her listede aşağı çekmek aramayı açmaz (liste yalnız kendi içinde kayar)
   if(e.target.closest("#gd")) return;
   for(let el = e.target; el && el !== m; el = el.parentElement){
+    if(el.classList && el.classList.contains("hs2")) continue;
     if(el.scrollHeight > el.clientHeight + 2){ const oy = getComputedStyle(el).overflowY; if(oy === "auto" || oy === "scroll") return; }
   }
-  anaCek9 = { y: e.touches[0].clientY, x: e.touches[0].clientX, d: 0 };
+  anaCek9 = { y: e.touches[0].clientY, x: e.touches[0].clientX, d: 0, hs };
 }, { passive: true });
 document.addEventListener("touchmove", e => {
   const c = anaCek9; if(!c) return;
   const dy = e.touches[0].clientY - c.y, dx = Math.abs(e.touches[0].clientX - c.x);
+  if(!c.d && c.hs && (dy < 14 || dx * 2 > dy)){ if(dy < -4 || dx > 8) anaCek9 = null; return; }   // yuvarlaklarda: yatay kaydırma önce
   if(!c.d && (dy < 8 || dx > dy)){ if(dy < -4 || dx > 10) anaCek9 = null; return; }
   e.preventDefault();
   c.d = Math.max(0, dy);
@@ -8906,7 +8938,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v422";
+const SURUM9 = "v423";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -11085,21 +11117,24 @@ function raporVeri9(a, b, F){
     const iL = (j.il || []).filter(Boolean), iS = fI ? iL.filter(x => fI.has(x)) : iL;
     if(fI && !iS.length) return;
     const oran = fI ? iS.length / iL.length : 1;   // il filtresinde birden fazla ildeki işin yalnız seçilen illerin payı
-    const G = new Map();
+    const G = new Map(), ilp = new Map();
     tumKm9(j).forEach(k => {
       const t = kmTarih9(k); if(!t || t < a || t > b) return;
       if(fS && !fS.has(k.s)) return;
-      const km = kmUz9(k) * oran; if(!(km > 0)) return;
-      const g = G.get(k.s) || { s: k.s, km: 0, ar: [] }; g.km += km; g.ar.push({ a: k.a, e: k.e, y: k.y, t }); G.set(k.s, g);
+      // v423: illere bölünmüş işte km sınıra göre illere ayrılır (eşit bölünmez)
+      const P = iL.length > 1 ? ilbKm9(j, k) : null;
+      const km = P ? P.filter(p => !fI || fI.has(p.il)).reduce((t2, p) => t2 + p.km, 0) : kmUz9(k) * oran; if(!(km > 0)) return;
+      const g = G.get(k.s) || { s: k.s, km: 0, ar: [] }; g.km += km; g.ar.push({ a: k.a, e: k.e, y: k.y, t, ...(k.tf ? { tf: k.tf } : {}), ac: k.ac }); G.set(k.s, g);
       std.set(k.s, (std.get(k.s) || 0) + km);
+      if(P){ P.forEach(p => { if(fI && !fI.has(p.il)) return; il.set(p.il, (il.get(p.il) || 0) + p.km); ilp.set(p.il, (ilp.get(p.il) || 0) + p.km); }); }
       // birden fazla ildeki işin km'si iller arasında eşit bölünür
-      (iS.length ? iS : ["İl belirtilmemiş"]).forEach(ik => il.set(ik, (il.get(ik) || 0) + km / (iS.length || 1)));
+      else (iS.length ? iS : ["İl belirtilmemiş"]).forEach(ik => il.set(ik, (il.get(ik) || 0) + km / (iS.length || 1)));
       bir.set(bk, (bir.get(bk) || 0) + km);
       top += km; n++;
     });
     if(!G.size) return;
     const st = [...G.values()].sort((x, y) => stdS(x.s) - stdS(y.s)); st.forEach(g => g.ar.sort((x, y) => x.t.localeCompare(y.t)));
-    isler.push({ j, st, km: st.reduce((t, g) => t + g.km, 0), birim: String(j.birim || "").trim() || BIRSIZ9 });
+    isler.push({ j, st, km: st.reduce((t, g) => t + g.km, 0), birim: String(j.birim || "").trim() || BIRSIZ9, ...(ilp.size ? { ilYaz: [...ilp].filter(([, v]) => v > 0.0005).map(([k2, v]) => k2 + " " + f2(v)).join(", ") } : {}) });
   });
   isler.sort((x, y) => ilS(x.j.il.length === 1 ? x.j.il[0] : "~") - ilS(y.j.il.length === 1 ? y.j.il[0] : "~") || y.km - x.km);
   const stdL = [...std].sort((x, y) => stdS(x[0]) - stdS(y[0]) || y[1] - x[1]);
@@ -11219,9 +11254,9 @@ function kmRaporCiz9(doc, V, a, b, sec, Wg){
   baslik();
   let z = 0, sonB = null;
   const birToplam = new Map(V.bir);
-  V.isler.forEach(({ j, st, birim }) => {
+  V.isler.forEach(({ j, st, birim, ilYaz }) => {
     doc.setFont("DV", "normal"); doc.setFontSize(8);
-    const adL = doc.splitTextToSize(j.ad, C.il - C.is - 3), ilL = doc.splitTextToSize(j.il.join(", "), C.st - C.il - 2);
+    const adL = doc.splitTextToSize(j.ad, C.il - C.is - 3), ilL = doc.splitTextToSize(ilYaz || j.il.join(", "), C.st - C.il - 2);
     const satir = AR ? st.reduce((t, g) => t + g.ar.length, 0) : st.length;
     const h = Math.max(adL.length, ilL.length, satir) * 4.3 + 3.4;
     const yeniB = V.bir.length && birim !== sonB;
@@ -11462,7 +11497,7 @@ kmRaporSayfa9 = function(){
 <div class="krfg9" id="kr9fg" hidden>${grup("Birim", "b", O.bir)}${grup("İl", "i", O.il)}${grup("Standart", "s", O.std)}${`<div class="fg9"><div class="ksg9">${SEFL.length ? `<div><label>Kontrol Şefi</label><div class="ks9"><input type="search" id="kr9ks" placeholder="Şef adı yazın" autocomplete="off" enterkeyhint="search"></div></div>` : ""}<div><label>İş</label><div class="ks9"><input type="search" id="kr9js" placeholder="İş veya yüklenici" autocomplete="off" enterkeyhint="search"></div></div></div><div class="ksl9" id="kr9ksl" hidden></div><div class="ksl9" id="kr9jsl" hidden></div><div class="krc9 ksc9" id="kr9ksc"></div></div>`}<button type="button" class="krfs9" data-kr9fsil>Filtreyi temizle</button></div>
 <label class="sw" id="kr9sw"><input type="checkbox" id="kr9ar"><span></span>KM aralıklarını göster</label>
 <label class="sw" id="kr9isw" hidden><input type="checkbox" id="kr9is" checked><span></span>İşleri göster</label>
-<p class="krn9">KM aralığının tarihine göre hesaplanır. Bölünmüş yolda tek taraf (sol ya da sağ) girilen aralıklar yarım sayılır. Birden fazla ildeki işte il filtresi seçilirse o ilin payı sayılır.</p>
+<p class="krn9">KM aralığının tarihine göre hesaplanır. Bölünmüş yolda tek taraf (sol ya da sağ) girilen aralıklar yarım sayılır. Birden fazla ildeki işte il filtresi seçilirse o ilin payı sayılır (illere bölünmüş işte sınır km'sine göre).</p>
 <div class="krh9" id="kr9h" hidden></div>
 <button class="btn" id="kr9git">${IK("pdf")}PDF'i Aç</button></div>`);
   const $ = s => ov.querySelector(s);
@@ -12373,7 +12408,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v422`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v423`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -12498,7 +12533,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v422 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v423 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -17565,6 +17600,231 @@ async function ghEngel9(liste){
   if(!r.ok) throw new Error("GitHub " + r.status);
 }
 document.addEventListener("click", e => { if(e.target.closest && e.target.closest("[data-dz9kul]")){ e.stopPropagation(); kullanicilar9(); } }, true);
+
+
+// =====================================================================
+// v423: İllere böl — iki ya da daha çok ildeki işte km'ler sınır km'ye göre illere ayrılır.
+// j.ilb = { g: [ { y: KMZ yol adı ("" tek yol), ad, lo, hi (m), ana, b: [ { il }, { m, zc?, il }, … ] } ],
+//           h: { <yıl>: { <il>: { <standart>: km } } },   oy: { <yıl>: { <il>: { <standart>: km } } },   u: { <il>: km } }
+// Sınırdan önce b[0].il, her sınırdan sonra o sınırın ili. Bu yılın km'leri her zaman girişlerden hesaplanır;
+// önceki yıllar (itinerer + eski girişler) ve ihale uzunluğu kayıt anında hesaplanıp saklanır (elle düzeltilebilir).
+// Değişiklik "ilbol" kaydıyla listeye girer (geri alınabilir, programa aktarılır).
+// =====================================================================
+function ilbGuz9(j, yl, orta, G){
+  G = G || (j.ilb && j.ilb.g) || []; if(!G.length) return null; if(G.length === 1) return G[0];
+  if(yl){ const g = G.find(g => g.y === yl); if(g) return g; }
+  const ic = G.filter(g => orta >= g.lo - 1 && orta <= g.hi + 1);
+  return ic.find(g => g.ana) || ic[0] || G.find(g => g.ana) || G[0];
+}
+// [a, b] (m) aralığının illere düşen parçaları: [{ il, a, b }]
+function ilbParca9(j, a, b, zc, yl, G){
+  const lo = Math.min(a, b), hi = Math.max(a, b), g = ilbGuz9(j, yl, (lo + hi) / 2, G); if(!g || !g.b || !g.b[0] || !g.b[0].il) return null;
+  const out = []; let cur = g.b[0].il, pos = lo;
+  for(const s of g.b.slice(1)){
+    if(!s || !s.il || !Number.isFinite(+s.m)) continue;
+    if(zc && s.zc && zc !== s.zc){ if(zc === "ileri"){ cur = s.il; continue; } break; }   // km eşitliği: öncesi / sonrası seçimine göre
+    if(+s.m <= pos){ cur = s.il; continue; }
+    if(+s.m < hi){ out.push({ il: cur, a: pos, b: +s.m }); pos = +s.m; cur = s.il; continue; }
+    break;
+  }
+  out.push({ il: cur, a: pos, b: hi });
+  return out.filter(p => p.b - p.a > 0.0001);
+}
+// km girişinin illere düşen km'leri (yarım taraf hesabıyla): [{ il, km }] ya da null
+function ilbKm9(j, k){
+  if(!j || !j.ilb || !ilbSinirVar9(j)) return null;
+  const a = kmM9(k.a), e = kmM9(k.e); if(a === null || e === null) return null;
+  const P = ilbParca9(j, a, e, k.zc, k.yl); if(!P) return null;
+  const m = new Map(); P.forEach(p => m.set(p.il, (m.get(p.il) || 0) + (p.b - p.a) / 1000 / (k.y ? 2 : 1)));
+  return [...m].map(([il, km]) => ({ il, km }));
+}
+const ilbSinirVar9 = j => !!(j && j.ilb && Array.isArray(j.ilb.g) && j.ilb.g.length && j.ilb.g.every(g => g.b && g.b[0] && g.b[0].il));
+function ilbIller9(j){ const s = new Set(); ((j.ilb && j.ilb.g) || []).forEach(g => (g.b || []).forEach(x => x && x.il && s.add(x.il))); return (j.il || []).filter(il => s.has(il)).concat([...s].filter(il => !(j.il || []).includes(il))); }
+// bu yılın il il standart değerleri: { <il>: { <std>: { h, b, o } } }
+function ilbPay9(j){
+  if(!ilbSinirVar9(j)) return null;
+  const iller = ilbIller9(j), H = ((j.ilb.h || {})[D.yil]) || {}, O = ((j.ilb.oy || {})[D.yil]) || {}, std = [...new Set((j.cats || []).map(c => c.ad).concat((kmKolonlar(j) || []).map(c => c.ad)))];
+  const V = {}; iller.forEach(il => { V[il] = {}; std.forEach(s => { V[il][s] = { h: H[il] && Number.isFinite(+H[il][s]) && H[il][s] !== "" ? +H[il][s] : null, b: 0, o: O[il] && Number.isFinite(+O[il][s]) && O[il][s] !== "" ? +O[il][s] : null }; }); });
+  (j.kmler || []).forEach(k => { const P = ilbKm9(j, k); if(!P) return; P.forEach(p => { if(!V[p.il]) V[p.il] = {}; const x = V[p.il][k.s] || (V[p.il][k.s] = { h: null, b: 0, o: null }); x.b += p.km; }); });
+  return V;
+}
+// iş Genel Durum'da illere dağılır mı: sınırlar + (fiziki hedef varsa) hedefli her standartta her ilin hedefi girilmiş
+function ilbTamam9(j){
+  if(!ilbSinirVar9(j)) return false;
+  if(fhYok9(j)) return true;
+  const H = ((j.ilb.h || {})[D.yil]) || {}, iller = ilbIller9(j);
+  return (j.cats || []).filter(c => (Number(c.h) || 0) > 0).every(c => iller.every(il => H[il] && H[il][c.ad] !== undefined && H[il][c.ad] !== "" && Number.isFinite(+H[il][c.ad])));
+}
+// bir ilin payıyla işin sanal kopyası (Genel Durum il satırları için)
+function ilbSanal9(j, il){
+  const V = ilbPay9(j); if(!V || !V[il]) return null;
+  const cats = (j.cats || []).map(c => ({ ad: c.ad, h: V[il][c.ad] && V[il][c.ad].h !== null ? V[il][c.ad].h : 0, b: V[il][c.ad] ? V[il][c.ad].b : 0 }));
+  return Object.assign(Object.create(j), { cats, il: [il], _ilPay9: il });
+}
+function ilbAyrac9(L){ L = L.slice().sort((x, y) => x[0] - y[0]); const o = []; L.forEach(r => { const s = o[o.length - 1]; if(s && r[0] <= s[1] + 0.5) s[1] = Math.max(s[1], r[1]); else o.push([r[0], r[1]]); }); return o; }
+// önceki yıllarda yapılanların illere dağılımı (itinererdeki "önceki yıllar" kayıtları + önceki yılların km girişleri; aynı yer iki kez sayılmaz),
+// işin resmi "<yıl> Öncesi Yapılan" değerine oranlanır
+function ilbOnce9(j, G){
+  const T = {}, yanlar = y => y === "SOL" ? ["L"] : y === "SAG" ? ["R"] : ["L", "R"];
+  const ekle = (std, yan, a, b, zc, yl) => (ilbParca9(j, a, b, zc, yl, G) || []).forEach(p => yanlar(yan).forEach(s => { const k = p.il + "|" + std + "|" + s; (T[k] || (T[k] = [])).push([p.a, p.b]); }));
+  (j.iti || []).forEach(kod => { let p = null; try{ p = ytProje9(kod); }catch(_){} if(!p) return;
+    (p.kayitlar || []).forEach(r => { if(r.durum !== "eski" || r._km9) return; const sinif = r.sinif === "TY" ? "TY" : "BY", std = stdTur9(sinif, r.tur); if(!std) return;
+      const a = +r.bas, b = +r.bit; if(!Number.isFinite(a) || !Number.isFinite(b)) return; ekle(std, sinif === "TY" ? "HER" : (r.konum || "HER"), a, b, r.zincir, null); }); });
+  Object.keys(j.yillik || {}).forEach(y => { if(+y >= D.yil) return; ((j.yillik[y] || {}).kmler || []).forEach(k => { const a = kmM9(k.a), e = kmM9(k.e); if(a === null || e === null) return;
+    ekle(k.s, /^TY/i.test(k.s || "") ? "HER" : k.y ? (kmTaraf9(k) || "HER") : "HER", a, e, k.zc, k.yl); }); });
+  const ham = {}; Object.keys(T).forEach(k => { const [il, std] = k.split("|"); const top = ilbAyrac9(T[k]).reduce((t, [a, b]) => t + b - a, 0) / 1000 / 2; ham[il] = ham[il] || {}; ham[il][std] = (ham[il][std] || 0) + top; });
+  // resmi değer
+  const kol = kmKolonlar(j), oz = kmOzet(j), res = {};
+  if(kol) kol.forEach(c => { res[c.ad] = Number(c.o) || 0; }); else if(oz.o !== null && (j.cats || []).length === 1) res[j.cats[0].ad] = oz.o;
+  const out = {}, iller = [...new Set((G || []).flatMap(g => (g.b || []).map(x => x && x.il)).filter(Boolean))];
+  iller.forEach(il => { out[il] = {}; });
+  const stdler = [...new Set(Object.keys(res).concat(Object.values(ham).flatMap(o => Object.keys(o))))];
+  stdler.forEach(s => {
+    const top = iller.reduce((t, il) => t + ((ham[il] || {})[s] || 0), 0);
+    iller.forEach(il => { const h = (ham[il] || {})[s] || 0;
+      if(res[s] !== undefined){ out[il][s] = top > 0 ? Math.round(res[s] * h / top * 100) / 100 : (res[s] === 0 ? 0 : ""); }
+      else out[il][s] = Math.round(h * 100) / 100; });
+  });
+  return out;
+}
+// ihale uzunluğunun illere dağılımı (güzergah boyuna göre)
+function ilbUzun9(j, G){
+  const oz = kmOzet(j); if(oz.u === null) return {};
+  const L = {}; (G || []).forEach(g => (ilbParca9(j, g.lo, g.hi, null, g.y, G) || []).forEach(p => { L[p.il] = (L[p.il] || 0) + (p.b - p.a); }));
+  const top = Object.values(L).reduce((t, v) => t + v, 0), out = {};
+  Object.keys(L).forEach(il => { out[il] = top > 0 ? Math.round(oz.u * L[il] / top * 100) / 100 : ""; });
+  return out;
+}
+// güzergahlar: KMZ'deki ana yol ve 200 m'den uzun bağlı yollar; KMZ yoksa itinerer ya da km girişleri
+function ilbGuzergah9(j){
+  let Y = []; try{ Y = kbYollar9(j); }catch(_){ Y = []; }
+  const G = Y.filter(y => y.ana || (y.hi - y.lo) >= 200).map(y => ({ y: y.ad, ad: y.ana ? "Ana yol" : y.ad, lo: Math.round(y.lo), hi: Math.round(y.hi), ana: !!y.ana }));
+  if(G.length) return G;
+  let lo = Infinity, hi = -Infinity;
+  (j.iti || []).forEach(kod => { let p = null; try{ p = ytProje9(kod); }catch(_){} if(p){ lo = Math.min(lo, +p.bas); hi = Math.max(hi, +p.bit); } });
+  if(!Number.isFinite(lo)) try{ tumKmIti9(j).forEach(x => { lo = Math.min(lo, x.a); hi = Math.max(hi, x.e); }); }catch(_){}
+  if(!Number.isFinite(lo)){ const u = kmOzet(j).u; lo = 0; hi = u ? Math.round(u * 1000) : 0; }
+  return [{ y: "", ad: "Güzergah", lo, hi, ana: true }];
+}
+// il sınırı önerileri: itinererin "İl sınırları" ve KMZ'de adında "sınır" geçen noktalar
+function ilbOneri9(j){
+  const O = [];
+  (j.iti || []).forEach(kod => { let p = null; try{ p = ytProje9(kod); }catch(_){} ((p && p.ilSinirlari) || []).forEach(s => { const m = +s.km; if(Number.isFinite(m)) O.push({ m, ad: String(s.ad || "İl sınırı"), kay: "itinerer" }); }); });
+  try{ const Y = kbYollar9(j);
+    ((j.hat && j.hat.nok) || []).forEach(q => { const t = fold(String(q[2] || "")); if(!/s[i]n[i]r/.test(t)) return;
+      let en = null; Y.forEach(y => { let iz = null; try{ iz = bkIz9([q[0], q[1]], y.h.p, y.h.kum, y.h.kop); }catch(_){} if(!iz || !(iz.d < 250)) return;
+        const S = y.S; let m = null; for(let i = 1; i < S.length; i++) if(S[i].c >= iz.c){ const A = S[i - 1], B = S[i], t = B.c > A.c ? (iz.c - A.c) / (B.c - A.c) : 0; m = A.m + (B.m - A.m) * t; break; }
+        if(m !== null && (!en || iz.d < en.d)) en = { d: iz.d, m: Math.round(m), y: y.ad }; });
+      if(en) O.push({ m: en.m, ad: String(q[2] || "Sınır").trim(), kay: "KMZ", y: en.y }); });
+  }catch(_){}
+  const gor = new Set(); return O.filter(o => { const k = Math.round(o.m / 20); if(gor.has(k)) return false; gor.add(k); return true; }).sort((a, b) => a.m - b.m);
+}
+async function ilbSayfa9(id){
+  const j = ISLER.find(x => String(x.id) === String(id)); if(!j) return;
+  if((j.il || []).length < 2){ bildir("Bu iş tek ilde"); return; }
+  bildir("Hazırlanıyor…"); try{ await agirHazir(); }catch(_){}
+  const eski = j.ilb ? JSON.parse(JSON.stringify(j.ilb)) : null, yil = String(D.yil);
+  const G0 = ilbGuzergah9(j);
+  const S = eski ? JSON.parse(JSON.stringify(eski)) : { g: [], h: {}, oy: {}, u: {} };
+  // güzergahlar: kayıtlı olanlar korunur (aralıkları yenilenir), yeni çıkanlar eklenir
+  S.g = G0.map(g => { const k = (S.g || []).find(x => x.y === g.y) || {}; return { ...g, b: Array.isArray(k.b) && k.b.length ? k.b : [{ il: j.il[0] }] }; });
+  S.h = S.h || {}; S.oy = S.oy || {}; S.u = S.u || {};
+  const H = S.h[yil] = S.h[yil] || {}, OY = S.oy[yil] || null;
+  let elleO = !!OY, elleU = !!(eski && eski.u && Object.keys(eski.u).length);
+  const ONR = ilbOneri9(j), stdler = (j.cats || []).map(c => c.ad), kol = kmKolonlar(j), oz = kmOzet(j);
+  const stdO = [...new Set((kol || []).map(c => c.ad).concat(stdler))];
+  const ilChip = (gi, bi, sec) => `<div class="ch ilb9c">${j.il.map(il => `<button type="button" class="${il === sec ? "on" : ""}" data-ilb9il="${gi}:${bi}:${esc(il)}">${esc(il)}</button>`).join("")}</div>`;
+  const ov = altSayfa(IK("harita"), "İllere Böl", j.ad, `<div class="ilb9" id="ilb9"></div>`, null, "kf9s");
+  const kok = ov.querySelector("#ilb9");
+  const sayi = v => { const t = String(v ?? "").trim().replace(/\./g, "").replace(",", "."); return t === "" ? "" : (Number.isFinite(+t) ? +t : ""); };
+  const yaz = v => v === "" || v === null || v === undefined ? "" : String(v).replace(".", ",");
+  const hesapla = () => { if(!elleO) S.oy[yil] = ilbOnce9(j, S.g); if(!elleU) S.u = ilbUzun9(j, S.g); };
+  const ciz = () => {
+    hesapla();
+    const tmp = Object.assign(Object.create(j), { ilb: S }), V = ilbPay9(tmp) || {}, iller = ilbIller9(tmp);
+    const g = S.g.map((g, gi) => `<div class="card ilb9g"><div class="ilb9t"><b>${esc(g.ad)}</b><small>${mKm9(g.lo)} – ${mKm9(g.hi)}</small></div>
+<label>Başlangıçtaki il</label>${ilChip(gi, 0, g.b[0].il)}
+${g.b.slice(1).map((s, k) => `<div class="ilb9s"><label>Sınır ${S.g.length > 1 || g.b.length > 2 ? k + 1 : ""}</label><div class="ilb9r"><input inputmode="numeric" data-ilb9km="${gi}:${k + 1}" placeholder="15200 → 15+200" value="${Number.isFinite(+s.m) && s.m !== "" ? mKm9(+s.m) : ""}"><span>km'den sonra</span><button type="button" class="x" data-ilb9sil="${gi}:${k + 1}" aria-label="Sınırı sil">${IK("x")}</button></div>${s.zc ? `<small class="kk9">${s.zc === "geri" ? "Eşitlik öncesi" : "Eşitlik sonrası"}</small>` : ""}${ilChip(gi, k + 1, s.il)}</div>`).join("")}
+${g.b.length < j.il.length + 2 ? `<button type="button" class="ilb9e" data-ilb9ekle="${gi}">＋ Sınır ekle</button>` : ""}
+${ONR.filter(o => !o.y || o.y === g.y || S.g.length === 1).filter(o => o.m >= g.lo - 50 && o.m <= g.hi + 50).map(o => `<button type="button" class="ilb9o" data-ilb9oner="${gi}:${o.m}">Öneri: <b>${mKm9(o.m)}</b> · ${esc(o.ad)} <small>(${o.kay})</small></button>`).join("")}
+</div>`).join("");
+    const tablo = (bas, alan, oku, yazF, not) => `<div class="card ilb9h"><b>${bas}</b>${not ? `<small class="kk9">${not}</small>` : ""}<div class="ilb9tb" style="grid-template-columns:minmax(70px,1fr) repeat(${iller.length},minmax(64px,1fr))"><span></span>${iller.map(il => `<span class="b">${esc(il)}</span>`).join("")}${alan.map(sa => `<span class="s">${esc(sa.ad)}${sa.alt ? `<small>${sa.alt}</small>` : ""}</span>${iller.map(il => yazF(sa, il)).join("")}`).join("")}</div></div>`;
+    const hedef = fhYok9(j) ? "" : tablo(`${yil} Hedef (il il)`, (j.cats || []).filter(c => (Number(c.h) || 0) > 0).map(c => ({ ad: c.ad, alt: "İş hedefi " + f2(c.h) + " km" + (() => { const t = iller.reduce((s, il) => s + (Number(sayi((H[il] || {})[c.ad])) || 0), 0), dolu = iller.every(il => (H[il] || {})[c.ad] !== undefined && (H[il] || {})[c.ad] !== ""); return dolu ? ` · iller toplamı ${f2(t)}${Math.abs(t - c.h) > 0.005 ? " ⚠" : ""}` : ""; })() })), null,
+      (sa, il) => `<input inputmode="decimal" data-ilb9h="${esc(il)}|${esc(sa.ad)}" value="${yaz((H[il] || {})[sa.ad])}" placeholder="–">`, "Girilene kadar iş geneli hedef geçerli; hepsi girilince iş Genel Durum'da kendi illerine dağılır.");
+    const once = oz.o === null && !Object.keys(S.oy[yil] || {}).length ? "" : tablo(`${yil} Öncesi Yapılan`, stdO.map(s => ({ ad: s })), null,
+      (sa, il) => `<input inputmode="decimal" data-ilb9o="${esc(il)}|${esc(sa.ad)}" value="${yaz(((S.oy[yil] || {})[il] || {})[sa.ad])}" placeholder="–">`, (elleO ? "Elle düzeltildi. " : "") + "İtinererdeki önceki yıllar ve önceki yılların km girişlerinden hesaplandı." + (elleO ? ` <button type="button" class="ilb9y" data-ilb9yeni="o">Yeniden hesapla</button>` : ""));
+    const uz = oz.u === null ? "" : `<div class="card ilb9h"><b>İhale Uzunluğu (${f2(oz.u)} km)</b><small class="kk9">${elleU ? "Elle düzeltildi. " : ""}Güzergah boyuna göre bölündü.${elleU ? ` <button type="button" class="ilb9y" data-ilb9yeni="u">Yeniden hesapla</button>` : ""}</small><div class="ilb9tb" style="grid-template-columns:repeat(${iller.length},minmax(64px,1fr))">${iller.map(il => `<span class="b">${esc(il)}</span>`).join("")}${iller.map(il => `<input inputmode="decimal" data-ilb9u="${esc(il)}" value="${yaz(S.u[il])}" placeholder="–">`).join("")}</div></div>`;
+    const by = tablo(`${yilEki(D.yil)} Yapılan (km girişlerinden)`, stdO.filter(s => iller.some(il => V[il] && V[il][s] && V[il][s].b > 0) || stdler.includes(s)).map(s => ({ ad: s })), null, (sa, il) => `<span class="v">${f2(V[il] && V[il][sa.ad] ? V[il][sa.ad].b : 0)}</span>`);
+    kok.innerHTML = g + hedef + once + uz + by + `<div class="hata" id="ilb9hata" hidden></div><button class="btn" type="button" data-ilb9kaydet>Kaydet</button>${eski ? `<button type="button" class="sil" data-ilb9kaldir>${IK("cop")}İllere bölmeyi kaldır</button>` : ""}`;
+  };
+  ciz();
+  const hata = m => { const h = kok.querySelector("#ilb9hata"); h.textContent = m; h.hidden = false; h.scrollIntoView({ block: "nearest" }); };
+  kok.addEventListener("input", ev => {
+    const t = ev.target;
+    if(t.dataset.ilb9km){ const [gi, bi] = t.dataset.ilb9km.split(":").map(Number); const v = t.value, d = v.replace(/\D/g, ""); if(!/[,.]/.test(v) && d){ const yeni = d.length >= 4 ? d.slice(0, -3).replace(/^0+(?=\d)/, "") + "+" + d.slice(-3) : d; if(yeni !== v) t.value = yeni; }
+      const m = kmM9(t.value); S.g[gi].b[bi].m = m === null ? "" : m; delete S.g[gi].b[bi].zc; return; }
+    if(t.dataset.ilb9h){ const [il, s] = t.dataset.ilb9h.split("|"); H[il] = H[il] || {}; const v = sayi(t.value); if(v === "") delete H[il][s]; else H[il][s] = v; return; }
+    if(t.dataset.ilb9o){ const [il, s] = t.dataset.ilb9o.split("|"); elleO = true; S.oy[yil] = S.oy[yil] || {}; S.oy[yil][il] = S.oy[yil][il] || {}; S.oy[yil][il][s] = sayi(t.value); return; }
+    if(t.dataset.ilb9u){ elleU = true; S.u[t.dataset.ilb9u] = sayi(t.value); return; }
+  });
+  kok.addEventListener("change", ev => { if(ev.target.dataset.ilb9km || ev.target.dataset.ilb9h) ciz(); });
+  kok.addEventListener("click", async ev => {
+    const t = ev.target.closest("button"); if(!t) return;
+    if(t.dataset.ilb9il){ const [gi, bi, il] = t.dataset.ilb9il.split(":"); S.g[+gi].b[+bi].il = il; ciz(); return; }
+    if(t.dataset.ilb9ekle){ const g = S.g[+t.dataset.ilb9ekle], son = g.b[g.b.length - 1].il; g.b.push({ m: "", il: j.il.find(il => il !== son) || j.il[0] }); ciz(); const L = kok.querySelectorAll(`[data-ilb9km^="${t.dataset.ilb9ekle}:"]`); if(L.length) L[L.length - 1].focus(); return; }
+    if(t.dataset.ilb9sil){ const [gi, bi] = t.dataset.ilb9sil.split(":").map(Number); S.g[gi].b.splice(bi, 1); ciz(); return; }
+    if(t.dataset.ilb9oner){ const [gi, m] = t.dataset.ilb9oner.split(":").map(Number), g = S.g[gi];
+      let s = g.b.slice(1).find(x => x.m === "" || x.m === null); if(!s){ s = { m, il: j.il.find(il => il !== g.b[g.b.length - 1].il) || j.il[0] }; g.b.push(s); } s.m = m; delete s.zc; ciz(); return; }
+    if(t.dataset.ilb9yeni){ if(t.dataset.ilb9yeni === "o") elleO = false; else elleU = false; ciz(); return; }
+    if(t.dataset.ilb9kaldir !== undefined){ const ok = await onay9("İllere bölme kaldırılsın mı?", "İş yeniden Genel Durum'da \"Birden Fazla İl\"de görünür. Değişiklik listesinden geri alabilirsiniz.", [{ t: "Vazgeç", v: false }, { t: "Kaldır", v: true, ana: 1, tehlike: 1 }]); if(!ok) return;
+      try{ await degistir9({ tip: "ilbol", is: j.id, ad: j.ad, onceki: eski, sonraki: null }); kapatAlt(); bildir("İllere bölme kaldırıldı"); }catch(err){ hata(err.message || "Kaydedilemedi"); } return; }
+    if(t.dataset.ilb9kaydet !== undefined){
+      // denetim: sınır km'si dolu ve güzergahın içinde, sırası artan (eşitlik seçimi ayrı), komşu iller farklı
+      for(const g of S.g){
+        for(let i = 1; i < g.b.length; i++){ const s = g.b[i];
+          if(s.m === "" || s.m === null || !Number.isFinite(+s.m)) return hata(`${g.ad}: ${i}. sınırın km'sini girin.`);
+          if(s.il === g.b[i - 1].il) return hata(`${g.ad}: ${mKm9(s.m)} sınırının iki yanında aynı il (${s.il}) seçili.`);
+          const o = g.b[i - 1]; if(i > 1 && +s.m <= +o.m && !(s.zc && o.zc && s.zc !== o.zc)) return hata(`${g.ad}: sınırlar km sırasıyla girilmeli (${mKm9(o.m)} → ${mKm9(s.m)}).`);
+        }
+      }
+      // km eşitliği bölgesine düşen sınırda öncesi / sonrası sorulur
+      for(const g of S.g) for(const s of g.b.slice(1)){
+        if(s.zc) continue; const z = await esitSor9(j, { a: mKm9(s.m), e: mKm9(+s.m + 1) }, null); if(z === false) return; if(z) s.zc = z; }
+      const temiz = JSON.parse(JSON.stringify(S)); temiz.g = temiz.g.map(g => ({ y: g.y, ad: g.ad, lo: g.lo, hi: g.hi, ...(g.ana ? { ana: 1 } : {}), b: g.b.map((x, i) => i ? { m: +x.m, il: x.il, ...(x.zc ? { zc: x.zc } : {}) } : { il: x.il }) }));
+      if(!elleU) temiz.u = ilbUzun9(Object.assign(Object.create(j), { ilb: temiz }), temiz.g);
+      if(!elleO){ temiz.oy = temiz.oy || {}; temiz.oy[yil] = ilbOnce9(j, temiz.g); }
+      Object.keys(temiz.h || {}).forEach(y => { Object.keys(temiz.h[y]).forEach(il => { if(!Object.keys(temiz.h[y][il]).length) delete temiz.h[y][il]; }); if(!Object.keys(temiz.h[y]).length) delete temiz.h[y]; });
+      if(eski && JSON.stringify(eski) === JSON.stringify(temiz)){ kapatAlt(); return; }
+      try{ await degistir9({ tip: "ilbol", is: j.id, ad: j.ad, onceki: eski, sonraki: temiz }); kapatAlt();
+        const jj = ISLER.find(x => String(x.id) === String(j.id)); bildir(jj && ilbTamam9(jj) ? "Kaydedildi · iş illerine dağıldı" : "Kaydedildi · il hedefleri girilince iş illerine dağılır"); }
+      catch(err){ hata(err.message || "Kaydedilemedi"); }
+    }
+  });
+}
+function ilbYaz9(R, id, v){ const j = isBul9(R, id); if(!j) return false; if(v) j.ilb = JSON.parse(JSON.stringify(v)); else delete j.ilb; return true; }
+{ const _u = uygula9, _t = tekrar9, _n = tanim9;
+  uygula9 = function(R, e, ters){ if(e.tip === "ilbol") return ilbYaz9(R, e.is, ters ? e.onceki : e.sonraki); return _u.apply(this, arguments); };
+  tekrar9 = function(R, e){ if(e.tip === "ilbol"){ const j = isBul9(R, e.is); if(!j || JSON.stringify(j.ilb || null) === JSON.stringify(e.sonraki || null)) return false; return ilbYaz9(R, e.is, e.sonraki); } return _t.apply(this, arguments); };
+  tanim9 = function(e){ if(e.tip === "ilbol"){ if(!e.sonraki) return ["İllere bölme kaldırıldı", ""]; return ["İllere bölündü", (e.sonraki.g || []).map(g => g.b.map((x, i) => i ? `${mKm9(x.m)} → ${x.il}` : x.il).join(" · ")).join(" | ")]; } return _n.apply(this, arguments); };
+}
+// düzenle kartına "İllere böl" düğmesi (iki ya da daha çok illi işte)
+{ const _k = kart9; kart9 = function(j){ let h = _k.apply(this, arguments); if(j && (j.il || []).length > 1) h = h.replace(/(<button class="dz9e" data-dz9ekle>)/, `<button class="dz9e ilb9d" data-ilb9ac="${esc(j.id)}">${IK("harita")}İllere böl${j.ilb ? (ilbTamam9(j) ? " · tamam" : " · hedef bekliyor") : ""}</button>$1`); return h; }; }
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-ilb9ac]"); if(b && YON9 && DUZ9){ e.stopPropagation(); ilbSayfa9(b.dataset.ilb9ac); } }, true);
+// KM Bilgileri: illere bölünmüş işte il il tablo
+function ilbBilgi9(j){
+  const V = ilbPay9(j); if(!V) return "";
+  const iller = Object.keys(V), O = ((j.ilb.oy || {})[D.yil]) || null, U = j.ilb.u || {};
+  const stdL = [...new Set((j.cats || []).map(c => c.ad).concat((kmKolonlar(j) || []).map(c => c.ad)))];
+  const satir = (lab, f) => `<div class="kv uz"><span>${lab}</span><b>${stdL.map(s => `<span class="uzs">${stdL.length > 1 ? `<em>${esc(s)}</em>` : ""}<i>${f(s)}</i></span>`).join("")}</b></div>`;
+  return `<div class="ilb9k"><div class="ilb9kb">İl il${ilbTamam9(j) ? "" : " · il hedefi girilmedi"}</div>${iller.map(il => { const v = V[il] || {}, x = s => v[s] || { h: null, b: 0, o: null };
+    return `<div class="ilb9ki"><b>${esc(il)}</b></div>`
+      + (U[il] !== undefined && U[il] !== "" ? `<div class="kv uz"><span>İhale Uzunluğu</span><b><span class="uzs"><i>${f2(U[il])} km</i></span></b></div>` : "")
+      + (O ? satir(`${D.yil} Öncesi Yapılan`, s => x(s).o === null ? "–" : f2(x(s).o) + " km") : "")
+      + (fhYok9(j) ? "" : satir(`${D.yil} Hedef`, s => x(s).h === null ? "–" : f2(x(s).h) + " km"))
+      + satir(`${yilEki(D.yil)} Yapılan`, s => f2(x(s).b) + " km")
+      + (fhYok9(j) ? "" : satir(`${D.yil} Kalan`, s => x(s).h === null ? "–" : f2(Math.max(0, x(s).h - x(s).b)) + " km"));
+  }).join("")}</div>`;
+}
 
 </script>
 <script>

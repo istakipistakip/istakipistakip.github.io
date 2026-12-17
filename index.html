@@ -2982,7 +2982,7 @@ async function hatGoster(id, korun){
   const katVar = (K.kmz && K.kmz.length) || (!document.body.classList.contains("y9-drone") && K.drone && K.drone.ucus && K.drone.ucus.length);
   const v = document.createElement("div"); v.className = "hatv"; v.id = "hatv";
   v.innerHTML = `<div class="hatbar hb2"><div class="hr1"><button class="x" data-hatkapat aria-label="Kapat">${IK("geri")}</button><div class="ad"><b>${hatTum ? "Tüm İşler KMZ" : esc(j.ad)}</b><small>${hatTum ? "Seçili: " + esc(j.ad) : esc([j.il.join(" · "), j.firma].filter(Boolean).join(" · ")) + " · KMZ"}</small></div></div>
-<div class="hr2"><div class="hara h9" id="hara"><button data-hara aria-label="İş ara">${IK("ara")}</button><input id="hara2" type="search" placeholder="İş, yüklenici, km ara" autocomplete="off"></div><button class="htum${hatTum ? " on" : ""}" data-htum>${IK("lejant")}Tüm İşler</button><div class="hseg"><button data-hmod="2b"${hatMod === "2b" ? ' class="on"' : ""}>2B</button><button data-hmod="3b"${hatMod === "3b" ? ' class="on"' : ""}>3B</button></div></div><div class="honer" id="honer2"></div></div>
+<div class="hr2"><div class="hara h9" id="hara"><button data-hara aria-label="İş ara">${IK("ara")}</button><input id="hara2" type="search" placeholder="İş, yüklenici, km, köprü ara" autocomplete="off"></div><button class="htum${hatTum ? " on" : ""}" data-htum>${IK("lejant")}Tüm İşler</button><div class="hseg"><button data-hmod="2b"${hatMod === "2b" ? ' class="on"' : ""}>2B</button><button data-hmod="3b"${hatMod === "3b" ? ' class="on"' : ""}>3B</button></div></div><div class="honer" id="honer2"></div></div>
 <div class="hatmap etiketsiz" id="hatmap"></div><div class="hat3b" id="hat3b" hidden></div>
 <div class="katman"><button data-katman="sokak">Sokak</button><button data-katman="uydu" class="on">Uydu</button></div>
 <div class="sagk">${katVar ? `<button class="kat" data-katlar aria-label="Katmanlar" data-et="Katman">${IK("katman")}Katmanlar<i id="katsay">0</i></button><span class="ayr"></span>` : ""}<button data-konumum aria-label="Konumum" data-et="Konum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 4 3.5 10.6l6.9 2.6 2.6 6.9z" fill="currentColor" fill-opacity=".18"/></svg></button><button data-yola aria-label="Yol hattına dön" data-et="Yola dön">${IK("yol")}</button>${ZAMAN9 && YON9 ? `<button data-zaman9 aria-label="Zaman" data-et="Zaman"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></button>` : ""}<button data-boykesit aria-label="Boykesit" data-et="Boykesit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19h18"/><path d="M3 16l4-6 4 3 4-7 6 10"/></svg></button>${(() => { try{ return itiVar(j) ? `<button data-iti="${esc(j.id)}" aria-label="İtinerer" data-et="İtinerer">${IK("iti")}</button>` : ""; }catch(_){ return ""; } })()}<span class="ayr"></span><button data-olc aria-label="Mesafe ölç" data-et="Ölçüm">${IK("cetvel")}</button><button data-yt="${esc(j.id)}" aria-label="Yol tarifi" data-et="Tarif">${IK("yt")}</button><button data-kmzindir aria-label="KMZ indir" data-et="İndir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg></button><span class="ayr"></span><button class="egm" data-egim aria-label="Eğik / tepeden" data-et="Eğim">${IK("egim")}</button><button data-gez aria-label="Yolu gez" data-et="Gez"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21 9 3M19 21 15 3"/><path d="M10.5 9.5v5l4-2.5z" fill="currentColor"/></svg></button></div><button class="pus" data-kuzey aria-label="Kuzeyi yukarı al">${PUSULA}</button>
@@ -8973,7 +8973,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v429";
+const SURUM9 = "v430";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -12302,7 +12302,7 @@ function yapiYazi9(j, m){
       // v428: girilen köprü / tünelde "yalnız orta noktayı göster" seçiliyse tek km
       let om = null, ym = null; try{ const t = yapItiTur9(r.tur); ym = t && (j.yap9 || []).find(x => x.t === t && (() => { const [xa, xe] = yapAralik9(x); return Math.min(ea, xe) - Math.max(a, xa) > -60; })()); om = ym && yapOm9(ym) ? ym : null; }catch(_){}
       if(ym){ const a0 = String(r.ad || "").trim(), ad0 = a0 ? trBaslik9(a0) : (YAPIAD9[r.tur] || String(r.tur)); ad = yapTcVar9(ad0) ? ad0 : `${ad0} (${ym.c ? "Çift" : "Tek"})`; }
-      Y.push({ ad, kol, km, kmy: om ? kmT9(yapOrta9(om) / 1000) : Math.abs(ea - a) < 0.5 ? kmT9(a / 1000) : `${kmT9(Math.min(a, ea) / 1000)} – ${kmT9(Math.max(a, ea) / 1000)}` }); }); });
+      Y.push({ ad, kol, km, kmy: om ? kmT9(yapOrta9(om) / 1000) : !ym && r.om ? kmT9((a + ea) / 2000) : Math.abs(ea - a) < 0.5 ? kmT9(a / 1000) : `${kmT9(Math.min(a, ea) / 1000)} – ${kmT9(Math.max(a, ea) / 1000)}` }); }); });
   if(!Y.length) return;
   const grp = L.layerGroup().addTo(m), el = m.getContainer();
   const kur = () => { grp.clearLayers();
@@ -12447,7 +12447,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v429`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v430`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -12572,7 +12572,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v429 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v430 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -14355,6 +14355,9 @@ ${rB.kok && rB.yollar.length > 1 ? `<label>Hangi yol</label>${ch("ky", rB.yollar
 <label>Taraf</label>${ch("kk", KONUM9, r.konum)}
 <label>Durum</label>${ch("kd", DURUM9, r.durum)}
 <div class="ik2"><div><label>Başlangıç km</label>${i === null && !on9 ? kmBos9("itkB", ryol.bas) : kmIn("itkB", r.bas)}</div><div><label>Bitiş km</label>${i === null && !on9 ? kmBos9("itkE", ryol.bit) : kmIn("itkE", r.bit)}</div></div>
+<div id="itkYp"${yapiCins9(r.tur) ? "" : " hidden"}><div class="ik2"><div><label>Orta km</label>${kmIn("itkO", i === null && !on9 ? null : Math.round((+r.bas + +r.bit) / 2))}</div><div><label>Uzunluk (m)</label><input id="itkU" inputmode="decimal" value="${i === null && !on9 ? "" : esc(String(Math.round(Math.abs(+r.bit - +r.bas)) || ""))}" placeholder="m"></div></div>
+<small class="kk9">Başlangıç ve bitişi yazarsanız orta km ile uzunluk; orta km ile uzunluğu yazarsanız başlangıç ve bitiş kendiliğinden yazılır.</small>
+<label class="yp9tik"><input type="checkbox" id="itkOm"${r.om ? " checked" : ""}> Yalnız orta noktayı göster <small>(itinererde ve KMZ'de tek km)</small></label></div>
 <label>Ad <small class="kk9">(isteğe bağlı, ör. köprü adı)</small></label><input id="itkA" value="${esc(r.ad || "")}">
 <button class="ok9" type="submit">${i === null ? "Ekle" : "Kaydet"}</button>${i === null ? "" : `<button type="button" class="itd9sil" data-itksil>Kaydı sil</button>`}</form>`);
     const f = s.querySelector("#itk9");
@@ -14366,7 +14369,14 @@ ${rB.kok && rB.yollar.length > 1 ? `<label>Hangi yol</label>${ch("ky", rB.yollar
     f.addEventListener("click", e => { const b = e.target.closest("button[type=button]"); if(!b) return;
       if(b.hasAttribute("data-itksil")){ P.kayitlar.splice(i, 1); degisti = true; kapatAlt(); ciz(); onizle(); return; }
       ["ks", "kt", "kk", "kd", "ky"].forEach(a => { if(b.dataset[a] !== undefined){ b.parentNode.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); } }); });
-    ["#itkB", "#itkE"].forEach(q => f.querySelector(q).addEventListener("input", e => kmBicim9(e.target)));
+    ["#itkB", "#itkE", "#itkO"].forEach(q => f.querySelector(q).addEventListener("input", e => kmBicim9(e.target)));
+    // v430: yapıda başlangıç / bitiş ↔ orta km + uzunluk
+    { const $B = f.querySelector("#itkB"), $E = f.querySelector("#itkE"), $O = f.querySelector("#itkO"), $U = f.querySelector("#itkU");
+      const yaz = (el, m) => { el.value = mKm9(Math.round(m)); delete el.dataset.hayalet; };
+      const aeD = () => { const b = kmDeg9($B), e = kmDeg9($E); if(b !== null && e !== null && e > b){ yaz($O, (b + e) / 2); $U.value = String(Math.round(e - b)); } };
+      const ouD = () => { const o = kmDeg9($O), u = +String($U.value).replace(",", "."); if(o !== null && u > 0){ yaz($B, o - u / 2); yaz($E, o + u / 2); } };
+      $B.addEventListener("change", aeD); $E.addEventListener("change", aeD); $O.addEventListener("change", ouD); $U.addEventListener("change", ouD);
+      f.addEventListener("click", e => { const b = e.target.closest("[data-kt]"); if(b) f.querySelector("#itkYp").hidden = !yapiCins9(b.dataset.kt); }); }
     f.addEventListener("submit", e => { e.preventDefault();
       const sec = a => (f.querySelector(`[data-${a}].on`) || {}).dataset;
       const sinif = sec("ks").ks, b = kmDeg9(f.querySelector("#itkB")), en = kmDeg9(f.querySelector("#itkE"));
@@ -14374,6 +14384,7 @@ ${rB.kok && rB.yollar.length > 1 ? `<label>Hangi yol</label>${ch("ky", rB.yollar
       const tip = f.querySelector("#itkT").value.trim();
       const yeniR = { ...r, sinif, byTip: sinif === "BY" ? tip : "", tyTip: sinif === "TY" ? tip : "", tur: sec("kt").kt, konum: sec("kk").kk, durum: sec("kd").kd, bas: Math.min(b, en === null ? b : en), bit: Math.max(b, en === null ? b : en), ad: f.querySelector("#itkA").value.trim() };
       { const ky = sec("ky"); if(ky && ky.ky) yeniR.yolId = ky.ky; }
+      if(yapiCins9(yeniR.tur) && f.querySelector("#itkOm").checked) yeniR.om = 1; else delete yeniR.om;
       if(i === null) P.kayitlar.push(yeniR); else P.kayitlar[i] = yeniR;
       P.kayitlar.sort((x, y) => x.bas - y.bas);
       degisti = true; kapatAlt(); ciz(); onizle(); });
@@ -17966,7 +17977,7 @@ function yapListe9(id){
   const j = ISLER.find(x => String(x.id) === String(id)); if(!j) return;
   const L = (j.yap9 || []).slice().sort((a, b) => a.a - b.a), o = yapOzet9(L);
   let ONR = []; try{ ONR = yapOneri9(j); }catch(_){}
-  const satir = x => `<button class="yp9r" data-yp9d="${esc(x.id)}"><span class="n">${yapNokta9(x)}</span><span class="t"><b>${esc(x.ad || yapTur9(x.t))}</b><small>${yapTur9(x.t)} · ${yapKmYaz9(x)} · ${x.c ? (x.t === "T" ? "çift tüp" : "çift") : (x.t === "T" ? "tek tüp" : "tek")} · ${yapM9(yapUz9(x))} m</small>${(x.s || []).map((s, i) => `<small class="d">${x.c ? yapYan9(x, i) + ": " : ""}${esc(yapDurumYaz9(x, s, i))}${s.t ? ` · ${trG9(s.t).slice(0, 5)}` : ""}</small>`).join("")}</span></button>`;
+  const satir = x => `<button class="yp9r" data-yp9d="${esc(x.id)}"><span class="n">${yapNokta9(x)}</span><span class="t"><b>${esc(yapListeAd9(x))} ${esc(yapKmYaz9(x))}</b><small>${yapTur9(x.t)} · ${x.c ? (x.t === "T" ? "çift tüp" : "çift") : (x.t === "T" ? "tek tüp" : "tek")} · toplam ${yapM9(yapUz9(x))} m</small>${(x.s || []).map((s, i) => `<small class="d">${x.c ? yapYan9(x, i) + ": " : ""}${esc(yapDurumYaz9(x, s, i))}${s.t ? ` · ${trG9(s.t).slice(0, 5)}` : ""}</small>`).join("")}</span></button>`;
   const grup = (t, ad) => { const G = L.filter(x => x.t === t); return G.length ? `<div class="yp9g">${ad} <span>${G.length} · ${yapM9(G.reduce((s, x) => s + yapUz9(x), 0))} m</span></div>` + G.map(satir).join("") : ""; };
   const govde = `<div class="yp9">${L.length ? `<div class="yp9oz"><b>${L.length} yapı</b> · ${o.bitti} bitti · ${o.devam} devam · ${o.yok} başlanmadı</div>` : ""}${yapLejant9()}
 ${ONR.length ? `<button class="yp9on" data-yp9oner>${IK("iti")}İtinerer / KMZ'den ${ONR.length} öneri</button>` : ""}
@@ -17983,13 +17994,13 @@ ${grup("K", "Köprüler")}${grup("T", "Tüneller")}${L.length ? "" : '<p class="
 function yapOneriSayfa9(id){
   const j = ISLER.find(x => String(x.id) === String(id)); if(!j) return;
   const O = yapOneri9(j);
-  const govde = `<div class="yp9"><p class="yp9bos">İşaretlileri ekleyin; sonra her birini açıp düzeltebilirsiniz. Durumlar itinererden (ve KMZ'deki biten çizgilerden) önerildi.</p>${O.map((o, i) => `<label class="yp9o"><input type="checkbox" data-yp9oi="${i}" checked><span class="n">${yapNokta9(o)}</span><span class="t"><b>${esc(o.ad || yapTur9(o.t))}</b><small>${yapTur9(o.t)} · ${mKm9(o.a)}${o.e > o.a ? " – " + mKm9(o.e) : ""} · ${o.c ? "çift" : "tek"} · ${o.u.some(v => v > 0) ? yapM9(o.u.reduce((t, v) => t + v, 0)) + " m" : "uzunluk yok"} · ${esc(o.ky)}</small><small class="d">${o.s.map((s, k) => (o.c ? yapYan9(o, k) + ": " : "") + (s.d === "bitti" ? "Bitti (" + (s.y ? s.y : "önceki yıllar") + ")" : s.d === "devam" ? "Devam" : "Başlanmadı")).join(" · ")}</small></span></label>`).join("")}
+  const govde = `<div class="yp9"><p class="yp9bos">İşaretlileri ekleyin; sonra her birini açıp düzeltebilirsiniz. Durumlar itinererden (ve KMZ'deki biten çizgilerden) önerildi.</p>${O.map((o, i) => `<label class="yp9o"><input type="checkbox" data-yp9oi="${i}" checked><span class="n">${yapNokta9(o)}</span><span class="t"><b>${esc(yapListeAd9(o))} ${esc(o.e > o.a ? mKm9(o.a) + " – " + mKm9(o.e) : mKm9(o.a))}</b><small>${yapTur9(o.t)} · ${o.c ? "çift" : "tek"} · ${o.u.some(v => v > 0) ? yapM9(o.u.reduce((t, v) => t + v, 0)) + " m" : "uzunluk yok"} · ${esc(o.ky)}</small><small class="d">${o.s.map((s, k) => (o.c ? yapYan9(o, k) + ": " : "") + (s.d === "bitti" ? "Bitti (" + (s.y ? s.y : "önceki yıllar") + ")" : s.d === "devam" ? "Devam" : "Başlanmadı")).join(" · ")}</small></span></label>`).join("")}
 <button class="btn" data-yp9oek>Seçilenleri ekle</button></div>`;
   const ov = altSayfa(IK("iti"), "Öneriler", j.ad, govde, null, "kf9s");
   ov.addEventListener("click", async ev => {
     if(!ev.target.closest("[data-yp9oek]")) return;
     const sec = [...ov.querySelectorAll("[data-yp9oi]")].filter(c => c.checked).map(c => O[+c.dataset.yp9oi]); if(!sec.length){ bildir("Seçili öneri yok"); return; }
-    const L = (j.yap9 || []).concat(sec.map(o => ({ id: yapYeniId9(), t: o.t, ad: o.ad, a: Math.round(o.a), e: Math.round(o.e), c: o.c, u: o.u.map(v => Math.round(v)), ky: o.ky,
+    const L = (j.yap9 || []).concat(sec.map(o => ({ id: yapYeniId9(), t: o.t, ad: trBaslik9(String(o.ad || "").trim()) || yapTur9(o.t), a: Math.round(o.a), e: Math.round(o.e), c: o.c, u: o.u.map(v => Math.round(v)), ky: o.ky,
       s: o.s.map((s, k) => { const L0 = Math.round(o.u[k] || 0); const b = s.d === "bitti"; return { d: s.d, ...(b && s.y ? { y: s.y } : {}), ...(o.t === "T" && b ? { ust: L0, alt: L0 } : {}), t: bugun9(), g: [] }; }) })));
     try{ await yapKaydet9(j, L, sec.length + " yapı eklendi (öneri)"); bildir(sec.length + " yapı eklendi"); yapListe9(j.id); }catch(err){ bildir(err.message || "Kaydedilemedi"); }
   });
@@ -18134,7 +18145,7 @@ async function yapPdf9(V, tur, ilL){
     doc.setFillColor(226, 232, 240); doc.rect(X0, y, X1 - X0, 6.2, "F"); yaz(j.ad, C.ad, y + 4.3, { k: 1, f: 8.2 }); yaz((j.il || []).join(" · ") + " · " + L.length + " yapı · " + yapM9(L.reduce((t, x) => t + yapUz9(x), 0)) + " m", X1 - 2, y + 4.3, { f: 7.2, c: GRI, r: 1 }); y += 6.2;
     L.forEach((x, n) => {
       doc.setFont("DV", "normal"); doc.setFontSize(7.8);
-      const adL = doc.splitTextToSize(x.ad || yapTur9(x.t), C.km - C.ad - 8), du = (x.s || []).map((s, i) => (x.c ? yapYan9(x, i) + ": " : "") + yapDurumYaz9(x, s, i));
+      const adL = doc.splitTextToSize(yapListeAd9(x), C.km - C.ad - 8), du = (x.s || []).map((s, i) => (x.c ? yapYan9(x, i) + ": " : "") + yapDurumYaz9(x, s, i));
       const duL = du.flatMap(t => doc.splitTextToSize(t, X1 - C.du - 6)), hh = Math.max(adL.length, duL.length, x.c ? 2 : 1) * 4 + 2.6;
       if(y + hh > H - ALT){ sayfa(false); sutunBas(); }
       if(n % 2) { doc.setFillColor(250, 250, 251); doc.rect(X0, y, X1 - X0, hh, "F"); }
@@ -18249,13 +18260,16 @@ const yapTopDurum9 = L => L.every(s => s.d === "bitti") ? { d: "bitti", y: Math.
 const yapKazYaz9 = x => x.t !== "T" ? "" : (x.s || []).map((s, i) => s.d === "bitti" ? "" : (+s.ust || +s.alt) ? `${x.c ? (i ? "Sağ" : "Sol") + ": " : ""}üst ${yapM9(s.ust || 0)} / alt ${yapM9(s.alt || 0)} m` : "").filter(Boolean).join(" · ");
 // v429: adın hemen yanına (Tek) / (Çift); ad zaten "tek / çift / 2x…" diyorsa eklenmez
 const yapTcVar9 = ad => { const t = String(ad || "").toLocaleUpperCase("tr-TR"); return /\d\s*[X×*]\s*\d/.test(t) || /Ç[İI]FT|C[İI]FT/.test(t) || /(^|[^A-ZÇĞİIÖŞÜ])TEK([^A-ZÇĞİIÖŞÜ]|$)/.test(t); };
-const yapAdTc9 = x => { const ad = String(x.ad || yapTur9(x.t)).trim(); return yapTcVar9(ad) ? ad : `${ad} (${x.c ? "Çift" : "Tek"})`; };
+const yapAdTc9 = x => { const a0 = String(x.ad || yapTur9(x.t)).trim(), ad = typeof trBaslik9 === "function" ? trBaslik9(a0) : a0; return yapTcVar9(ad) ? ad : `${ad} (${x.c ? "Çift" : "Tek"})`; };
+// v430: listede, raporda ve itinererde aynı yazım — Ad (Tek) L:60 m (adında uzunluk yazıyorsa eklenmez)
+const yapListeAd9 = x => { const Lm = Math.round(Math.max(0, ...(x.u || []).map(v => +v || 0))); return yapAdTc9(x) + (/\bL\s*[:=]/i.test(x.ad || "") || !Lm ? "" : ` L:${Lm} m`); };
 function yapItide9(j, x){ const [a, e] = yapAralik9(x); let var_ = false;
   try{ ytKodlar9(j).forEach(kod => { const q = ytProje9(kod); ((q && q.kayitlar) || []).forEach(r => { if(!r || r._km9 || yapItiTur9(r.tur) !== x.t) return; const ra = +r.bas, re = r.bit == null || r.bit === "" ? ra : +r.bit; if(Math.min(re, e) - Math.max(ra, a) > -60) var_ = true; }); }); }catch(_){}
   return var_; }
 const yapItiTur9 = t => /tunel|tünel/i.test(String(t || "")) ? "T" : /köprü|kopru|viyadük|viyaduk/i.test(String(t || "")) ? "K" : null;
 { const _c = cizimProje9; cizimProje9 = function(kod){
   const q = _c.apply(this, arguments); if(!q) return q;   // v427: herkeste çizilir (giriş / liste / rapor yalnız yönetici)
+  (q.kayitlar || []).forEach(r => { if(r && r.om && !r._km9){ const m = Math.round((+r.bas + +r.bit) / 2); r.b0 = m; r.e0 = m; } });   // v430: itinerer kaydında "yalnız orta noktayı göster"
   let j = null; try{ j = ISLER.find(x => ytKodlar9(x).includes(kod)); }catch(_){} if(!j || !(j.yap9 || []).length) return q;
   const K = q.kayitlar = q.kayitlar || [], by = K.some(r => r.sinif === "BY"), sinif = by ? "BY" : "TY";
   j.yap9.forEach(x => {
@@ -18266,14 +18280,14 @@ const yapItiTur9 = t => /tunel|tünel/i.test(String(t || "")) ? "T" : /köprü|k
     const kaz = yapKazYaz9(x), tc = x.c ? "Çift" : "Tek", om = yapOm9(x), orta = Math.round(yapOrta9(x));
     // o km'deki yolun tipi (TY şeridinde tek köprü tek işaretle çizilir)
     const yol = K.filter(r => !r._yap9 && YOLTUR9.has(r.tur) && +r.bas <= orta && +r.bit >= orta), yolTY = yol.length ? yol.every(r => r.sinif === "TY" || String(r.konum).toUpperCase() === "TY") : sinif === "TY";
-    const omEk = r => { if(om){ r.b0 = orta; r.e0 = orta; } return r; };
+    const omEk = r => { if(om){ r.b0 = orta; r.e0 = orta; } else if(r.om){ delete r.b0; delete r.e0; } return r; };
     if(es.length){
       if(!x.c){ const r = es[0]; es.slice(1).forEach(o => { const i = K.indexOf(o); if(i >= 0) K.splice(i, 1); });
         if(yolTY){ r.sinif = "TY"; r.konum = "TY"; } else if(String(r.konum).toUpperCase() !== "HER") r.konum = "HER"; }
       es.filter(r => K.includes(r)).forEach(r => { r.durum = yapItiDurum9(x.c ? yanS(r.konum) : x.s[0]); r.altTur = tc; omEk(r); if(kaz && !r._kaz9){ const ad = String(r.ad || x.ad || r.tur || "").trim(); r.ad = (yapTcVar9(ad) ? ad : `${ad} (${tc})`) + " · " + kaz; r._kaz9 = 1; } });
       return; }
     const tur = x.t === "T" ? "Tünel" : "Köprü", bas = Math.max(q.bas, Math.round(xa)), bit = Math.min(q.bit, Math.max(Math.round(xe), bas + 1));
-    const Lm = Math.round(Math.max(...(x.u || [0]).map(v => +v || 0))), adL = yapAdTc9({ ...x, ad: x.ad || tur }) + (/\bL\s*[:=]/i.test(x.ad || "") || !Lm ? "" : ` L:${Lm} m`);
+    const adL = yapListeAd9({ ...x, ad: x.ad || tur });
     const tySinif = !x.c && yolTY ? "TY" : sinif;
     const kay = k => omEk({ sinif: tySinif, byTip: tySinif === "BY" ? ((K.find(r => r.byTip) || {}).byTip || "2x2") : "", tyTip: tySinif === "TY" ? ((K.find(r => r.tyTip) || {}).tyTip || "2x1") : "", tur, altTur: tc, konum: k, durum: yapItiDurum9(yanS(k)), bas, bit, ad: adL + (kaz ? " · " + kaz : ""), _yap9: x.id });
     if(x.c && tySinif === "BY") K.push(kay("SOL"), kay("SAG")); else K.push(kay(tySinif === "TY" ? "TY" : "HER"));
@@ -18303,6 +18317,25 @@ const yapItiTur9 = t => /tunel|tünel/i.test(String(t || "")) ? "T" : /köprü|k
       const jj = ISLER.find(x => String(x.id) === String(id)), x = jj && (jj.yap9 || []).find(y => y.id === yid); if(!x) return;
       bildir(`${x.ad || yapTur9(x.t)} · ${yapKmYaz9(x)} · ${(x.s || []).map((s, i) => (x.c ? yapYan9(x, i) + ": " : "") + yapDurumYaz9(x, s, i)).join(" · ")}`); }, true); }
 }; }
+
+// =====================================================================
+// v430: KMZ aramasında köprü / tünel adı (o işin itinererindeki yapılar + girilen köprü / tüneller); dokununca orta km'sine gidilir
+// =====================================================================
+function yapAraListe9(j){
+  const L = [], gor = new Set(), ekle = (ad, a, e, t) => { const m = Math.round((a + e) / 2), k = fold(ad) + "|" + Math.round(m / 50); if(!ad || gor.has(k)) return; gor.add(k); L.push({ ad, m, a, e, t }); };
+  (j.yap9 || []).forEach(x => { const [a, e] = yapAralik9(x); ekle(yapAdTc9(x), a, e, yapTur9(x.t)); });
+  try{ ytKodlar9(j).forEach(kod => { const q = ytProje9(kod); ((q && q.kayitlar) || []).forEach(r => { if(!r || r._km9 || !r.tur || YOLTUR9.has(r.tur) || !yapiCins9(r.tur)) return;
+    const a = +r.bas, e = r.bit == null || r.bit === "" ? a : +r.bit; if(!Number.isFinite(a)) return; let ad = ""; try{ ad = yapiAdi9(r, q.kayitlar); }catch(_){ ad = r.ad || r.tur; } ekle(ad, a, Number.isFinite(e) ? e : a, r.tur); }); }); }catch(_){}
+  return L;
+}
+{ const _o = haraOner9; haraOner9 = function(ham){
+  _o.apply(this, arguments);
+  try{ const o = document.getElementById("honer2"), q = fold(String(ham || "").trim()), j = hatIs;
+    if(!o || !q || q.length < 2 || !j || hatTum || kmAraMi9(ham)) return;
+    const B = yapAraListe9(j).filter(y => fold(y.ad).includes(q)).slice(0, 6); if(!B.length) return;
+    const bos = o.querySelector(".hbos"); if(bos && !o.querySelector("[data-hgit]")) bos.remove();
+    o.insertAdjacentHTML("afterbegin", B.map(y => `<button data-kmgit9="${y.m}"><b>${vurgula(y.ad, String(ham).trim())}</b><small>${esc(y.a < y.e ? mKm9(y.a) + " – " + mKm9(y.e) : mKm9(y.m))} · haritada göster</small></button>`).join(""));
+  }catch(_){} }; }
 
 </script>
 <script>

@@ -1796,6 +1796,14 @@ html.dark .dz9k .yz{ border-color:#222d41; }
 .yp9gc{ color:#64748b; font-size:11.5px; line-height:1.45; }
 .yp9el{ display:flex; flex-direction:column; gap:6px; max-height:300px; overflow-y:auto; } .yp9el label{ display:flex; gap:9px; align-items:flex-start; font-size:13px; font-weight:700; color:#0f172a; margin:0; } .yp9el small{ display:block; font-weight:600; color:#64748b; font-size:11.5px; } .yp9el input{ width:19px; height:19px; accent-color:#ea580c; }
 .yp9rp .ch{ display:flex; flex-wrap:wrap; gap:6px; }
+/* v425: Bulut denemesi */
+.bld9{ display:flex; flex-direction:column; gap:4px; } .bld9 input{ font-family:ui-monospace,Menlo,monospace; font-size:14px; }
+.bld9n{ font-size:12px; color:#64748b; line-height:1.45; margin:2px 0 6px; }
+.bld9s{ display:flex; flex-direction:column; gap:7px; margin-top:8px; }
+.bld9oz{ border-radius:11px; padding:10px 12px; font-weight:800; font-size:13.5px; } .bld9oz.iyi{ background:#ecfdf5; color:#047857; } .bld9oz.kotu{ background:#fef2f2; color:#b91c1c; }
+.bld9r{ border:1px solid #e5e7eb; border-radius:11px; padding:9px 11px; display:flex; flex-direction:column; gap:2px; } .bld9r b{ font-size:13.5px; } .bld9r.iyi b{ color:#047857; } .bld9r.kotu b{ color:#b91c1c; } .bld9r.bel b{ color:#64748b; }
+.bld9r small{ color:#64748b; font-size:11.5px; word-break:break-word; } .bld9r span{ font-size:12.5px; color:#334155; }
+
 
 .kf9 .sw{ display:flex; align-items:center; gap:10px; font-size:14px; font-weight:700; color:#0f172a; margin:10px 0 4px; }
 .kf9 .sw input{ position:absolute; opacity:0; width:0; height:0; }
@@ -8959,7 +8967,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v424";
+const SURUM9 = "v425";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -12429,7 +12437,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v424`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v425`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -12554,7 +12562,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v424 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v425 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -18113,6 +18121,89 @@ async function yapPdf9(V, tur, ilL){
   const ad = dosyaGuvenli(`${bas} (${trG9(bugun9())})`) + ".pdf", bytes = doc.output("arraybuffer");
   pdfDurum = { tek: true, j: null, sec: new Set(), bol: {}, ara: "", ad, blob: new Blob([bytes.slice(0)], { type: "application/pdf" }), dosya: new File([bytes.slice(0)], ad, { type: "application/pdf" }), rapor: 1 };
 }
+
+
+// =====================================================================
+// v425: Bulut denemesi (yalnız yönetici). Narbulut NOSS (S3) için tarayıcıdan doğrudan yükleme denemesi.
+// Anahtarlar yalnız bu ekranda, bellekte tutulur: hiçbir yere kaydedilmez, gönderilmez, teşhise yazılmaz.
+// Yüklenen dosya 1 KB'tan küçük sahte bir metindir (gerçek veri yok).
+// =====================================================================
+let BLD9 = { u: "https://oss.narbulut.com", b: "", r: "us-east-1", a: "", s: "" };
+const bldHex9 = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+const bldSha9 = async d => bldHex9(await crypto.subtle.digest("SHA-256", typeof d === "string" ? new TextEncoder().encode(d) : d));
+async function bldHmac9(k, d){ const key = await crypto.subtle.importKey("raw", typeof k === "string" ? new TextEncoder().encode(k) : k, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]); return crypto.subtle.sign("HMAC", key, new TextEncoder().encode(d)); }
+const bldEnc9 = s => encodeURIComponent(s).replace(/[!'()*]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase());
+// AWS imza sürüm 4: başlıkla (imzalı istek) ya da sorguyla (süreli link)
+async function bldImza9(o){
+  const { yontem, yol, sorgu = {}, govde = "", sure } = o, U = new URL(BLD9.u.replace(/\/+$/, "")), host = U.host;
+  const t = o.t || new Date(), amz = t.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""), gun = amz.slice(0, 8), kapsam = `${gun}/${BLD9.r}/s3/aws4_request`;
+  const uri = "/" + yol.split("/").map(bldEnc9).join("/");
+  const Q = { ...sorgu }; let basliklar = {}, yuk;
+  if(sure){ yuk = "UNSIGNED-PAYLOAD"; Object.assign(Q, { "X-Amz-Algorithm": "AWS4-HMAC-SHA256", "X-Amz-Credential": `${BLD9.a}/${kapsam}`, "X-Amz-Date": amz, "X-Amz-Expires": String(sure), "X-Amz-SignedHeaders": "host" }); }
+  else { yuk = await bldSha9(govde); basliklar = { "x-amz-content-sha256": yuk, "x-amz-date": amz }; }
+  const qs = Object.keys(Q).sort().map(k => bldEnc9(k) + "=" + bldEnc9(Q[k])).join("&");
+  const H = { host, ...basliklar }, hk = Object.keys(H).sort(), sh = hk.join(";");
+  const kan = [yontem, uri, qs, hk.map(k => k + ":" + String(H[k]).trim() + "\n").join(""), sh, yuk].join("\n");
+  const sts = ["AWS4-HMAC-SHA256", amz, kapsam, await bldSha9(kan)].join("\n");
+  let k = await bldHmac9("AWS4" + BLD9.s, gun); k = await bldHmac9(k, BLD9.r); k = await bldHmac9(k, "s3"); k = await bldHmac9(k, "aws4_request");
+  const imza = bldHex9(await bldHmac9(k, sts));
+  const url = U.origin + uri + (qs ? "?" + qs : "");
+  if(sure) return { url: url + (qs ? "&" : "?") + "X-Amz-Signature=" + imza, basliklar: {} };
+  return { url, basliklar: { ...basliklar, Authorization: `AWS4-HMAC-SHA256 Credential=${BLD9.a}/${kapsam}, SignedHeaders=${sh}, Signature=${imza}` } };
+}
+async function bldIstek9(yontem, yol, o = {}){
+  const s = await bldImza9({ yontem, yol, ...o });
+  const t0 = Date.now();
+  try{ const r = await fetch(s.url, { method: yontem, headers: s.basliklar, body: o.govde && yontem === "PUT" ? o.govde : undefined, mode: "cors", cache: "no-store", credentials: "omit" });
+    let metin = ""; try{ metin = (await r.text()).slice(0, 400); }catch(_){}
+    const kod = (/<Code>([^<]+)<\/Code>/.exec(metin) || [])[1] || "", msg = (/<Message>([^<]+)<\/Message>/.exec(metin) || [])[1] || "", bolge = (/<Region>([^<]+)<\/Region>/.exec(metin) || [])[1] || "";
+    return { durum: r.status, ok: r.ok, kod, msg, bolge, sure: Date.now() - t0 };
+  }catch(e){ return { durum: 0, hata: String(e && e.message || e), sure: Date.now() - t0 }; }
+}
+function bldSayfa9(){
+  if(!YON9) return;
+  const ov = altSayfa(IK("yukle"), "Bulut Denemesi", "Narbulut NOSS · yalnız sizde", `<form class="kf9 bld9" id="bld9" autocomplete="off">
+<p class="bld9n">Anahtarlar yalnız bu ekranda kullanılır; hiçbir yere kaydedilmez ve gönderilmez. Uygulamayı kapatınca silinir. Yüklenen dosya 1 KB'lık sahte bir test yazısıdır.</p>
+<label>Adres</label><input name="u" value="${esc(BLD9.u)}" autocapitalize="off" spellcheck="false">
+<label>Kova adı</label><input name="b" value="${esc(BLD9.b)}" autocapitalize="off" spellcheck="false" placeholder="Bucketlar sekmesindeki ad">
+<label>Bölge (region)</label><input name="r" value="${esc(BLD9.r)}" autocapitalize="off" spellcheck="false">
+<label>Access Key</label><input name="a" value="${esc(BLD9.a)}" autocapitalize="off" spellcheck="false" autocomplete="off">
+<label>Secret Key</label><input name="s" type="password" value="${esc(BLD9.s)}" autocapitalize="off" spellcheck="false" autocomplete="new-password">
+<button class="btn" type="submit">Dene</button>
+<div class="bld9s" id="bld9s"></div></form>`, null, "kf9s");
+  const f = ov.querySelector("#bld9"), out = ov.querySelector("#bld9s");
+  f.addEventListener("submit", async ev => {
+    ev.preventDefault(); const F = new FormData(f);
+    BLD9 = { u: String(F.get("u") || "").trim(), b: String(F.get("b") || "").trim(), r: String(F.get("r") || "").trim() || "us-east-1", a: String(F.get("a") || "").trim(), s: String(F.get("s") || "").trim() };
+    if(!/^https:\/\//.test(BLD9.u) || !BLD9.b || !BLD9.a || !BLD9.s){ out.innerHTML = `<div class="hata">Adres (https ile), kova adı, Access Key ve Secret Key gerekli.</div>`; return; }
+    const btn = f.querySelector("button[type=submit]"); btn.disabled = true; btn.textContent = "Deneniyor…";
+    const ad = `deneme/istakip-deneme-${Date.now().toString(36)}.txt`, govde = `İşTakip bulut denemesi · ${new Date().toISOString()} · sahte test dosyası, gerçek veri yok.`;
+    const S = [];
+    const satir = (bas, r, iyi, not) => S.push({ bas, r, iyi, not });
+    const ac = r => r.durum === 0 ? "Tarayıcı cevabı okuyamadı" : `${r.durum}${r.kod ? " · " + r.kod : ""}${r.msg ? " · " + r.msg : ""}${r.bolge ? " · beklenen bölge: " + r.bolge : ""}`;
+    try{
+      const p = await bldIstek9("PUT", BLD9.b + "/" + ad, { govde });
+      satir("1. Yükleme (imzalı)", p, p.ok, p.ok ? "Yükleme çalışıyor; CORS sorun değil." : p.durum === 0 ? "Engellendi: büyük ihtimalle CORS (tarayıcıdan yüklemeye izin yok) ya da bağlantı." : "Sunucu reddetti; anahtar, kova adı ya da bölge yanlış olabilir.");
+      const p2 = await bldIstek9("PUT", BLD9.b + "/" + ad.replace(".txt", "-link.txt"), { sure: 300, govde });
+      satir("2. Yükleme (süreli link)", p2, p2.ok, p2.ok ? "Süreli linkle yükleme de çalışıyor." : "Süreli linkle yüklenemedi.");
+      // yükleme hiç olmadıysa (bağlantı / CORS) engel denemeleri bir şey göstermez
+      const yuklendi = p.ok || p2.ok, eng = (bas, r, acik, kapali) => { const a = r.ok || r.durum === 204;
+        if(a) return satir(bas, r, false, acik);
+        if(r.durum === 0 && !yuklendi) return satir(bas, r, null, "Anlaşılamadı: sunucuya ulaşılamadığı için bu adım bir şey göstermiyor.");
+        satir(bas, r, true, kapali + (r.durum === 0 ? " (sunucu reddetti, cevabı okunamadı)" : "")); };
+      eng("3. Listeleme engelli mi", await bldIstek9("GET", BLD9.b, { sorgu: { "list-type": "2", "max-keys": "5" } }), "Dikkat: bu anahtarla dosyalar listelenebiliyor; politika yalnız yazma olmalı.", "Listeleme engelli, doğru.");
+      eng("4. İndirme engelli mi", await bldIstek9("GET", BLD9.b + "/" + ad), "Dikkat: bu anahtarla dosya indirilebiliyor.", "İndirme engelli, doğru.");
+      eng("5. Silme engelli mi", await bldIstek9("DELETE", BLD9.b + "/" + ad), "Dikkat: bu anahtarla dosya silinebiliyor.", "Silme engelli, doğru.");
+    }catch(e){ S.push({ bas: "Hata", r: { durum: 0, hata: String(e.message || e) }, iyi: false, not: "Deneme yarıda kaldı." }); }
+    btn.disabled = false; btn.textContent = "Tekrar dene";
+    const hepsi = S.length === 5 && S.every(x => x.iyi);
+    out.innerHTML = `<div class="bld9oz ${hepsi ? "iyi" : "kotu"}">${hepsi ? "Her şey istediğimiz gibi: yükleme çalışıyor, listeleme, indirme ve silme engelli." : "Bazı adımlar beklendiği gibi değil; ayrıntılar aşağıda."}</div>`
+      + S.map(x => `<div class="bld9r ${x.iyi ? "iyi" : x.iyi === null ? "bel" : "kotu"}"><b>${x.iyi ? "✓" : x.iyi === null ? "?" : "✕"} ${esc(x.bas)}</b><small>${esc(ac(x.r))} · ${x.r.sure ?? 0} ms</small><span>${esc(x.not)}</span></div>`).join("")
+      + `<p class="bld9n">Bu ekranın görüntüsünü gönderebilirsiniz; anahtarlar görünmez. Deneme bitince panelden anahtarı silin. Yüklenen deneme dosyalarını panelde "deneme" klasöründe görebilirsiniz.</p>`;
+  });
+}
+{ const _a = avatarMenu; avatarMenu = function(){ const r = _a.apply(this, arguments); try{ if(YON9){ const m = document.querySelector("#avm .m"); if(m && !m.querySelector("[data-bld9]")){ const b = document.createElement("button"); b.dataset.bld9 = "1"; b.innerHTML = IK("yukle") + "Bulut Denemesi"; const k = m.querySelector("[data-yp9top]") || m.querySelector(".k"); (k && k.nextSibling) ? m.insertBefore(b, k.nextSibling) : m.appendChild(b); } } }catch(_){} return r; }; }
+document.addEventListener("click", e => { if(e.target.closest && e.target.closest("[data-bld9]") && YON9) setTimeout(bldSayfa9, 0); });
 
 </script>
 <script>

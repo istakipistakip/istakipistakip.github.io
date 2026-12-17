@@ -1802,6 +1802,9 @@ html.dark .dz9k .yz{ border-color:#222d41; }
 .bld9s{ display:flex; flex-direction:column; gap:7px; margin-top:8px; }
 .bld9oz{ border-radius:11px; padding:10px 12px; font-weight:800; font-size:13.5px; } .bld9oz.iyi{ background:#ecfdf5; color:#047857; } .bld9oz.kotu{ background:#fef2f2; color:#b91c1c; }
 .bld9r{ border:1px solid #e5e7eb; border-radius:11px; padding:9px 11px; display:flex; flex-direction:column; gap:2px; } .bld9r b{ font-size:13.5px; } .bld9r.iyi b{ color:#047857; } .bld9r.kotu b{ color:#b91c1c; } .bld9r.bel b{ color:#64748b; }
+/* v426: KMZ'de köprü / tünel durum noktası (yalnız yönetici) */
+.yp9kk .yp9kn{ position:absolute; left:0; top:0; width:11px; height:11px; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 1px rgba(0,0,0,.25); pointer-events:auto; cursor:pointer; }
+.yp9kk .yp9kn::after{ content:""; position:absolute; inset:-9px; }
 .bld9r small{ color:#64748b; font-size:11.5px; word-break:break-word; } .bld9r span{ font-size:12.5px; color:#334155; }
 
 
@@ -8967,7 +8970,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v425";
+const SURUM9 = "v426";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -12437,7 +12440,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v425`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v426`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -12562,7 +12565,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v425 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v426 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -17860,10 +17863,10 @@ function ilbBilgi9(j){
 // v424: Köprü / Tünel takibi (şimdilik yalnız yönetici). j.yap9 = [ yapı ]
 // yapı: { id, t: "K" (köprü / viyadük) | "T" (tünel), ad, a, e (m), c: 0 tek | 1 çift, u: [uzunluk m (tek) | sol, sağ],
 //         ky: kaynak, s: [ { d: "yok" | "devam" | "bitti", y: bitiş yılı, ust, alt (tünel kazısı m), n: köprü durum yazısı, t: son giriş tarihi, g: [geçmiş] } ] }
-// Renkler itinererle aynı: önceki yıllar biten siyah, bu yıl biten kırmızı, devam (çalışılan) turuncu, başlanmadı (yapılmayan) mavi.
+// Renkler itinererle aynı: önceki yıllar biten siyah, bu yıl biten kırmızı, devam yeşil (v426), başlanmadı (yapılmayan) mavi.
 // Değişiklik "yap9" kaydıyla listeye girer (geri alınabilir).
 // =====================================================================
-const YAPR9 = { eski: "#1a1a1a", buyil: "#c41e3a", devam: "#e67e22", yok: "#2980b9" };
+const YAPR9 = { eski: "#1a1a1a", buyil: "#c41e3a", devam: "#27ae60", yok: "#2980b9" };
 const yapRenkAd9 = s => !s || s.d === "yok" || !s.d ? "yok" : s.d === "devam" ? "devam" : (+s.y === D.yil ? "buyil" : "eski");
 const yapTur9 = t => t === "T" ? "Tünel" : "Köprü";
 const yapYan9 = (x, i) => !x.c ? "" : x.t === "T" ? (i ? "Sağ tüp" : "Sol tüp") : (i ? "Sağ köprü" : "Sol köprü");
@@ -18204,6 +18207,55 @@ function bldSayfa9(){
 }
 { const _a = avatarMenu; avatarMenu = function(){ const r = _a.apply(this, arguments); try{ if(YON9){ const m = document.querySelector("#avm .m"); if(m && !m.querySelector("[data-bld9]")){ const b = document.createElement("button"); b.dataset.bld9 = "1"; b.innerHTML = IK("yukle") + "Bulut Denemesi"; const k = m.querySelector("[data-yp9top]") || m.querySelector(".k"); (k && k.nextSibling) ? m.insertBefore(b, k.nextSibling) : m.appendChild(b); } } }catch(_){} return r; }; }
 document.addEventListener("click", e => { if(e.target.closest && e.target.closest("[data-bld9]") && YON9) setTimeout(bldSayfa9, 0); });
+
+// =====================================================================
+// v426: Köprü / Tünel durumları KMZ'de ve itinererde (yalnız yönetici).
+// İtinerer: kendi yapı kaydı varsa rengi girilen duruma göre; yoksa (elle / KMZ'den eklenen) yapı kaydı eklenir.
+//   eski = önceki yıllar bitti (siyah), buyil = bu yıl bitti (kırmızı), hedef = devam (yeşil), isyok = başlanmadı (mavi)
+// KMZ: yolun rengi değişmez; yapının ortasında durum noktası (bitti kırmızı, değilse mavi), çiftte sol / sağ ayrı; dokununca düzenleme açılır.
+//   İtinererde olmayan yapının adı da KMZ'de yazılır (tünelde kazı satırıyla).
+// =====================================================================
+const yapItiDurum9 = s => !s || !s.d || s.d === "yok" ? "isyok" : s.d === "devam" ? "hedef" : (+s.y === D.yil ? "buyil" : "eski");
+const yapTopDurum9 = L => L.every(s => s.d === "bitti") ? { d: "bitti", y: Math.max(0, ...L.map(s => +s.y || 0)) || null } : L.some(s => s.d && s.d !== "yok") ? { d: "devam" } : { d: "yok" };
+const yapItiTur9 = t => /tunel|tünel/i.test(String(t || "")) ? "T" : /köprü|kopru|viyadük|viyaduk/i.test(String(t || "")) ? "K" : null;
+{ const _c = cizimProje9; cizimProje9 = function(kod){
+  const q = _c.apply(this, arguments); if(!q || !YON9 || YAPKAPAT9) return q;
+  let j = null; try{ j = ISLER.find(x => ytKodlar9(x).includes(kod)); }catch(_){} if(!j || !(j.yap9 || []).length) return q;
+  const K = q.kayitlar = q.kayitlar || [], by = K.some(r => r.sinif === "BY"), sinif = by ? "BY" : "TY";
+  j.yap9.forEach(x => {
+    if(x.e < q.bas - 1 || x.a > q.bit + 1) return;
+    const es = K.filter(r => !r._km9 && yapItiTur9(r.tur) === x.t && Math.min(+r.bit, x.e) - Math.max(+r.bas, x.a) > -60);
+    const yanS = k => x.c ? (k === "SAG" ? x.s[1] : k === "SOL" ? x.s[0] : yapTopDurum9(x.s)) : x.s[0];
+    if(es.length){ es.forEach(r => { r.durum = yapItiDurum9(yanS(r.konum)); }); return; }
+    const tur = x.t === "T" ? "Tünel" : "Köprü", bas = Math.max(q.bas, x.a), bit = Math.min(q.bit, Math.max(x.e, x.a + 1));
+    const kay = k => ({ sinif, byTip: sinif === "BY" ? ((K.find(r => r.byTip) || {}).byTip || "2x2") : "", tyTip: sinif === "TY" ? ((K.find(r => r.tyTip) || {}).tyTip || "2x1") : "", tur, altTur: "", konum: k, durum: yapItiDurum9(yanS(k)), bas, bit, ad: x.ad || tur, _yap9: x.id });
+    if(x.c && sinif === "BY") K.push(kay("SOL"), kay("SAG")); else K.push(kay(sinif === "TY" ? "TY" : "HER"));
+  });
+  return q; }; }
+// diğer telefonlar için dosya hazırlanırken yapı durumları itinerer çizimine girmez (yalnız yönetici görür)
+let YAPKAPAT9 = false;
+{ const _t = telefonDosyasi9; telefonDosyasi9 = async function(){ YAPKAPAT9 = true; try{ return await _t.apply(this, arguments); } finally{ YAPKAPAT9 = false; } }; }
+{ const _y = yapiYazi9; yapiYazi9 = function(j, m){
+  try{ _y.apply(this, arguments); }catch(_){}
+  if(!YON9 || !j || !m || !(j.yap9 || []).length) return;
+  const grp = L.layerGroup().addTo(m), el = m.getContainer();
+  const renk = s => s && s.d === "bitti" ? "#dc2626" : "#2563eb";
+  const kur = () => { grp.clearLayers();
+    j.yap9.forEach(x => { const km = (x.a + Math.max(x.e, x.a)) / 2000, P = kmdenNokta9(j, km); if(!P) return;
+      const A = kmdenNokta9(j, Math.max(0, km - 0.015)), B = kmdenNokta9(j, km + 0.015); let nx = 1, ny = 0;
+      if(A && B){ const a = m.latLngToContainerPoint(A), b = m.latLngToContainerPoint(B), dx = b.x - a.x, dy = b.y - a.y, L0 = Math.hypot(dx, dy); if(L0 > 0.5){ nx = -dy / L0; ny = dx / L0; } }
+      const nok = (x.s || []).map((s, i) => { const k = x.c ? (i ? 1 : -1) * 6 : 0; return `<i class="yp9kn" data-yp9kmz="${esc(j.id)}|${esc(x.id)}" style="background:${renk(s)};transform:translate(calc(${(nx * k).toFixed(1)}px - 50%), calc(${(ny * k).toFixed(1)}px - 50%))"></i>`; }).join("");
+      const itide = /itinerer/.test(String(x.ky || ""));
+      const kaz = x.t === "T" ? (x.s || []).map((s, i) => s.d === "bitti" ? "" : (+s.ust || +s.alt) ? `${x.c ? (i ? "Sağ" : "Sol") + ": " : ""}üst ${yapM9(s.ust || 0)} / alt ${yapM9(s.alt || 0)} m` : "").filter(Boolean).join(" · ") : "";
+      const ox = nx * 9, oy = ny * 9, ax = nx >= 0 ? 0 : -100;
+      const yazi = !itide ? `<div class="yapi9" style="transform:translate(calc(${ox.toFixed(1)}px + ${ax}%), calc(${oy.toFixed(1)}px - 50%))"><b>${esc(x.ad || yapTur9(x.t))}</b><small>${x.e > x.a ? `${mKm9(x.a)} – ${mKm9(x.e)}` : mKm9(x.a)}</small>${kaz ? `<small>${esc(kaz)}</small>` : ""}</div>`
+        : kaz ? `<div class="yapi9" style="transform:translate(calc(${ox.toFixed(1)}px + ${ax}%), calc(${(oy + 16).toFixed(1)}px - 50%))"><small>${esc(kaz)}</small></div>` : "";
+      grp.addLayer(L.marker(P, { interactive: false, keyboard: false, zIndexOffset: 600, icon: L.divIcon({ className: "yapi9k yp9kk", iconSize: [0, 0], html: nok + yazi }) }));
+    }); };
+  m.whenReady(() => { try{ kur(); }catch(_){} });
+  m.on("zoomend", () => { try{ kur(); }catch(_){} }); try{ m.on("rotate", () => { try{ kur(); }catch(_){} }); }catch(_){}
+  if(!el._yp9t){ el._yp9t = 1; el.addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-yp9kmz]"); if(!t || !YON9) return; e.stopPropagation(); e.preventDefault(); const [id, yid] = t.dataset.yp9kmz.split("|"); yapForm9(id, yid); }, true); }
+}; }
 
 </script>
 <script>

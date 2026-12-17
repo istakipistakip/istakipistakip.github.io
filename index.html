@@ -3064,6 +3064,7 @@ async function hatGoster(id, korun){
   const tekBas9 = q => { const kx = Math.cos(q[0] * Math.PI / 180) * 111320, ky = 110540; let en = Infinity;
     for(const c of renkli.concat(beyaz)){ const P = c.p; for(let i = 0; i < P.length - 1; i++){ const ax = (P[i][1] - q[1]) * kx, ay = (P[i][0] - q[0]) * ky, sx = (P[i + 1][1] - P[i][1]) * kx, sy = (P[i + 1][0] - P[i][0]) * ky, LL = sx * sx + sy * sy;
         const t = LL < 1e-9 ? 0 : Math.max(0, Math.min(1, -(ax * sx + ay * sy) / LL)), d = Math.hypot(ax + t * sx, ay + t * sy); if(d < en){ en = d; if(en <= 30) return false; } } } return true; };
+  try{ if(!(DUZ9 && YON9)) NK9 = kmGereksiz9(j, NK9, tekBas9, heyelan9, YR9); }catch(e){ console.warn("km gereksiz", e); }   // v434: rengin / yapının değişmediği yerdeki tek başına km yazısı gösterilmez
   NK9.forEach(n => {
     if(n._e9){ const gp = n._g9 || [n[0], n[1]];
       if(n._bag9) bag9.push(n._bag9);
@@ -8984,7 +8985,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v434";
+const SURUM9 = "v435";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -12462,7 +12463,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v434`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v435`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -12587,7 +12588,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v434 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v435 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -18596,7 +18597,10 @@ function birHatBirles9(B, O){
   (O.cizgi || []).forEach(c => ekle(c, !c.i && kmzTon9(c.r) === "k" ? IK : IT, ekC));
   (O.oz9 || []).forEach(c => ekle(c, IT, ekO));
   const N = (B.nok || []).slice(), nB = N.length;
+  const BV = N.map(n => birKmV9(n[2])).filter(v => v !== null), bLo = BV.length ? Math.min(...BV) - 50 : null, bHi = BV.length ? Math.max(...BV) + 50 : null;
   (O.nok || []).forEach(n => {
+    if(!String(n[2] || "").trim()) return;
+    { const v0 = birKmV9(n[2]); if(v0 !== null && bLo !== null && v0 >= bLo && v0 <= bHi && /^\s*(km\s*)?\d+\s*\+\s*\d{3}\s*$/i.test(String(n[2]))) return; }
     const p = xy(n), ad = fold(String(n[2] || "").trim()), v = birKmV9(n[2]), yn = yapAdNorm9(String(n[2] || ""));
     const ayni = N.some(b => { const d = Math.hypot(...[0, 1].map(i => xy(b)[i] - p[i]));
       if(d < 15 && fold(String(b[2] || "").trim()) === ad) return true;
@@ -18809,6 +18813,9 @@ function birKontrol9(A, Bj, bazId){
   if(yk){ if(yk.oran < 0.02 && yk.en > 300) H.push(`KMZ çizgileri aynı yerden geçmiyor (en yakın yer ${Math.round(yk.en).toLocaleString("tr-TR")} m).`);
     else OK.push(`KMZ çizgileri ${(yk.ortak / 1000).toFixed(1).replace(".", ",")} km boyunca üst üste.`); }
   else if(kb || kd) OK.push(`KMZ yalnız ${kb ? baz.ad : dig.ad} işinde; birleşikte o görünür.`);
+  if(kb && kd) try{ let Y = []; try{ Y = kbYollar9(baz); }catch(_){} const F = [];
+    (kd.nok || []).forEach(n => { const v = birKmV9(n[2]); if(v === null) return; const k = yapKmzKm9(baz, n, Y); if(k && k.d < 60) F.push(v - k.m); });
+    if(F.length >= 3){ F.sort((a, b) => a - b); const md = F[Math.floor(F.length / 2)]; if(Math.abs(md) >= 10) U.push(`${dig.ad} işinin km yazıları ${baz.ad} işine göre yaklaşık ${Math.round(Math.abs(md))} m kayık; birleşikte bazın km yazıları görünür.`); } }catch(_){}
   if(kb && kd){ const C = birKmCelis9(kb, kd); C.slice(0, 5).forEach(c => U.push(`Km yazıları tutmuyor: ${baz.ad} "${c.b}", ${dig.ad} "${c.d}" (aynı yerde).`));
     if(C.length > 5) U.push(`Km yazıları ${C.length - 5} yerde daha tutmuyor.`); if(!C.length) OK.push("Km yazıları birbirini tutuyor."); }
   if(iB.length && iD.length && rB && rD){ const lo = Math.max(rB[0], rD[0]), hi = Math.min(rB[1], rD[1]), F = [];
@@ -18967,12 +18974,41 @@ document.addEventListener("click", async e => {
     if(itp) try{ await itp9Ac(j); }catch(_){} }
 }, true);
 document.head.insertAdjacentHTML("beforeend", `<style>
-.bir9tk{ pointer-events:auto; }
+.bir9tk{ pointer-events:auto; } .hatv .solk > div.bir9tk{ background:none !important; background-color:transparent !important; }
 .bir9t{ pointer-events:auto; display:inline-flex; background:rgba(15,23,42,.55); -webkit-backdrop-filter:blur(3.6px); backdrop-filter:blur(3.6px); border:1px solid rgba(255,255,255,.22); border-radius:99px; padding:2px; gap:2px; }
 .bir9t button{ font:inherit; font-size:11.5px; font-weight:800; color:#e2e8f0; background:none; border:0; border-radius:99px; padding:5px 10px; white-space:nowrap; }
 .bir9t button.on{ background:#fff; color:#0f172a; }
 .itialt .bir9t{ background:#f1f5f9; border-color:#e2e8f0; } .itialt .bir9t button{ color:#475569; } .itialt .bir9t button.on{ background:#4f46e5; color:#fff; }
 </style>`);
+
+// ===================== v434: gereksiz km yazıları gizlenir (KMZ) =====================
+// Yol boyunca rengin (mavi / kırmızı, itinererde siyah / yeşil / turuncu) değişmediği, köprü / tünel / aç kapa gibi bir yapının
+// başı ya da sonu olmayan yerdeki yalnız km yazan nokta gösterilmez. Kalanlar: tam km'ler (33+000), renk geçişleri, yapı uçları,
+// km eşitliği, proje başı / sonu, adı olan noktalar, yoldan uzak noktalar, eklenen km noktaları. Düzenleme modunda hepsi görünür.
+// Nokta silinmez; km'ye gitme, arama ve hesaplar KMZ'nin bütün yazılarıyla çalışır.
+const KMYALIN9 = /^\s*(km\s*[:.]?\s*)?\d+\s*\+\s*\d{3}\s*$/i;
+function kmGereksiz9(j, NK, tekBas, heyelan, YR){
+  if(!j || !j.hat || heyelan || !Array.isArray(NK) || !NK.length) return NK;
+  const lat0 = (NK[0] && NK[0][0]) || 40, kx = Math.cos(lat0 * Math.PI / 180) * 111320, ky = 110540, xy = q => [q[1] * kx, q[0] * ky];
+  const T = [];   // önemli yerler: boyama uçları, yapı uçları, adı olan noktalar
+  try{ (kbHesap9(j) || []).forEach(s => { if(s.p && s.p.length){ T.push(xy(s.p[0])); T.push(xy(s.p[s.p.length - 1])); } }); }catch(_){}
+  try{ if(!itiModu9(j)) (j.hat.cizgi || []).forEach(c => { if(!c.i && c.p && c.p.length > 1){ T.push(xy(c.p[0])); T.push(xy(c.p[c.p.length - 1])); } }); }catch(_){}
+  const kmN = km => { try{ const q = kmdenNokta9(j, km / 1000); if(q) T.push(xy(q)); }catch(_){} };
+  try{ ytKodlar9(j).forEach(kod => { const q = (typeof cizimProje9 === "function" ? cizimProje9(kod) : null) || ytProje9(kod); ((q && q.kayitlar) || []).forEach(r => { if(!r || YOLTUR9.has(r.tur)) return; const a = +r.bas, e = +r.bit; if(Number.isFinite(a)) kmN(a); if(Number.isFinite(e) && e !== a) kmN(e); }); }); }catch(_){}
+  try{ (j.yap9 || []).forEach(x => { const [a, e] = yapAralik9(x); kmN(a); if(e !== a) kmN(e); }); }catch(_){}
+  NK.forEach(n => { const ad = String(n[2] || "").trim(); if(ad && !KMYALIN9.test(ad)) T.push(xy(n)); });
+  const yakin = (p, r) => T.some(t => Math.hypot(t[0] - p[0], t[1] - p[1]) <= r);
+  const ops = (typeof KMZ9 !== "undefined" && KMZ9[String(j.id)]) || [];
+  return NK.filter(n => {
+    if(n._e9 || n._ek9 || n._iu9 || n._kv9 || n._yan9 || n._ue9) return true;
+    const ad = String(n[2] || "").trim();
+    if(tekBas && tekBas([n[0], n[1]])) return true;                       // yoldan uzak, tek başına duran nokta
+    if(!ad){ if(YR && YR.get && YR.get(n)) return true; const k = kmzNk9(n); return ops.some(o => o.t === "nr" && o.k === k); }   // adsız nokta: yalnız rengi seçilmişse
+    if(!KMYALIN9.test(ad)) return true;                                      // köprü, P.B., eşitlik vb. yazılar
+    const m = KMRX9.exec(ad); if(m && +m[2] === 0) return true;             // tam km
+    return yakin(xy(n), 40);
+  });
+}
 </script>
 <script>
 // v196: açılış ekranı en az 2 sn görünür (yol kesiti kurulup İşTakip yazısı açılınca kaybolur), uygulama hazır olunca kaybolur; bu haftanın km daireleri sayarak gelir

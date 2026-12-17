@@ -2538,14 +2538,26 @@ function drawIti(p, allowSearch){
   }
   /* v153: yapıların km'si kendi yazısında ("Köprü 30+710 – 30+730") — ayrı km yazısı almaz */
   var _yapiEtiketli=function(s){ return isYapi(s.tur); };
+  /* v434: km yazısı yalnız görünen bir şeyin değiştiği yerde: renk ya da standart (şerit şerit, üstte görünen kaplamaya göre);
+     iki yanı aynı görünen (aynı renk + aynı standart) yerde km yazılmaz. Yapı başı / sonu kendi yazısında, proje başı / sonu her zaman. */
+  function _ust(m, L, zs){ var u=null; _kapK.forEach(function(t){ if((t.zincir||"")!==zs || !(t.b<m && t.e>m) || _seritler(t).indexOf(L)<0) return; if(!u || segCizimSirasi(u,t)<0) u=t; }); return u; }
+  function _imza(t){ return t ? (t.tur+"|"+((isTurSk(t.tur)&&t.durum==="eski")?"#b0b0b0":(RENK[t.durum]||"#888"))) : ""; }
+  function _yanImza(m, L, zs, yon){ for(var d=2; d<=60; d+=4){ var t=_ust(m+yon*d, L, zs); if(t) return _imza(t); } return ""; }
+  function _degisir(m, zs){
+    if(Math.abs(m-bas)<1 || Math.abs(m-bit)<1) return true;
+    var L=["SOL","SAG","TY"], dolu=false;
+    for(var i=0;i<L.length;i++){ var a=_yanImza(m, L[i], zs||"", -1), b=_yanImza(m, L[i], zs||"", 1); if(a||b) dolu=true; if(a!==b) return true; }
+    return !dolu;
+  }
+  function _uc(m, zs, si){ if(_degisir(m, zs)) addKmTick(m, zs, si); }
   segs.forEach(function(s, si){
     if(_yapiEtiketli(s)) return;
     if(_tamOrtulu(s)) return;
     if(_ortuluUc(s, s.b) && _ortuluUc(s, s.e)) return;
-    if(_ortuluUc(s, s.b)){ addKmTick(s.e, s.zincir, si); return; }
-    if(_ortuluUc(s, s.e)){ addKmTick(s.b, s.zincir, si); return; }
-    addKmTick(s.b, s.zincir, si);
-    addKmTick(s.e, s.zincir, si);
+    if(_ortuluUc(s, s.b)){ _uc(s.e, s.zincir, si); return; }
+    if(_ortuluUc(s, s.e)){ _uc(s.b, s.zincir, si); return; }
+    _uc(s.b, s.zincir, si);
+    _uc(s.e, s.zincir, si);
   });
   (p.yerlesimler||[]).forEach(function(y){addKmTick(typeof y.km==="number"?y.km:parseKm(y.km));});
   /* v149: yolların bağlantı km'si kendi yolunda km yazısı olarak */

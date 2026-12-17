@@ -3068,6 +3068,8 @@ function drawIcon(cins, cx, cy, col, w){
       var x1=x(s.b, s.zincir), x2=x(s.e, s.zincir);
       if(isNaN(x1)||isNaN(x2)) return;
       var cx=(x1+x2)/2;
+      /* v435: yapının yolun ucunda kesilen kısmı varsa işaret gerçek aralığın ortasında (yolun içinde kaldıkça) */
+      if(s.b0!=null || s.e0!=null){ var _om=((s.b0!=null?s.b0:s.b)+(s.e0!=null?s.e0:s.e))/2; _om=Math.max(Math.min(s.b,s.e), Math.min(Math.max(s.b,s.e), _om)); var _ox=x(_om, s.zincir); if(!isNaN(_ox)) cx=_ox; }
       var col=RENK[s.durum]||"#1a1a1a";
       var _ad=(s.ad!=null?String(s.ad):"").trim();
       var raw=_ad ? trBaslik(_ad) : String(s.tur||"Yapı");

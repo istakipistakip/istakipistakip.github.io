@@ -8985,7 +8985,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v436";
+const SURUM9 = "v437";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -12463,7 +12463,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v436`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v437`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -12588,7 +12588,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v436 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v437 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -18204,7 +18204,10 @@ async function bldIstek9(yontem, yol, o = {}){
   try{ const r = await fetch(s.url, { method: yontem, headers: s.basliklar, body: o.govde && yontem === "PUT" ? o.govde : undefined, mode: "cors", cache: "no-store", credentials: "omit" });
     let metin = ""; try{ metin = (await r.text()).slice(0, 400); }catch(_){}
     const kod = (/<Code>([^<]+)<\/Code>/.exec(metin) || [])[1] || "", msg = (/<Message>([^<]+)<\/Message>/.exec(metin) || [])[1] || "", bolge = (/<Region>([^<]+)<\/Region>/.exec(metin) || [])[1] || "";
-    return { durum: r.status, ok: r.ok, kod, msg, bolge, sure: Date.now() - t0 };
+    // v437: destek için istek numarası (gövdeden ya da okunabiliyorsa başlıktan)
+    let rid = (/<RequestId>([^<]+)<\/RequestId>/.exec(metin) || [])[1] || "", hid = (/<HostId>([^<]+)<\/HostId>/.exec(metin) || [])[1] || "";
+    try{ rid = rid || r.headers.get("x-amz-request-id") || ""; hid = hid || r.headers.get("x-amz-id-2") || ""; }catch(_){}
+    return { durum: r.status, ok: r.ok, kod, msg, bolge, rid, hid, sure: Date.now() - t0, t: new Date(t0) };
   }catch(e){ return { durum: 0, hata: String(e && e.message || e), sure: Date.now() - t0 }; }
 }
 function bldSayfa9(){
@@ -18243,12 +18246,48 @@ function bldSayfa9(){
       eng("5. Silme engelli mi", await bldIstek9("DELETE", BLD9.b + "/" + ad), "Dikkat: bu anahtarla dosya silinebiliyor.", "Silme engelli, doğru.");
     }catch(e){ S.push({ bas: "Hata", r: { durum: 0, hata: String(e.message || e) }, iyi: false, not: "Deneme yarıda kaldı." }); }
     btn.disabled = false; btn.textContent = "Tekrar dene";
+    BLDSON9 = { t: new Date(), u: BLD9.u, r: BLD9.r, b: BLD9.b, a: BLD9.a, S: S.map(x => ({ bas: x.bas, iyi: x.iyi, r: { ...x.r } })) };
     const hepsi = S.length === 5 && S.every(x => x.iyi);
     out.innerHTML = `<div class="bld9oz ${hepsi ? "iyi" : "kotu"}">${hepsi ? "Her şey istediğimiz gibi: yükleme çalışıyor, listeleme, indirme ve silme engelli." : "Bazı adımlar beklendiği gibi değil; ayrıntılar aşağıda."}</div>`
       + S.map(x => `<div class="bld9r ${x.iyi ? "iyi" : x.iyi === null ? "bel" : "kotu"}"><b>${x.iyi ? "✓" : x.iyi === null ? "?" : "✕"} ${esc(x.bas)}</b><small>${esc(ac(x.r))} · ${x.r.sure ?? 0} ms</small><span>${esc(x.not)}</span></div>`).join("")
-      + `<p class="bld9n">Bu ekranın görüntüsünü gönderebilirsiniz; anahtarlar görünmez. Deneme bitince panelden anahtarı silin. Yüklenen deneme dosyalarını panelde "deneme" klasöründe görebilirsiniz.</p>`;
+      + `<button class="btn bld9dz" type="button" data-bld9oz>Destek için özet</button>`
+      + `<p class="bld9n">Narbulut'a göndermek için "Destek için özet"in ekran görüntüsünü alın; gizli anahtar orada hiç yazmaz. Deneme bitince panelden anahtarı silin. Yüklenen deneme dosyalarını panelde "deneme" klasöründe görebilirsiniz.</p>`;
   });
+  out.addEventListener("click", ev => { if(ev.target.closest("[data-bld9oz]")) bldOzet9(); });
 }
+// v437: Narbulut desteğine gönderilecek tek sayfalık özet — gizli anahtar hiç yok; erişim anahtarı ve kova adı yıldızlı
+let BLDSON9 = null;
+const bldGizle9 = (v, n) => { v = String(v || ""); if(!v) return "—"; if(v.length <= n * 2) return v.slice(0, 1) + "•".repeat(Math.max(3, v.length - 1)); return v.slice(0, n) + "•".repeat(Math.min(12, v.length - n * 2)) + v.slice(-n); };
+function bldOzet9(){
+  const O = BLDSON9; if(!O){ bildir("Önce denemeyi çalıştırın"); return; }
+  const p2 = n => String(n).padStart(2, "0"), tr = d => `${p2(d.getDate())}.${p2(d.getMonth() + 1)}.${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;
+  const utc = d => d.toISOString().replace("T", " ").replace(/\.\d+Z$/, " UTC");
+  const ua = navigator.userAgent || "", cihaz = /iPhone|iPad/.test(ua) ? ("iOS " + ((/OS (\d+[_\d]*)/.exec(ua) || [])[1] || "").replace(/_/g, ".")) : /Android/.test(ua) ? ("Android " + ((/Android ([\d.]+)/.exec(ua) || [])[1] || "")) : "Bilgisayar", tar = /CriOS|Chrome/.test(ua) ? "Chrome" : /Safari/.test(ua) ? "Safari" : "Tarayıcı";
+  let kovaAc = false;
+  const ciz = () => {
+    const sat = (k, v) => `<div class="bld9os"><span>${esc(k)}</span><b>${esc(v)}</b></div>`;
+    return `<div class="bld9oz2">
+<div class="bld9og">Bağlantı</div>
+${sat("Tarih", tr(O.t))}${sat("UTC", utc(O.t))}${sat("Adres (endpoint)", O.u)}${sat("Bölge (region)", O.r)}${sat("Kova (bucket)", kovaAc ? O.b : bldGizle9(O.b, 2))}${sat("Access Key", bldGizle9(O.a, 4))}${sat("Secret Key", "gösterilmez")}
+${sat("İmza", "AWS Signature V4 · path-style")}${sat("Cihaz", cihaz + " · " + tar)}${sat("Uygulama", "İşTakip Mobil " + (typeof SURUM9 !== "undefined" ? SURUM9 : ""))}
+<div class="bld9og">Sonuçlar</div>
+${O.S.map(x => { const r = x.r || {}; return `<div class="bld9or ${x.iyi ? "iyi" : x.iyi === null ? "bel" : "kotu"}"><b>${esc(x.bas)}</b>
+<small>HTTP ${r.durum ? r.durum : "cevap okunamadı"}${r.kod ? " · " + esc(r.kod) : ""}${r.sure != null ? " · " + r.sure + " ms" : ""}</small>
+${r.msg ? `<small>${esc(r.msg)}</small>` : ""}${r.bolge ? `<small>Sunucunun beklediği bölge: ${esc(r.bolge)}</small>` : ""}${r.rid ? `<small>RequestId: ${esc(r.rid)}</small>` : ""}${r.hid ? `<small>HostId: ${esc(String(r.hid).slice(0, 60))}</small>` : ""}${r.hata ? `<small>${esc(r.hata)}</small>` : ""}</div>`; }).join("")}
+<label class="bld9kv"><input type="checkbox" data-bld9kv${kovaAc ? " checked" : ""}> Kova adını açık göster</label>
+<p class="bld9n">Bu sayfada iş verisi ve gizli anahtar yok. Ekran görüntüsünü Narbulut'a gönderebilirsiniz.</p></div>`; };
+  const ov = altSayfa(IK("yukle"), "Destek için özet", "Narbulut NOSS bağlantı denemesi", ciz(), null, "kf9s");
+  ov.addEventListener("change", ev => { const c = ev.target.closest("[data-bld9kv]"); if(!c) return; kovaAc = c.checked; const g = ov.querySelector(".bld9oz2"); if(g) g.outerHTML = ciz(); });
+}
+document.head.insertAdjacentHTML("beforeend", `<style>
+.bld9dz{ margin-top:8px; background:#eef2ff !important; color:#3730a3 !important; border:1px solid #c7d2fe !important; }
+.bld9oz2{ display:flex; flex-direction:column; gap:4px; padding-bottom:8px; }
+.bld9og{ font-size:11.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#64748b; margin:8px 0 2px; }
+.bld9os{ display:flex; justify-content:space-between; gap:10px; font-size:13px; padding:5px 0; border-bottom:1px solid #f1f5f9; } .bld9os span{ color:#64748b; flex:none; } .bld9os b{ text-align:right; word-break:break-all; font-weight:700; color:#0f172a; }
+.bld9or{ border-radius:10px; padding:8px 10px; background:#f8fafc; border-left:3px solid #94a3b8; display:flex; flex-direction:column; gap:2px; } .bld9or b{ font-size:13px; } .bld9or small{ font-size:12px; color:#475569; word-break:break-all; }
+.bld9or.iyi{ border-left-color:#16a34a; background:#f0fdf4; } .bld9or.kotu{ border-left-color:#dc2626; background:#fef2f2; } .bld9or.bel{ border-left-color:#f59e0b; background:#fffbeb; }
+.bld9kv{ display:flex; align-items:center; gap:8px; font-size:13px; color:#334155; margin-top:6px; } .bld9kv input{ width:18px; height:18px; }
+</style>`);
 { const _a = avatarMenu; avatarMenu = function(){ const r = _a.apply(this, arguments); try{ if(YON9){ const m = document.querySelector("#avm .m"); if(m && !m.querySelector("[data-bld9]")){ const b = document.createElement("button"); b.dataset.bld9 = "1"; b.innerHTML = IK("yukle") + "Bulut Denemesi"; const k = m.querySelector("[data-yp9top]") || m.querySelector(".k"); (k && k.nextSibling) ? m.insertBefore(b, k.nextSibling) : m.appendChild(b); } } }catch(_){} return r; }; }
 document.addEventListener("click", e => { if(e.target.closest && e.target.closest("[data-bld9]") && YON9) setTimeout(bldSayfa9, 0); });
 

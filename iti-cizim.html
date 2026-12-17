@@ -2893,7 +2893,7 @@ function drawYapiIsim(nm, cx, ySegTop, col, rowIdx){
     var ownCol = col || "#ffffff";
     var halo = drawIconOutline(cins, 0, 0, "#ffffff", 28, 1.9); /* dış zıt renk (beyaz) — alttan */
     var inner = drawIconOutline(cins, 0, 0, ownCol, 28, 1); /* kendi rengi — üstten */
-    return '<g transform="translate('+cx+','+cy+')" style="pointer-events:none">'+
+    return '<g class="iti-ikon" transform="translate('+cx+','+cy+')" style="pointer-events:none">'+
       '<g transform="scale('+sc+')">'+halo+inner+'</g>'+
       '</g>';
   }

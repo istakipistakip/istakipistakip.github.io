@@ -3898,6 +3898,12 @@ function itiYapiCizgi9(svg){
       const b = r.getBBox(), m = r.getCTM(); if(!m || !LI) return null; const T = LI.multiply(m); let x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9;
       [[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]].forEach(([x, y]) => { const q = new DOMPoint(x, y).matrixTransform(T); x1 = Math.min(x1, q.x); x2 = Math.max(x2, q.x); y1 = Math.min(y1, q.y); y2 = Math.max(y2, q.y); });
       return (y2 - y1) > (x2 - x1) ? { x1, x2, y1, y2 } : null; }catch(_){ return null; } }).filter(Boolean);
+  // ana yolun (yatay şerit) o x'teki gerçek üst kenarı (yazıların koordinatında)
+  const YR9 = [...svg.querySelectorAll("rect")].filter(r => !r.closest("g.yapi-etiket") && !r.closest("g.iti-dikey") && !/^(#fff|#ffffff|white|none|transparent|#eef0f3|#f3eef8)$/i.test((r.getAttribute("fill") || "").trim()) && !/^url\(/.test(r.getAttribute("fill") || "")).map(r => { try{
+      const b = r.getBBox(), m = r.getCTM(); if(!m || !LI || b.width < 4 || b.height < 6) return null; const T = LI.multiply(m); let x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9;
+      [[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]].forEach(([x, y]) => { const q = new DOMPoint(x, y).matrixTransform(T); x1 = Math.min(x1, q.x); x2 = Math.max(x2, q.x); y1 = Math.min(y1, q.y); y2 = Math.max(y2, q.y); });
+      return { x1, x2, y1, y2 }; }catch(_){ return null; } }).filter(Boolean);
+  const yolUst9 = (x, yv) => { let en = null; YR9.forEach(q => { if(x < q.x1 - 1 || x > q.x2 + 1 || q.y2 < yv - 60) return; if(en === null || q.y1 < en) en = q.y1; }); return en === null ? yv : Math.max(en, yv - 60); };
   // v438: noktası dikey bir yol şeridinin altında kalan yapı (yolun ucundaki bağlantı yolunun kavşağında): nokta yapının yolun
   // üstündeki, şeridin dışında kalan yerine alınır; yazı ana yolun hemen üstünde, şeridin yanında durur (çizgi ve nokta görünür)
   G.forEach(o => { const q = DK.find(q => o.cx > q.x1 - 2 && o.cx < q.x2 + 2 && q.y1 < o.alt - 4); if(!q) return;
@@ -3906,8 +3912,8 @@ function itiYapiCizgi9(svg){
     const ust = DK.filter(r => r.y1 < o.alt - 4), ic = x => ust.some(r => x > r.x1 - 2 && x < r.x2 + 2);
     const uz = x => x < a1 ? a1 - x : x > a2 ? x - a2 : 0, A = ust.flatMap(r => [r.x1 - 5, r.x2 + 5]).filter(x => !ic(x)).map(x => ({ x, d: uz(x) })).sort((u, v) => u.d - v.d);
     const px = A.length && A[0].d <= 70 ? A[0].x : null; if(px === null) return;
-    o.cx = px; o.l.setAttribute("x1", px); o.l.setAttribute("x2", px); if(o.c) o.c.setAttribute("cx", px);
-    o.sag = px > q.x2; o.y = o.alt - 30; o.yeni9 = 1; });
+    // v440: yazı şeridin yanında; çizgi yazıdan köprünün gerçek yerine (aralığın ortası, ana yolun üst kenarı) çapraz iner; nokta ve köprü simgesi konmaz
+    o.cxR = o.cx; o.yR = yolUst9(o.cxR, o.alt); o.cx = px; o.sag = px > q.x2; o.y = Math.min(o.alt, o.yR) - 30; o.yeni9 = 1; });
   const engel = o => { const b = tk(o); return b.x1 < XL || b.x2 > XR || b.y1 < YT || PJ.some(q => b.x1 < q.x2 + 3 && b.x2 > q.x1 - 3 && b.y1 < q.y2 && b.y2 > q.y1) || DK.some(q => b.x1 < q.x2 + 3 && b.x2 > q.x1 - 3 && b.y1 < q.y2 && b.y2 > q.y1); };
   // bir yazının payı: kendi engeli + onu ilgilendiren kesişme / çakışmalar (taşınınca toplam bozukluk bu pay kadar değişir)
   // v346: satıra bölme ve (yan yola denk gelen yazıda) yukarı kaçma bedeli — yazı köprünün yakınında kalır
@@ -3979,7 +3985,11 @@ function itiYapiCizgi9(svg){
       ln.setAttribute("stroke", o.l.getAttribute("stroke") || "#2980b9"); ln.setAttribute("stroke-width", o.l.getAttribute("stroke-width") || "1.2"); ln.setAttribute("stroke-dasharray", "3 2"); ln.setAttribute("class", "yk9"); o.g.insertBefore(ln, o.t); }
     if(o.n > 1 && o.L[o.n]){ const NS = "http://www.w3.org/2000/svg", xx = xx0, LL = o.L[o.n]; o.t.textContent = "";
       LL.forEach((s2, i) => { const ts = document.createElementNS(NS, "tspan"); ts.setAttribute("x", xx); ts.setAttribute("dy", i ? "1.15em" : (-(LL.length - 1) * 1.15).toFixed(2) + "em"); ts.textContent = s2; o.t.appendChild(ts); }); }
-    o.t.setAttribute("y", o.y + 4); if(o.c) o.c.setAttribute("cy", o.y); const a = +o.l.getAttribute("y1"), b = +o.l.getAttribute("y2"); if(a < b) o.l.setAttribute("y1", o.y); else o.l.setAttribute("y2", o.y); });
+    o.t.setAttribute("y", o.y + 4); if(o.c) o.c.setAttribute("cy", o.y); const a = +o.l.getAttribute("y1"), b = +o.l.getAttribute("y2"); if(a < b) o.l.setAttribute("y1", o.y); else o.l.setAttribute("y2", o.y);
+    if(o.yeni9){ const ux = o.sag ? o.cx + 4 : o.cx - 4; o.l.setAttribute("x1", ux); o.l.setAttribute("y1", o.y); o.l.setAttribute("x2", o.cxR); o.l.setAttribute("y2", o.yR); if(o.c) o.c.remove();
+      // köprünün simgesi (yol üstünde) konmaz: orası zaten sıkışık
+      const a1 = parseFloat(o.g.getAttribute("data-x1")), a2 = parseFloat(o.g.getAttribute("data-x2"));
+      if(Number.isFinite(a1) && Number.isFinite(a2)) svg.querySelectorAll("g.iti-ikon").forEach(ic => { try{ const b = ic.getBBox(), m = ic.getCTM(); if(!m || !LI) return; const T = LI.multiply(m), c = new DOMPoint(b.x + b.width / 2, b.y + b.height / 2).matrixTransform(T); if(c.x >= a1 - 60 && c.x <= a2 + 60 && c.y > o.yR - 40 && !G.some(f => f !== o && !f.yeni9 && Math.abs(f.cx - c.x) < Math.abs(o.cxR - c.x))) ic.remove(); }catch(_){} }); } });
   return deg;
 }
 // v305: son düzen — (a) ana yolun "Proje başı / sonu" yazısı, ucunda bağlı yol olduğu için yerinden kaçıp bağlı yolun yanına düştüyse
@@ -9005,7 +9015,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v439";
+const SURUM9 = "v440";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -12483,7 +12493,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v439`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v440`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -12608,7 +12618,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v439 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v440 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();

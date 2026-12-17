@@ -3078,7 +3078,7 @@ function drawIcon(cins, cx, cy, col, w){
       var gb=(s.b0!=null?s.b0:s.b), ge=(s.e0!=null?s.e0:s.e);
       var kmT=(Math.abs((ge||0)-(gb||0))<1) ? fmtKm(gb) : (fmtKm(gb)+" – "+fmtKm(ge));
       var txt=raw+(_tyYapi9 && (s.sinif==="TY" || String(s.konum||"").toUpperCase()==="TY") ? " · TY ·" : "")+" "+kmT;
-      et.push({cx:cx, col:col, txt:txt, w:txt.length*fsY*0.66+12});   /* v334: kalın yazı tahmini genişletildi (çizgiler yazının ucunu kesmesin) */
+      et.push({cx:cx, col:col, txt:txt, w:txt.length*fsY*0.66+12, x1:Math.min(x1,x2), x2:Math.max(x1,x2)});   /* v334: kalın yazı tahmini genişletildi (çizgiler yazının ucunu kesmesin) */
     });
     /* v180: düzenli sıralama — yolun ilk yarısındaki yazılar sola, ikinci yarısındakiler sağa uzar; bir yazının üstünden
        geçecek her çizgi o yazıdan alt satırda kalır (çizgiler yazıları kesmez). Başta ve sonda alçak, ortaya doğru yükselir. */
@@ -3115,7 +3115,7 @@ function drawIcon(cins, cx, cy, col, w){
     et.forEach(function(o){
       var r=o.r, sag=o.sag;
       var yDot=ySol-40-r*satirH;
-      svg+='<g class="yapi-etiket">';
+      svg+='<g class="yapi-etiket" data-x1="'+(o.x1!=null?o.x1.toFixed(1):"")+'" data-x2="'+(o.x2!=null?o.x2.toFixed(1):"")+'">';
       svg+='<line x1="'+o.cx+'" y1="'+yDot+'" x2="'+o.cx+'" y2="'+ySol+'" stroke="'+o.col+'" stroke-width="1.5" stroke-dasharray="3,2"/>';
       svg+='<circle cx="'+o.cx+'" cy="'+yDot+'" r="3.5" fill="'+o.col+'" stroke="#fff" stroke-width="1.5"/>';
       svg+='<text x="'+(sag?o.cx+8:o.cx-8)+'" y="'+(yDot+4)+'" text-anchor="'+(sag?"start":"end")+'" font-size="'+fsY+'" font-weight="800" fill="'+o.col+'" stroke="#fff" stroke-width="3" paint-order="stroke">'+esc(o.txt)+'</text>';

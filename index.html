@@ -363,7 +363,7 @@ tr.t td{ font-weight:800; background:#fff7ed; color:#7c2d12; }
 .konumkart small{ display:block; font-size:12px; color:#6b7280; margin-top:1px; }
 .kmz-km-label{ background:#1f2937; color:#fff; padding:2px 6px; border-radius:4px; font-size:11px; font-weight:600; white-space:nowrap; border:none; box-shadow:0 1px 4px rgba(0,0,0,.35); }
 .kmz-km-label::before{ display:none; }
-.etiketsiz .kmz-km-label{ display:none; }
+.etiketsiz .kmz-km-label{ display:none; } .etiketsiz .yapi9k{ display:none !important; }
 .kmz-km-label.kmz-cakis, .yapi9k.kmz-cakis{ visibility:hidden; }
 .kmz-km-label.kmz-es9{ background:#b45309; }
 /* itinerer */
@@ -3064,17 +3064,18 @@ async function hatGoster(id, korun){
   const tekBas9 = q => { const kx = Math.cos(q[0] * Math.PI / 180) * 111320, ky = 110540; let en = Infinity;
     for(const c of renkli.concat(beyaz)){ const P = c.p; for(let i = 0; i < P.length - 1; i++){ const ax = (P[i][1] - q[1]) * kx, ay = (P[i][0] - q[0]) * ky, sx = (P[i + 1][1] - P[i][1]) * kx, sy = (P[i + 1][0] - P[i][0]) * ky, LL = sx * sx + sy * sy;
         const t = LL < 1e-9 ? 0 : Math.max(0, Math.min(1, -(ax * sx + ay * sy) / LL)), d = Math.hypot(ax + t * sx, ay + t * sy); if(d < en){ en = d; if(en <= 30) return false; } } } return true; };
-  try{ if(!(DUZ9 && YON9)) NK9 = kmGereksiz9(j, NK9, tekBas9, heyelan9, YR9); }catch(e){ console.warn("km gereksiz", e); }   // v434: rengin / yapının değişmediği yerdeki tek başına km yazısı gösterilmez
+  try{ if(!(DUZ9 && YON9)) NK9 = kmGereksiz9(j, NK9, tekBas9, heyelan9, YR9); }catch(e){ console.warn("km gereksiz", e); }
+  try{ if(!(DUZ9 && YON9)) NK9 = yapKmzSuz9(j, NK9); }catch(_){}   // v441: Köprü / Tünel listesinde olan yapının KMZ'deki eski noktası gösterilmez   // v434: rengin / yapının değişmediği yerdeki tek başına km yazısı gösterilmez
   NK9.forEach(n => {
     if(n._e9){ const gp = n._g9 || [n[0], n[1]];
       if(n._bag9) bag9.push(n._bag9);
-      const mk = L.circleMarker(gp, { radius: 7, color: "#ffffff", weight: 2, fillColor: "#f59e0b", fillOpacity: 1 }).addTo(m); if(!heyelan9 && !tekBas9(gp)) GZ9.push(mk);
+      const mk = L.circleMarker(gp, { radius: 7, color: "#ffffff", weight: 2, fillColor: "#f59e0b", fillOpacity: 1 }).addTo(m); if(!heyelan9) GZ9.push(mk);
       mk.bindTooltip(n[2], { permanent: true, direction: "top", className: "kmz-km-label kmz-es9", offset: [0, -8] }); sinir.push(gp); return; }
     if(n._kv9 && NK9 !== j.hat.nok){ sinir.push([n[0], n[1]]); return; }   // v276: kol kavşağındaki iki km yazısı kesişim etiketiyle gösterilir
     if(n._yan9 || n._ue9){ sinir.push([n[0], n[1]]); return; }   // v279: itinererle uyuşmayan KMZ yazısı (yerine itinerer km'si yazılır)
     const mk = L.circleMarker(kmzYer9(j, n), { radius: 6, color: "#ffffff", weight: 2, fillColor: (YR9 && YR9.get(n)) || n[3] || "#dc2626", fillOpacity: 1 }).addTo(m);
-    if(n[2]) mk.bindTooltip(n[2], { permanent: true, direction: "top", className: "kmz-km-label", offset: [0, -8] });
-    if(!heyelan9 && !tekBas9([n[0], n[1]])) GZ9.push(mk);   // hat üstündeki noktalar (km, yer adı, köprü) gizlenir; tek başına duran nokta kalır
+    if(n[2]) mk.bindTooltip(kmzYapiYazi9(n[2]), { permanent: true, direction: "top", className: "kmz-km-label", offset: [0, -8] });
+    if(!heyelan9) GZ9.push(mk);   // v441: uzakta (ilk açılışta) hiçbir nokta / yazı yok — yalnız boyalı hat   // hat üstündeki noktalar (km, yer adı, köprü) gizlenir; tek başına duran nokta kalır
     mk.on("click", ev => { if(olc) return; L.DomEvent.stopPropagation(ev); kmMenu(m, n); });
     sinir.push([n[0], n[1]]);
   });
@@ -3851,7 +3852,8 @@ function itiDuzelt9(kok, j){
     try{ if(itiSigdir9(svg)) degisti = true; }catch(_){}
     try{ if(itiYerAd9(svg)) degisti = true; }catch(_){}
     try{ if(itiUcDuzen9(svg)) degisti = true; }catch(_){}
-    try{ if(itiYapiCizgi9(svg)) degisti = true; }catch(_){} });
+    try{ if(itiYapiCizgi9(svg)) degisti = true; }catch(_){}
+    try{ if(itiMus9(svg)) degisti = true; }catch(_){} });
   return degisti;
 }
 // v334: yapı yazılarına inen kesik çizgiler başka bir yapının yazısının içinden geçmesin — gerçek ölçülerle son kontrol:
@@ -6566,7 +6568,13 @@ function yumKur9(){
       if(this.options.smoothFactor === 1) this.options.smoothFactor = 0.35; }   // harita uzaklaşınca kavis noktalarını atmasın
     return o.call(this, ll); };
   L.Polyline.prototype._yum9 = 1;
+  // v441: uzaktan bakınca KMZ'deki birkaç metrelik kıvrımlar kalın çizgide titreme gibi görünmesin — yakınlığa göre sadeleştirilir (yaklaşınca asıl hâli)
+  if(L.Polyline.prototype._simplifyPoints && !L.Polyline.prototype._sad9){ const s0 = L.Polyline.prototype._simplifyPoints;
+    L.Polyline.prototype._simplifyPoints = function(){ const o = this.options, m = this._map; if(!m || !(o.yum9 || o.byz9 || o.bnt9)) return s0.apply(this, arguments);
+      const z = m.getZoom(), sf = o.smoothFactor, t = sadTol9(z); o.smoothFactor = Math.max(sf || 0, t); try{ return s0.apply(this, arguments); }finally{ o.smoothFactor = sf; } };
+    L.Polyline.prototype._sad9 = 1; }
 }
+const sadTol9 = z => z < 12 ? 1.6 : z < 14 ? 1.2 : z < 15.5 ? 0.7 : 0;
 // v369: harita kaydırılınca yeni yer boş kalıp kare kare dolmasın — altta aynı görüntünün 8 kat kaba (bulanık) hali durur,
 // net kareler onun üstüne eriyerek gelir; net kareler parmak çekilmeden de yüklenir, ekran dışı pay geniş
 const KARE9 = { updateWhenIdle: false, keepBuffer: 3 };
@@ -9015,7 +9023,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v440";
+const SURUM9 = "v441";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -12493,7 +12501,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v440`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v441`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -12618,7 +12626,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v440 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v441 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -14858,7 +14866,8 @@ function kbHesap9(j){
 }
 // yarım çizgi: piksel cinsinden yana kaydırılmış (yakınlaşınca yeniden hesaplanır)
 function kbKaydir9(m, p, px){
-  const z = m.getZoom(), P = p.map(q => m.project(L.latLng(q[0], q[1]), z)), n = P.length;
+  const z = m.getZoom(); let P = p.map(q => m.project(L.latLng(q[0], q[1]), z)); const tl = sadTol9(z); if(tl && P.length > 2) try{ P = L.LineUtil.simplify(P, tl); }catch(_){}   // v441
+  const n = P.length;
   return P.map((q, i) => {
     const a = P[Math.max(0, i - 1)], b = P[Math.min(n - 1, i + 1)]; let dx = b.x - a.x, dy = b.y - a.y; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
     // ilerleme yönüne göre sol: (dy, -dx)
@@ -16337,6 +16346,14 @@ function kbCiz10(m, hedef, j, W, WB, o){
     }
     kalan.push({ p, r: c.r, uz, u0, u1 });
   }));
+  // v441: ana yola çok yakın (≤ 60 m), ona paralel giden (iki ucu da yoldan 8–60 m), hiçbir boyalı parçaya değmeyen 300 m'den kısa
+  // fazla KMZ parçası (bölünmüş yolun öbür şeridinin kısa bir kopyası, eski güzergah kırıntısı vb.) çizilmez
+  try{ if(!o.hafif){ const uzun = kalan.filter(x => x.uz >= 300).map(x => ({ p: x.p })).concat(parcalar.map(t => ({ p: t.p })));
+      if(uzun.length){ const I = birIzgara9(uzun, xy, 70);
+        for(let i = kalan.length - 1; i >= 0; i--){ const x = kalan[i]; if(x.uz >= 300 || x.u0 || x.u1 || !x.p || x.p.length < 2) continue;
+          const d0 = birUzak9(I, xy(x.p[0])), d1 = birUzak9(I, xy(x.p[x.p.length - 1])); if(!(d0 >= 8 && d0 <= 60 && d1 >= 8 && d1 <= 60)) continue;
+          const S = birSik9(x.p, 15); let yak = 0; S.forEach(q => { if(birUzak9(I, xy(q)) <= 60) yak++; });
+          if(S.length >= 3 && yak / S.length >= 0.8){ kalan.splice(i, 1); try{ (j._fz9 = j._fz9 || []).push(Math.round(x.uz)); }catch(_){} } } } } }catch(_){}
   // v241: kırmızı / mavi yan yana: kırmızının yanında mavi yok
   // v242: işin itinereri varsa KMZ'nin kendi renklerine bakılmaz — boyanmayan her yer "yapılacak" mavisi, beyaz orta çizgi
   // bütün yol boyunca (TY değilse); kırmızı yalnız itinererden ve girilen KM'lerden gelir
@@ -16522,12 +16539,24 @@ async function kmzIndir9(j){
     let NK = j.hat.nok || [];
     try{ const r = bkOrtukEsit9(NK, anaCizgiler(j), itiEsit9(j)); if(r !== NK) NK = r; }catch(_){}
     try{ bkModel9(j); }catch(_){} NK = NK.concat(itiUcYazi9(j, NK));
-    const nk = NK.filter(n => (!n._kv9 || !NK.some(x => x._kav9)) && !n._yan9).map(n => { const g = n._g9 || (n._e9 ? n : kmzYer9(j, n)); const rr = !n._e9 && /^#[0-9a-f]{6}$/i.test(n[3] || "") ? `<Style><IconStyle><color>ff${n[3].slice(5, 7)}${n[3].slice(3, 5)}${n[3].slice(1, 3)}</color><scale>0.6</scale><Icon><href>http://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon></IconStyle></Style>` : "";
-      return `<Placemark><name>${X(n[2] || "")}</name><styleUrl>#${n._e9 ? "ne" : "nk"}</styleUrl>${rr}<Point><coordinates>${(+g[1]).toFixed(7)},${(+g[0]).toFixed(7)},0</coordinates></Point></Placemark>`; });
+    // v441: ekranda görünenler "Km" klasörüne; gizlenen km noktaları kapalı "Diğer km noktaları" klasörüne; listedeki köprüler ayrı klasörde
+    let gor9 = null; try{ const xy0 = birXY9(birIlk9(j.hat)[0]), I0 = birIzgara9((j.hat.cizgi || []).filter(c => !c.i), xy0, 40), tekB = q => birUzak9(I0, xy0(q)) > 30;
+      const hey = /heyelan|k[öo]pr[üu]/i.test([j.ad || "", ...(j.cats || [])].join(" "));
+      gor9 = new Set(yapKmzSuz9(j, kmGereksiz9(j, NK, tekB, hey, null))); }catch(_){ gor9 = null; }
+    const nkH = [];
+    const nk = NK.filter(n => (!n._kv9 || !NK.some(x => x._kav9)) && !n._yan9).filter(n => { if(gor9 && !gor9.has(n)){ nkH.push(n); return false; } return true; }).map(n => { const g = n._g9 || (n._e9 ? n : kmzYer9(j, n)); const rr = !n._e9 && /^#[0-9a-f]{6}$/i.test(n[3] || "") ? `<Style><IconStyle><color>ff${n[3].slice(5, 7)}${n[3].slice(3, 5)}${n[3].slice(1, 3)}</color><scale>0.6</scale><Icon><href>http://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon></IconStyle></Style>` : "";
+      return `<Placemark><name>${X(kmzYapiAd9(n[2] || ""))}</name><styleUrl>#${n._e9 ? "ne" : "nk"}</styleUrl>${rr}<Point><coordinates>${(+g[1]).toFixed(7)},${(+g[0]).toFixed(7)},0</coordinates></Point></Placemark>`; });
     const stiller = [...stil].map(([k, id]) => { const [c, w] = k.split("|"); return `<Style id="${id}"><LineStyle><color>${c}</color><width>${w}</width></LineStyle></Style>`; }).join("")
       + `<Style id="nk"><IconStyle><color>ff2626dc</color><scale>0.6</scale><Icon><href>http://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon></IconStyle><LabelStyle><scale>0.8</scale></LabelStyle></Style>`
       + `<Style id="ne"><IconStyle><color>ff0b9ef5</color><scale>0.7</scale><Icon><href>http://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon></IconStyle><LabelStyle><color>ff0b9ef5</color><scale>0.9</scale></LabelStyle></Style>`;
-    const kml = `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${X(j.ad || "İş")}</name>${stiller}<Folder><name>Yol</name>${pm.join("")}</Folder><Folder><name>Km</name>${nk.join("")}</Folder></Document></kml>`;
+    const nkD = nkH.map(n => { const g = n._g9 || (n._e9 ? n : kmzYer9(j, n)); return `<Placemark><name>${X(kmzYapiAd9(n[2] || ""))}</name><visibility>0</visibility><styleUrl>#nk</styleUrl><Point><coordinates>${(+g[1]).toFixed(7)},${(+g[0]).toFixed(7)},0</coordinates></Point></Placemark>`; });
+    let yk = []; try{ const YX = (j.yap9 || []).map(x => [j, x]); const o9 = birEs9(j); if(o9) (o9.yap9 || []).filter(x => !(j.yap9 || []).some(y => birYapAyni9(x, y))).forEach(x => YX.push([o9, x]));
+      yk = YX.map(([jj, x]) => { const P = yapYeri9(j, x); if(!P) return ""; const bit = (x.s || []).length && (x.s || []).every(s => s && s.d === "bitti");
+        const ac = (x.s || []).map((s, i) => (x.c ? yapYan9(x, i) + ": " : "") + yapDurumYaz9(x, s, i)).join(" · ");
+        return `<Placemark><name>${X(yapAdTc9(x) + " " + yapKmYaz9(x))}</name><description>${X(ac)}</description><styleUrl>#${bit ? "yk" : "ym"}</styleUrl><Point><coordinates>${(+P[1]).toFixed(7)},${(+P[0]).toFixed(7)},0</coordinates></Point></Placemark>`; }).filter(Boolean); }catch(_){ yk = []; }
+    const yStil = `<Style id="yk"><IconStyle><color>ff2626dc</color><scale>0.9</scale><Icon><href>http://maps.google.com/mapfiles/kml/shapes/placemark_square.png</href></Icon></IconStyle><LabelStyle><scale>0.9</scale></LabelStyle></Style>`
+      + `<Style id="ym"><IconStyle><color>ffeb6325</color><scale>0.9</scale><Icon><href>http://maps.google.com/mapfiles/kml/shapes/placemark_square.png</href></Icon></IconStyle><LabelStyle><scale>0.9</scale></LabelStyle></Style>`;
+    const kml = `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${X(j.ad || "İş")}</name>${stiller}${yStil}<Folder><name>Yol</name>${pm.join("")}</Folder><Folder><name>Km</name>${nk.join("")}</Folder>${yk.length ? `<Folder><name>Köprü / Tünel</name>${yk.join("")}</Folder>` : ""}${nkD.length ? `<Folder><name>Diğer km noktaları</name><visibility>0</visibility>${nkD.join("")}</Folder>` : ""}</Document></kml>`;
     const zip = new JSZip(); zip.file("doc.kml", kml);
     const blob = await zip.generateAsync({ type: "blob", compression: "DEFLATE", mimeType: "application/vnd.google-earth.kmz" });
     const ad = String(j.ad || "is").replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80) + ".kmz";
@@ -18348,6 +18377,8 @@ function yapTcOku9(ad){ const t = String(ad || ""); if(/\d\s*[xX×*]\s*\d/.test(
   while((m = YAPTC_RE9.exec(t))){ const k = m[2].replace(/[\s.]/g, "").toLocaleUpperCase("tr-TR"); if(k === "ÇK" || k === "CK" || k === "ÇİFT" || k === "ÇIFT") sonuc = "Çift"; else if(k === "TK" || k === "TEK") sonuc = sonuc || "Tek"; }
   return sonuc; }
 const yapAdTemiz9 = ad => { let t = String(ad || "");
+  // v441: adın içine yazılmış km'ler ("5+700 Sırtıvan D. Köprüsü", "Km 12+340–12+400 …") gösterilmez — km yazıda adın altında
+  t = t.replace(/(?:\bkm\.?\s*:?\s*)?\b\d{1,3}\s*\+\s*\d{3}(?:[.,]\d+)?(?:\s*[-–]\s*(?:km\.?\s*)?\d{1,3}\s*\+\s*\d{3}(?:[.,]\d+)?)?/gi, " ").replace(/^\s*[-–:,;\/.]+\s*/, "");
   t = t.replace(/\(?\s*\bL\s*(?:ort\.?|ortalama)?\s*[:=]?\s*\d+(?:[.,]\d+)?\s*(?:m|mt|metre)?\b\.?\s*\)?/gi, " ");
   t = t.replace(/(\d+\s*[xX×*]\s*)?\(?\s*\d+(?:[.,]\d+)?\s*(?:m|mt|metre)\b\.?\s*\)?/g, (all, x) => x ? all : " ");
   t = t.replace(YAPTC_RE9, "$1");
@@ -18409,7 +18440,7 @@ function yapEsle9(x, K, aralik){
   const grp = L.layerGroup().addTo(m), el = m.getContainer();
   const renk = s => s && s.d === "bitti" ? "#dc2626" : "#2563eb";
   const kur = () => { grp.clearLayers();
-    j.yap9.forEach(x => { const km = yapOrta9(x) / 1000, P = kmdenNokta9(j, km); if(!P) return;
+    j.yap9.forEach(x => { const km = yapOrta9(x) / 1000, P = yapYeri9(j, x); if(!P) return;
       const A = kmdenNokta9(j, Math.max(0, km - 0.015)), B = kmdenNokta9(j, km + 0.015); let nx = 1, ny = 0;
       if(A && B){ const a = m.latLngToContainerPoint(A), b = m.latLngToContainerPoint(B), dx = b.x - a.x, dy = b.y - a.y, L0 = Math.hypot(dx, dy); if(L0 > 0.5){ nx = -dy / L0; ny = dx / L0; } }
       const nok = (x.s || []).map((s, i) => { const k = x.c ? (i ? 1 : -1) * 6 : 0; return `<i class="yp9kn" data-yp9kmz="${esc(j.id)}|${esc(x.id)}" style="background:${renk(s)};transform:translate(calc(${(nx * k).toFixed(1)}px - 50%), calc(${(ny * k).toFixed(1)}px - 50%))"></i>`; }).join("");
@@ -18633,8 +18664,8 @@ function birSik9(p, adim){
     for(let k = 1; k <= n; k++){ const t = k / (n + 1); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } out.push(b); }
   return out;
 }
-function birIzgara9(lines, xy){
-  const H = 40, G = new Map();
+function birIzgara9(lines, xy, H0){
+  const H = H0 || 40, G = new Map();
   lines.forEach(c => { const P = birSik9(c.p || [], 60).map(xy);
     for(let i = 1; i < P.length; i++){ const a = P[i - 1], b = P[i];
       const x0 = Math.floor(Math.min(a[0], b[0]) / H), x1 = Math.floor(Math.max(a[0], b[0]) / H), y0 = Math.floor(Math.min(a[1], b[1]) / H), y1 = Math.floor(Math.max(a[1], b[1]) / H);
@@ -18791,7 +18822,7 @@ function birYapiCiz9(j, m){
   const grp = L.layerGroup().addTo(m), el = m.getContainer();
   const renk = s => s && s.d === "bitti" ? "#dc2626" : "#2563eb";
   const kur = () => { grp.clearLayers();
-    X.forEach(x => { const km = yapOrta9(x) / 1000, P = kmdenNokta9(j, km); if(!P) return;
+    X.forEach(x => { const km = yapOrta9(x) / 1000, P = yapYeri9(j, x); if(!P) return;
       const A = kmdenNokta9(j, Math.max(0, km - 0.015)), B = kmdenNokta9(j, km + 0.015); let nx = 1, ny = 0;
       if(A && B){ const a = m.latLngToContainerPoint(A), b = m.latLngToContainerPoint(B), dx = b.x - a.x, dy = b.y - a.y, L0 = Math.hypot(dx, dy); if(L0 > 0.5){ nx = -dy / L0; ny = dx / L0; } }
       const nok = (x.s || []).map((s, i) => { const k = x.c ? (i ? 1 : -1) * 6 : 0; return `<i class="yp9kn" data-yp9kmz="${esc(o.id)}|${esc(x.id)}" style="background:${renk(s)};transform:translate(calc(${(nx * k).toFixed(1)}px - 50%), calc(${(ny * k).toFixed(1)}px - 50%))"></i>`; }).join("");
@@ -19080,6 +19111,72 @@ function kmGereksiz9(j, NK, tekBas, heyelan, YR){
     const m = KMRX9.exec(ad); if(m && +m[2] === 0) return true;             // tam km
     return yakin(xy(n), 40);
   });
+}
+
+// ===================== v441: köprü / tünel KMZ noktaları, km eşitliği yeri =====================
+const YAPKELIME9 = /k[öo]pr[üu]|viyad[üu]k|t[üu]nel|ge[çc]i[dt]|a[çc]\s*kapa|menfez/i;
+const KMTOK9 = /(?:\bkm\.?\s*:?\s*)?\b(\d{1,3})\s*\+\s*(\d{3})(?:[.,]\d+)?/i;
+// KMZ'deki köprü / tünel noktasının yazısı: adın içindeki km adın altına alınır ("5+700 Sırtıvan D. Köprüsü" → "Sırtıvan D. Köprüsü<br>5+700")
+function kmzYapiYazi9(s){ const t = String(s || ""); const e = x => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  if(!YAPKELIME9.test(t)) return e(t); const m = KMTOK9.exec(t); if(!m) return e(t); const ad = yapAdTemiz9(t); if(!ad) return e(t);
+  return `${e(ad)}<br>${+m[1]}+${m[2]}`; }
+function kmzYapiAd9(s){ const t = String(s || ""); if(!YAPKELIME9.test(t)) return t; const m = KMTOK9.exec(t); if(!m) return t; const ad = yapAdTemiz9(t); return ad ? `${ad} · ${+m[1]}+${m[2]}` : t; }
+// Köprü / Tünel listesinde (ve birleşik işin eşinde) olan yapının KMZ'deki aynı adlı eski noktası
+function yapKmzSuz9(j, NK){
+  if(!j || !Array.isArray(NK)) return NK; let Y = (j.yap9 || []).slice(); try{ const o = birEs9(j); if(o) Y = Y.concat(o.yap9 || []); }catch(_){}
+  if(!Y.length) return NK; const A = new Set(Y.map(x => yapAdNorm9(x.ad || "")).filter(k => k && /[a-z]/.test(k)));
+  if(!A.size) return NK;
+  return NK.filter(n => { if(!n || n._e9 || !n[2]) return true; const k = yapAdNorm9(String(n[2])); return !(k && A.has(k)); });
+}
+// yolun (KMZ çizgisinin) üstündeki en yakın nokta; lim m'den uzaksa null
+function hatUstu9(j, q, lim){
+  const L0 = ((j && j.hat && j.hat.cizgi) || []).filter(c => !c.i && c.p && c.p.length > 1); if(!L0.length || !q) return null;
+  const kx = Math.cos(q[0] * Math.PI / 180) * 111320, ky = 110540; let en = null, ed = lim;
+  L0.forEach(c => { const P = c.p; for(let i = 1; i < P.length; i++){ const ax = (P[i - 1][1] - q[1]) * kx, ay = (P[i - 1][0] - q[0]) * ky, sx = (P[i][1] - P[i - 1][1]) * kx, sy = (P[i][0] - P[i - 1][0]) * ky, LL = sx * sx + sy * sy;
+    const t = LL < 1e-9 ? 0 : Math.max(0, Math.min(1, -(ax * sx + ay * sy) / LL)), d = Math.hypot(ax + t * sx, ay + t * sy);
+    if(d < ed){ ed = d; en = [P[i - 1][0] + (P[i][0] - P[i - 1][0]) * t, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * t]; } } });
+  return en;
+}
+// listedeki yapının haritadaki yeri: KMZ'de aynı adlı nokta varsa onun yolun üstündeki yeri; yoksa km'sinden bulunan yer yolun üstüne oturtulur
+function yapYeri9(j, x){
+  const k = yapAdNorm9(x.ad || ""), dz = P => P ? (Array.isArray(P) ? [+P[0], +P[1]] : [P.lat, P.lng]) : null;
+  if(k && /[a-z]/.test(k) && j.hat && j.hat.nok){ const n = j.hat.nok.find(n => n && n[2] && yapAdNorm9(String(n[2])) === k); if(n){ const s = hatUstu9(j, [n[0], n[1]], 80); if(s) return s; } }
+  const P = dz(kmdenNokta9(j, yapOrta9(x) / 1000)); if(!P) return null; return hatUstu9(j, P, 60) || P;
+}
+// km eşitliği (müsavat) çok yollu itinererde yolu yazılmamışsa km'sini kapsayan yola bağlanır (ikisi de kapsıyorsa ana yol)
+function musYolAta9(q){
+  const Y = q && Array.isArray(q.yollar) ? q.yollar : []; if(Y.length < 2 || !Array.isArray(q.musavat) || !q.musavat.some(m => m && !m.yolId)) return;
+  const km = v => typeof v === "number" ? v : (v == null || v === "" ? null : kmM9(String(v)));
+  q.musavat = q.musavat.map(m => { if(!m || m.yolId) return m; const g = km(m.geri), i = km(m.ileri);
+    const ic = (y, v) => v != null && Number.isFinite(v) && v >= Math.min(+y.bas, +y.bit) - 50 && v <= Math.max(+y.bas, +y.bit) + 50;
+    const C = Y.filter(y => ic(y, g) || ic(y, i)), y = C.includes(Y[0]) ? Y[0] : (C[0] || Y[0]); return { ...m, yolId: y.id }; });
+}
+{ const _c = cizimProje9; cizimProje9 = function(kod){ const q = _c.apply(this, arguments); try{ if(q) musYolAta9(q); }catch(_){} return q; }; }
+// km eşitliği yazısı bir yol şeridine ya da başka bir yazıya biniyorsa yana kaydırılır; yoldaki yerine çapraz kesik çizgiyle bağlanır
+function itiMus9(svg){
+  if(svg._ms9) return false; svg._ms9 = 1;
+  const G = [...svg.querySelectorAll("g.mus9")]; if(!G.length) return false;
+  const kutu = (el, ref) => { try{ const b = el.getBBox(), m = el.getCTM(), r = ref.getCTM(); if(!m || !r) return null; const T = r.inverse().multiply(m); let x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9;
+      [[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]].forEach(([x, y]) => { const q = new DOMPoint(x, y).matrixTransform(T); x1 = Math.min(x1, q.x); x2 = Math.max(x2, q.x); y1 = Math.min(y1, q.y); y2 = Math.max(y2, q.y); });
+      return { x1, y1, x2, y2 }; }catch(_){ return null; } };
+  const ref = G[0];
+  const ENG = [];
+  svg.querySelectorAll("g.iti-dikey rect").forEach(r => { const b = kutu(r, ref); if(b && b.y2 - b.y1 > b.x2 - b.x1 && b.y2 - b.y1 > 20) ENG.push(b); });
+  svg.querySelectorAll("text").forEach(t => { if(t.closest("g.mus9")) return; const b = kutu(t, ref); if(b && b.x2 - b.x1 > 2) ENG.push(b); });
+  const kes = (a, b) => a.x1 < b.x2 - 1 && a.x2 > b.x1 + 1 && a.y1 < b.y2 - 1 && a.y2 > b.y1 + 1;
+  const yer = [];   // yerleşen eşitlik yazıları
+  let deg = false;
+  G.forEach(g => { const t = g.querySelector("text"), l = g.querySelector("line"); if(!t || !l) return; const b = kutu(t, ref); if(!b) return;
+    const m = /rotate\(\s*-90\s+(-?[\d.]+)\s+(-?[\d.]+)\s*\)/.exec(t.getAttribute("transform") || ""); if(!m) return; const x0 = +m[1], ty = +m[2];
+    const bos = d => { const k = { x1: b.x1 + d, x2: b.x2 + d, y1: b.y1, y2: b.y2 }; return !ENG.some(e => kes(k, e)) && !yer.some(e => kes(k, e)); };
+    let d = 0; if(!bos(0)){ d = null; for(let s = 14; s <= 320 && d === null; s += 14){ if(bos(-s)) d = -s; else if(bos(s)) d = s; } if(d === null) d = 0; }
+    yer.push({ x1: b.x1 + d, x2: b.x2 + d, y1: b.y1, y2: b.y2 });
+    if(!d) return; deg = true; const nx = x0 + d;
+    t.setAttribute("x", nx); t.setAttribute("transform", `rotate(-90 ${nx} ${ty})`);
+    // çizgi: yoldaki gerçek yerinden (x0) yazının ucuna çapraz
+    const ya = Math.min(+l.getAttribute("y1"), +l.getAttribute("y2")), yb = Math.max(+l.getAttribute("y1"), +l.getAttribute("y2"));
+    l.setAttribute("x1", x0); l.setAttribute("y1", ya); l.setAttribute("x2", nx); l.setAttribute("y2", yb); });
+  return deg;
 }
 </script>
 <script>

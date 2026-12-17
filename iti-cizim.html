@@ -3173,6 +3173,8 @@ function drawIcon(cins, cx, cy, col, w){
       var _lo=Math.min(bas,bit)-50, _hi=Math.max(bas,bit)+50, _ic=function(v){ return v!=null && v>=_lo && v<=_hi; };
       if(!_ic(anchor)){ if(_ic(gKm)) anchor=gKm; else if(_ic(iKm)) anchor=iKm; }
       if(anchor==null)return;
+      /* v441: çok yollu itinererde başka yolun eşitliği bu yolun ucuna çekilmez */
+      if(!_ic(anchor) && p._kok && p._kok!==p) return;
       if(!_ic(anchor)) anchor=Math.max(Math.min(bas,bit), Math.min(Math.max(bas,bit), anchor));
       var jumpPhys = musNoktaPhys(musR, m);
       var xx = (jumpPhys!=null) ? (L+(jumpPhys/span)*plotW) : x(Math.max(Math.min(bas,bit), Math.min(Math.max(bas,bit), anchor)));
@@ -3219,8 +3221,8 @@ function drawIcon(cins, cx, cy, col, w){
     _musBottom = (nBand? bandBase[nBand-1] : 0);
     musItems.forEach(function(it){
       var ty=bandBase[it.band];
-      svg+='<line x1="'+it.xx+'" y1="'+(ySag+h)+'" x2="'+it.xx+'" y2="'+(ty-it.len-2)+'" stroke="#8e44ad" stroke-width="1.4" stroke-dasharray="5,3"/>';
-      svg+='<text transform="rotate(-90 '+it.xx+' '+ty+')" x="'+it.xx+'" y="'+ty+'" text-anchor="start" font-size="10" font-weight="700" fill="#6c3483" stroke="#fff" stroke-width="3" paint-order="stroke">'+esc(it.label)+'</text>';
+      svg+='<g class="mus9"><line x1="'+it.xx+'" y1="'+(ySag+h)+'" x2="'+it.xx+'" y2="'+(ty-it.len-2)+'" stroke="#8e44ad" stroke-width="1.4" stroke-dasharray="5,3"/>';
+      svg+='<text transform="rotate(-90 '+it.xx+' '+ty+')" x="'+it.xx+'" y="'+ty+'" text-anchor="start" font-size="10" font-weight="700" fill="#6c3483" stroke="#fff" stroke-width="3" paint-order="stroke">'+esc(it.label)+'</text></g>';
     });
   })();
   

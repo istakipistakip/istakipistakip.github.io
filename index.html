@@ -9027,7 +9027,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v454";
+const SURUM9 = "v455";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -12507,7 +12507,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v454`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v455`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -12632,7 +12632,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v454 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v455 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -18403,6 +18403,7 @@ document.addEventListener("click", e => { if(e.target.closest && e.target.closes
 // paketinin içinde gelir) ve sessizce yükler. Eski "veri dosyası gönder" yolu yedek olarak durur.
 // =====================================================================
 let bulutZ9 = null, bulutCalis9 = false, bulutTekrar9 = false;
+const BULUT_KL9 = "/deneme/";   // v455: yükleme anahtarının izni bu klasörde (Bulut Denemesi de buraya yüklüyordu)
 const BULUT_HARIC9 = new Set(["bulut9", "cihaz9", "duzen9"]);
 const bulutRast9 = () => bldHex9(crypto.getRandomValues(new Uint8Array(16)));
 const BULUT_MASA9 = () => { try{ return typeof MASA9 !== "undefined" && !!MASA9; }catch(_){ return false; } };
@@ -18434,14 +18435,14 @@ async function bulutGonder9(zorla){
     const C = { u: A.u, r: A.r, a: A.ya, s: A.ys };
     for(const k of ks){
       const f = await kisiDosyasi9(k), metin = dolgu9(f.metin), h = (await bldSha9(metin)).slice(0, 24);
-      await bulutPut9(C, A.b + "/" + A.kisi[k], metin);
-      await bulutPut9(C, A.b + "/" + A.kisi[k] + "-s", JSON.stringify({ h, t: Date.now() }));
+      await bulutPut9(C, A.b + BULUT_KL9 + A.kisi[k], metin);
+      await bulutPut9(C, A.b + BULUT_KL9 + A.kisi[k] + "-s", JSON.stringify({ h, t: Date.now() }));
     }
     /* v452: telefondaki değişiklikler (aktarım) programa — eşleştirme anahtarıyla kilitli, adı da ondan türer */
     if(N && (zorla || telIm !== A.telIm)){
       const d = await aktarimDosyasi9(), metin = dolgu9(d.metin), h = (await bldSha9(metin)).slice(0, 24);
-      await bulutPut9(C, A.b + "/" + N.tel, metin);
-      await bulutPut9(C, A.b + "/" + N.tel + "-s", JSON.stringify({ h, t: Date.now() }));
+      await bulutPut9(C, A.b + BULUT_KL9 + N.tel, metin);
+      await bulutPut9(C, A.b + BULUT_KL9 + N.tel + "-s", JSON.stringify({ h, t: Date.now() }));
       A.telIm = telIm; A.telT = Date.now();
     }
     A.son = Date.now(); A.hata = ""; await idbYaz9("bulut9", A); return true;
@@ -18467,10 +18468,10 @@ async function bulutAl9(zorla){
   bulutAlCalis9 = true; bulutAlSon9 = Date.now();
   try{
     const C = { u: B.u, r: B.r, a: B.a, s: B.s };
-    const st = await bulutGet9(C, B.b + "/" + B.ad + "-s"); if(!st) return false;
+    const st = await bulutGet9(C, B.b + BULUT_KL9 + B.ad + "-s"); if(!st) return false;
     const S = JSON.parse(st); if(!S.h || S.h === localStorage.getItem("istakip-bulut9h")) return false;
     if(bulutMesgul9()){ setTimeout(() => bulutAl9(true), 10000); return false; }
-    const metin = await bulutGet9(C, B.b + "/" + B.ad); if(!metin) return false;
+    const metin = await bulutGet9(C, B.b + BULUT_KL9 + B.ad); if(!metin) return false;
     const o = JSON.parse(metin); if(!(o && o.format === "istakip-mobil" && o.sifreli && o.kul && o.veri)) return false;
     const r = await GIRIS.oturumlaAc(o.kul); if(!r || !r.K) return false;
     const v = await GIRIS.veriCoz(o, r.K); if(!(v && Array.isArray(v.isler))) return false;
@@ -18502,10 +18503,10 @@ async function bulutProgAl9(zorla){
   bulutProgCalis9 = true; bulutProgSon9 = Date.now();
   try{
     const C = { u: A.u, r: A.r, a: A.oa, s: A.os };
-    const st = await bulutGet9(C, A.b + "/" + N.prog + "-s"); if(!st) return false;
+    const st = await bulutGet9(C, A.b + BULUT_KL9 + N.prog + "-s"); if(!st) return false;
     const S = JSON.parse(st); if(!S.h || S.h === localStorage.getItem("istakip-bulut9ph")) return false;
     if(bulutMesgul9()){ setTimeout(() => bulutProgAl9(true), 10000); return false; }
-    const metin = await bulutGet9(C, A.b + "/" + N.prog); if(!metin) return false;
+    const metin = await bulutGet9(C, A.b + BULUT_KL9 + N.prog); if(!metin) return false;
     const o = JSON.parse(metin); if(!(o && o.format === "istakip-mobil" && o.es === N.es.kimlik && o.veri)) return false;
     const v9 = await GIRIS.veriCoz(o, unb64_9(N.es.k)); if(!v9) return false;
     if(bulutMesgul9()){ setTimeout(() => bulutProgAl9(true), 10000); return false; }

@@ -9023,7 +9023,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v449";
+const SURUM9 = "v450";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -12501,7 +12501,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v449`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v450`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -12626,7 +12626,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v449 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v450 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -18252,7 +18252,7 @@ async function yapPdf9(V, tur, ilL){
 // Anahtarlar yalnız bu ekranda, bellekte tutulur: hiçbir yere kaydedilmez, gönderilmez, teşhise yazılmaz.
 // Yüklenen dosya 1 KB'tan küçük sahte bir metindir (gerçek veri yok).
 // =====================================================================
-let BLD9 = { u: "https://oss.narbulut.com", b: "", r: "us-east-1", a: "", s: "" };
+let BLD9 = { u: "https://oss.narbulut.com", b: "", r: "us-east-1", a: "", s: "", ra: "", rs: "" };
 const bldHex9 = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
 const bldSha9 = async d => bldHex9(await crypto.subtle.digest("SHA-256", typeof d === "string" ? new TextEncoder().encode(d) : d));
 async function bldHmac9(k, d){ const key = await crypto.subtle.importKey("raw", typeof k === "string" ? new TextEncoder().encode(k) : k, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]); return crypto.subtle.sign("HMAC", key, new TextEncoder().encode(d)); }
@@ -18296,12 +18296,17 @@ function bldSayfa9(){
 <label>Bölge (region)</label><input name="r" value="${esc(BLD9.r)}" autocapitalize="off" spellcheck="false">
 <label>Access Key</label><input name="a" value="${esc(BLD9.a)}" autocapitalize="off" spellcheck="false" autocomplete="off">
 <label>Secret Key</label><input name="s" type="password" value="${esc(BLD9.s)}" autocapitalize="off" spellcheck="false" autocomplete="new-password">
+<div class="bld9og">Okuma anahtarı (isteğe bağlı)</div>
+<p class="bld9n">Yalnız indirme yetkili anahtarı da girerseniz ikisi birlikte denenir: yükleme anahtarının yüklediği dosya okuma anahtarıyla indirilir; okuma anahtarının yükleme, listeleme ve silme yapamadığı kontrol edilir.</p>
+<label>Okuma Access Key</label><input name="ra" value="${esc(BLD9.ra || "")}" autocapitalize="off" spellcheck="false" autocomplete="off">
+<label>Okuma Secret Key</label><input name="rs" type="password" value="${esc(BLD9.rs || "")}" autocapitalize="off" spellcheck="false" autocomplete="new-password">
 <button class="btn" type="submit">Dene</button>
 <div class="bld9s" id="bld9s"></div></form>`, null, "kf9s");
   const f = ov.querySelector("#bld9"), out = ov.querySelector("#bld9s");
   f.addEventListener("submit", async ev => {
     ev.preventDefault(); const F = new FormData(f);
-    BLD9 = { u: String(F.get("u") || "").trim(), b: String(F.get("b") || "").trim(), r: String(F.get("r") || "").trim() || "us-east-1", a: String(F.get("a") || "").trim(), s: String(F.get("s") || "").trim() };
+    BLD9 = { u: String(F.get("u") || "").trim(), b: String(F.get("b") || "").trim(), r: String(F.get("r") || "").trim() || "us-east-1", a: String(F.get("a") || "").trim(), s: String(F.get("s") || "").trim(), ra: String(F.get("ra") || "").trim(), rs: String(F.get("rs") || "").trim() };
+    if(!!BLD9.ra !== !!BLD9.rs){ out.innerHTML = `<div class="hata">Okuma anahtarı için Access Key ve Secret Key ikisi birden gerekli.</div>`; return; }
     if(!/^https:\/\//.test(BLD9.u) || !BLD9.b || !BLD9.a || !BLD9.s){ out.innerHTML = `<div class="hata">Adres (https ile), kova adı, Access Key ve Secret Key gerekli.</div>`; return; }
     const btn = f.querySelector("button[type=submit]"); btn.disabled = true; btn.textContent = "Deneniyor…";
     const ad = `deneme/istakip-deneme-${Date.now().toString(36)}.txt`, govde = `İşTakip bulut denemesi · ${new Date().toISOString()} · sahte test dosyası, gerçek veri yok.`;
@@ -18317,15 +18322,27 @@ function bldSayfa9(){
       const yuklendi = p.ok || p2.ok, eng = (bas, r, acik, kapali) => { const a = r.ok || r.durum === 204;
         if(a) return satir(bas, r, false, acik);
         if(r.durum === 0 && !yuklendi) return satir(bas, r, null, "Anlaşılamadı: sunucuya ulaşılamadığı için bu adım bir şey göstermiyor.");
+        if(r.durum === 404 && !yuklendi) return satir(bas, r, null, "Anlaşılamadı: dosya yüklenemediği için \"yok\" cevabı geldi; bu anahtarın bu izni olabilir (v450).");
         satir(bas, r, true, kapali + (r.durum === 0 ? " (sunucu reddetti, cevabı okunamadı)" : "")); };
       eng("3. Listeleme engelli mi", await bldIstek9("GET", BLD9.b, { sorgu: { "list-type": "2", "max-keys": "5" } }), "Dikkat: bu anahtarla dosyalar listelenebiliyor; politika yalnız yazma olmalı.", "Listeleme engelli, doğru.");
       eng("4. İndirme engelli mi", await bldIstek9("GET", BLD9.b + "/" + ad), "Dikkat: bu anahtarla dosya indirilebiliyor.", "İndirme engelli, doğru.");
       eng("5. Silme engelli mi", await bldIstek9("DELETE", BLD9.b + "/" + ad), "Dikkat: bu anahtarla dosya silinebiliyor.", "Silme engelli, doğru.");
+      // v450: okuma anahtarı — yükleme anahtarının yüklediği dosyayı indirebilmeli, başka hiçbir şey yapamamalı
+      if(BLD9.ra){ const ya = BLD9.a, ys = BLD9.s; BLD9.a = BLD9.ra; BLD9.s = BLD9.rs;
+        try{
+          const yol = BLD9.b + "/" + (p.ok ? ad : ad.replace(".txt", "-link.txt")), g = await bldIstek9("GET", yol);
+          if(!yuklendi) satir("6. Okuma: indirme", g, null, "Anlaşılamadı: yükleme anahtarı dosya yükleyemediği için indirilecek dosya yok.");
+          else satir("6. Okuma: indirme", g, g.ok, g.ok ? "Okuma anahtarı yüklenen dosyayı indirebiliyor, doğru." : g.kod === "InvalidAccessKeyId" ? "Okuma anahtarı tanınmıyor." : "Okuma anahtarı dosyayı indiremedi; politikada indirme (GetObject) izni olmalı.");
+          const engR = (bas, r, acik, kapali) => { const a = r.ok || r.durum === 204; if(a) return satir(bas, r, false, acik); if(r.kod === "InvalidAccessKeyId") return satir(bas, r, null, "Okuma anahtarı tanınmıyor."); satir(bas, r, r.durum === 0 ? null : true, kapali); };
+          engR("7. Okuma: yükleme engelli mi", await bldIstek9("PUT", BLD9.b + "/" + ad.replace(".txt", "-oku.txt"), { govde }), "Dikkat: okuma anahtarıyla dosya yüklenebiliyor.", "Okuma anahtarıyla yükleme engelli, doğru.");
+          engR("8. Okuma: listeleme engelli mi", await bldIstek9("GET", BLD9.b, { sorgu: { "list-type": "2", "max-keys": "5" } }), "Dikkat: okuma anahtarıyla dosyalar listelenebiliyor.", "Okuma anahtarıyla listeleme engelli, doğru.");
+          engR("9. Okuma: silme engelli mi", await bldIstek9("DELETE", yol), "Dikkat: okuma anahtarıyla dosya silinebiliyor.", "Okuma anahtarıyla silme engelli, doğru.");
+        } finally { BLD9.a = ya; BLD9.s = ys; } }
     }catch(e){ S.push({ bas: "Hata", r: { durum: 0, hata: String(e.message || e) }, iyi: false, not: "Deneme yarıda kaldı." }); }
     btn.disabled = false; btn.textContent = "Tekrar dene";
-    BLDSON9 = { t: new Date(), u: BLD9.u, r: BLD9.r, b: BLD9.b, a: BLD9.a, S: S.map(x => ({ bas: x.bas, iyi: x.iyi, r: { ...x.r } })) };
-    const hepsi = S.length === 5 && S.every(x => x.iyi);
-    out.innerHTML = `<div class="bld9oz ${hepsi ? "iyi" : "kotu"}">${hepsi ? "Her şey istediğimiz gibi: yükleme çalışıyor, listeleme, indirme ve silme engelli." : "Bazı adımlar beklendiği gibi değil; ayrıntılar aşağıda."}</div>`
+    BLDSON9 = { t: new Date(), u: BLD9.u, r: BLD9.r, b: BLD9.b, a: BLD9.a, ra: BLD9.ra, S: S.map(x => ({ bas: x.bas, iyi: x.iyi, r: { ...x.r } })) };
+    const hepsi = S.length === (BLD9.ra ? 9 : 5) && S.every(x => x.iyi);
+    out.innerHTML = `<div class="bld9oz ${hepsi ? "iyi" : "kotu"}">${hepsi ? (BLD9.ra ? "Her şey istediğimiz gibi: yükleme anahtarı yalnız yüklüyor, okuma anahtarı yalnız indiriyor." : "Her şey istediğimiz gibi: yükleme çalışıyor, listeleme, indirme ve silme engelli.") : "Bazı adımlar beklendiği gibi değil; ayrıntılar aşağıda."}</div>`
       + S.map(x => `<div class="bld9r ${x.iyi ? "iyi" : x.iyi === null ? "bel" : "kotu"}"><b>${x.iyi ? "✓" : x.iyi === null ? "?" : "✕"} ${esc(x.bas)}</b><small>${esc(ac(x.r))} · ${x.r.sure ?? 0} ms</small><span>${esc(x.not)}</span></div>`).join("")
       + `<button class="btn bld9dz" type="button" data-bld9oz>Destek için özet</button>`
       + `<p class="bld9n">Narbulut'a göndermek için "Destek için özet"in ekran görüntüsünü alın; gizli anahtar orada hiç yazmaz. Deneme bitince panelden anahtarı silin. Yüklenen deneme dosyalarını panelde "deneme" klasöründe görebilirsiniz.</p>`;
@@ -18345,7 +18362,7 @@ function bldOzet9(){
     const sat = (k, v) => `<div class="bld9os"><span>${esc(k)}</span><b>${esc(v)}</b></div>`;
     return `<div class="bld9oz2">
 <div class="bld9og">Bağlantı</div>
-${sat("Tarih", tr(O.t))}${sat("UTC", utc(O.t))}${sat("Adres (endpoint)", O.u)}${sat("Bölge (region)", O.r)}${sat("Kova (bucket)", kovaAc ? O.b : bldGizle9(O.b, 2))}${sat("Access Key", bldGizle9(O.a, 4))}${sat("Secret Key", "gösterilmez")}
+${sat("Tarih", tr(O.t))}${sat("UTC", utc(O.t))}${sat("Adres (endpoint)", O.u)}${sat("Bölge (region)", O.r)}${sat("Kova (bucket)", kovaAc ? O.b : bldGizle9(O.b, 2))}${sat(O.ra ? "Access Key (yükleme)" : "Access Key", bldGizle9(O.a, 4))}${O.ra ? sat("Access Key (okuma)", bldGizle9(O.ra, 4)) : ""}${sat("Secret Key", "gösterilmez")}
 ${sat("İmza", "AWS Signature V4 · path-style")}${sat("Cihaz", cihaz + " · " + tar)}${sat("Uygulama", "İşTakip Mobil " + (typeof SURUM9 !== "undefined" ? SURUM9 : ""))}
 <div class="bld9og">Sonuçlar</div>
 ${O.S.map(x => { const r = x.r || {}; return `<div class="bld9or ${x.iyi ? "iyi" : x.iyi === null ? "bel" : "kotu"}"><b>${esc(x.bas)}</b>

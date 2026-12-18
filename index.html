@@ -7087,7 +7087,7 @@ function hikayeAc(i){
   const l = hikListe(); if(!l[i]) return;
   document.getElementById("hikv")?.remove();
   const v = document.createElement("div"); v.className = "hikv"; v.id = "hikv";
-  v.innerHTML = `<div class="zem" id="hikzem"></div><div class="ser" id="hikser">${l.map(() => "<span><i></i></span>").join("")}</div><div class="ust"><em>KM</em><div><b>Bu Hafta Girilenler</b><small id="hikt"></small></div><button data-hikkapat aria-label="Kapat">${IK("x")}</button></div><div class="ic" id="hikic"></div><button class="git" data-hikgit>İşi aç ›</button>`;
+  v.innerHTML = `<div class="zem" id="hikzem"></div><div class="ser" id="hikser">${l.map(() => "<span><i></i></span>").join("")}</div><div class="ust"><em>KM</em><div><b>Bu Hafta Girilen KM'ler</b><small id="hikt"></small></div><button data-hikkapat aria-label="Kapat">${IK("x")}</button></div><div class="ic" id="hikic"></div><button class="git" data-hikgit>İşi aç ›</button>`;
   document.body.appendChild(v);
   hikD = { l, i, p: 0, dur: false, son: 0, bas: 0 };
   hikGoster(i);
@@ -9027,7 +9027,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v457";
+const SURUM9 = "v458";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -12510,7 +12510,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v457`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v458`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -12635,7 +12635,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v457 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v458 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -18781,7 +18781,7 @@ function hikayeAc(i){
   const G = hikGrup9(l), gi = Math.max(0, G.findIndex(g => g.u.some(u => u.i === i)));
   document.getElementById("hikv")?.remove();
   const v = document.createElement("div"); v.className = "hikv"; v.id = "hikv";
-  v.innerHTML = `<div class="zem" id="hikzem"></div><div class="ser" id="hikser">${G.map(() => "<span><i></i></span>").join("")}</div><div class="ust"><em>KM</em><div><b>Bu Hafta Girilenler</b><small id="hikt"></small></div><button data-hikkapat aria-label="Kapat">${IK("x")}</button></div><div class="ic" id="hikic"></div><button class="git" data-hikgit>İşi aç ›</button>`;
+  v.innerHTML = `<div class="zem" id="hikzem"></div><div class="ser" id="hikser">${G.map(() => "<span><i></i></span>").join("")}</div><div class="ust"><em>KM</em><div><b>Bu Hafta Girilen KM'ler</b><small id="hikt"></small></div><button data-hikkapat aria-label="Kapat">${IK("x")}</button></div><div class="ic" id="hikic"></div><button class="git" data-hikgit>İşi aç ›</button>`;
   document.body.appendChild(v);
   // hikD.l[i]: tek girişli işte o giriş (eski eklentiler onu süsler), çok girişlide boş (liste gösterilir)
   hikD = { L: l, l: G.map(g => g.u.length === 1 ? g.u[0].x : null), G, i: gi, p: 0, dur: false, son: 0, bas: 0, x0: 0, y0: 0, kay: false };
@@ -18846,6 +18846,47 @@ function hikGoster(i){
 }
 // yuvarlağa dokununca (birden çok girişli iş): hikâye o işten açılır
 hikGrupAc9 = function(id){ const l = hikListe(), G = hikGrup9(l).find(q => String(q.j.id) === String(id)); if(G) hikayeAc(G.u[0].i); };
+// v458: hikâye aşağı çekilince kapanır (parmağı izler; az çekilirse yerine döner)
+function hikCek9(){
+  const v = document.getElementById("hikv"); if(!v || v.__cek9) return; v.__cek9 = 1;
+  let x0 = 0, y0 = 0, dy = 0, t0 = 0, mod = -1;   // mod: 0 belirsiz, 1 çekiliyor, -1 yok
+  const kayik = el => { for(let e = el; e && e !== v; e = e.parentElement){ if(e.scrollTop > 0 && e.scrollHeight > e.clientHeight + 2) return true; } return false; };
+  v.addEventListener("touchstart", e => {
+    if(e.touches.length !== 1 || e.target.closest("button")){ mod = -1; return; }
+    const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; dy = 0; t0 = performance.now();
+    mod = kayik(e.target) ? -1 : 0; v.style.transition = "";
+  }, { passive: true });
+  v.addEventListener("touchmove", e => {
+    if(mod < 0) return;
+    const t = e.touches[0], ddy = t.clientY - y0, ddx = t.clientX - x0;
+    if(mod === 0){
+      if(Math.abs(ddy) < 8 && Math.abs(ddx) < 8) return;
+      if(ddy > 0 && ddy > Math.abs(ddx) * 1.2){ mod = 1; if(hikD){ hikD.dur = true; hikD.kay = true; } }
+      else { mod = -1; return; }
+    }
+    if(e.cancelable) e.preventDefault();
+    dy = Math.max(0, ddy);
+    v.style.transform = `translateY(${dy}px)`;
+    v.style.opacity = String(Math.max(.4, 1 - dy / (innerHeight * 1.1)));
+    v.style.borderRadius = Math.min(22, dy / 6) + "px";
+  }, { passive: false });
+  const bitir = () => {
+    if(mod !== 1){ mod = -1; return; }
+    mod = -1;
+    const hiz = dy / Math.max(1, performance.now() - t0);
+    if(dy > innerHeight * .18 || (hiz > .5 && dy > 50)){
+      v.style.transition = "transform .2s ease-in, opacity .2s";
+      v.style.transform = `translateY(${innerHeight}px)`; v.style.opacity = "0";
+      setTimeout(() => { if(document.getElementById("hikv") === v && hikD) hikKapat(); }, 190);
+    } else {
+      v.style.transition = "transform .25s cubic-bezier(.2,.9,.3,1.15), opacity .25s, border-radius .25s";
+      v.style.transform = ""; v.style.opacity = ""; v.style.borderRadius = "";
+      setTimeout(() => { if(hikD) hikD.dur = false; }, 30);
+    }
+  };
+  v.addEventListener("touchend", bitir); v.addEventListener("touchcancel", bitir);
+}
+{ const _hikAc9c = hikayeAc; hikayeAc = function(i){ _hikAc9c(i); try{ hikCek9(); }catch(_){} }; }
 
 
 // ===================== v434: KMZ düzenlemeleri veri dosyasıyla diğer telefonlara =====================

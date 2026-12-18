@@ -9023,7 +9023,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v447";
+const SURUM9 = "v448";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -12501,7 +12501,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v447`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v448`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -12626,7 +12626,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v447 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v448 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -19205,7 +19205,9 @@ function itiMus9(svg){
   svg.querySelectorAll("text").forEach(t => { if(t.closest("g.mus9")) return; const b = kutu(t, ref); if(b && b.x2 - b.x1 > 2){ b.tx = t.textContent; ENG.push(b); } });
   const kes = (a, b) => a.x1 < b.x2 - 1 && a.x2 > b.x1 + 1 && a.y1 < b.y2 - 1 && a.y2 > b.y1 + 1;
   const yer = []; let deg = false;
-  G.forEach(g => { const t = g.querySelector("text"), l = g.querySelector("line"); if(!t || !l) return; const b = kutu(t, ref); if(!b) return;
+  G.forEach(g => { try{ musTeshisBagla9(g, svg); }catch(_){}
+    const t = g.querySelector("text"), l = g.querySelector("line"); if(!t || !l) return; const b = kutu(t, ref); if(!b) return;
+    g._t9 = { ilk: 'bos', b: [b.x1, b.y1, b.x2, b.y2].map(Math.round), yb0: +l.getAttribute('y1') };
     const m = /rotate\(\s*-90\s+(-?[\d.]+)\s+(-?[\d.]+)\s*\)/.exec(t.getAttribute("transform") || ""); if(!m) return; const x0 = +m[1];
     const yb0 = +l.getAttribute("y1");   // iti-cizim'in tahmini (ySag+h); bazı işlerde görünen yolun altına düşer
     const bos = k => !ENG.some(e => kes(k, e)) && !yer.some(e => kes(k, e));
@@ -19221,6 +19223,7 @@ function itiMus9(svg){
       const D = ENG.filter(e => e.tx == null && e.y2 - e.y1 > e.x2 - e.x1 && e.y1 <= sy + 8 && e.y2 > sy + 8 && e.x1 < sx + 6 && e.x2 > sx - 6);   // bitişe değen dik yan yol şeridi
       if(D.length) sx = Math.min(...D.map(e => e.x1)) - 1; }
     const yb = sy;
+    g._t9 = { x0, yb0, yAlt, sx, sy, C: C.map(c => [c.x, c.y, c.r].map(Math.round)) };
     // kalabalık yerde yazı dik ve yolun altında kalır: yakındaki dik km yazısının (ör. 35+200) soluna, üst başı onunkiyle aynı hizada
     const ust0 = b.y1, ty0 = +m[2];
     const engel0 = ENG.filter(e => kes(b, e));
@@ -19228,7 +19231,8 @@ function itiMus9(svg){
     const hedefUst = yazi0 ? yazi0.y1 : ust0, dy = hedefUst - ust0, ARA = 12;
     let sag = (yazi0 ? yazi0.x1 : Math.min(...engel0.map(e => e.x1).concat([b.x1]))) - ARA, sec = null;
     for(let k = 0; k < 14 && !sec; k++){ const dx = sag - b.x2 - k * 12, kk = { x1: b.x1 + dx, x2: b.x2 + dx, y1: b.y1 + dy, y2: b.y2 + dy }; if(kk.x1 > 0 && bos(kk)) sec = { dx, kk }; }
-    if(!sec){ yer.push(b); return; }
+    g._t9.yazi0 = yazi0 ? [yazi0.tx, yazi0.x1, yazi0.y1, yazi0.x2, yazi0.y2].map(v => typeof v == 'number' ? Math.round(v) : v) : null;
+    if(!sec){ g._t9.sec = 'yok'; yer.push(b); return; }
     deg = true; let nx = x0 + sec.dx, nty = ty0 + dy;
     const koy = () => { t.setAttribute("x", nx); t.setAttribute("y", nty); t.setAttribute("transform", `rotate(-90 ${nx} ${nty})`); };
     koy(); const b2 = kutu(t, ref); if(b2){ nty += sec.kk.y1 - b2.y1; nx += sec.kk.x2 - b2.x2; koy(); }   // ölçülen yere göre düzelt
@@ -19236,6 +19240,34 @@ function itiMus9(svg){
     const ix = (b3.x1 + b3.x2) / 2;
     l.setAttribute("x1", sx); l.setAttribute("y1", yb); l.setAttribute("x2", ix); l.setAttribute("y2", b3.y1 - 2); });
   return deg;
+}
+// v448: km eşitliği teşhisi (yalnız yönetici): eşitlik yazısına dokununca o noktadaki çizim ölçüleri kopyalanır.
+// İş adı, yer adı, gerçek koordinat yok: yalnız çizimdeki kutular (svg birimi), renkler ve km yazıları.
+function musTeshisBagla9(g, svg){
+  if(g._tb9 || !(typeof YON9 !== "undefined" && YON9)) return; g._tb9 = 1; g.style.cursor = "pointer";
+  g.addEventListener("click", ev => { ev.stopPropagation(); try{ teshisKopyala9(musTeshis9(g, svg)); }catch(e){ bildir("Teşhis alınamadı: " + (e && e.message || e)); } });
+}
+function musTeshis9(g, svg){
+  const ref = g, R = v => Math.round(v);
+  const kutu = el => { try{ const b = el.getBBox(), T = ref.getCTM().inverse().multiply(el.getCTM()); let x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9;
+    [[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]].forEach(([x, y]) => { const q = new DOMPoint(x, y).matrixTransform(T); x1 = Math.min(x1, q.x); x2 = Math.max(x2, q.x); y1 = Math.min(y1, q.y); y2 = Math.max(y2, q.y); });
+    return [x1, y1, x2, y2]; }catch(_){ return null; } };
+  const t = g.querySelector("text"), l = g.querySelector("line"), I = g._t9 || {};
+  const x0 = I.x0 != null ? I.x0 : +(/rotate\(\s*-90\s+(-?[\d.]+)/.exec(t.getAttribute("transform") || "") || [0, 0])[1], y0 = I.yb0 != null ? I.yb0 : +l.getAttribute("y1");
+  const icinde = k => k && k[2] > x0 - 650 && k[0] < x0 + 200 && k[3] > y0 - 350 && k[1] < y0 + 450;
+  const yaz = v => /^[\d\s+\-–\/.,()kmİGiıIg·→>=uzamkısl]*$/i.test(v) ? v : (v.match(/\d+\+\d{3}/g) || []).join(" ") + " [yazı " + v.length + " harf]";
+  const L = [`İşTakip km eşitliği teşhisi · ${typeof SURUM9 !== "undefined" ? SURUM9 : ""}`, `ekran ${innerWidth}x${innerHeight} · svg viewBox ${svg.getAttribute("viewBox") || "-"}`,
+    `eşitlik yazısı: ${yaz(t.textContent)} · kutu ${(kutu(t) || []).map(R)} · transform ${t.getAttribute("transform")}`,
+    `çizgi: ${["x1", "y1", "x2", "y2"].map(a => R(+l.getAttribute(a))).join(",")}`, `iç: ${JSON.stringify(I)}`, "-- yakındaki şekiller (x1,y1,x2,y2 · renk · üst grup) --"];
+  const grup = el => { const p = el.parentNode; return p && p.getAttribute ? ((p.getAttribute("class") || "") + (p.getAttribute("transform") ? " " + p.getAttribute("transform") : "")).trim() : ""; };
+  let n = 0;
+  svg.querySelectorAll("rect,circle,line,path,polygon,polyline").forEach(el => { if(n > 160 || g.contains(el)) return; const k = kutu(el); if(!icinde(k)) return;
+    if(el.tagName == "line" && Math.abs(k[2] - k[0]) < 1 && Math.abs(k[3] - k[1]) < 1) return; n++;
+    L.push(`${el.tagName} ${k.map(R)} · ${el.getAttribute("fill") || "-"}/${el.getAttribute("stroke") || "-"}${el.tagName == "circle" ? " r" + el.getAttribute("r") : ""} · ${grup(el)}`); });
+  L.push("-- yakındaki yazılar --");
+  svg.querySelectorAll("text").forEach(el => { if(n > 220 || g.contains(el)) return; const k = kutu(el); if(!icinde(k)) return; n++;
+    L.push(`text ${k.map(R)} · ${yaz(el.textContent)} · ${el.getAttribute("transform") || ""} · ${grup(el)}`); });
+  return L.join("\n");
 }
 </script>
 <script>

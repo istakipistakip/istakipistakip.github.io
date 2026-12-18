@@ -9023,7 +9023,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v451";
+const SURUM9 = "v452";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -12501,7 +12501,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v451`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v452`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -12626,7 +12626,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v451 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v452 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -18399,7 +18399,8 @@ document.addEventListener("click", e => { if(e.target.closest && e.target.closes
 let bulutZ9 = null, bulutCalis9 = false, bulutTekrar9 = false;
 const BULUT_HARIC9 = new Set(["bulut9", "cihaz9", "duzen9"]);
 const bulutRast9 = () => bldHex9(crypto.getRandomValues(new Uint8Array(16)));
-function bulutPlanla9(ms){ try{ if(!YON9) return; }catch(_){ return; } clearTimeout(bulutZ9); bulutZ9 = setTimeout(() => { bulutGonder9().catch(() => {}); }, ms == null ? 120000 : ms); }
+const BULUT_MASA9 = () => { try{ return typeof MASA9 !== "undefined" && !!MASA9; }catch(_){ return false; } };
+function bulutPlanla9(ms){ try{ if(!YON9 || BULUT_MASA9() || location.hash.startsWith("#masaustu")) return; }catch(_){ return; } clearTimeout(bulutZ9); bulutZ9 = setTimeout(() => { bulutGonder9().catch(() => {}); }, ms == null ? 120000 : ms); }
 async function bulutPut9(C, yol, govde){
   const s = await bldImza9({ cfg: C, yontem: "PUT", yol, govde });
   const r = await fetch(s.url, { method: "PUT", headers: s.basliklar, body: govde, mode: "cors", cache: "no-store", credentials: "omit" });
@@ -18416,8 +18417,10 @@ function dolgu9(metin){ const n = metin.length, hedef = Math.ceil((n + 32) / 655
 async function bulutGonder9(){
   if(!YON9) return false;
   if(bulutCalis9){ bulutTekrar9 = true; return false; }
-  const A = await idbOku("bulut9"); if(!A || !A.ya || !A.ys || !A.b || !A.kisi) return false;
-  const ks = Object.keys(A.kisi); if(!ks.length) return false;
+  const A = await idbOku("bulut9"); if(!A || !A.ya || !A.ys || !A.b) return false;
+  const ks = Object.keys(A.kisi || {}), N = await bulutEsAd9();
+  const L9 = N ? GUN9.filter(e => e.tip !== "itisil") : [], telIm = JSON.stringify(L9.map(e => e.id));
+  if(!ks.length && !(N && L9.length && telIm !== A.telIm)) return false;
   if(!navigator.onLine){ addEventListener("online", () => bulutPlanla9(5000), { once: true }); return false; }
   bulutCalis9 = true;
   try{
@@ -18426,6 +18429,13 @@ async function bulutGonder9(){
       const f = await kisiDosyasi9(k), metin = dolgu9(f.metin), h = (await bldSha9(metin)).slice(0, 24);
       await bulutPut9(C, A.b + "/" + A.kisi[k], metin);
       await bulutPut9(C, A.b + "/" + A.kisi[k] + "-s", JSON.stringify({ h, t: Date.now() }));
+    }
+    /* v452: telefondaki değişiklikler (aktarım) programa — eşleştirme anahtarıyla kilitli, adı da ondan türer */
+    if(N && L9.length && telIm !== A.telIm){
+      const d = await aktarimDosyasi9(), metin = dolgu9(d.metin), h = (await bldSha9(metin)).slice(0, 24);
+      await bulutPut9(C, A.b + "/" + N.tel, metin);
+      await bulutPut9(C, A.b + "/" + N.tel + "-s", JSON.stringify({ h, t: Date.now() }));
+      A.telIm = telIm; A.telT = Date.now();
     }
     A.son = Date.now(); A.hata = ""; await idbYaz9("bulut9", A); return true;
   }catch(e){ A.hata = String(e && e.message || e); A.hataT = Date.now(); try{ await idbYaz9("bulut9", A); }catch(_){} bulutPlanla9(600000); return false; }
@@ -18443,7 +18453,7 @@ function bulutMesgul9(){
   return Date.now() - bulutDokun9 < 15000;
 }
 async function bulutAl9(zorla){
-  try{ if(YON9) return false; }catch(_){ return false; }
+  try{ if(YON9 || BULUT_MASA9()) return false; }catch(_){ return false; }
   if(!D || !D.bulut9 || bulutAlCalis9 || !navigator.onLine) return false;
   if(!zorla && Date.now() - bulutAlSon9 < 60000) return false;
   const B = D.bulut9; if(!(B.u && B.b && B.a && B.s && B.ad)) return false;
@@ -18468,10 +18478,50 @@ async function bulutAl9(zorla){
   }catch(_){ return false; }
   finally{ bulutAlCalis9 = false; }
 }
-setTimeout(() => bulutAl9(true), 4000);
-setInterval(() => { if(document.visibilityState === "visible") bulutAl9(true); }, 300000);
-document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible"){ bulutAl9(); try{ if(YON9) bulutPlanla9(30000); }catch(_){} } });
-addEventListener("online", () => bulutAl9());
+// ---------- v452: program (masaüstü) ile eşitleme — yalnız yöneticinin eşleştirilmiş telefonu ----------
+async function bulutEsAd9(){
+  try{ if(!YON9 || BULUT_MASA9()) return null; }catch(_){ return null; }
+  const es = await esAl9(); if(!es) return null;
+  const k = unb64_9(es.k), h = async t => bldHex9(await bldHmac9(k, t)).slice(0, 32);
+  return { es, prog: await h("istakip-bulut:program"), tel: await h("istakip-bulut:telefon") };
+}
+let bulutProgCalis9 = false, bulutProgSon9 = 0;
+async function bulutProgAl9(zorla){
+  try{ if(!YON9 || BULUT_MASA9()) return false; }catch(_){ return false; }
+  if(bulutProgCalis9 || !navigator.onLine || !D || !KILIT || !KILIT.kul) return false;
+  if(!zorla && Date.now() - bulutProgSon9 < 60000) return false;
+  const A = await idbOku("bulut9"); if(!A || !A.oa || !A.os || !A.b) return false;
+  const N = await bulutEsAd9(); if(!N) return false;
+  bulutProgCalis9 = true; bulutProgSon9 = Date.now();
+  try{
+    const C = { u: A.u, r: A.r, a: A.oa, s: A.os };
+    const st = await bulutGet9(C, A.b + "/" + N.prog + "-s"); if(!st) return false;
+    const S = JSON.parse(st); if(!S.h || S.h === localStorage.getItem("istakip-bulut9ph")) return false;
+    if(bulutMesgul9()){ setTimeout(() => bulutProgAl9(true), 20000); return false; }
+    const metin = await bulutGet9(C, A.b + "/" + N.prog); if(!metin) return false;
+    const o = JSON.parse(metin); if(!(o && o.format === "istakip-mobil" && o.es === N.es.kimlik && o.veri)) return false;
+    const v9 = await GIRIS.veriCoz(o, unb64_9(N.es.k)); if(!v9) return false;
+    if(bulutMesgul9()){ setTimeout(() => bulutProgAl9(true), 20000); return false; }
+    const m = document.getElementById("main"), sc = m ? m.scrollTop : 0, dur = { tab, detay, isAra };
+    const b0 = bildir, o0 = onay9; bildir = () => {}; onay9 = async () => true;   // sessiz; telefonda bekleyen değişiklikler yeniden uygulanır
+    const o9 = { ...o, kul: KILIT.kul };
+    try{
+      if(v9.tur === "degisiklik"){ if(await degisiklikUygula9(o9, v9)){ veriTazele9(); await dosyaSonrasi9(o9, v9); await masaIti9(D && D.itiYapi); } }
+      else if(Array.isArray(v9.isler)){ await kilitYaz({ kul: KILIT.kul, olusturma: o.olusturma, temel: o.temel || null }); await veriYukle(v9); veriTazele9(); await dosyaSonrasi9(o9, v9); await masaIti9(v9.itiYapi); }
+      else return false;
+    }finally{ bildir = b0; onay9 = o0; }
+    try{ tab = dur.tab; isAra = dur.isAra; detay = dur.detay ? (ISLER.find(j => j.id === dur.detay.id) || null) : null; if(document.getElementById("tabs").style.display !== "none"){ ciz(); if(m) m.scrollTop = sc; } }catch(_){}
+    localStorage.setItem("istakip-bulut9ph", S.h);
+    try{ const A2 = await idbOku("bulut9"); if(A2){ A2.progT = Date.now(); await idbYaz9("bulut9", A2); } }catch(_){}
+    return true;
+  }catch(_){ return false; }
+  finally{ bulutProgCalis9 = false; }
+}
+const bulutHepsi9 = z => { bulutAl9(z); bulutProgAl9(z); };
+setTimeout(() => bulutHepsi9(true), 4000);
+setInterval(() => { if(document.visibilityState === "visible") bulutHepsi9(true); }, 300000);
+document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible"){ bulutHepsi9(); try{ if(YON9) bulutPlanla9(30000); }catch(_){} } });
+addEventListener("online", () => bulutHepsi9());
 // ---------- yönetici: ayar ekranı ----------
 async function bulutSayfa9(){
   if(!YON9) return;
@@ -18496,6 +18546,8 @@ async function bulutSayfa9(){
 <p class="bld9n">Yeni seçilen kişiye bir kez eskisi gibi <b>Veri Aktar → kişiye özel dosya</b> gönderin; okuma bilgisi o dosyayla gider. Sonrası kendiliğinden.</p>
 <button class="btn" type="submit">Kaydet</button>
 <button class="btn bld9dz" type="button" data-blt9simdi>Şimdi gönder</button>
+<div class="bld9og">Masaüstü program</div>
+<p class="bld9n">${await esAl9() ? `Programla eşleştirilmiş: telefondaki değişiklikler programa, programın verisi bu telefona kendiliğinden gider (okuma ve yükleme anahtarlarıyla).${A.telT ? " Son gönderim: " + sa(A.telT) + "." : ""}${A.progT ? " Programdan son alma: " + sa(A.progT) + "." : ""}` : "Programla eşleştirilmemiş: Kullanıcılar → Programla eşleştir."}</p>
 <p class="bld9n" id="blt9d">Son gönderim: ${sa(A.son)}${A.hata ? ` · <span style="color:#b91c1c">Son hata (${sa(A.hataT)}): ${esc(A.hata)}</span>` : ""}</p>
 </form>`, null, "kf9s");
   const f = ov.querySelector("#blt9");
@@ -18512,7 +18564,7 @@ async function bulutSayfa9(){
   f.addEventListener("submit", async ev => { ev.preventDefault(); const B = await kaydet(); if(!B) return; bulutPlanla9(3000); kapatAlt(); bildir("Kaydedildi"); });
   f.querySelector("[data-blt9simdi]").addEventListener("click", async ev => {
     const B = await kaydet(); if(!B) return; const b = ev.currentTarget; b.disabled = true; b.textContent = "Gönderiliyor…";
-    clearTimeout(bulutZ9); const ok = await bulutGonder9(); const A2 = (await idbOku("bulut9")) || {};
+    clearTimeout(bulutZ9); const ok = await bulutGonder9(); bulutProgAl9(true); const A2 = (await idbOku("bulut9")) || {};
     b.disabled = false; b.textContent = "Şimdi gönder";
     const el = ov.querySelector("#blt9d"); if(el) el.innerHTML = ok ? `Son gönderim: ${sa(A2.son)}` : `<span style="color:#b91c1c">Gönderilemedi${A2.hata ? ": " + esc(A2.hata) : ""}</span>`;
   });

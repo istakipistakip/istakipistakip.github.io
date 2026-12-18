@@ -938,7 +938,7 @@ html.dark .tab{ color:#8a97ad; } html.dark .tab.on{ background:rgba(234,88,12,.1
 .h5 .gd5 b{ font-size:15px; font-weight:800; letter-spacing:.02em; }
 /* v406: anasayfa — yıl kutusu GENEL DURUM'un yanında (noktayla ayrılmış, yazıyla aynı yükseklikte); en sağda yeşil "Rapor (parasal)" (v413: İhale Bilgileri yetkisi olan herkes) */
 .h5 .gd5.gdust9{ display:block; } .h5 .gdsa9{ display:flex; align-items:stretch; gap:8px; height:20px; }
-.h5 .gdsa9 b{ line-height:20px; white-space:nowrap; } .h5 .gdsa9 .gdnk9{ width:3px; height:3px; border-radius:50%; background:rgba(255,255,255,.55); align-self:center; flex:none; }
+.h5 .gdsa9 b{ line-height:20px; white-space:nowrap; } .h5 .gdsa9 .srm9{ align-self:center; font-size:10px; font-weight:600; color:rgba(255,255,255,.45); letter-spacing:.02em; flex:none; }   /* v456: sürüm yalnız yöneticide */ .h5 .gdsa9 .gdnk9{ width:3px; height:3px; border-radius:50%; background:rgba(255,255,255,.55); align-self:center; flex:none; }
 .h5 .gdsa9 .yil5{ height:20px; border-radius:6px; padding:0 7px; font-size:11.5px; flex:none; position:relative; } .h5 .gdsa9 .yil5::after, .h5 .gdsa9 .rp9b::after{ content:""; position:absolute; inset:-12px -4px; }
 .h5 .gdsa9 .rp9b{ margin-left:auto; height:20px; border:0; border-radius:6px; padding:0 8px; font:inherit; font-size:11.5px; font-weight:800; color:#4ade80; background:rgba(34,197,94,.08); box-shadow:inset 0 0 0 1px rgba(74,222,128,.85); white-space:nowrap; flex:0 1 auto; min-width:0; position:relative; display:inline-flex; align-items:center; gap:3px; } .h5 .gdsa9 .rp9b svg{ width:13px; height:13px; flex:none; } .h5 .gdsa9 .rp9b span{ min-width:0; overflow:hidden; text-overflow:ellipsis; }
 /* v406: Rapor (parasal) sayfası */
@@ -6989,7 +6989,7 @@ function anasayfa(){
 <div id="isListe" style="display:flex;flex-direction:column;gap:10px">${isListesi(list)}</div></div>`;
   }
   const d = new Date(D.olusturma);
-  return `<div class="h5">${kontur()}${anaUst()}<div class="gd5 gdust9"><div class="gdsa9"><b>GENEL DURUM</b><span class="gdnk9" aria-hidden="true"></span>${yillar().length > 1 ? `<button class="yil5" data-yilsec>${D.yil} ▾</button>` : `<span class="yil5">${D.yil}</span>`}${prr9Dugme()}</div><div class="dt"><i></i>Veri ${p2(d.getDate())}.${p2(d.getMonth() + 1)}.${d.getFullYear()} · ${p2(d.getHours())}:${p2(d.getMinutes())}</div></div>
+  return `<div class="h5">${kontur()}${anaUst()}<div class="gd5 gdust9"><div class="gdsa9"><b>GENEL DURUM</b><span class="gdnk9" aria-hidden="true"></span>${yillar().length > 1 ? `<button class="yil5" data-yilsec>${D.yil} ▾</button>` : `<span class="yil5">${D.yil}</span>`}${(() => { try{ return YON9 ? `<span class="srm9">${esc(SURUM9)}</span>` : ""; }catch(_){ return ""; } })()}${prr9Dugme()}</div><div class="dt"><i></i>Veri ${p2(d.getDate())}.${p2(d.getMonth() + 1)}.${d.getFullYear()} · ${p2(d.getHours())}:${p2(d.getMinutes())}</div></div>
 <div class="hs"><div><span class="ikt">${SVG_IS5}</span><div><b>${ISLER.length}</b><small>TOPLAM İŞ</small></div></div><div><span class="ikt o">${SVG_HEDEF5}</span><div><b>${ISLER.filter(j => j.fh).length}</b><small>FİZİKSEL HEDEFLİ</small></div></div></div></div>
 <div class="pad ana5">${eskiUyari()}${genelDurum()}${hikayeSatiri()}</div>`;
 }
@@ -9027,7 +9027,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v455";
+const SURUM9 = "v456";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -12507,7 +12507,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v455`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v456`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -12632,7 +12632,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v455 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v456 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();

@@ -9023,7 +9023,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v446";
+const SURUM9 = "v447";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -12501,7 +12501,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v446`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v447`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -12626,7 +12626,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v446 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v447 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -19207,14 +19207,20 @@ function itiMus9(svg){
   const yer = []; let deg = false;
   G.forEach(g => { const t = g.querySelector("text"), l = g.querySelector("line"); if(!t || !l) return; const b = kutu(t, ref); if(!b) return;
     const m = /rotate\(\s*-90\s+(-?[\d.]+)\s+(-?[\d.]+)\s*\)/.exec(t.getAttribute("transform") || ""); if(!m) return; const x0 = +m[1];
-    const yb = +l.getAttribute("y1");   // v446: çizginin başı her zaman yolun alt kenarı (iti-cizim: ySag+h)
+    const yb0 = +l.getAttribute("y1");   // iti-cizim'in tahmini (ySag+h); bazı işlerde görünen yolun altına düşer
     const bos = k => !ENG.some(e => kes(k, e)) && !yer.some(e => kes(k, e));
     if(bos(b)){ yer.push(b); return; }
-    // v446: yolun gerçek bitişi: alt kenarı yb'de olan yatay şeritlerden x0'a yakın biteni (kavşak kayması dahil)
-    const Y = ENG.filter(e => e.tx == null && e.x2 - e.x1 > e.y2 - e.y1 && Math.abs(e.y2 - yb) < 4 && e.x1 < x0 + 45 && e.x2 > x0 - 3);
-    let sx = x0; if(Y.length && !Y.some(e => e.x2 > x0 + 45)) sx = Math.max(...Y.map(e => e.x2));
-    const D = ENG.filter(e => e.tx == null && e.y2 - e.y1 > e.x2 - e.x1 && e.y1 <= yb + 8 && e.y2 > yb + 8 && e.x1 < sx + 6 && e.x2 > sx - 6);   // bitişe değen dik yan yol şeridi
-    if(D.length) sx = Math.min(...D.map(e => e.x1)) - 1;
+    // v447: başlangıç ekranda gerçekten çizilmiş yerden: önce o km'deki bağlantı dairesi, yoksa ana yolun görünen alt köşesi
+    const Y = ENG.filter(e => e.tx == null && e.x2 - e.x1 > e.y2 - e.y1 && e.x1 < x0 + 45 && e.x2 > x0 - 3 && e.y2 <= yb0 + 4 && e.y2 > yb0 - 260);
+    const yAlt = Y.length ? Math.max(...Y.map(e => e.y2)) : yb0;
+    const C = [...svg.querySelectorAll("circle")].filter(c => /^#e67e22$/i.test((c.getAttribute("stroke") || "").trim())).map(c => { const k = kutu(c, ref); return k && { x: (k.x1 + k.x2) / 2, y: (k.y1 + k.y2) / 2, r: (k.x2 - k.x1) / 2 }; })
+      .filter(c => c && Math.abs(c.x - x0) < 45 && c.y <= yAlt + 8 && c.y >= yAlt - 30).sort((p, q) => q.y - p.y);
+    let sx, sy;
+    if(C.length){ sx = C[0].x - C[0].r * 0.7; sy = C[0].y + C[0].r * 0.7; }
+    else { const YA = Y.filter(e => e.y2 > yAlt - 4); sx = x0; if(YA.length && !YA.some(e => e.x2 > x0 + 45)) sx = Math.max(...YA.map(e => e.x2)); sy = yAlt;
+      const D = ENG.filter(e => e.tx == null && e.y2 - e.y1 > e.x2 - e.x1 && e.y1 <= sy + 8 && e.y2 > sy + 8 && e.x1 < sx + 6 && e.x2 > sx - 6);   // bitişe değen dik yan yol şeridi
+      if(D.length) sx = Math.min(...D.map(e => e.x1)) - 1; }
+    const yb = sy;
     // kalabalık yerde yazı dik ve yolun altında kalır: yakındaki dik km yazısının (ör. 35+200) soluna, üst başı onunkiyle aynı hizada
     const ust0 = b.y1, ty0 = +m[2];
     const engel0 = ENG.filter(e => kes(b, e));

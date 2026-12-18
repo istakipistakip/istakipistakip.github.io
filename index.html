@@ -2495,7 +2495,7 @@ function buHafta(){
   const w = haftaPenceresi(), l = haftaGirisleri();
   const gun = d => `${p2(d.getDate())}.${p2(d.getMonth() + 1)}`;
   return `<div class="bh"><h5>Bu Hafta Girilen KM'ler <em>${gun(w.pt)} – ${gun(w.pz)} · ${l.length} giriş</em></h5><div class="bhl">${l.length ? l.map(x => {
-    const d = new Date(x.k.g);
+    const d = isG9(x.k);
     return `<button class="bi" data-is="${esc(x.j.id)}"><span class="a"><b>${esc(x.j.ad)}</b><span>${p2(d.getDate())}.${p2(d.getMonth() + 1)}.${d.getFullYear()} · ${esc(x.k.s)} · ${esc(x.k.a)} – ${esc(x.k.e)}${x.k.y ? " · " + yYaz9(x.k) : ""}</span></span><span class="k">+${f2(x.km)} km<span>${D.yil}: ${f2(sum(x.j, "b"))}</span></span></button>`;
   }).join("") : '<div class="bos">Bu hafta henüz KM girilmedi.</div>'}</div></div>`;
 }
@@ -7039,14 +7039,30 @@ function hikGrup9(l){
   l.forEach((x, i) => { const k = String(x.j.id); if(!m.has(k)) m.set(k, { j: x.j, u: [] }); m.get(k).u.push({ x, i }); });
   return [...m.values()];
 }
+// v459: hikâyelerde tarih = işin yapıldığı tarih (km girerken seçilen), giriş anı değil
+function isG9(k){
+  const t = String((k && k.t) || "");
+  let m = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if(m) return new Date(+m[1], +m[2] - 1, +m[3]);
+  m = t.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/); if(m) return new Date(+m[3], +m[2] - 1, +m[1]);
+  return new Date((k && Number(k.g)) || Date.now());
+}
+function tarihAr9(L){
+  const AYT = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+  const T = (L || []).map(isG9).filter(d => !isNaN(d)); if(!T.length) return "";
+  const a = new Date(Math.min(...T)), b = new Date(Math.max(...T)), bu = new Date().getFullYear();
+  const yl = d => d.getFullYear() !== bu ? " " + d.getFullYear() : "";
+  if(a.toDateString() === b.toDateString()) return `${a.getDate()} ${AYT[a.getMonth()]}${yl(a)}`;
+  if(a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear()) return `${a.getDate()}–${b.getDate()} ${AYT[b.getMonth()]}${yl(b)}`;
+  return `${a.getDate()} ${AYT[a.getMonth()]}${a.getFullYear() !== b.getFullYear() ? " " + a.getFullYear() : ""} – ${b.getDate()} ${AYT[b.getMonth()]}${yl(b)}`;
+}
 function hikayeSatiri(){
   const l = hikListe(), g = hikGor(), top = l.reduce((s, x) => s + x.km, 0);
   const dnYaz = dn => dn ? `<span class="dn9"><i style="animation-duration:${Math.max(6, Math.round(String(dn).length * .32))}s">${esc(dn)}</i></span>` : "";
   return `<div class="hk" id="hk"><div class="bs5"><span class="bsl9"><b>${haftaBaslik9()} Km İlerlemesi</b>${l.length ? `<small><i>${l.length} giriş</i> · +${f2(top)} km</small>` : ""}</span>${kmRaporDugme9()}</div>${l.length ? `<div class="hs2">${hikGrup9(l).map(G => {
-    if(G.u.length === 1){ const x = G.u[0].x, i = G.u[0].i, d = new Date(x.k.g);
+    if(G.u.length === 1){ const x = G.u[0].x, i = G.u[0].i, d = isG9(x.k);
       return `<button class="h${g.has(hikAnahtar(x)) ? " g" : ""}" data-hik="${i}"><span class="hr5"><span class="ic5${x.k.dn ? " dn9v" : ""}"><b>+${f2(x.km)}</b><small>KM</small>${dnYaz(x.k.dn)}</span></span><span>${esc(kisaIs(x.j.ad))}</span><em>${d.getDate()} ${AYK[d.getMonth()]}</em></button>`; }
     const km = G.u.reduce((t, u) => t + u.x.km, 0), gor = G.u.every(u => g.has(hikAnahtar(u.x)));
-    const dn = [...new Set(G.u.map(u => String(u.x.k.dn || "").trim()).filter(Boolean))].join(" · "), d = new Date(Math.max(...G.u.map(u => u.x.k.g)));
+    const dn = [...new Set(G.u.map(u => String(u.x.k.dn || "").trim()).filter(Boolean))].join(" · "), d = new Date(Math.max(...G.u.map(u => isG9(u.x.k).getTime())));
     return `<button class="h hg9${gor ? " g" : ""}" data-hikg="${esc(G.j.id)}" aria-label="${esc(G.j.ad)}: ${G.u.length} giriş"><span class="hr5"><span class="ic5${dn ? " dn9v" : ""}"><b>+${f2(km)}</b><small>KM</small>${dnYaz(dn)}</span></span><i class="hn9">${G.u.length}</i><span>${esc(kisaIs(G.j.ad))}</span><em>${d.getDate()} ${AYK[d.getMonth()]}</em></button>`;
   }).join("")}</div>` : '<div class="hbos">Bu hafta henüz KM girilmedi.</div>'}</div>`;
 }
@@ -7060,7 +7076,7 @@ function hikGrupAc9(id){
   const sira = (j.cats || []).map(c => c.ad), std = [...new Set(G.u.map(u => u.x.k.s || ""))].sort((a, b) => ((sira.indexOf(a) + 1) || 99) - ((sira.indexOf(b) + 1) || 99));
   const sil = YON9 && DUZ9;
   const govde = std.map(sd => { const L = G.u.filter(u => (u.x.k.s || "") === sd).sort((a, b) => b.x.k.g - a.x.k.g), t = L.reduce((q, u) => q + u.x.km, 0);
-    return `<div class="hg9s"><div class="hg9b"><b>${esc(sd || "Standart yok")}</b><span>${L.length > 1 ? L.length + " giriş · " : ""}+${f2(t)} km</span></div>${L.map(u => { const k = u.x.k, d = new Date(k.g);
+    return `<div class="hg9s"><div class="hg9b"><b>${esc(sd || "Standart yok")}</b><span>${L.length > 1 ? L.length + " giriş · " : ""}+${f2(t)} km</span></div>${L.map(u => { const k = u.x.k, d = isG9(k);
       return `<div class="hg9r"><button data-hg9="${esc(hikAnahtar(u.x))}"><span class="a"><b>${esc(k.a)} – ${esc(k.e)}</b><small>${d.getDate()} ${AYK[d.getMonth()]}${k.y ? " · " + yYaz9(k) : ""}${k.ac ? " · " + esc(k.ac) : ""}</small>${k.dn ? `<small class="dn">${esc(k.dn)}</small>` : ""}</span><span class="k">+${f2(u.x.km)}<small>km</small></span></button>${sil ? `<button class="hg9x" data-hg9sil="${esc(hikAnahtar(u.x))}" aria-label="Listeden kaldır">${IK("x")}</button>` : ""}</div>`; }).join("")}</div>`; }).join("");
   const ov = altSayfa(IK("yol"), j.ad, `Bu hafta · ${G.u.length} giriş · +${f2(top)} km`, `${govde}<button class="hg9git" data-hg9is>İşi aç ›</button>`);
   const hk = document.getElementById("hk"); if(hk) hk.outerHTML = hikayeSatiri();
@@ -7108,7 +7124,7 @@ function hikGoster(i){
   if(i < 0) i = 0;
   if(i >= hikD.l.length){ hikKapat(); return; }
   hikD.i = i; hikD.p = 0;
-  const x = hikD.l[i], j = x.j, k = x.k, d = new Date(k.g);
+  const x = hikD.l[i], j = x.j, k = x.k, d = isG9(k);
   const g = hikGor(); g.add(hikAnahtar(x)); yerel(HIK_GOR, JSON.stringify([...g].slice(-300)));
   document.getElementById("hikzem").style.background = HIK_RENK[i % HIK_RENK.length];
   document.getElementById("hikt").textContent = `${d.getDate()} ${AY[d.getMonth()]} · ${i + 1} / ${hikD.l.length}`;
@@ -9027,7 +9043,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v458";
+const SURUM9 = "v459";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -12510,7 +12526,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v458`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v459`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -12635,7 +12651,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v458 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v459 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -18817,11 +18833,11 @@ function hikGoster(i){
   if(i < 0) i = 0;
   if(i >= hikD.G.length){ hikKapat(); return; }
   hikD.i = i; hikD.p = 0;
-  const Gr = hikD.G[i], j = Gr.j, X = Gr.u.map(u => u.x).sort((a, b) => b.k.g - a.k.g);
+  const Gr = hikD.G[i], j = Gr.j, X = Gr.u.map(u => u.x).sort((a, b) => (isG9(b.k) - isG9(a.k)) || (b.k.g - a.k.g));
   const g = hikGor(); X.forEach(x => g.add(hikAnahtar(x))); yerel(HIK_GOR, JSON.stringify([...g].slice(-300)));
   const son = new Date(Math.max(...X.map(x => x.k.g)));
   document.getElementById("hikzem").style.background = HIK_RENK[i % HIK_RENK.length];
-  document.getElementById("hikt").textContent = `${son.getDate()} ${AY[son.getMonth()]} · ${i + 1} / ${hikD.G.length}`;
+  document.getElementById("hikt").textContent = `${tarihAr9(X.map(x => x.k))} · ${i + 1} / ${hikD.G.length}`;
   [...document.getElementById("hikser").children].forEach((s, n) => { s.firstChild.style.width = n < i ? "100%" : "0"; });
   // mini şerit: işin bu yıl girilen aralıkları içinde bu hafta girilenlerin yeri
   const ar = (j.kmler || []).map(r => [kmSayi(r.a), kmSayi(r.e)]).filter(r => r[0] !== null && r[1] !== null).map(r => [Math.min(r[0], r[1]), Math.max(r[0], r[1])]);
@@ -18840,7 +18856,7 @@ function hikGoster(i){
   const top = X.reduce((t, x) => t + x.km, 0), sira = (j.cats || []).map(c => c.ad);
   const std = [...new Set(X.map(x => x.k.s || ""))].sort((a, b) => ((sira.indexOf(a) + 1) || 99) - ((sira.indexOf(b) + 1) || 99)), sil = YON9 && DUZ9;
   const liste = std.map(sd => { const L = X.filter(x => (x.k.s || "") === sd), t = L.reduce((q, x) => q + x.km, 0), c = j.cats.find(cc => cc.ad === sd);
-    return `<div class="hgl9s"><div class="hgl9b"><b>${esc(sd || "Standart yok")}</b><span>${L.length > 1 ? L.length + " giriş · " : ""}+${f2(t)} km${c ? ` · ${D.yil}: ${f2(c.b)}${c.h > 0 ? " / " + f2(c.h) : ""}` : ""}</span></div>${L.map(x => { const k = x.k, d = new Date(k.g);
+    return `<div class="hgl9s"><div class="hgl9b"><b>${esc(sd || "Standart yok")}</b><span>${L.length > 1 ? L.length + " giriş · " : ""}+${f2(t)} km${c ? ` · ${D.yil}: ${f2(c.b)}${c.h > 0 ? " / " + f2(c.h) : ""}` : ""}</span></div>${L.map(x => { const k = x.k, d = isG9(k);
       return `<div class="hgl9r"><span class="a"><b>${esc(k.a)} – ${esc(k.e)}</b><small>${d.getDate()} ${AYK[d.getMonth()]}${k.y ? " · " + yYaz9(k) : ""}${k.ac ? " · " + esc(k.ac) : ""}</small>${k.dn ? `<small class="dn">${esc(k.dn)}</small>` : ""}</span><span class="k">+${f2(x.km)}</span>${sil ? `<button class="x" data-hg9sil="${esc(hikAnahtar(x))}" aria-label="Bu Hafta listesinden kaldır">${IK("x")}</button>` : ""}</div>`; }).join("")}</div>`; }).join("");
   ic.innerHTML = `<div class="km">${f2(top)}<small>km</small></div><div class="ad">${esc(j.ad)}</div><div class="ar">${X.length} giriş${j.firma ? " · " + esc(j.firma) : ""}</div><div class="hgl9">${liste}</div>`;
 }

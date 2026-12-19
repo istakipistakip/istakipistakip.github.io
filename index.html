@@ -9047,7 +9047,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v464";
+const SURUM9 = "v465";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -12532,7 +12532,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v464`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v465`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -12657,7 +12657,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v464 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v465 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -20152,6 +20152,137 @@ function yapHedefYaz9(j, t){
 }
 // v464: silinen işin haritadaki kutusu beyazla örtülür, dokununca bir şey açılmaz (geri alınınca kalkar)
 function silKutular9(){ try{ return silinenler9().flatMap(j => (j.kutular || []).filter(k => Array.isArray(k) && +k[2] > 0).map(k => `<div class="kutu9sil" aria-hidden="true" style="left:${+k[0]}%;top:${+k[1]}%;width:${+k[2]}%;height:${+k[3]}%"></div>`)).join(""); }catch(_){ return ""; } }
+// =====================================================================
+// v465: (1) Özette hep son hâl — maddeler grubun başındaki hâle (taban) göre net farktan yeniden hesaplanır:
+//       silinen / düzeltilen km'nin eski hâli, eskisine dönen kontrol / ihale / köprü / ekle-sil görünmez.
+//       (2) Günün Özeti doğrudan PDF açar (düğme, menü, bildirim). (3) Rapor seçiminde Genel Rapor.
+// =====================================================================
+const TABAN9 = "istakip-ozet9taban", NET9 = new Set(["km", "kopru", "kontrol", "ihale", "ekle", "sil"]);
+function ozetNetYaz9(W, L){
+  const G = ozetOku9(), once = JSON.stringify(G.g), bk = gunAnah9();
+  const gunler = Object.keys(G.g).filter(d => grupSon9(d) === W);
+  const anah = x => x.tur === "ihale" ? "ihale" : x.tur === "kontrol" ? "kontrol|" + x.is : [x.tur, x.is, x.s || "", x.a || "", x.e || "", x.t || "", x.y || "", x.yid || ""].join("|");
+  const eski = new Map();
+  gunler.forEach(d => (G.g[d] || []).forEach(x => { if(NET9.has(x.tur)) eski.set(anah(x), { d, zt: x.zt }); }));
+  gunler.forEach(d => { G.g[d] = (G.g[d] || []).filter(x => !NET9.has(x.tur)); });
+  L.forEach(x => { const e = eski.get(anah(x)), d = e ? e.d : bk; x.zt = e && e.zt ? e.zt : Date.now(); (G.g[d] = G.g[d] || []).push(x); });
+  Object.keys(G.g).forEach(d => { if(!G.g[d].length) delete G.g[d]; });
+  if(JSON.stringify(G.g) === once) return;
+  const ks = Object.keys(G.g).sort(); while(ks.length > 14) delete G.g[ks.shift()];
+  lsY61(OZET9_ANAH, G); ozetDegisti9();
+}
+ozetFark9 = function(){
+  if(!YON9 || !D || !Array.isArray(ISLER) || !ISLER.length) return;
+  try{ if(BULUT_MASA9() || location.hash.startsWith("#masaustu")) return; }catch(_){}
+  const F = lsO61(FOTO9_ANAH, null), simdi = {};
+  ISLER.forEach(j => { if(!j._harici9) simdi[String(j.id)] = isFoto9(j); });
+  if(!F || !F.j || F.yil !== D.yil){ lsY61(FOTO9_ANAH, { yil: D.yil, j: simdi }); lsY61(TABAN9, null); return; }
+  const onceIds = Object.keys(F.j), yeniIds = Object.keys(simdi), ortak = yeniIds.filter(id => F.j[id]).length;
+  if(onceIds.length && ortak < Math.min(onceIds.length, yeniIds.length) * 0.5){ lsY61(FOTO9_ANAH, { yil: D.yil, j: simdi }); lsY61(TABAN9, null); return; }
+  const W = grupSon9(gunAnah9());
+  let T = lsO61(TABAN9, null);
+  if(!T || !T.j || T.g !== W || T.yil !== D.yil){ T = { g: W, yil: D.yil, j: F.j }; lsY61(TABAN9, T); }
+  const S = silOku9(), L = [], ih = [];
+  yeniIds.forEach(id => {
+    const a = T.j[id], b = simdi[id], j = ISLER.find(x => String(x.id) === id);
+    if(!a){ if(!(S[id] && S[id].geri9)) L.push({ tur: "ekle", is: id, ad: b.ad }); return; }
+    const eskiKm = new Set(a.km);
+    b.km.forEach(key => { if(eskiKm.has(key)) return; const [s, ka, ke, t, y] = key.split("|"); L.push({ tur: "km", is: id, ad: b.ad, s, a: ka, e: ke, t, y: +y }); });
+    const eskiKp = new Set(a.kp);
+    b.kp.forEach(kid => { if(eskiKp.has(kid)) return; const x = (j.yap9 || []).find(q => String(q.id) === kid); if(x) L.push({ tur: "kopru", is: id, ad: b.ad, yid: kid, yapi: yapOzetAd9(x) }); });
+    if(a.sef !== b.sef) L.push({ tur: "kontrol", is: id, ad: b.ad, eski: a.sef, yeni: b.sef });
+    if(a.ih !== b.ih) ih.push({ is: id, ad: b.ad });
+  });
+  Object.keys(T.j).forEach(id => { if(!simdi[id]) L.push({ tur: "sil", is: id, ad: T.j[id].ad, neden: S[id] ? (S[id].n || "–") : "Programda silindi" }); });
+  if(ih.length) L.push({ tur: "ihale", isler: ih });
+  ozetNetYaz9(W, L);
+  lsY61(FOTO9_ANAH, { yil: D.yil, j: simdi });
+};
+// telefonda silme / geri alma da özeti yeniden hesaplar
+{ const _s = silUygulaD9; silUygulaD9 = function(){ const r = _s.apply(this, arguments); try{ if(YON9) ozetFarkPlanla9(); }catch(_){} return r; }; }
+
+// ---------- Günün Özeti PDF ----------
+async function ozetPdf9(O){
+  const font = await pdfHazirla();
+  const doc = new window.jspdf.jsPDF({ unit: "mm", format: "a4", orientation: "portrait", compress: true });
+  doc.addFileToVFS("dv.ttf", font.normal); doc.addFont("dv.ttf", "DV", "normal"); doc.addFileToVFS("dvb.ttf", font.kalin); doc.addFont("dvb.ttf", "DV", "bold");
+  const W = 210, H = 297, X0 = 14, X1 = W - 14, ALT = 16, KOYU = [15, 26, 46], GRI = [100, 116, 139], CIZ = [226, 232, 240], TUR = [234, 88, 12];
+  const yaz = (t, x, y, o = {}) => { doc.setFont("DV", o.k ? "bold" : "normal"); doc.setFontSize(o.f || 9); doc.setTextColor(...(o.c || KOYU)); doc.text(String(t), x, y, o.r ? { align: "right" } : undefined); };
+  const sar = (t, w, f, k) => { doc.setFont("DV", k ? "bold" : "normal"); doc.setFontSize(f); return doc.splitTextToSize(String(t || ""), w); };
+  const baslik = ozetBaslik9(O.k, O.bas), sim = new Date(), saatS = `${p2(sim.getDate())}.${p2(sim.getMonth() + 1)}.${sim.getFullYear()} ${p2(sim.getHours())}:${p2(sim.getMinutes())}`;
+  let y = 0;
+  const sayfa = ilk => { if(!ilk) doc.addPage("a4", "portrait"); yaz(baslik, X0, 18, { k: 1, f: ilk ? 16 : 12 }); yaz(saatS, X1, 18, { f: 8.5, c: GRI, r: 1 }); doc.setDrawColor(...TUR); doc.setLineWidth(0.8); doc.line(X0, 22, X1, 22); y = 28; };
+  const yer = h => { if(y + h > H - ALT){ sayfa(false); return true; } return false; };
+  sayfa(true);
+  const L = O.L, X = tur => L.filter(x => x.tur === tur);
+  const B = [
+    ["km", "Girilen km'ler"], ["kopru", "Biten köprü / tünel"], ["imalat", "Haftalık imalatlar"], ["ihale", "İhale bilgileri"],
+    ["ekle", "Eklenen işler"], ["sil", "Silinen işler"], ["kontrol", "Kontrol değişiklikleri"]
+  ].filter(([t]) => X(t).length);
+  // üstte sayılar
+  const kutu = B.map(([t, ad]) => [ad, t === "ihale" ? X(t).reduce((s, x) => s + x.isler.length, 0) + " iş" : X(t).length + (t === "km" ? " giriş" : "")]);
+  const sira = 4, kw = (X1 - X0 - (sira - 1) * 3) / sira;
+  kutu.forEach(([e, v], i) => { const x = X0 + (i % sira) * (kw + 3), yy = y + Math.floor(i / sira) * 16; doc.setDrawColor(...CIZ); doc.setLineWidth(0.3); doc.roundedRect(x, yy, kw, 13, 1.5, 1.5, "S"); yaz(e.toLocaleUpperCase("tr-TR"), x + 3, yy + 4.6, { k: 1, f: 6.3, c: GRI }); yaz(v, x + 3, yy + 10.4, { k: 1, f: 11 }); });
+  y += Math.ceil(kutu.length / sira) * 16 + 3;
+  const bolum = ad => { yer(16); doc.setFillColor(255, 237, 213); doc.rect(X0, y, X1 - X0, 7, "F"); yaz(ad, X0 + 2.5, y + 4.9, { k: 1, f: 9.5, c: [154, 52, 18] }); y += 9; };
+  const tablo = (S, satirlar) => {   // S: [[başlık, x, genişlik]]
+    const bas = () => { doc.setFillColor(241, 245, 249); doc.rect(X0, y, X1 - X0, 5.6, "F"); S.forEach(([t, x]) => yaz(t, x, y + 3.9, { k: 1, f: 6.5, c: GRI })); y += 5.6; };
+    bas();
+    satirlar.forEach((r, n) => {
+      const H2 = r.map((t, i) => sar(t, S[i][2], 8.2, i === 0)), hh = Math.max(...H2.map(a => a.length)) * 3.9 + 2.4;
+      if(yer(hh)) bas();
+      if(n % 2){ doc.setFillColor(250, 250, 251); doc.rect(X0, y, X1 - X0, hh, "F"); }
+      H2.forEach((a, i) => a.forEach((t, k) => yaz(t, S[i][1], y + 4 + k * 3.9, { f: 8.2, k: i === 0 })));
+      doc.setDrawColor(238, 240, 243); doc.setLineWidth(0.2); doc.line(X0, y + hh, X1, y + hh); y += hh;
+    });
+    y += 4;
+  };
+  const kmYaz = x => `${x.a} – ${x.e}${x.y ? " (yarısı)" : ""}`;
+  B.forEach(([t, ad]) => {
+    bolum(ad);
+    if(t === "km") tablo([["İŞ", X0 + 2, 78], ["STANDART", X0 + 84, 24], ["KM", X0 + 110, 40], ["YAPILDI", X0 + 154, 26]],
+      X(t).slice().sort((a, b) => String(a.ad).localeCompare(String(b.ad), "tr") || String(a.t).localeCompare(String(b.t))).map(x => [x.ad, x.s, kmYaz(x), trG9(x.t) || "–"]));
+    else if(t === "kopru") tablo([["YAPI", X0 + 2, 88], ["İŞ", X0 + 94, 86]], X(t).map(x => [x.yapi, x.ad]));
+    else if(t === "imalat") tablo([["KAYIT", X0 + 2, 176]], X(t).map(x => [birimAd9(x.birim) + " haftalık imalatlar kaydedildi"]));
+    else if(t === "ihale"){ const I = X(t).flatMap(x => x.isler); yer(8); yaz(`${I.length} işte değişiklik oldu`, X0 + 2, y + 3, { k: 1, f: 9 }); y += 6; tablo([["İŞ", X0 + 2, 176]], I.map(x => [x.ad])); }
+    else if(t === "ekle") tablo([["İŞ", X0 + 2, 176]], X(t).map(x => [x.ad]));
+    else if(t === "sil") tablo([["İŞ", X0 + 2, 88], ["NEDEN", X0 + 94, 86]], X(t).map(x => [x.ad, x.neden || "–"]));
+    else if(t === "kontrol") tablo([["İŞ", X0 + 2, 88], ["ESKİ", X0 + 94, 42], ["YENİ", X0 + 140, 40]], X(t).map(x => [x.ad, x.eski || "–", x.yeni || "–"]));
+  });
+  pdfCerceve(doc);
+  const ad = dosyaGuvenli(baslik) + ".pdf", bytes = doc.output("arraybuffer");
+  pdfDurum = { tek: true, j: null, sec: new Set(), bol: {}, ara: "", ad, blob: new Blob([bytes.slice(0)], { type: "application/pdf" }), dosya: new File([bytes.slice(0)], ad, { type: "application/pdf" }), rapor: 1 };
+}
+const ozetSayfaEski9 = ozetSayfa9;
+let ozetPdfMesgul9 = false;
+ozetSayfa9 = async function(){
+  const O = ozetGoster9();
+  if(!O.k){ ozetSayfaEski9(); return; }   // yayında özet yoksa eski sayfa (boş yazısı, yöneticide bekleyen)
+  if(ozetPdfMesgul9) return; ozetPdfMesgul9 = true;
+  try{ bildir("Özet hazırlanıyor…"); await ozetPdf9(O); lsY61("istakip-ozet9gor", O.k + "|" + O.L.length); try{ ozDugmeTazele9(); }catch(_){} await pdfOnizle(); }
+  catch(err){ bildir(err && err.message || "PDF hazırlanamadı"); ozetSayfaEski9(); }
+  finally{ ozetPdfMesgul9 = false; }
+};
+
+// ---------- Genel Rapor: iş seçilerek PDF (iş sayfasındaki PDF ekranı) ----------
+const genelIzin9 = () => !!D && !kmzMi9();
+function genelRapor9(){
+  pdfDurum = { tek: false, genel: 1, j: null, sec: new Set(), bol: { bilgi: true, par: true, iti: true, devam: true, biten: true }, ara: "", blob: null, ad: "" };
+  altSayfa(IK("pdf"), "Genel Rapor", "Tümünü ya da istediğiniz işleri seçin", "", "pdfbb", "pdfs");
+  pdfCiz();
+}
+{ const _c = pdfCiz; pdfCiz = function(){ const r = _c.apply(this, arguments); try{ if(pdfDurum && pdfDurum.genel){ const b = document.getElementById("pdfbb"), sg = b && b.querySelector(".seg2"); if(sg) sg.remove(); } }catch(_){} return r; }; }
+rapor9Dugme = function(){ if(!D || (!genelIzin9() && !kmRaporIzin9() && !prr9Izin())) return ""; return `<button class="rp9b rp9n" data-rapor9 aria-label="Raporlar">${IK("pdf")}<span>Rapor</span></button>`; };
+raporSec9 = function(){
+  const g = genelIzin9(), p = prr9Izin(), k = kmRaporIzin9();
+  const L = [g ? `<button data-rps9="g">${IK("pdf")}<span><b>Genel Rapor</b><small>Seçtiğiniz işlerin PDF'i (KM, ihale, itinerer)</small></span></button>` : "",
+    p ? `<button data-rps9="p">${IK("tl")}<span><b>Parasal Rapor</b><small>İhale bilgilerinden seçilen alanlar</small></span></button>` : "",
+    k ? `<button data-rps9="k">${IK("cetvel")}<span><b>KM İlerleme Raporu</b><small>İki tarih arasında girilen km'ler</small></span></button>` : ""].filter(Boolean);
+  if(!L.length) return;
+  if(L.length === 1){ (g ? genelRapor9 : p ? prr9Sayfa : kmRaporSayfa9)(); return; }
+  altSayfa(IK("pdf"), "Rapor", "Hangi rapor?", `<div class="rps9">${L.join("")}</div>`, null, "kf9s");
+};
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest('[data-rps9="g"]'); if(!b) return; e.stopPropagation(); kapatAlt(); setTimeout(genelRapor9, 0); }, true);
 </script>
 <script>
 // v196: açılış ekranı en az 2 sn görünür (yol kesiti kurulup İşTakip yazısı açılınca kaybolur), uygulama hazır olunca kaybolur; bu haftanın km daireleri sayarak gelir

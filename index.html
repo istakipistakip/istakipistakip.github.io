@@ -6981,7 +6981,7 @@ document.addEventListener("pointerdown", e => { sonDokunma = { x: e.clientX, y: 
 // ---------- Anasayfa ----------
 function anaUst(){
   const o = oturumBilgi();
-  return `<div class="r"><div class="lg">${LOGO5}</div><div class="t"><b>${esc(kurumU() || "İşTakip")}</b>${kurumK() ? `<small><i>${esc(kurumUst())}</i> · ${esc(kurumK())}</small>` : ""}</div><button class="hkmz9" data-harici9 aria-label="Harici KMZ aç">Harici<br>KMZ</button><button class="ci" data-arama aria-label="${aramaAcik ? "Aramayı kapat" : "İş ara"}">${IK(aramaAcik ? "x" : "ara")}</button><button class="av" data-avatar aria-label="Menü">${o ? esc(basHarf(o.ad || o.k)) : "•••"}</button></div>`;
+  return `<div class="r"><div class="lg">${LOGO5}</div><div class="t"><b>${esc(kurumU() || "İşTakip")}</b>${kurumK() ? `<small><i>${esc(kurumUst())}</i> · ${esc(kurumK())}</small>` : ""}</div><button class="hkmz9" data-harici9 aria-label="Harici KMZ aç">Harici<br>KMZ</button>${oz9Dugme("ust")}<button class="ci" data-arama aria-label="${aramaAcik ? "Aramayı kapat" : "İş ara"}">${IK(aramaAcik ? "x" : "ara")}</button><button class="av" data-avatar aria-label="Menü">${o ? esc(basHarf(o.ad || o.k)) : "•••"}</button></div>`;
 }
 function anasayfa(){
   if(aramaAcik){
@@ -6990,7 +6990,7 @@ function anasayfa(){
 <div id="isListe" style="display:flex;flex-direction:column;gap:10px">${isListesi(list)}</div></div>`;
   }
   const d = new Date(D.olusturma);
-  return `<div class="h5">${kontur()}${anaUst()}<div class="gd5 gdust9"><div class="gdsa9"><b>GENEL DURUM</b><span class="gdnk9" aria-hidden="true"></span>${yillar().length > 1 ? `<button class="yil5" data-yilsec>${D.yil} ▾</button>` : `<span class="yil5">${D.yil}</span>`}${(() => { try{ return YON9 ? `<span class="srm9">${esc(SURUM9)}</span>` : ""; }catch(_){ return ""; } })()}${prr9Dugme()}</div><div class="dt"><i></i>Veri ${p2(d.getDate())}.${p2(d.getMonth() + 1)}.${d.getFullYear()} · ${p2(d.getHours())}:${p2(d.getMinutes())}</div></div>
+  return `<div class="h5">${kontur()}${anaUst()}<div class="gd5 gdust9"><div class="gdsa9"><b>GENEL DURUM</b><span class="gdnk9" aria-hidden="true"></span><span class="ysr9">${yillar().length > 1 ? `<button class="yil5" data-yilsec>${D.yil} ▾</button>` : `<span class="yil5">${D.yil}</span>`}${(() => { try{ return YON9 ? `<span class="srm9">${esc(SURUM9)}</span>` : ""; }catch(_){ return ""; } })()}</span>${oz9Dugme("gd")}${prr9Dugme()}</div><div class="dt"><i></i>Veri ${p2(d.getDate())}.${p2(d.getMonth() + 1)}.${d.getFullYear()} · ${p2(d.getHours())}:${p2(d.getMinutes())}</div></div>
 <div class="hs"><div><span class="ikt">${SVG_IS5}</span><div><b>${ISLER.length}</b><small>TOPLAM İŞ</small></div></div><div><span class="ikt o">${SVG_HEDEF5}</span><div><b>${ISLER.filter(j => j.fh).length}</b><small>FİZİKSEL HEDEFLİ</small></div></div></div></div>
 <div class="pad ana5">${eskiUyari()}${genelDurum()}${hikayeSatiri()}</div>`;
 }
@@ -9044,7 +9044,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v460";
+const SURUM9 = "v461";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -10342,7 +10342,8 @@ function exOlay9(ov){
       await exKaydet9(); if(EX9.cur) gectiYaz9(EX9.cur.id);
       const L = exListe9(), k = L.findIndex(id => !gecti9(id));
       if(k >= 0){ bildir("Gözden geçirilmemiş iş kaldı"); EX9.i = k; EX9.ac = null; exCiz9(); return; }
-      bildir("Tüm işler gözden geçirildi"); document.getElementById("exr9")?.remove(); EX9 = null; return;
+      const ima9 = EX9 && EX9.esl ? [...EX9.esl.keys()] : [];
+      bildir("Tüm işler gözden geçirildi"); document.getElementById("exr9")?.remove(); EX9 = null; try{ imalatSor9(ima9); }catch(_){} return;
     }
     if(t.closest("[data-ex9son]")){ exGit9(1); return; }
     if(t.closest("[data-ex9km]")){ await exKaydet9(); if(EX9 && EX9.cur) kmForm9(EX9.cur.id); return; }
@@ -12527,7 +12528,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v460`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v461`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -12652,7 +12653,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v460 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v461 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -19566,6 +19567,436 @@ function musTeshis9(g, svg){
     L.push(`text ${k.map(R)} · ${yaz(el.textContent)} · ${el.getAttribute("transform") || ""} · ${grup(el)}`); });
   return L.join("\n");
 }
+
+// =====================================================================
+// v461: Günün Özeti, 16:30 bildirimi (Cloudflare aracısı), deneme bildirimi, telefonda nedenli iş silme / Silinen İşler,
+// haftalık imalatlarda birim tanıma. Aracı iş verisi görmez: kimlikler anonim özet, bildirim içeriği cihaza şifreli gider.
+// Özetin kendisi yalnız şifreli veri dosyasıyla (bulut / elle) gider.
+// =====================================================================
+const BIL9_URL = "https://itk-bildirim.istakipistakip.workers.dev";
+const AYLAR9 = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+Object.assign(IKP, {
+  ozet: '<path d="M5 4.5h11a1 1 0 0 1 1 1V18a2 2 0 0 0 2 2H7a2 2 0 0 1-2-2z"/><path d="M17 9h2a1 1 0 0 1 1 1v8a2 2 0 0 1-2 2"/><path d="M8 8h6M8 11.5h6M8 15h4"/>',
+  zil: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>'
+});
+// gün ve 16:30 Türkiye saatine göre (aracıyla aynı: UTC+3)
+const trSimdi9 = () => new Date(Date.now() + 3 * 3600e3);
+const gunAnah9 = () => trSimdi9().toISOString().slice(0, 10);
+const gunYaz9 = k => { const [y, m, d] = String(k).split("-").map(Number); return `${d} ${AYLAR9[m - 1]}${y !== trSimdi9().getUTCFullYear() ? " " + y : ""}`; };
+const lsO61 = (k, v) => { try{ const x = JSON.parse(localStorage.getItem(k) || "null"); return x == null ? v : x; }catch(_){ return v; } };
+const lsY61 = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(_){} };
+const hsh9 = s => { let h = 5381; s = String(s); for(let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+
+// ---------- silinen işler ----------
+const SIL9_ANAH = "istakip-sil9";
+const silOku9 = () => { const s = lsO61(SIL9_ANAH, {}); return s && typeof s === "object" ? s : {}; };
+function silUygula9(R){
+  if(!R || !Array.isArray(R.isler)) return R;
+  const S = silOku9(), kal = [], sl = [];
+  R.isler.forEach(j => { const x = j && S[String(j.id)]; if(x){ j._sil9 = x; sl.push(j); } else kal.push(j); });
+  (R.silinen9 || []).forEach(j => { if(S[String(j.id)] && !sl.some(x => String(x.id) === String(j.id))) sl.push(j); else if(!S[String(j.id)]){ delete j._sil9; kal.push(j); } });
+  R.isler = kal; R.silinen9 = sl;
+  return R;
+}
+{ const _d = duzelt; duzelt = function(v){ const r = _d.apply(this, arguments); try{ silUygula9(r); }catch(_){} return r; }; }
+function silUygulaD9(){
+  if(!D) return;
+  const once = ISLER.length + (D.silinen9 || []).length;
+  silUygula9(D); ISLER = D.isler;
+  if(ISLER.length + D.silinen9.length === once) try{ ciz(); }catch(_){}
+}
+const silinenler9 = () => (D && D.silinen9 || []).slice().sort((a, b) => ((b._sil9 || {}).t || 0) - ((a._sil9 || {}).t || 0));
+// silinen iş açılınca byId bulabilsin (Harici KMZ'deki yol)
+let silAcik9 = null;
+function silinenAc9(id){
+  const j = silinenler9().find(x => String(x.id) === String(id)); if(!j) return;
+  kapatAlt(); silAcik9 = { onceki: window._hrc9 || null }; window._hrc9 = j;
+  detay = { id: j.id, from: "home" }; ciz(); try{ document.getElementById("main").scrollTop = 0; }catch(_){}
+}
+{ const _c = ciz; ciz = function(){ if(silAcik9 && !(detay && window._hrc9 && window._hrc9._sil9 && String(detay.id) === String(window._hrc9.id))){ window._hrc9 = silAcik9.onceki; silAcik9 = null; } return _c.apply(this, arguments); }; }
+const silTarih9 = t => { try{ const d = new Date(t); return `${d.getDate()} ${AYLAR9[d.getMonth()]} ${d.getFullYear()}`; }catch(_){ return ""; } };
+{ const _d = detaySayfa; detaySayfa = function(j, from){
+  let h = _d.apply(this, arguments);
+  if(j && j._sil9){
+    const x = j._sil9;
+    h = h.replace('<div class="pad dpad">', `<div class="pad dpad"><div class="sil9b">${IK("cop")}<div><b>Bu iş silindi · ${esc(silTarih9(x.t))}</b><small>Neden: ${esc(x.n || "–")}</small></div>${YON9 ? `<button data-silgeri9="${esc(j.id)}">Geri al</button>` : ""}</div>`);
+  } else if(j && YON9 && DUZ9 && !j._harici9){
+    h = h.replace(/<\/div>\s*<div class="dalt">/, m => `<div class="card sil9k"><button data-silis9="${esc(j.id)}">${IK("cop")}İşi sil</button><small>İş listeden kalkar, herkeste "Silinen İşler"de görünür. Programdaki iş silinmez.</small></div>` + m);
+  }
+  return h;
+}; }
+function isSilSor9(id){
+  const j = byId(id); if(!j || !YON9) return;
+  const ov = altSayfa(IK("cop"), "İşi sil", j.ad, `<form class="kf9" id="sil9f"><label>Silme nedeni</label><textarea id="sil9n" rows="3" placeholder="Örn. ihale iptal edildi" required></textarea><p class="sil9h" id="sil9h"></p><button class="btn sil9btn" type="submit">${IK("cop")}Sil</button><button class="btn sil9vz" type="button" data-altkapat>Vazgeç</button></form>`, null, "kf9s");
+  ov.querySelector("#sil9f").addEventListener("submit", ev => {
+    ev.preventDefault();
+    const n = ov.querySelector("#sil9n").value.trim();
+    if(!n){ ov.querySelector("#sil9h").textContent = "Silme nedenini yazın."; return; }
+    const S = silOku9(); S[String(j.id)] = { n, t: Date.now(), ad: j.ad }; lsY61(SIL9_ANAH, S);
+    ozetEkle9({ tur: "sil", is: String(j.id), ad: j.ad, neden: n });
+    kapatAlt(); detay = null; silUygulaD9(); try{ ciz(); }catch(_){}
+    try{ bulutPlanla9(); }catch(_){}
+    bildir("İş silindi · Silinen İşler'de duruyor");
+  });
+  setTimeout(() => ov.querySelector("#sil9n")?.focus(), 250);
+}
+function isGeriAl9(id){
+  if(!YON9) return;
+  const S = silOku9(); delete S[String(id)]; lsY61(SIL9_ANAH, S);
+  const G = lsO61(OZET9_ANAH, { g: {} }); Object.keys(G.g || {}).forEach(k => { G.g[k] = (G.g[k] || []).filter(x => !(x.tur === "sil" && String(x.is) === String(id))); }); lsY61(OZET9_ANAH, G);
+  kapatAlt(); detay = null; silUygula9(D); ISLER = D.isler; ozetFotoYenile9(); try{ ciz(); }catch(_){}
+  try{ bulutPlanla9(); }catch(_){}
+  bildir("İş geri alındı");
+}
+function silinenSayfa9(){
+  const L = silinenler9();
+  const satir = j => { const x = j._sil9 || {}; return `<button class="sil9s" data-silac9="${esc(j.id)}"><b>${esc(j.ad)}</b><small>${esc([(j.il || []).join(", "), j.firma].filter(Boolean).join(" · "))}</small><small class="n">Silindi: ${esc(silTarih9(x.t))} · Neden: ${esc(x.n || "–")}</small></button>`; };
+  altSayfa(IK("cop"), "Silinen İşler", L.length ? L.length + " iş" : "Silinen iş yok", L.length ? `<div class="sil9l">${L.map(satir).join("")}</div>` : `<p class="oz9bos">Silinen iş yok.</p>`, null, "kf9s");
+}
+
+// ---------- günün özeti: kayıt (yalnız yönetici), dağıtım, sayfa ----------
+const OZET9_ANAH = "istakip-ozet9", FOTO9_ANAH = "istakip-ozet9foto";
+function ozetOku9(){ const G = lsO61(OZET9_ANAH, { g: {} }); if(!G.g || typeof G.g !== "object") G.g = {}; return G; }
+function ozetEkle9(m, gunk){
+  if(!YON9) return;
+  const G = ozetOku9(), k = gunk || gunAnah9(), L = G.g[k] = G.g[k] || [];
+  m.zt = Date.now();
+  if(m.tur === "ihale"){ const e = L.find(x => x.tur === "ihale"); if(e){ m.isler.forEach(y => { if(!e.isler.some(z => z.is === y.is)) e.isler.push(y); }); } else L.push(m); }
+  else if(m.tur === "kontrol"){ const e = L.find(x => x.tur === "kontrol" && x.is === m.is); if(e){ e.yeni = m.yeni; if(e.eski === e.yeni) L.splice(L.indexOf(e), 1); } else L.push(m); }
+  else if(m.tur === "km"){ if(!L.some(x => x.tur === "km" && x.is === m.is && x.s === m.s && x.a === m.a && x.e === m.e && x.t === m.t)) L.push(m); }
+  else if(m.tur === "imalat"){ const i = L.findIndex(x => x.tur === "imalat" && x.birim === m.birim); if(i >= 0) L.splice(i, 1); L.push(m); }
+  else L.push(m);
+  const ks = Object.keys(G.g).sort(); while(ks.length > 14) delete G.g[ks.shift()];
+  lsY61(OZET9_ANAH, G);
+  ozetDegisti9();
+}
+let ozetDZ9 = null;
+function ozetDegisti9(){ clearTimeout(ozetDZ9); ozetDZ9 = setTimeout(() => { try{ bilPlan9(); }catch(_){} try{ bulutPlanla9(); }catch(_){} try{ ozDugmeTazele9(); }catch(_){} }, 1500); }
+// dosyaya giden hâli: son 7 gün; kişiye özel dosyada yalnız onun gördüğü işler
+function ozetPaket9(gorunen){
+  const G = ozetOku9(), ks = Object.keys(G.g).sort().slice(-7), g = {};
+  ks.forEach(k => {
+    let L = (G.g[k] || []).map(x => ({ ...x }));
+    if(gorunen){ L = L.filter(x => x.is == null ? true : gorunen.has(String(x.is))).map(x => x.tur === "ihale" ? { ...x, isler: x.isler.filter(y => gorunen.has(String(y.is))) } : x).filter(x => x.tur !== "ihale" || x.isler.length); }
+    if(L.length) g[k] = L;
+  });
+  return { g, t: Date.now() };
+}
+// iş durumunun kısa fotoğrafı; bir öncekiyle farkı özete yazılır
+function isFoto9(j){
+  const km = j.ekleme ? [] : (j.kmler || []).filter(k => k.gz !== 0 && k.g).map(k => [k.s, k.a, k.e, k.t, k.y ? 1 : 0].join("|"));
+  const kp = (j.yap9 || []).filter(x => (x.s || []).length && x.s.every(s => s.d === "bitti")).map(x => String(x.id));
+  return { ad: j.ad, km, kp, sef: String(j.sef || "").trim(), ih: hsh9(JSON.stringify([j.par || null, j.ek || null])) };
+}
+function ozetFotoYenile9(){ if(!YON9 || !D) return; const F = { yil: D.yil, j: {} }; ISLER.forEach(j => { if(!j._harici9) F.j[String(j.id)] = isFoto9(j); }); lsY61(FOTO9_ANAH, F); }
+let ozetFZ9 = null;
+function ozetFarkPlanla9(){ clearTimeout(ozetFZ9); ozetFZ9 = setTimeout(() => { try{ ozetFark9(); }catch(_){} }, 1200); }
+function ozetFark9(){
+  if(!YON9 || !D || !Array.isArray(ISLER) || !ISLER.length) return;
+  try{ if(BULUT_MASA9() || location.hash.startsWith("#masaustu")) return; }catch(_){}
+  const F = lsO61(FOTO9_ANAH, null), simdi = {};
+  ISLER.forEach(j => { if(!j._harici9) simdi[String(j.id)] = isFoto9(j); });
+  if(!F || !F.j || F.yil !== D.yil){ lsY61(FOTO9_ANAH, { yil: D.yil, j: simdi }); return; }
+  const onceIds = Object.keys(F.j), yeniIds = Object.keys(simdi), ortak = yeniIds.filter(id => F.j[id]).length;
+  // bambaşka bir veri yüklendiyse (işlerin yarısından azı tanıdık) fark yazılmaz, yalnız fotoğraf yenilenir
+  if(onceIds.length && ortak < Math.min(onceIds.length, yeniIds.length) * 0.5){ lsY61(FOTO9_ANAH, { yil: D.yil, j: simdi }); return; }
+  const S = silOku9(), ih = [];
+  yeniIds.forEach(id => {
+    const a = F.j[id], b = simdi[id], j = ISLER.find(x => String(x.id) === id);
+    if(!a){ ozetEkle9({ tur: "ekle", is: id, ad: b.ad }); return; }
+    const eskiKm = new Set(a.km);
+    b.km.forEach(key => { if(eskiKm.has(key)) return; const [s, ka, ke, t, y] = key.split("|"); ozetEkle9({ tur: "km", is: id, ad: b.ad, s, a: ka, e: ke, t, y: +y }); });
+    const eskiKp = new Set(a.kp);
+    b.kp.forEach(kid => { if(eskiKp.has(kid)) return; const x = (j.yap9 || []).find(q => String(q.id) === kid); if(x) ozetEkle9({ tur: "kopru", is: id, ad: b.ad, yapi: yapOzetAd9(x) }); });
+    if(a.sef !== b.sef) ozetEkle9({ tur: "kontrol", is: id, ad: b.ad, eski: a.sef, yeni: b.sef });
+    if(a.ih !== b.ih) ih.push({ is: id, ad: b.ad });
+  });
+  onceIds.forEach(id => { if(!simdi[id] && !S[id]) ozetEkle9({ tur: "sil", is: id, ad: F.j[id].ad, neden: "Programda silindi" }); });
+  if(ih.length) ozetEkle9({ tur: "ihale", isler: ih });
+  lsY61(FOTO9_ANAH, { yil: D.yil, j: simdi });
+}
+function yapOzetAd9(x){ const L = Math.max(0, ...(x.u || []).map(v => +v || 0)); return `${x.ad || yapTur9(x.t)} (${x.c ? "Çift" : "Tek"}${L ? "/" + yapM9(L) + " m" : ""})`; }
+{ const _k = kur; kur = function(){ const r = _k.apply(this, arguments); try{ if(YON9) ozetFarkPlanla9(); }catch(_){} return r; }; }
+
+// alıcı tarafı: dosyayla gelen özet ve silinenler
+function ozetAlYaz9(o){ if(YON9 || !o || typeof o !== "object" || !o.g) return; const E = lsO61(OZET9_ANAH, null); if(E && E.t && o.t && E.t > o.t) return; lsY61(OZET9_ANAH, { g: o.g, t: o.t || Date.now() }); try{ ozDugmeTazele9(); }catch(_){} }
+function silAlYaz9(s){ if(YON9 || !s || typeof s !== "object") return; lsY61(SIL9_ANAH, s); }
+{ const _v = veriYukle; veriYukle = async function(v){ try{ if(v && !YON9){ if(v.sil9) silAlYaz9(v.sil9); if(v.ozet9) ozetAlYaz9(v.ozet9); } if(v){ delete v.sil9; delete v.ozet9; } }catch(_){} return _v.apply(this, arguments); }; }
+{ const _s = dosyaSonrasi9; dosyaSonrasi9 = async function(o, g){ try{ if(g && !YON9){ if(g.sil9){ silAlYaz9(g.sil9); silUygulaD9(); } if(g.ozet9) ozetAlYaz9(g.ozet9); } }catch(_){} return _s.apply(this, arguments); }; }
+{ const _t = telefonDosyasi9; telefonDosyasi9 = async function(){ OZ9_DOSYA = true; try{ return await _t.apply(this, arguments); } finally{ OZ9_DOSYA = false; } }; }
+let OZ9_DOSYA = false;
+{ const _p = paketle9; paketle9 = async function(v, K){ try{ if(YON9 && v && typeof v === "object" && !v.sil9 && (OZ9_DOSYA || OZ9_KISI)){ v = { ...v, sil9: silOku9(), ozet9: OZ9_KISI ? ozetPaket9(OZ9_KISI) : ozetPaket9(null) }; } }catch(_){} return _p.call(this, v, K); }; }
+let OZ9_KISI = null;
+{ const _k = kisiDosyasi9; kisiDosyasi9 = async function(k){
+  // kişinin göreceği işler (silinenler dahil): yetkiye göre süzülmüş veriden
+  try{ const d = await yonDepo9(), y = (d.erisim.yetki || {})[k] || null, v0 = await tamOku9(); if(v0){ const v = suzVeri9(v0, y); OZ9_KISI = new Set((v.isler || []).map(j => String(j.id))); } }catch(_){ OZ9_KISI = new Set(); }
+  try{ return await _k.apply(this, arguments); } finally{ OZ9_KISI = null; }
+}; }
+
+// gösterilecek özet: bugün 16:30'dan önce dünkü (ya da en son değişiklik günü), sonra bugünkü
+function ozetGoster9(){
+  const G = ozetOku9(), simdi = trSimdi9(), bk = gunAnah9(), yayin = simdi.getUTCHours() * 60 + simdi.getUTCMinutes() >= 16 * 60 + 30;
+  const gor = new Set((ISLER || []).map(j => String(j.id)).concat(silinenler9().map(j => String(j.id))));
+  const suz = L => (L || []).filter(x => x.is == null || x.tur === "sil" || gor.has(String(x.is))).map(x => x.tur === "ihale" ? { ...x, isler: x.isler.filter(y => gor.has(String(y.is))) } : x).filter(x => x.tur !== "ihale" || x.isler.length);
+  const ks = Object.keys(G.g).filter(k => k < bk || (k === bk && yayin)).sort().reverse();
+  for(const k of ks){ const L = suz(G.g[k]); if(L.length) return { k, L, bekleyen: !yayin && G.g[bk] ? suz(G.g[bk]) : [] }; }
+  return { k: null, L: [], bekleyen: !yayin && G.g[bk] ? suz(G.g[bk]) : [] };
+}
+function ozetBaslik9(k){
+  const fark = Math.round((new Date(gunAnah9() + "T12:00:00Z") - new Date(k + "T12:00:00Z")) / 864e5);
+  const ad = fark <= 0 ? "Bugünün Özeti" : fark === 1 ? "Dünün Özeti" : fark === 2 ? "İki Gün Öncenin Özeti" : fark + " Gün Öncenin Özeti";
+  return `${ad} (${gunYaz9(k)})`;
+}
+function ozetBolum9(L){
+  const grup = (tur, ik, baslik, satir) => { const X = L.filter(x => x.tur === tur); return X.length ? `<div class="oz9g"><div class="oz9h">${IK(ik)}${baslik}</div>${X.map(satir).join("")}</div>` : ""; };
+  const kmYaz = x => `${esc(x.s)} ${esc(x.a)} – ${esc(x.e)}${x.y ? " (yarısı)" : ""}`;
+  return grup("km", "cetvel", "Girilen km'ler", x => `<div class="oz9i" data-ozis9="${esc(x.is)}"><b>${esc(x.ad)}</b><span>${kmYaz(x)}</span><small>yapıldı: ${esc(tarih(x.t))}</small></div>`)
+    + grup("kopru", "yol", "Biten köprü / tünel", x => `<div class="oz9i" data-ozis9="${esc(x.is)}"><b>${esc(x.yapi)}</b><small>${esc(x.ad)}</small></div>`)
+    + grup("imalat", "liste", "Haftalık imalatlar", x => `<div class="oz9i"><b>${esc(birimAd9(x.birim))} haftalık imalatlar kaydedildi</b></div>`)
+    + grup("ihale", "tl", "İhale bilgileri", x => `<div class="oz9i"><b>${x.isler.length} işte değişiklik oldu</b><small>${x.isler.map(y => esc(y.ad)).join(" · ")}</small></div>`)
+    + grup("ekle", "arti", "Eklenen işler", x => `<div class="oz9i" data-ozis9="${esc(x.is)}"><b>${esc(x.ad)}</b></div>`)
+    + grup("sil", "cop", "Silinen işler", x => `<div class="oz9i" data-ozsil9="${esc(x.is)}"><b>${esc(x.ad)}</b><small>Neden: ${esc(x.neden || "–")}</small></div>`)
+    + grup("kontrol", "kisi", "Kontrol değişiklikleri", x => `<div class="oz9i" data-ozis9="${esc(x.is)}"><b>${esc(x.ad)}</b><small>${esc(x.eski || "–")} → ${esc(x.yeni || "–")}</small></div>`);
+}
+const birimAd9 = b => { b = String(b || "").trim(); return /birim|şube|şefli|müdürlü/i.test(b) ? b : b + " Birimi"; };
+function ozetSayfa9(){
+  const O = ozetGoster9();
+  if(O.k) lsY61("istakip-ozet9gor", O.k + "|" + O.L.length);
+  let govde = O.k ? `<div class="oz9">${ozetBolum9(O.L)}</div>` : `<p class="oz9bos">Henüz özet yok. Değişiklik olan günlerde her akşam 16:30'da hazırlanır.</p>`;
+  if(YON9 && O.bekleyen.length) govde += `<details class="oz9bk"><summary>Bugün şimdiye kadar (${O.bekleyen.length}) · 16:30'da gidecek</summary><div class="oz9">${ozetBolum9(O.bekleyen)}</div></details>`;
+  if(bilDestek9() && typeof Notification !== "undefined" && Notification.permission === "default") govde += `<button class="btn oz9ac" data-bilac9>${IK("zil")}Bildirimleri aç</button>`;
+  altSayfa(IK("ozet"), O.k ? ozetBaslik9(O.k) : "Günün Özeti", O.k ? O.L.length + " madde" : "", govde, null, "kf9s oz9s");
+  try{ ozDugmeTazele9(); }catch(_){}
+}
+function ozYeni9(){ const O = ozetGoster9(); return !!(O.k && lsO61("istakip-ozet9gor", "") !== O.k + "|" + O.L.length); }
+function oz9Dugme(yer){ if((yer === "gd") !== !!YON9) return ""; return `<button class="oz9b" data-ozet9 aria-label="Günün Özeti">${IK("ozet")}<span>Özet</span>${ozYeni9() ? '<i class="oz9n"></i>' : ""}</button>`; }
+function ozDugmeTazele9(){ document.querySelectorAll(".oz9b").forEach(b => { const v = ozYeni9(), n = b.querySelector(".oz9n"); if(v && !n) b.insertAdjacentHTML("beforeend", '<i class="oz9n"></i>'); else if(!v && n) n.remove(); }); }
+
+// ---------- haftalık imalat: Excel'in birimi ----------
+const IMA9_ANAH = "istakip-imalat9";
+function imalatSor9(ids){
+  if(!YON9 || !ids || !ids.length) return;
+  const B = [...new Set(ISLER.map(j => String(j.birim || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "tr"));
+  if(!B.length) return;
+  const K = lsO61(IMA9_ANAH, []), S = new Set(ids.map(String));
+  let en = null, enP = 0;
+  (Array.isArray(K) ? K : []).forEach(x => { const o = (x.ids || []).filter(id => S.has(String(id))).length / Math.max(1, Math.max(S.size, (x.ids || []).length)); if(o > enP){ enP = o; en = x.b; } });
+  const tanidik = enP >= 0.5 && B.includes(en) ? en : null;
+  const secim = sec => `<div class="ima9l">${B.map(b => `<button class="${b === sec ? "on" : ""}" data-ima9="${esc(b)}">${esc(birimAd9(b))}</button>`).join("")}</div>`;
+  const ov = altSayfa(IK("liste"), "Haftalık imalatlar", ids.length + " iş gözden geçirildi", tanidik
+    ? `<p class="ima9p">Bu kayıt <b>${esc(birimAd9(tanidik))}</b>'nin haftalık imalatı. Onaylıyor musunuz?</p><button class="btn" data-ima9="${esc(tanidik)}">Onayla</button><button class="btn sil9vz" type="button" data-ima9deg>Başka birim</button><div id="ima9d"></div>`
+    : `<p class="ima9p">Bu Excel hangi birimin? Bir kez seçin; sonraki haftalarda içindeki işlerden tanınır.</p>${secim(null)}`, null, "kf9s");
+  ov.addEventListener("click", ev => {
+    if(ev.target.closest("[data-ima9deg]")){ const d = ov.querySelector("#ima9d"); if(d) d.innerHTML = secim(tanidik); return; }
+    const b = ev.target.closest("[data-ima9]"); if(!b) return;
+    const birim = b.dataset.ima9;
+    const L = (Array.isArray(K) ? K : []).filter(x => x.b !== birim); L.push({ b: birim, ids: [...S] }); lsY61(IMA9_ANAH, L);
+    ozetEkle9({ tur: "imalat", birim });
+    kapatAlt(); bildir(birimAd9(birim) + " haftalık imalatları özete eklendi");
+  });
+}
+
+// ---------- bildirimler ----------
+const bilDestek9 = () => "serviceWorker" in navigator && "PushManager" in window && typeof Notification !== "undefined";
+async function bilHex9(s){ const h = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s))); return [...h].map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 32); }
+const bilKimlik9 = k => bilHex9("itk-bildirim:" + k);
+async function bilBenim9(){ if(YON9) return bilKimlik9("yonetici"); if(typeof KK9 !== "undefined" && KK9) return bilKimlik9(KK9); return null; }
+async function bilIstek9(yol, govde, yon){
+  const h = { "content-type": "application/json" }; if(yon) h["x-yon"] = yon;
+  const r = await fetch(BIL9_URL + yol, { method: govde ? "POST" : "GET", headers: h, body: govde ? JSON.stringify(govde) : undefined, cache: "no-store", credentials: "omit" });
+  let j = null; try{ j = await r.json(); }catch(_){}
+  return { s: r.status, j: j || {} };
+}
+const b64uCoz9 = s => { s = s.replace(/-/g, "+").replace(/_/g, "/"); while(s.length % 4) s += "="; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
+let bilCalis9 = false;
+async function bilAbone9(zorla){
+  if(bilCalis9 || !D || !navigator.onLine) return; bilCalis9 = true;
+  try{
+    try{ if(BULUT_MASA9() || location.hash.startsWith("#masaustu")) return; }catch(_){}
+    const id = await bilBenim9(); if(!id) return;
+    const gun = gunAnah9(), son = lsO61("istakip-bil9son", {});
+    if(!bilDestek9()){ if(son.id !== id || son.d !== "desteklenmiyor" || son.gun !== gun){ const r = await bilIstek9("/abone", { id, d: "desteklenmiyor" }); if(r.s === 200) lsY61("istakip-bil9son", { id, d: "desteklenmiyor", gun }); } return; }
+    const p = Notification.permission;
+    if(p === "denied"){ if(zorla || son.id !== id || son.d !== "izin-yok" || son.gun !== gun){ const r = await bilIstek9("/abone", { id, d: "izin-yok" }); if(r.s === 200) lsY61("istakip-bil9son", { id, d: "izin-yok", gun }); } return; }
+    if(p !== "granted") return;
+    const reg = await navigator.serviceWorker.ready;
+    let acik = lsO61("istakip-bil9vapid", "");
+    if(!acik){ const r = await bilIstek9("/anahtar"); acik = r.j.acik || ""; if(acik) lsY61("istakip-bil9vapid", acik); }
+    if(!acik) return;
+    let sub = await reg.pushManager.getSubscription();
+    if(sub && sub.options && sub.options.applicationServerKey){ try{ const a = new Uint8Array(sub.options.applicationServerKey), b = b64uCoz9(acik); if(a.length !== b.length || a.some((v, i) => v !== b[i])){ await sub.unsubscribe(); sub = null; } }catch(_){} }
+    if(!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uCoz9(acik) });
+    const J = sub.toJSON();
+    if(!zorla && son.id === id && son.d === "acik" && son.e === hsh9(J.endpoint) && son.gun === gun) return;
+    const r = await bilIstek9("/abone", { id, sub: J });
+    if(r.s === 200) lsY61("istakip-bil9son", { id, d: "acik", e: hsh9(J.endpoint), gun });
+  }catch(_){}
+  finally{ bilCalis9 = false; }
+}
+async function bilIzinIste9(){
+  if(!bilDestek9()){ bildir("Bu telefonda bildirim desteklenmiyor (iPhone'da uygulamayı ana ekrana ekleyin)"); return; }
+  let p = Notification.permission;
+  try{ if(p === "default") p = await Notification.requestPermission(); }catch(_){}
+  document.getElementById("bil9kart")?.remove();
+  if(p === "granted"){ await bilAbone9(true); bildir("Bildirimler açıldı"); }
+  else { await bilAbone9(true); bildir("Bildirim izni verilmedi; telefon ayarlarından açabilirsiniz"); }
+}
+// bir kez (ya da "şimdi değil"den 7 gün sonra) altta küçük kart
+function bilKart9(){
+  if(!D || !bilDestek9() || Notification.permission !== "default" || document.getElementById("bil9kart")) return;
+  try{ if(BULUT_MASA9() || location.hash.startsWith("#masaustu")) return; }catch(_){}
+  if(Date.now() - (+lsO61("istakip-bil9kapat", 0) || 0) < 7 * 864e5) return;
+  const d = document.createElement("div"); d.id = "bil9kart"; d.className = "bil9kart";
+  d.innerHTML = `<span class="i">${IK("zil")}</span><div><b>Günün özeti bildirimi</b><small>Değişiklik olan günlerde 16:30'da telefonunuza gelsin.</small></div><button class="a" data-bilac9>Aç</button><button class="k" data-bilkapat9 aria-label="Şimdi değil">${IK("x")}</button>`;
+  document.body.appendChild(d);
+}
+// yönetici anahtarı (aracıda yalnız özeti durur)
+async function bilYon9(){
+  let T = lsO61("istakip-bil9yon", "");
+  if(T){ const r = await bilIstek9("/yon", {}, T); if(r.s === 200) return { T }; if(r.s === 403) return { hata: "uyusmuyor" }; return { hata: "ag" }; }
+  T = [...crypto.getRandomValues(new Uint8Array(32))].map(b => b.toString(16).padStart(2, "0")).join("");
+  const h = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(T))))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const r = await bilIstek9("/kur", { h });
+  if(r.s === 200){ lsY61("istakip-bil9yon", T); return { T }; }
+  if(r.s === 409) return { hata: "uyusmuyor" };
+  return { hata: "ag" };
+}
+const bilSec9 = () => { const s = lsO61("istakip-bil9sec", []); return new Set(Array.isArray(s) ? s : []); };
+let bilPZ9 = null;
+function bilPlan9(hemen){
+  if(!YON9) return; clearTimeout(bilPZ9);
+  bilPZ9 = setTimeout(async () => {
+    try{
+      const bk = gunAnah9(), G = ozetOku9(), var_ = !!(G.g[bk] && G.g[bk].length), S = [...bilSec9()];
+      const imza = bk + "|" + (var_ ? S.sort().join(",") : "-");
+      if(lsO61("istakip-bil9plan", "") === imza || !navigator.onLine) return;
+      const Y = await bilYon9(); if(!Y.T) return;
+      const alici = var_ ? await Promise.all(S.map(k => bilKimlik9(k))) : [];
+      const r = await bilIstek9("/plan", { alici }, Y.T);
+      if(r.s === 200) lsY61("istakip-bil9plan", imza);
+    }catch(_){}
+  }, hemen ? 0 : 3000);
+}
+async function bildirimSayfa9(){
+  if(!YON9) return;
+  const d = await yonDepo9(), L = KILIT && KILIT.kul ? kulBirlestir9(KILIT.kul, d) : [];
+  const kisiler = [{ k: "yonetici", ad: "Bu telefon (siz)" }].concat(L.filter(e => e && e.k).map(e => ({ k: e.k, ad: (d.ad || {})[e.k] || e.ad || e.k })).sort((a, b) => String(a.ad).localeCompare(String(b.ad), "tr")));
+  const S = bilSec9();
+  const DUR = { acik: ["açık", "ok"], "izin-yok": ["izin yok", "no"], desteklenmiyor: ["desteklenmiyor", "no"], bekliyor: ["bekliyor", "wa"] };
+  const ov = altSayfa(IK("zil"), "Bildirimler", "yalnız sizde", `<div class="bil9">
+<p class="bld9n">16:30 günün özeti işaretli kişilere gider. O gün değişiklik yoksa gitmez.</p>
+<div class="bil9ust"><span id="bil9say"></span><button type="button" data-bil9tum>Hepsini seç</button><button type="button" data-bil9hic>Hiçbiri</button></div>
+<div class="bil9l">${kisiler.map(x => `<label class="bil9r"><input type="checkbox" value="${esc(x.k)}"${S.has(x.k) ? " checked" : ""}><span class="ad">${esc(x.ad)}</span><span class="dr wa" data-bil9dr="${esc(x.k)}">…</span></label>`).join("")}</div>
+<p class="bil9a">açık: bildirim gelir · izin yok: telefonunda kapalı · bekliyor: yeni sürümü henüz açmadı · desteklenmiyor: uygulama ana ekranda değil ya da telefon desteklemiyor</p>
+<label class="bil9et">Deneme metni</label><textarea id="bil9m" rows="3" maxlength="1000" placeholder="Örn. Deneme, geldi mi? (iş bilgisi yazmayın)"></textarea>
+<p class="sil9h" id="bil9h"></p>
+<button class="btn" type="button" data-bil9dene>${IK("zil")}Seçilenlere deneme bildirimi gönder</button>
+<p class="bld9n" id="bil9s"></p></div>`, null, "kf9s");
+  const say = () => { const n = ov.querySelectorAll(".bil9r input:checked").length; ov.querySelector("#bil9say").textContent = n ? n + " kişi seçili" : "Kimse seçili değil"; };
+  const kaydet = () => { lsY61("istakip-bil9sec", [...ov.querySelectorAll(".bil9r input:checked")].map(i => i.value)); say(); bilPlan9(); };
+  say();
+  ov.addEventListener("change", ev => { if(ev.target.closest(".bil9r")) kaydet(); });
+  ov.addEventListener("click", async ev => {
+    if(ev.target.closest("[data-bil9tum]")){ ov.querySelectorAll(".bil9r input").forEach(i => { i.checked = true; }); kaydet(); return; }
+    if(ev.target.closest("[data-bil9hic]")){ ov.querySelectorAll(".bil9r input").forEach(i => { i.checked = false; }); kaydet(); return; }
+    const b = ev.target.closest("[data-bil9dene]"); if(!b) return;
+    const m = ov.querySelector("#bil9m").value.trim(), h = ov.querySelector("#bil9h"), sec = [...ov.querySelectorAll(".bil9r input:checked")].map(i => i.value);
+    h.textContent = "";
+    if(!sec.length){ h.textContent = "Önce kişi seçin."; return; }
+    if(!m){ h.textContent = "Deneme metnini yazın."; return; }
+    b.disabled = true;
+    try{
+      const Y = await bilYon9(); if(!Y.T){ h.textContent = Y.hata === "uyusmuyor" ? "Bildirim aracısı başka bir telefonla kurulmuş. Cloudflare'de Workers KV → itk içindeki \"yon\" kaydını silip tekrar deneyin." : "Aracıya ulaşılamadı; internet bağlantısını kontrol edin."; return; }
+      const r = await bilIstek9("/dene", { alici: await Promise.all(sec.map(k => bilKimlik9(k))), metin: m }, Y.T);
+      if(r.s !== 200){ h.textContent = "Gönderilemedi (" + r.s + ")."; return; }
+      const n = r.j.gonderilen || 0;
+      ov.querySelector("#bil9s").textContent = n + " / " + sec.length + " kişiye gönderildi." + (n < sec.length ? " Gitmeyenler: bildirim izni vermemiş ya da yeni sürümü henüz açmamış." : "");
+    }catch(_){ h.textContent = "Aracıya ulaşılamadı; internet bağlantısını kontrol edin."; }
+    finally{ b.disabled = false; }
+  });
+  // durumlar
+  try{
+    const Y = await bilYon9();
+    if(!Y.T){ ov.querySelectorAll("[data-bil9dr]").forEach(s => { s.textContent = "?"; }); if(Y.hata === "uyusmuyor") ov.querySelector("#bil9h").textContent = "Bildirim aracısı başka bir telefonla kurulmuş. Cloudflare'de Workers KV → itk içindeki \"yon\" kaydını silip tekrar açın."; return; }
+    const idm = {}; for(const x of kisiler) idm[await bilKimlik9(x.k)] = x.k;
+    const r = await bilIstek9("/durum", { alici: Object.keys(idm) }, Y.T);
+    const O = r.j.durum || {};
+    Object.keys(O).forEach(id => { const s = ov.querySelector(`[data-bil9dr="${CSS.escape(idm[id])}"]`); if(!s) return; const [t, c] = DUR[O[id]] || DUR.bekliyor; s.textContent = t; s.className = "dr " + c; });
+  }catch(_){ ov.querySelectorAll("[data-bil9dr]").forEach(s => { s.textContent = "?"; }); }
+}
+// bildirime dokunulunca (uygulama kapalıyken adresle, açıkken servis çalışanından mesajla)
+let bilBekleyen9 = null;
+{ try{ const q = new URLSearchParams(location.search); const b = q.get("bildirim"); if(b){ bilBekleyen9 = { tur: b, m: q.get("m") || "" }; history.replaceState(null, "", location.pathname + location.hash); } }catch(_){} }
+function bilGoster9(x){
+  if(!x) return;
+  if(!D || document.getElementById("tabs").style.display === "none"){ bilBekleyen9 = x; return; }
+  bilBekleyen9 = null;
+  if(x.tur === "ozet") ozetSayfa9();
+  else if(x.tur === "deneme") altSayfa(IK("zil"), "Deneme Bildirimi", "", `<p class="bil9mt">${esc(x.m || "")}</p>`, null, "kf9s");
+}
+try{ navigator.serviceWorker && navigator.serviceWorker.addEventListener("message", ev => { const d = ev.data && ev.data.bil9; if(!d) return; const tur = String(d.u || "").includes("ozet") ? "ozet" : "deneme"; bilGoster9({ tur, m: d.m || "" }); }); }catch(_){}
+let bilIlk9 = false;
+setInterval(() => {
+  if(bilBekleyen9) bilGoster9(bilBekleyen9);
+  // giriş yapılıp veri açılınca bir kez: abonelik, izin kartı, yöneticide özet farkı
+  if(!bilIlk9 && D && document.getElementById("tabs").style.display !== "none"){ bilIlk9 = true; setTimeout(() => { bilAbone9(); bilKart9(); if(YON9){ ozetFarkPlanla9(); bilPlan9(); } }, 2500); }
+}, 1500);
+
+// ---------- menü, düğmeler, tıklamalar ----------
+{ const _a = avatarMenu; avatarMenu = function(){ const r = _a.apply(this, arguments); try{
+  const m = document.querySelector("#avm .m"); if(!m || m.querySelector("[data-ozet9m]")) return r;
+  const ilk = m.querySelector("button");
+  const ek = (attr, ik, ad) => { const b = document.createElement("button"); b.setAttribute(attr, "1"); b.innerHTML = IK(ik) + ad; if(ilk) m.insertBefore(b, ilk); else m.appendChild(b); return b; };
+  ek("data-ozet9m", "ozet", "Günün Özeti" + (ozYeni9() ? ' <i class="oz9n m"></i>' : ""));
+  const n = silinenler9().length; ek("data-silinen9", "cop", "Silinen İşler" + (n ? ` <em class="oz9say">${n}</em>` : ""));
+  if(YON9) ek("data-bil9m", "zil", "Bildirimler");
+}catch(_){} return r; }; }
+document.addEventListener("click", e => {
+  const t = e.target; if(!t || !t.closest) return;
+  let b;
+  if(t.closest("[data-ozet9], [data-ozet9m]")){ setTimeout(ozetSayfa9, 0); return; }
+  if(t.closest("[data-silinen9]")){ setTimeout(silinenSayfa9, 0); return; }
+  if(t.closest("[data-bil9m]")){ setTimeout(bildirimSayfa9, 0); return; }
+  if(t.closest("[data-bilac9]")){ bilIzinIste9(); return; }
+  if(t.closest("[data-bilkapat9]")){ lsY61("istakip-bil9kapat", Date.now()); document.getElementById("bil9kart")?.remove(); return; }
+  if((b = t.closest("[data-silac9]"))){ silinenAc9(b.dataset.silac9); return; }
+  if((b = t.closest("[data-ozsil9]"))){ if(silinenler9().some(j => String(j.id) === b.dataset.ozsil9)) silinenAc9(b.dataset.ozsil9); return; }
+  if((b = t.closest("[data-ozis9]"))){ const j = byId(b.dataset.ozis9) || ISLER.find(x => String(x.id) === b.dataset.ozis9); if(j){ kapatAlt(); detay = { id: j.id, from: "home" }; ciz(); } return; }
+  if((b = t.closest("[data-silis9]"))){ isSilSor9(b.dataset.silis9); return; }
+  if((b = t.closest("[data-silgeri9]"))){ isGeriAl9(b.dataset.silgeri9); return; }
+}, true);
+document.head.insertAdjacentHTML("beforeend", `<style>
+html.masa9 .oz9b, html.masa9 .bil9kart{ display:none !important; }
+.h5 .oz9b{ position:relative; flex:none; height:34px; min-width:46px; padding:0 8px; border-radius:12px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.16); color:#fff; font-family:inherit; font-size:10px; font-weight:800; line-height:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
+.h5 .oz9b .ik{ width:15px; height:15px; stroke:#fff; fill:none; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+.h5 .r .oz9b{ margin-left:6px; }
+.h5 .gdsa9 .oz9b{ margin:-7px 0 -7px auto; align-self:center; }
+.h5 .gdsa9 .oz9b{ min-width:48px; padding:0 6px; } .h5 .gdsa9:has(.oz9b){ gap:6px; } .h5 .gdsa9 .oz9b + .rp9b{ margin-left:0; padding:0 6px; }
+.oz9n{ position:absolute; top:-3px; right:-3px; width:10px; height:10px; border-radius:50%; background:#f59e0b; border:2px solid #1e2b4a; }
+.oz9n.m{ position:static; display:inline-block; width:8px; height:8px; border:0; margin-left:6px; vertical-align:middle; }
+.h5 .gdsa9 .ysr9{ position:relative; display:flex; flex:none; } .h5 .gdsa9 .ysr9 .srm9{ position:absolute; top:100%; left:50%; transform:translateX(-50%); margin-top:2px; line-height:1; }
+.oz9{ display:flex; flex-direction:column; gap:12px; } .oz9g{ display:flex; flex-direction:column; }
+.oz9h{ display:flex; align-items:center; gap:6px; font-size:12px; font-weight:800; color:#64748b; margin-bottom:4px; } .oz9h .ik{ width:15px; height:15px; }
+.oz9i{ display:flex; flex-direction:column; gap:1px; padding:7px 0; border-top:1px solid #eef2f7; font-size:13.5px; cursor:pointer; } .oz9i b{ font-weight:700; color:#0f172a; } .oz9i span{ color:#334155; } .oz9i small{ color:#64748b; font-size:12px; }
+html.koyu .oz9i{ border-top-color:#1e293b; } html.koyu .oz9i b{ color:#f1f5f9; } html.koyu .oz9i span{ color:#cbd5e1; }
+.oz9bos{ color:#64748b; font-size:14px; } .oz9bk{ margin-top:14px; border:1px dashed #cbd5e1; border-radius:12px; padding:8px 10px; } .oz9bk summary{ font-size:13px; font-weight:700; color:#475569; cursor:pointer; } .oz9bk .oz9{ margin-top:8px; }
+.oz9ac{ margin-top:14px; } .oz9say{ font-style:normal; font-size:11px; font-weight:800; background:#e2e8f0; color:#334155; border-radius:8px; padding:1px 6px; margin-left:6px; }
+.sil9k{ display:flex; flex-direction:column; gap:6px; } .sil9k button{ align-self:flex-start; display:flex; align-items:center; gap:6px; border:1px solid #fca5a5; color:#b91c1c; background:#fff; border-radius:10px; padding:7px 12px; font:inherit; font-size:13px; font-weight:700; } .sil9k button .ik{ width:16px; height:16px; } .sil9k small{ font-size:12px; color:#64748b; }
+.sil9b{ display:flex; align-items:center; gap:10px; background:#fef2f2; border:1px solid #fecaca; color:#7f1d1d; border-radius:14px; padding:10px 12px; margin-bottom:12px; } .sil9b .ik{ width:20px; height:20px; flex:none; } .sil9b div{ flex:1; display:flex; flex-direction:column; gap:2px; } .sil9b b{ font-size:13.5px; } .sil9b small{ font-size:12.5px; }
+.sil9b button{ flex:none; border:1px solid #b91c1c; color:#b91c1c; background:#fff; border-radius:10px; padding:6px 10px; font:inherit; font-size:12.5px; font-weight:700; }
+.sil9btn{ background:#b91c1c !important; } .sil9vz{ margin-top:8px; background:#f1f5f9 !important; color:#334155 !important; } .sil9h{ color:#b91c1c; font-size:13px; min-height:0; margin:4px 0; }
+.sil9l{ display:flex; flex-direction:column; } .sil9s{ text-align:left; display:flex; flex-direction:column; gap:2px; padding:10px 2px; border:0; border-top:1px solid #eef2f7; background:none; font:inherit; color:inherit; } .sil9s b{ font-size:14px; } .sil9s small{ font-size:12px; color:#64748b; } .sil9s small.n{ color:#b91c1c; }
+.ima9p{ font-size:14px; color:#334155; } .ima9l{ display:flex; flex-direction:column; gap:8px; margin-top:8px; } .ima9l button{ border:1px solid #cbd5e1; border-radius:12px; background:#fff; padding:11px 12px; font:inherit; font-size:14px; font-weight:700; text-align:left; } .ima9l button.on{ border-color:#2563eb; background:#eff6ff; color:#1d4ed8; }
+.bil9ust{ display:flex; align-items:center; gap:8px; margin:6px 0; } .bil9ust span{ flex:1; font-size:13px; font-weight:700; color:#334155; } .bil9ust button{ border:1px solid #cbd5e1; background:#fff; border-radius:9px; padding:5px 9px; font:inherit; font-size:12px; }
+.bil9l{ display:flex; flex-direction:column; } .bil9r{ display:flex; align-items:center; gap:10px; padding:9px 0; border-top:1px solid #eef2f7; font-size:14px; } .bil9r input{ width:19px; height:19px; flex:none; } .bil9r .ad{ flex:1; min-width:0; }
+.bil9r .dr{ font-size:11.5px; font-weight:700; border-radius:8px; padding:2px 8px; flex:none; } .dr.ok{ background:#dcfce7; color:#166534; } .dr.no{ background:#fee2e2; color:#991b1b; } .dr.wa{ background:#fef3c7; color:#92400e; }
+.bil9a{ font-size:11.5px; color:#64748b; margin:6px 0 10px; } .bil9et{ font-size:13px; font-weight:700; } .bil9mt{ font-size:15px; line-height:1.55; white-space:pre-wrap; color:#0f172a; } html.koyu .bil9mt{ color:#f1f5f9; }
+.bil9kart{ position:fixed; left:12px; right:12px; bottom:calc(78px + env(safe-area-inset-bottom)); z-index:60; display:flex; align-items:center; gap:10px; background:#0f172a; color:#fff; border-radius:16px; padding:10px 10px 10px 12px; box-shadow:0 10px 30px rgba(0,0,0,.25); }
+.bil9kart .i .ik{ width:22px; height:22px; stroke:#fbbf24; } .bil9kart div{ flex:1; display:flex; flex-direction:column; gap:2px; } .bil9kart b{ font-size:13.5px; } .bil9kart small{ font-size:12px; color:#cbd5e1; }
+.bil9kart .a{ border:0; background:#f59e0b; color:#1f2937; font:inherit; font-weight:800; font-size:13px; border-radius:10px; padding:8px 12px; } .bil9kart .k{ border:0; background:none; color:#94a3b8; padding:4px; } .bil9kart .k .ik{ width:18px; height:18px; }
+</style>`);
+// açılışta ve uygulamaya dönüldükçe
+document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible"){ setTimeout(() => { bilAbone9(); try{ ozDugmeTazele9(); }catch(_){} if(YON9) bilPlan9(); }, 800); } });
 </script>
 <script>
 // v196: açılış ekranı en az 2 sn görünür (yol kesiti kurulup İşTakip yazısı açılınca kaybolur), uygulama hazır olunca kaybolur; bu haftanın km daireleri sayarak gelir

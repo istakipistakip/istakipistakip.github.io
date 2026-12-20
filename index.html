@@ -6779,7 +6779,7 @@ async function kilitYaz(k){
 // şifresini anahtar ikonundan değiştirebilir (yalnız bu telefonda geçerli).
 const GIRIS = (() => {
   const ITER = 120000, ITER2 = 960000, enc = new TextEncoder(), dec = new TextDecoder();
-  const norm = s => String(s || "").trim().toLocaleLowerCase("tr-TR").replace(/ı/g, "i").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ş/g, "s").replace(/ö/g, "o").replace(/ç/g, "c").replace(/\s+/g, "");
+  const norm = s => String(s || "").normalize("NFC").replace(/[\u200B-\u200D\u2060\uFEFF]/g, "").trim().toLocaleLowerCase("tr-TR").replace(/ı/g, "i").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ş/g, "s").replace(/ö/g, "o").replace(/ç/g, "c").replace(/\s+/g, "");
   const b64 = buf => { const a = new Uint8Array(buf); let s = ""; for(let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); };
   const unb64 = s => { const b = atob(s), a = new Uint8Array(b.length); for(let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; };
   const okuLS = (k, depo) => { try{ return JSON.parse((depo || localStorage).getItem(k) || "null"); }catch(e){ return null; } };
@@ -6901,7 +6901,7 @@ ${yolKesitSvg9("g9")}
       btn.disabled = true; btn.textContent = "Kontrol ediliyor…"; h.hidden = true;
       const kadi = document.getElementById("gkadi").value, sif = document.getElementById("gsifre").value;
       const r = await sifreyleAc(kul, kadi, sif);
-      if(!r){ btn.disabled = false; btn.textContent = "Giriş"; h.textContent = "Kullanıcı adı veya şifre hatalı."; h.hidden = false; return; }
+      if(!r){ btn.disabled = false; btn.textContent = "Giriş"; h.innerHTML = "Kullanıcı adı veya şifre hatalı.<br><small>Telefonunuz tanıtıldıysa uygulamayı tanıtmayı yaptığınız yerden açın (ana ekrandaki İşTakip simgesi ya da tarayıcı). Olmazsa yöneticinize yeniden tanıttırın.</small>"; h.hidden = false; return; }
       if(r.cihaz){ btn.disabled = false; btn.textContent = "Giriş"; h.innerHTML = 'Bu kullanıcı başka bir telefona tanımlı. Bu telefonu kullanacaksanız yöneticinize kodunu gösterin.<button type="button" class="btn" data-tanit9 style="margin-top:10px;width:100%">Bu telefonu tanıt</button>'; h.hidden = false; return; }
       if(await engelMi9(norm(kadi))){ engelle9(); return; }
       oturumYaz({ k: norm(kadi), v: r.e.v, ad: r.ad, kek: b64(r.kek) }, document.getElementById("ghatirla").checked);
@@ -8901,14 +8901,23 @@ function kmzSuz9(){
   document.querySelectorAll("#kmzListe9 [data-kmzad]").forEach(b => { b.style.display = !q || b.dataset.kmzad.includes(q) ? "" : "none"; });
 }
 const _ciz37 = ciz;
+// v472: Sadece KMZ kullanıcısında iki sayfa — İşler (liste + arama) ve Harita (kutuya dokununca doğrudan KMZ)
+const kmzSekme9 = () => { const tb = document.getElementById("tabs"); if(!tb) return; tb.style.display = "";
+  tb.innerHTML = [["home", "İşler"], ["map", "Harita"]].map(([k, t]) => `<button class="tab${k === tab ? " on" : ""}" data-tab="${k}">${ICON[k]}${t}</button>`).join(""); };
 ciz = function(){
   if(!kmzMi9()){ const r = _ciz37.apply(this, arguments); if(tab === "home" && !detay) gacBoy9(); return r; }
-  detay = null; tab = "home"; aramaAcik = false;
+  detay = null; aramaAcik = false; if(tab !== "map" || !D.harita) tab = "home";
+  if(tab === "map"){ const r = _ciz37.apply(this, arguments); kmzSekme9(); return r; }
   const main = document.getElementById("main");
   main.innerHTML = kmzSayfa9(); main.style.overflowY = "auto"; main.classList.remove("dolu");
-  const tb = document.getElementById("tabs"); if(tb){ tb.innerHTML = ""; tb.style.display = "none"; }
+  if(D.harita) kmzSekme9(); else { const tb = document.getElementById("tabs"); if(tb){ tb.innerHTML = ""; tb.style.display = "none"; } }
   kmzSuz9();
 };
+document.addEventListener("click", e => {
+  if(!kmzMi9() || !e.target.closest) return; const kt = e.target.closest("[data-kutu]"); if(!kt) return;
+  e.stopPropagation(); e.preventDefault(); const j = byId(kt.dataset.kutu);
+  if(j && j.hat) hatGoster(j.id); else bildir("Bu işe KMZ bağlanmamış");
+}, true);
 const _isAc37 = isAc;
 isAc = function(id){
   if(!kmzMi9()) return _isAc37.apply(this, arguments);
@@ -9051,7 +9060,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v470";
+const SURUM9 = "v472";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -12536,7 +12545,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v470`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v472`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -12661,7 +12670,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v470 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v472 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -17278,7 +17287,7 @@ function sifreBak9(s, kadi){
   return { tamam: !L.length, eksik: L, duzey: L.length ? 0 : puan >= 4 ? 2 : 1 };
 }
 function sifreUret9(){
-  const K = ["Kartal", "Tepe", "Yol", "Dere", "Çınar", "Köprü", "Vadi", "Kaya", "Bulut", "Pınar", "Ova", "Irmak", "Dağ", "Meşe", "Liman", "Fener", "Sırt", "Geçit", "Orman", "Yayla"];
+  const K = ["Kartal", "Tepe", "Yol", "Dere", "Cinar", "Kopru", "Vadi", "Kaya", "Bulut", "Pinar", "Ova", "Nehir", "Zirve", "Mese", "Liman", "Fener", "Sirt", "Gecit", "Orman", "Yayla"];   // v471: Türkçe harf yok
   const r = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
   let a = K[r(K.length)], b = K[r(K.length)]; while(b === a) b = K[r(K.length)];
   let c = K[r(K.length)]; while(c === a || c === b) c = K[r(K.length)];

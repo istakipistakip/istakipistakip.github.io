@@ -1391,7 +1391,7 @@ html.dark .gk6{ background:#141c2b; color:#e6ebf3; }
 html.dark .bk6p{ background:rgba(20,28,43,.97); color:#e6ebf3; }
 .bk6p .b1{ display:flex; align-items:center; gap:8px; } .bk6p .b1 b{ font-size:14px; } .bk6p .b1 em{ font-style:normal; font-size:10.5px; font-weight:800; color:#b45309; background:#fef3c7; border-radius:6px; padding:2px 6px; }
 .bk6p .b1 span{ flex:1; } .bk6p .b1 button{ width:32px; height:32px; border:none; border-radius:50%; background:rgba(148,163,184,.2); color:inherit; display:grid; place-items:center; cursor:pointer; } .bk6p .b1 button svg{ width:16px; height:16px; }
-.bk6p .b1 button.kb9b{ width:auto; height:30px; border-radius:15px; padding:0 12px; font:800 12px system-ui; background:#2563eb; color:#fff; }
+.bk6p .b1 button.kb9b{ width:auto; height:30px; border-radius:15px; padding:0 12px; font:800 12px system-ui; background:#2563eb; color:#fff; flex-shrink:0; margin-right:6px; } .cbk9 .b1 span{ flex:1; min-width:0; } .cbk9 .b1 button{ flex-shrink:0; }
 .kub9{ position:absolute; left:0; right:0; bottom:0; top:0; z-index:1100; background:rgba(2,6,23,.45); display:flex; align-items:flex-end; }
 .kub9 .kbk{ width:100%; max-height:86%; overflow:auto; background:rgba(20,28,43,.98); color:#e6ebf3; border-radius:18px 18px 0 0; padding:12px 14px calc(14px + env(safe-area-inset-bottom)); box-shadow:0 -10px 30px rgba(0,0,0,.4); }
 .kub9 .b1{ display:flex; align-items:center; gap:8px; } .kub9 .b1 b{ font-size:15px; } .kub9 .b1 em{ font-style:normal; font-size:10.5px; font-weight:800; color:#fde68a; background:rgba(245,158,11,.2); border-radius:6px; padding:2px 6px; } .kub9 .b1 span{ flex:1; }
@@ -9140,7 +9140,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v476";
+const SURUM9 = "v477";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -12625,7 +12625,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v476`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v477`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -12750,7 +12750,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v476 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v477 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -17103,7 +17103,7 @@ async function cadDilimSec9(M, E){
 }
 
 // ---------- model → KMZ ekranı (hat) ----------
-const KOT_YAZI9 = /^\s*(?:k(?:ot)?\s*[:=]?\s*)?([+]?\d{1,4}[.,]\d{1,3})\s*(?:m)?\s*$/i;
+const KOT_YAZI9 = /^\s*(?:kot\s*[:=]?\s*)?([+]?\d{1,4}[.,]\d{1,3})\s*(?:m)?\s*$/i;
 function cadZincir9(L){   // aynı katmandaki uç uca çizgiler tek çizgi olur
   const G = {}; L.forEach(c => { (G[c.ly + "|" + c.r] = G[c.ly + "|" + c.r] || []).push(c); });
   const O = []; const ak = p => Math.round(p[0] * 100) + "," + Math.round(p[1] * 100);
@@ -17120,22 +17120,35 @@ function cadSik9(P, en){   // çizgiyi 10 m'den uzun parça kalmayacak şekilde 
   const O = []; for(let k = 0; k < P.length; k++){ const a = P[k]; O.push(a); const b = P[k + 1]; if(!b) break; const d = Math.hypot(b[0] - a[0], b[1] - a[1]); if(d > en){ const s = Math.min(400, Math.ceil(d / en)); for(let t = 1; t < s; t++) O.push([a[0] + (b[0] - a[0]) * t / s, a[1] + (b[1] - a[1]) * t / s, a[2] == null || b[2] == null ? null : a[2] + (b[2] - a[2]) * t / s]); } }
   return O;
 }
+const PAFTA_KAT9 = /profil|sarkul|en ?kesit|enkesit|pafta|antet|[çc]er[çc]eve|lejant|legend|d[uü]sey|tablo|cetvel|kubaj|kübaj/i;
+const bekle9 = () => new Promise(r => setTimeout(r, 0));
 async function cadHat9(M0, adi){
   const M = structuredClone(M0), E = cadEksen9(M), TY = M.yazi.slice();
   { // ana kümeden çok uzaktaki (hatalı / boş) öğeler atılır
     const yak = p => E.cog ? Math.abs(p[0] - E.mx) < .5 && Math.abs(p[1] - E.my) < .5 : Math.abs(p[0] - (E.ters ? E.my : E.mx)) < 30000 && Math.abs(p[1] - (E.ters ? E.mx : E.my)) < 30000;
     M.cizgi = M.cizgi.filter(c => c.p.every(yak)); M.nokta = M.nokta.filter(q => yak(q.p)); M.yazi = M.yazi.filter(q => yak(q.p)); }
+  // eksen: boy kesit / en kesit paftalarının katmanları eksen sayılmaz
+  const zin0 = cadZincir9(M.cizgi.filter(c => !(M.katman[c.ly] || {}).kapali && !PAFTA_KAT9.test(c.ly))), uz = c => { let t = 0; for(let k = 1; k < c.p.length; k++) t += Math.hypot(c.p[k][0] - c.p[k - 1][0], c.p[k][1] - c.p[k - 1][1]); return t; };
+  const enU = A => { let en = null, eu = -1; A.forEach(c => { const u = uz(c); if(u > eu){ eu = u; en = c; } }); return en; };
+  const ana0 = enU(zin0.filter(c => c.eksen9)) || enU(zin0.filter(c => /eksen|aks\b|axis|center|centre|geometryline|alignment|^cl$|orta ?(hat|çizgi)/i.test(c.ly))) || enU(zin0.filter(c => /yol|asfalt|kaplama|refuj|refüj|bord/i.test(c.ly))) || enU(zin0);
+  // plan bölgesi: eksenin 3 km yakını. Uzaktaki (boy kesit / en kesit paftası gibi) çizimler haritaya çizilmez, kot sayılmaz; yazıları paftalar için okunur.
+  if(ana0 && uz(ana0) > 150 && !E.cog){ const H = 1000, Z = new Set(); const isa = (x, y) => { const cx = Math.floor(x / H), cy = Math.floor(y / H); for(let a = -3; a <= 3; a++) for(let b = -3; b <= 3; b++) Z.add((cx + a) + "," + (cy + b)); };
+    for(let k = 0; k < ana0.p.length; k++){ const p = ana0.p[k], q = ana0.p[k + 1]; isa(p[0], p[1]); if(q){ const d = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.ceil(d / 500); for(let t = 1; t < n; t++) isa(p[0] + (q[0] - p[0]) * t / n, p[1] + (q[1] - p[1]) * t / n); } }
+    const icin = p => Z.has(Math.floor(p[0] / H) + "," + Math.floor(p[1] / H));
+    M.cizgi = M.cizgi.filter(c => !PAFTA_KAT9.test(c.ly) && icin(c.p[0]) && icin(c.p[c.p.length - 1])); M.nokta = M.nokta.filter(q => !PAFTA_KAT9.test(q.ly) && icin(q.p)); M.yazi = M.yazi.filter(q => !PAFTA_KAT9.test(q.ly) && icin(q.p)); M.yuz = (M.yuz || []).filter(f => icin(f.p[0]));
+  } else { M.cizgi = M.cizgi.filter(c => !PAFTA_KAT9.test(c.ly)); M.nokta = M.nokta.filter(q => !PAFTA_KAT9.test(q.ly)); M.yazi = M.yazi.filter(q => !PAFTA_KAT9.test(q.ly)); }
   // kot: dosyada kot var mı, aykırı kotlar
   const ZA = []; M.cizgi.forEach(c => c.p.forEach(p => { if(p[2]) ZA.push(p[2]); })); M.nokta.forEach(q => { if(q.p[2]) ZA.push(q.p[2]); });
   const tumN = M.cizgi.reduce((t, c) => t + c.p.length, 0) + M.nokta.length, kotlu = ZA.length > Math.max(3, tumN * .05);
   let zm = kotlu ? ZA.slice().sort((a, b) => a - b)[ZA.length >> 1] : 0;
   const gec = z => z != null && z !== 0 && Number.isFinite(z) && Math.abs(z - zm) < 400;
-  // kot yazıları
+  // kot yazıları (yalnız planda)
   const KY = [], digerY = [];
-  M.yazi.forEach(y => { const m = KOT_YAZI9.exec(y.t); const v = m ? parseFloat(m[1].replace(",", ".")) : NaN;
+  M.yazi.forEach(y => { const m = /[oö]l[cç][uü]|dim|[çc]ap|genisl|genişl/i.test(y.ly) ? null : KOT_YAZI9.exec(y.t); const v = m ? parseFloat(m[1].replace(",", ".")) : NaN;   // ölçülendirme (3.50 şerit) kot değildir
     if(Number.isFinite(v) && v > -50 && v < 5500 && (!kotlu || Math.abs(v - zm) < 400)) KY.push({ ...y, v }); else digerY.push(y); });
   if(!kotlu && KY.length >= 3){ const V = KY.map(y => y.v).sort((a, b) => a - b), m2 = V[V.length >> 1]; for(let q = KY.length - 1; q >= 0; q--) if(Math.abs(KY[q].v - m2) > 400){ digerY.push(KY[q]); KY.splice(q, 1); } }
   M._kotOrn = KY.map(y => [y.p[0], y.p[1], y.v]);
+  bildir("Yer bulunuyor…"); await bekle9();
   let dil = E.cog ? null : await cadDilimSec9(M, E);
   const cev = E.cog ? (p => [p[1], p[0]]) : (p => dil.en(p, dil.d));
   // çizim birimi düzlemde (m): yakın nokta araması için ızgara
@@ -17157,21 +17170,24 @@ async function cadHat9(M0, adi){
     M.cizgi.forEach(c => c.p.forEach(p => { if(p[2]) return; const cx = Math.floor(p[0] / 20), cy = Math.floor(p[1] / 20); let s = 0, w = 0;
       for(let a = -1; a <= 1; a++) for(let b = -1; b <= 1; b++) (KI.get((cx + a) + "," + (cy + b)) || []).forEach(q => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]); if(d > 20) return; const ww = 1 / Math.max(.25, d * d); s += q[2] * ww; w += ww; });
       if(w) p[2] = s / w; })); }
-  // eksen (boy kesit çizgisi)
-  const zin = cadZincir9(M.cizgi.filter(c => !(M.katman[c.ly] || {}).kapali)), uz = c => { let t = 0; for(let k = 1; k < c.p.length; k++) t += Math.hypot(c.p[k][0] - c.p[k - 1][0], c.p[k][1] - c.p[k - 1][1]); return t; };
-  const enU = A => A.slice().sort((a, b) => uz(b) - uz(a))[0];
-  const ana = enU(zin.filter(c => c.eksen9)) || enU(zin.filter(c => /eksen|aks\b|axis|center|centre|geometryline|alignment|^cl$|orta ?(hat|çizgi)/i.test(c.ly))) || enU(zin.filter(c => /yol|asfalt|kaplama|refuj|refüj|bord/i.test(c.ly))) || enU(zin);
+  bildir("Çizgiler hazırlanıyor…"); await bekle9();
+  // eksen (boy kesit çizgisi): yukarıda seçilen; zincir bu süzülmüş çizgilerle yeniden
+  const zin = cadZincir9(M.cizgi.filter(c => !(M.katman[c.ly] || {}).kapali));
+  const ana = ana0 ? (zin.find(c => c.ly === ana0.ly && c.p.length === ana0.p.length && c.p[0][0] === ana0.p[0][0] && c.p[0][1] === ana0.p[0][1]) || enU(zin.filter(c => c.ly === ana0.ly)) || ana0) : null;
   const kotE = c => c && c.p.filter(p => gec(p[2])).length >= c.p.length * .8;
   const lyR = {}; Object.entries(M.katman).forEach(([k, v]) => { lyR[k] = v.r; });
   const ll = p => { const q = cev(p); return [q[0], q[1], kotVar && gec(p[2]) ? p[2] : null]; };
-  const L = zin.map(c => ({ ly: c.ly, r: c.r, p: cadSik9(c.p, 10).map(ll), ana: c === ana ? 1 : 0 }));
+  // 3B için sıklaştırma yalnız kotlu çizgilerde, toplam nokta sınırlı (büyük dosyada telefon belleği)
+  const kotluC = c => kotVar && c.p.some(p => gec(p[2])); let topU = 0; zin.forEach(c => { if(kotluC(c)) topU += uz(c); });
+  const adim = Math.max(10, topU / 120000);
+  const L = zin.map(c => ({ ly: c.ly, r: c.r, p: (kotluC(c) ? cadSik9(c.p, adim) : c.p).map(ll), ana: c === ana ? 1 : 0 }));
   const P = M.nokta.map(q => { const a = ll(q.p); return [a[0], a[1], a[2], q.r, q.ly, q.yuz || ""]; });
   const bulut = []; P.forEach(q => { if(q[2] != null && q[5] !== "p") bulut.push([q[0], q[1], q[2]]); });
   L.forEach(c => { if(c.ana && kotE(ana) && !M.eksen) return; if(c.ana && M.eksen) return; c.p.forEach((p, k) => { if(p[2] != null && k % 1 === 0) bulut.push([p[0], p[1], p[2]]); }); });
   kotBulut.forEach(p => { const a = cev(p); bulut.push([a[0], a[1], p[2]]); });
   const nok = digerY.slice(0, 400).map(y => { const a = cev(y.p); return [a[0], a[1], y.t]; });
   if(!ana && !nok.length && !P.length) throw new Error("Dosyada gösterilecek çizgi yok");
-  const anaP = ana ? cadSik9(ana.p, 5).map(ll) : [cev(M.nokta[0].p), cev(M.nokta[Math.min(1, M.nokta.length - 1)].p)];
+  const anaP = ana ? cadSik9(ana.p, Math.max(5, uz(ana) / 8000)).map(ll) : [cev(M.nokta[0].p), cev(M.nokta[Math.min(1, M.nokta.length - 1)].p)];
   // proje kotu: LandXML boy kesiti ya da kotlu eksen (DXF / DWG'deki 3B eksen projedir)
   let proje = null, st = 0, eks = M.eksen && M.eksen.find(e => ana && ana.ly === "Eksen: " + e.ad);
   if(eks){ st = eks.st; if(eks.pro) proje = { tip: "pvi", V: eks.pro }; else if(kotlu && kotE(ana)) proje = { tip: "eksen" }; }
@@ -17187,6 +17203,8 @@ async function cadHat9(M0, adi){
     (M.yuz || []).forEach(f => { const ly = String(f.ly || ""); if(/proje|design|tasar|kaplama|\bfg\b|finish/i.test(ly)) FP.push(f.p); else if(/arazi|mevcut|\beg\b|zemin|ground|topo|halihaz/i.test(ly)) FA.push(f.p); });
     if(FP.length) h9.tinP = cadTin9(tF(tri(FP))); if(FA.length) h9.tinA = cadTin9(tF(tri(FA))); }catch(e){ console.warn("yüzey", e); }
   try{ h9.sevUy = cadSevKontrol9(M, TY, cev); }catch(_){ h9.sevUy = []; }
+  bildir("Boy kesit paftası okunuyor…"); await bekle9();
+  try{ const pf = profPafta9(TY, h9); if(pf){ h9.pafta = pf; if(!h9.proje && pf.V.some(r => r.pr != null)) h9.proje = { tip: "pafta" }; } }catch(e){ console.warn("pafta", e); }
   hat.cad9.ham = M0;
   return hat;
 }
@@ -17199,8 +17217,8 @@ async function cadDilimDegis9(j, d){
 async function cadGoreli9(j){
   const h = j.hat && j.hat.cad9; if(!h || h.gor || !h.kotVar) return; const T = [];
   h.L.forEach(c => c.p.forEach(p => { if(p[2] != null) T.push(p); })); h.P.forEach(q => { if(q[2] != null) T.push(q); });
-  if(!T.length) return; const F = new Float64Array(T.length);
-  try{ for(let k = 0; k < T.length; k++) F[k] = await yukseklik(T[k][0], T[k][1]); }catch(_){ return; }
+  if(!T.length) return; const F = new Float64Array(T.length), ad = Math.max(1, Math.ceil(T.length / 40000));   // çok noktada arazi seyrek sorulur, aradakiler en yakından
+  try{ for(let k = 0; k < T.length; k += ad){ F[k] = await yukseklik(T[k][0], T[k][1]); for(let q = 1; q < ad && k + q < T.length; q++) F[k + q] = F[k]; if(k % 4000 === 0) await bekle9(); } }catch(_){ return; }
   const fr = []; for(let k = 0; k < T.length; k += Math.max(1, Math.floor(T.length / 2000))) fr.push(T[k][2] - F[k]); fr.sort((a, b) => a - b); const off = fr[fr.length >> 1];
   const G = new Map(); T.forEach((p, k) => G.set(p, p[2] - F[k] - off));
   h.L.forEach(c => { c.rel = c.p.map(p => p[2] == null ? null : G.get(p)); }); h.P.forEach(q => { q.rel = q[2] == null ? null : G.get(q); });
@@ -17225,7 +17243,7 @@ function cadCiz9(m, j){
   document.querySelectorAll(".cad9b").forEach(x => x.remove());
   const v = document.getElementById("hatv"); if(v){
     const b = document.createElement("button"); b.className = "cad9b"; b.type = "button"; b.dataset.cad9dil = "1";
-    const d = h.dil && h.dil.d; b.innerHTML = `<b>${esc(h.kaynak.toUpperCase())}</b><span>${d ? esc(d.kisa) + (h.dil.neden === "secim" ? "" : " · otomatik") : "enlem/boylam"}</span><span>${h.kotVar ? "kotlu" : "kotsuz"}${h.uyus.length ? ` · <i>${h.uyus.length} kot tutmuyor</i>` : ""}${(h.sevUy || []).length ? ` · <i>${h.sevUy.length} şev tutmuyor</i>` : ""}</span>`;
+    const d = h.dil && h.dil.d; b.innerHTML = `<b>${esc(h.kaynak.toUpperCase())}</b><span>${d ? esc(d.kisa) + (h.dil.neden === "secim" ? "" : " · otomatik") : "enlem/boylam"}</span><span>${h.kotVar ? "kotlu" : h.pafta ? "kotlar boy kesit paftasından" : "kotsuz"}${h.uyus.length ? ` · <i>${h.uyus.length} kot tutmuyor</i>` : ""}${(h.sevUy || []).length ? ` · <i>${h.sevUy.length} şev tutmuyor</i>` : ""}</span>`;
     (v.querySelector(".solk") || v).prepend(b); }
 }
 document.addEventListener("click", async e => { const b = e.target.closest && e.target.closest("[data-cad9dil]"); if(!b) return; e.stopPropagation(); e.preventDefault();
@@ -17247,6 +17265,7 @@ function cadProje9(h, top){   // uzaklık → proje kotu
     return d => { const s = st + d; let z = duz(s); for(let k = 1; k < V.length - 1; k++){ const v = V[k], Lv = v.L; if(!Lv || Math.abs(s - v.s) > Lv / 2) continue;   // düşey kurb (parabol)
         const g1 = (v.z - V[k - 1].z) / ((v.s - V[k - 1].s) || 1), g2 = (V[k + 1].z - v.z) / ((V[k + 1].s - v.s) || 1), x = s - (v.s - Lv / 2); z = v.z - g1 * Lv / 2 + g1 * x + (g2 - g1) * x * x / (2 * Lv); }
       return z; }; }
+  if(pr.tip === "pafta" && h.pafta){ const V = h.pafta.V; return d => paftaAl9(V, (h.st || 0) + d, "pr"); }
   return null;
 }
 function cadBulutIdx9(B){
@@ -17260,7 +17279,7 @@ async function cadBk9(j){
   document.getElementById("bk6")?.remove();
   const hv = document.getElementById("hatv"), h = j.hat.cad9; if(!hv) return;
   const p = document.createElement("div"); p.className = "bk6p cbk9"; p.id = "bk6";
-  p.innerHTML = `<div class="b1"><b>Boykesit</b><em>${h.kotVar ? "dosya kotu" : "yaklaşık"}</em><span></span>${(() => { try{ return kubYontem9(h) ? '<button class="kb9b" data-kub9>Kübaj</button>' : ""; }catch(_){ return ""; } })()}<button data-bkkapat aria-label="Kapat">${IK("x")}</button></div><div class="yk" id="bk6yk">Hazırlanıyor…</div>`;
+  p.innerHTML = `<div class="b1"><b>Boykesit</b><em>${h.pafta ? "pafta" : h.kotVar ? "dosya kotu" : "yaklaşık"}</em><span></span>${(() => { try{ return kubYontem9(h) ? '<button class="kb9b" data-kub9>Kübaj</button>' : ""; }catch(_){ return ""; } })()}<button data-bkkapat aria-label="Kapat">${IK("x")}</button></div><div class="yk" id="bk6yk">Hazırlanıyor…</div>`;
   hv.appendChild(p); p.querySelector("[data-bkkapat]").addEventListener("click", () => { p.remove(); bkTemizle9(); });
   const ana = (h.kaynak === "kmz" ? j.hat.cizgi.slice().sort((a, b) => b.p.length - a.p.length)[0] : j.hat.cizgi[0]).p, Z = h.kaynak === "kmz" ? [] : (h.anaZ || []), cum = [0]; for(let k = 1; k < ana.length; k++) cum.push(cum[k - 1] + mesafe6(ana[k - 1], ana[k]));
   const top = cum[cum.length - 1]; if(!(top > 1)){ p.querySelector("#bk6yk").textContent = "Boykesit için çizgi yetersiz."; return; }
@@ -17270,7 +17289,7 @@ async function cadBk9(j){
     S.push({ d, p: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], ez: Z[k] != null && Z[k + 1] != null ? Z[k] + (Z[k + 1] - Z[k]) * t : null }); }
   let dem = true; try{ for(const s of S) s.u = await yukseklik(s.p[0], s.p[1]); }catch(_){ dem = false; S.forEach(s => { s.u = null; }); }
   if(!document.getElementById("bk6")) return;
-  const BI = cadBulutIdx9(h.bulut || []); S.forEach(s => { s.a = h.bulut && h.bulut.length ? BI(s.p, 15) : null; });
+  const BI = cadBulutIdx9(h.bulut || []); S.forEach(s => { const pa = h.pafta ? paftaAl9(h.pafta.V, (h.st || 0) + s.d, "ar") : null; s.a = pa != null ? pa : (h.bulut && h.bulut.length ? BI(s.p, 15) : null); });
   const PF = cadProje9(h, top); S.forEach(s => { s.pr = PF ? PF(s.d) : (h.proje && h.proje.tip === "eksen" ? s.ez : null); });
   const aSay = S.filter(s => s.a != null).length, prVar = S.some(s => s.pr != null);
   // yükseklik farkı: dosya kotu ile uydu arazisi (datum / yer farkı) — uydu çizgisi dosyaya göre kaydırılır, gösterge yalnız şekil için
@@ -17281,8 +17300,8 @@ async function cadBk9(j){
   const hmin = Math.min(...V), hmax = Math.max(...V);
   let yarma = 0, dolgu = 0; S.forEach(s => { const a = ar(s); if(a == null || s.pr == null) return; yarma = Math.max(yarma, a - s.pr); dolgu = Math.max(dolgu, s.pr - a); });
   const kt = d => { const mm = Math.round(h.st + d); return Math.floor(mm / 1000) + "+" + String(mm % 1000).padStart(3, "0"); };
-  const lej = [aSay ? `<i class="l9 a">Dosyadaki arazi</i>` : "", prVar ? `<i class="l9 p">Proje</i>` : "", dem ? `<i class="l9 u">Uydu arazisi</i>` : "", prVar ? `<i class="l9 y">Yarma</i><i class="l9 d">Dolgu</i>` : ""].join("");
-  p.querySelector("#bk6yk").outerHTML = `<div class="lj9">${lej}</div><canvas id="bk6c"></canvas><div class="b2"><div><small>En düşük</small><b>${hmin.toFixed(1)} m</b></div><div><small>En yüksek</small><b>${hmax.toFixed(1)} m</b></div>${prVar ? `<div><small>En çok yarma</small><b>${Math.max(0, yarma).toFixed(1)} m</b></div><div><small>En çok dolgu</small><b>${Math.max(0, dolgu).toFixed(1)} m</b></div>` : `<div><small>Uzunluk</small><b>${f2(top / 1000)} km</b></div>`}</div><div class="b3" id="bk6b">Grafikte parmağınızı gezdirin${aSay ? " · arazi dosyadaki kotlardan" : ""}${prVar ? (h.proje.tip === "pvi" ? " · proje LandXML boy kesitinden" : " · proje eksenin kotundan") : ""}</div>`;
+  const pf = h.pafta, lej = [aSay ? `<i class="l9 a">${pf && pf.V.some(r => r.ar != null) ? "Arazi (siyah kot)" : "Dosyadaki arazi"}</i>` : "", prVar ? `<i class="l9 p">${h.proje.tip === "pafta" ? "Proje (kırmızı kot)" : "Proje"}</i>` : "", dem ? `<i class="l9 u">Uydu arazisi</i>` : "", prVar ? `<i class="l9 y">Yarma</i><i class="l9 d">Dolgu</i>` : ""].join("");
+  p.querySelector("#bk6yk").outerHTML = `<div class="lj9">${lej}</div><canvas id="bk6c"></canvas><div class="b2"><div><small>En düşük</small><b>${hmin.toFixed(1)} m</b></div><div><small>En yüksek</small><b>${hmax.toFixed(1)} m</b></div>${prVar ? `<div><small>En çok yarma</small><b>${Math.max(0, yarma).toFixed(1)} m</b></div><div><small>En çok dolgu</small><b>${Math.max(0, dolgu).toFixed(1)} m</b></div>` : `<div><small>Uzunluk</small><b>${f2(top / 1000)} km</b></div>`}</div><div class="b3" id="bk6b">Grafikte parmağınızı gezdirin${pf ? " · proje ve arazi boy kesit paftasından" : `${aSay ? " · arazi dosyadaki kotlardan" : ""}${prVar ? (h.proje.tip === "pvi" ? " · proje LandXML boy kesitinden" : " · proje eksenin kotundan") : ""}`}${pf && pf.kontrol ? ` · düşey kurbalarla karşılaştırma: ${pf.kontrol.kotu.length ? `<b style="color:#f97316">${pf.kontrol.kotu.length} km'de 5 cm'den fazla fark (en çok ${(pf.kontrol.en * 100).toFixed(0)} cm)</b>` : `tutuyor (en çok ${(pf.kontrol.en * 100).toFixed(1).replace(".", ",")} cm)`}` : ""}</div>`;
   const c = document.getElementById("bk6c"), dpr = Math.min(2, devicePixelRatio || 1), W = c.clientWidth, H = c.clientHeight; c.width = W * dpr; c.height = H * dpr;
   const g = c.getContext("2d"); g.scale(dpr, dpr);
   const Lp = 40, R = 8, T = 8, B = 18, aralik = Math.max(4, hmax - hmin), lo = hmin - aralik * .1, hi = hmax + aralik * .1;
@@ -17318,12 +17337,15 @@ async function cadBk9(j){
 // ---------- dosya seçimi: KMZ / KML / DXF / DWG / LandXML / DGN ----------
 hariciAc9 = async function(){
   const f = await new Promise(ok => { const i = document.createElement("input"); i.type = "file"; i.style.display = "none";
-    i.accept = "application/octet-stream,application/vnd.google-earth.kmz,application/vnd.google-earth.kml+xml,application/zip,application/x-zip-compressed,application/xml,text/xml,application/dxf,image/vnd.dxf,image/vnd.dwg,application/acad,application/x-rar-compressed,application/vnd.rar,application/x-7z-compressed,.kmz,.kml,.dxf,.dwg,.xml,.dgn,.ncz,.zip,.rar,.7z"; document.body.appendChild(i);
+    i.accept = !cadIzin9() ? "application/octet-stream,application/vnd.google-earth.kmz,application/vnd.google-earth.kml+xml,application/zip,application/x-zip-compressed,.kmz,.kml" : "application/octet-stream,application/vnd.google-earth.kmz,application/vnd.google-earth.kml+xml,application/zip,application/x-zip-compressed,application/xml,text/xml,application/dxf,image/vnd.dxf,image/vnd.dwg,application/acad,application/x-rar-compressed,application/vnd.rar,application/x-7z-compressed,.kmz,.kml,.dxf,.dwg,.xml,.dgn,.ncz,.zip,.rar,.7z"; document.body.appendChild(i);
     i.addEventListener("change", () => { const x = i.files && i.files[0]; i.remove(); ok(x || null); }); i.click(); });
   if(!f) return; return hariciDosya9(f);
 };
+// v477: KMZ / KML dışındaki dosyalar, kotlu 3B, dosyadan boy kesit ve kübaj yalnız yöneticide ve yetki ekranında "Proje dosyaları ve kübaj" açık olanlarda
+function cadIzin9(){ if(YON9) return true; try{ const y = yetkiBul9(); return !!(y && y.o && y.o.cad === true); }catch(_){ return false; } }
 async function hariciDosya9(f){
   const adT = String(f.name || ""), uz = (/\.([a-z0-9]+)$/i.exec(adT) || [])[1]?.toLowerCase() || "";
+  if(!/\.(kmz|kml)$/i.test(adT) && !cadIzin9()){ bildir("Bu dosya türünü açma yetkiniz yok (yalnız KMZ / KML)"); return; }
   if(!CAD_UZ9.test(adT)){ bildir("Açılabilen dosyalar: KMZ, KML, DXF, DWG, LandXML (.xml), DGN ve bunları içeren RAR / ZIP / 7z"); return; }
   if(uz === "ncz"){ await onay9("Netcad dosyası açılamıyor", "NCZ, Netcad'in kapalı biçimi. Netcad'de <b>Dosya → Dışa aktar → DXF</b> (ya da LandXML) ile kaydedip o dosyayı yükleyin. Çizgiler kotlu (3B) aktarılırsa boy kesit ve 3B de çıkar.", [{ t: "Tamam", v: 1, ana: 1 }]); return; }
   if(/\.(zip|rar|7z)$/i.test(adT)){ const L = await arsivAc9(f); if(!L) return; const A = L.filter(x => /\.(kmz|kml|dxf|dwg|xml|landxml|dgn|ncz)$/i.test(x.ad));
@@ -17333,7 +17355,7 @@ async function hariciDosya9(f){
   let hat, ad = adT.replace(/\.[^.]+$/, "");
   try{
     if(uz === "kmz" || uz === "kml"){ bildir("KMZ açılıyor…"); hat = await kmzDosya9(f); try{ if(Array.isArray(hat.cizgi) && hat.cizgi.length) ozAyir9(hat); }catch(_){}
-      try{ const z = await kmlKot9(f); if(z) hat.cad9 = z; }catch(_){} }
+      if(cadIzin9()) try{ const z = await kmlKot9(f); if(z) hat.cad9 = z; }catch(_){} }
     else {
       const buf = await f.arrayBuffer(), u8 = new Uint8Array(buf, 0, Math.min(8, buf.byteLength)); let M;
       if(uz === "dgn"){ if(u8[0] === 0xd0 && u8[1] === 0xcf && u8[2] === 0x11 && u8[3] === 0xe0){ await onay9("Bu DGN açılamıyor", "Dosya yeni biçim DGN (V8). Bu biçim Bentley'nin kapalı biçimi; telefonda okunamıyor. MicroStation'da <b>File → Save As → DXF</b> ile kaydedip o dosyayı yükleyin.", [{ t: "Tamam", v: 1, ana: 1 }]); return; }
@@ -17369,6 +17391,66 @@ async function kmlKot9(f){
 // Çizimdeki yazılar: şev eğimi ("1/3" = 1 yatay, 3 düşey), platform genişliği (B=12.00), enine eğim (%2,5), en kesit alanları
 // ("Yarma = 12,45 m²"), kübaj cetveli satırları ve toplamlar. Hesapta kullanılır ve hesapla karşılaştırılır; tutmayan yerler turuncu.
 // Sonuç ön bilgi içindir; hakediş / resmî kübaj yerine geçmez.
+// ---------- boy kesit paftası: tablodaki KIRMIZI KOT (proje), SİYAH KOT (arazi), KİLOMETRE, DEVER satırları; düşey kurbalar (KM= / KOT= / ŞK=) ----------
+const sayiD9 = t => parseFloat(String(t).trim().replace(',', '.'));   // kot, eğim: nokta hep ondalık (616.193 = 616,193 m)
+const PAF_ET9 = { pr: /^(k[ıi]rm[ıi]z[ıi] ?kot(u)?|proje ?kot(u)?)$/i, ar: /^(s[ıi]yah ?kot(u)?|arazi ?kot(u)?|zemin ?kot(u)?|mevcut ?kot(u)?|tabii ?zemin( ?kot(u)?)?)$/i, km: /^(k[ıi]lometre|km)$/i, dv: /^dever$/i };
+function profPafta9(TY, h){
+  const E = []; TY.forEach(t => { const tx = String(t.t || "").trim().replace(/\s+/g, " "); for(const k in PAF_ET9) if(PAF_ET9[k].test(tx)){ E.push({ k, x: t.p[0], y: t.p[1] }); break; } });
+  const PR = E.filter(e => e.k === "pr"); if(!PR.length) return null;
+  const KV = new Map(), kv = y => Math.floor(y / 5); TY.forEach(t => { const k = kv(t.p[1]); if(!KV.has(k)) KV.set(k, []); KV.get(k).push(t); });
+  const bant = (et, alt, ust) => { const O = []; for(let b = kv(et.y - alt); b <= kv(et.y + ust); b++) (KV.get(b) || []).forEach(t => { if(t.p[1] >= et.y - alt && t.p[1] <= et.y + ust && t.p[0] > et.x + 1) O.push(t); }); return O; };
+  const sayiMi = s => /^-?\d+(?:[.,]\d+)?$/.test(s);
+  const P = PR.map(pr => {
+    const yak = k => E.filter(e => e.k === k && Math.abs(e.x - pr.x) < 80 && Math.abs(e.y - pr.y) < 150).sort((a, b) => Math.abs(a.y - pr.y) - Math.abs(b.y - pr.y))[0];
+    const km = yak("km"), ar = yak("ar"), dv = yak("dv"); if(!km) return null;
+    const ets = [pr, ar, km].filter(Boolean), sinif = t => { let en = null, ed = 1e9; ets.forEach(e => { const d = Math.abs(t.p[1] - e.y); if(d < ed){ ed = d; en = e; } }); return ed < 10 ? en : null; };
+    const K = []; bant(km, 12, 6).forEach(t => { if(sinif(t) !== km) return; const v = kmSay9(t.t); if(v != null) K.push({ x: t.p[0], v }); });
+    if(K.length < 3) return null; K.sort((a, b) => a.x - b.x);
+    const sutun = x => { let lo = 0, hi = K.length - 1; while(hi - lo > 1){ const m = (lo + hi) >> 1; if(K[m].x < x) lo = m; else hi = m; } return Math.abs(K[lo].x - x) <= Math.abs(K[hi].x - x) ? K[lo] : K[hi]; };
+    const kmX = x => { let lo = 0, hi = K.length - 1; if(x <= K[0].x) return K[0].v; if(x >= K[hi].x) return K[hi].v; while(hi - lo > 1){ const m = (lo + hi) >> 1; if(K[m].x < x) lo = m; else hi = m; } const a = K[lo], b = K[hi]; return a.v + (b.v - a.v) * (x - a.x) / ((b.x - a.x) || 1); };
+    const deger = et => { const O = new Map(); if(!et) return O; bant(et, 12, 6).forEach(t => { if(sinif(t) !== et) return; const s = String(t.t).trim(); if(!sayiMi(s)) return; const k = sutun(t.p[0]); if(Math.abs(k.x - t.p[0]) > Math.max(1.5, t.h || 1)) return; O.set(k.v, sayiD9(s)); }); return O; };
+    const Pd = deger(pr), Ad = deger(ar);
+    const V = K.map(k => ({ km: k.v, pr: Pd.has(k.v) ? Pd.get(k.v) : null, ar: Ad.has(k.v) ? Ad.get(k.v) : null })).filter(r => r.pr != null || r.ar != null);
+    // dever: "sag dever … -2.00%", "sol dever … 7.70%", ya da "sag … & sol … -2.00%" (iki yan aynı)
+    const D = { sag: [], sol: [] }; if(dv) bant(dv, 20, 20).forEach(t => { const s = String(t.t || ""); if(!/dever/i.test(s)) return; const km2 = kmX(t.p[0]);
+      const sg = /sa[gğ][^%&]*?dever[^%&]*?(-?\d+(?:[.,]\d+)?)\s*%/i.exec(s), sl = /sol[^%&]*?dever[^%&]*?(-?\d+(?:[.,]\d+)?)\s*%/i.exec(s), bir = /(-?\d+(?:[.,]\d+)?)\s*%/.exec(s);
+      if(sg) D.sag.push([km2, sayiD9(sg[1]) / 100]); if(sl) D.sol.push([km2, sayiD9(sl[1]) / 100]);
+      if(!sg && !sl && bir && /&/.test(s)){ D.sag.push([km2, sayiD9(bir[1]) / 100]); D.sol.push([km2, sayiD9(bir[1]) / 100]); }
+      else if(/&/.test(s) && bir){ if(!sg && /sa[gğ]/i.test(s)) D.sag.push([km2, sayiD9(bir[1]) / 100]); if(!sl && /sol/i.test(s)) D.sol.push([km2, sayiD9(bir[1]) / 100]); } });
+    D.sag.sort((a, b) => a[0] - b[0]); D.sol.sort((a, b) => a[0] - b[0]);
+    // düşey kurbalar: "KM= 9+200.000" + yanındaki "KOT= 815.441", ŞK= kurba uzunluğu
+    const KMp = [], KOTp = [], SK = []; const x0 = K[0].x - 20, x1 = K[K.length - 1].x + 20;
+    const xKm = v => { let lo = 0, hi = K.length - 1; if(v <= K[0].v) return K[0].x; if(v >= K[hi].v) return K[hi].x; while(hi - lo > 1){ const m = (lo + hi) >> 1; if(K[m].v < v) lo = m; else hi = m; } const a = K[lo], b = K[hi]; return a.x + (b.x - a.x) * (v - a.v) / ((b.v - a.v) || 1); };
+    TY.forEach(t => { if(t.p[0] < x0 || t.p[0] > x1 || t.p[1] < pr.y - 200 || t.p[1] > pr.y + 15000) return; const s = String(t.t || "").trim(); let m;
+      if((m = /^KM\s*=\s*(\d+\s*\+\s*\d+(?:[.,]\d+)?)$/i.exec(s))){ const v = kmSay9(m[1].replace(/\s/g, "")); if(v != null && Math.abs(t.p[0] - xKm(v)) < 40) KMp.push({ x: t.p[0], y: t.p[1], v }); }   // yazı, kendi km'sinin sütununda olmalı (başka paftanınki karışmasın)
+      else if((m = /^KOT\s*=\s*(-?\d+(?:[.,]\d+)?)$/i.exec(s))) KOTp.push({ x: t.p[0], y: t.p[1], v: sayiD9(m[1]) });
+      else if((m = /^[ŞS]K\s*=\s*(\d+(?:[.,]\d+)?)$/i.exec(s))) SK.push({ x: t.p[0], y: t.p[1], v: sayiD9(m[1]) }); });
+    const PV = []; KMp.forEach(k => { let en = null, ed = 12; KOTp.forEach(o => { const d = Math.hypot(o.x - k.x, o.y - k.y); if(d < ed){ ed = d; en = o; } }); if(en) PV.push({ s: k.v, z: en.v, x: k.x, L: 0 }); });
+    PV.sort((a, b) => a.s - b.s); for(let i = PV.length - 1; i > 0; i--) if(Math.abs(PV[i].s - PV[i - 1].s) < .01) PV.splice(i, 1);
+    SK.forEach(q => { let en = null, ed = 60; PV.forEach((v, i) => { if(i === 0 || i === PV.length - 1) return; const d = Math.abs(kmX(q.x) - v.s); if(d < ed){ ed = d; en = v; } }); if(en && !en.L) en.L = q.v; });
+    return { V, D, PV, kmA: K[0].v, kmB: K[K.length - 1].v };
+  }).filter(p => p && p.V.length >= 3);
+  if(!P.length) return null;
+  // birden çok pafta: eksenin km aralığıyla en çok örtüşen (komşu paftalar birleştirilir)
+  P.sort((a, b) => a.kmA - b.kmA); const G = [];
+  P.forEach(p => { const g = G.find(g => p.kmA >= g.kmB - 15 && p.kmA <= g.kmB + 120); if(g){ g.P.push(p); g.kmB = Math.max(g.kmB, p.kmB); } else G.push({ P: [p], kmA: p.kmA, kmB: p.kmB }); });
+  const a0 = h.st || 0, a1 = a0 + (h.yer ? h.yer.top : 0), ort = g => Math.max(0, Math.min(g.kmB, a1) - Math.max(g.kmA, a0));
+  G.sort((x, y) => (ort(y) - ort(x)) || ((y.kmB - y.kmA) - (x.kmB - x.kmA))); const g = G[0];
+  const V = [], D = { sag: [], sol: [] }, PV = []; g.P.forEach(p => { V.push(...p.V); D.sag.push(...p.D.sag); D.sol.push(...p.D.sol); PV.push(...p.PV); });
+  V.sort((a, b) => a.km - b.km); for(let i = V.length - 1; i > 0; i--) if(Math.abs(V[i].km - V[i - 1].km) < .01){ V[i - 1].pr = V[i - 1].pr ?? V[i].pr; V[i - 1].ar = V[i - 1].ar ?? V[i].ar; V.splice(i, 1); }
+  PV.sort((a, b) => a.s - b.s);
+  // kontrol: düşey kurbalardan hesaplanan proje kotu ile tablodaki kırmızı kot
+  let kontrol = null; if(PV.length >= 2){ const f = cadProje9({ proje: { tip: "pvi", V: PV }, st: 0 }); let en = 0, n = 0, kotu = []; V.forEach(r => { if(r.pr == null || r.km < PV[0].s || r.km > PV[PV.length - 1].s) return; const d = Math.abs(f(r.km) - r.pr); n++; if(d > en) en = d; if(d > .05) kotu.push({ km: r.km, fark: d }); }); if(n) kontrol = { n, en, kotu }; }
+  return { V, D, PV, kmA: g.kmA, kmB: g.kmB, pafta: G.length, kontrol };
+}
+// km (paftadaki) → değer, doğrusal ara değer
+function paftaAl9(V, km, alan){ let lo = 0, hi = V.length - 1; if(!V.length) return null;
+  while(lo < hi && V[lo][alan] == null) lo++; while(hi > lo && V[hi][alan] == null) hi--; if(km < V[lo].km - .5 || km > V[hi].km + .5) return null;
+  let a = lo, b = hi; while(b - a > 1){ const m = (a + b) >> 1; if(V[m].km < km) a = m; else b = m; }
+  let i = a; while(i > lo && V[i][alan] == null) i--; let j = b; while(j < hi && V[j][alan] == null) j++;
+  const p = V[i], q = V[j]; if(p[alan] == null || q[alan] == null) return p[alan] ?? q[alan]; if(q.km === p.km) return p[alan]; const t = Math.max(0, Math.min(1, (km - p.km) / (q.km - p.km))); return p[alan] + (q[alan] - p[alan]) * t; }
+function deverAl9(L, km){ if(!L || !L.length) return null; if(km <= L[0][0]) return L[0][1]; if(km >= L[L.length - 1][0]) return L[L.length - 1][1];
+  let k = 1; while(k < L.length - 1 && L[k][0] < km) k++; const a = L[k - 1], b = L[k]; return a[1] + (b[1] - a[1]) * (km - a[0]) / ((b[0] - a[0]) || 1); }
 function kesitAlan9(D, G){   // iki kesit çizgisi (ofset, kot) arası: yarma (arazi üstte) / dolgu (proje üstte) alanı
   const f = (P, x) => { if(x < P[0][0] || x > P[P.length - 1][0]) return null; let k = 1; while(k < P.length - 1 && P[k][0] < x) k++; const a = P[k - 1], b = P[k]; return b[0] === a[0] ? a[1] : a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); };
   const x0 = Math.max(D[0][0], G[0][0]), x1 = Math.min(D[D.length - 1][0], G[G.length - 1][0]); let ac = 0, af = 0; if(!(x1 > x0)) return { ac, af };
@@ -17384,14 +17466,18 @@ const KM_RE9 = /^(?:km\s*[:=.]?\s*)?(\d{1,4})\s*\+\s*(\d{3}(?:[.,]\d+)?)$/i;
 const SEV_RE9 = /^(?:[şs]ev(?:\s*e[ğg]imi)?\s*[:=]?\s*)?(\d{1,2}(?:[.,]\d+)?)\s*[\/:]\s*(\d{1,2}(?:[.,]\d+)?)$/i;
 const B_RE9 = /^(?:b|platform(?:\s*geni[şs]li[ğg]i)?|yol\s*geni[şs]li[ğg]i|kaplama\s*geni[şs]li[ğg]i)\s*[=:]?\s*(\d{1,3}(?:[.,]\d+)?)\s*m?$/i;
 const EG_RE9 = /^(?:enine\s*e[ğg]im\s*[:=]?\s*)?(?:%\s*(\d{1,2}(?:[.,]\d+)?)|(\d{1,2}(?:[.,]\d+)?)\s*%)$/i;
-const kmSay9 = t => { const m = KM_RE9.exec(String(t || "").trim()); return m ? +m[1] * 1000 + sayiTR9(m[2]) : null; };
+const kmSay9 = t => { const m = KM_RE9.exec(String(t || "").trim()); return m ? +m[1] * 1000 + parseFloat(m[2].replace(",", ".")) : null; };   // 0+003.230 = 3,23 m
 // eksen boyunca yerel düzlem (m): istasyon / ofset (sağ +)
 function cadYerel9(anaP){
   const a0 = anaP[0], f = a0[0] * Math.PI / 180, kx = 111412.84 * Math.cos(f) - 93.5 * Math.cos(3 * f), ky = 111132.954 - 559.822 * Math.cos(2 * f) + 1.175 * Math.cos(4 * f);   // enlemde 1° = ? m (elipsoid)
   const xy = (la, lo) => [(lo - a0[1]) * kx, (la - a0[0]) * ky], ll = (x, y) => [a0[0] + y / ky, a0[1] + x / kx];
   const X = anaP.map(p => xy(p[0], p[1])), C = [0]; for(let k = 1; k < X.length; k++) C.push(C[k - 1] + Math.hypot(X[k][0] - X[k - 1][0], X[k][1] - X[k - 1][1]));
-  const ist = (la, lo) => { const [px, py] = xy(la, lo); let en = { d: Infinity, s: 0, o: 0 };
-    for(let k = 0; k < X.length - 1; k++){ const a = X[k], b = X[k + 1], dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy; if(!L2) continue;
+  // parça ızgarası: belli uzaklıkta aranıyorsa yalnız yakın parçalara bakılır (büyük dosyada binlerce yazı)
+  const GH = 200, GR = new Map(); for(let k = 0; k < X.length - 1; k++){ const a = X[k], b = X[k + 1]; const x0 = Math.floor(Math.min(a[0], b[0]) / GH), x1 = Math.floor(Math.max(a[0], b[0]) / GH), y0 = Math.floor(Math.min(a[1], b[1]) / GH), y1 = Math.floor(Math.max(a[1], b[1]) / GH);
+    for(let i = x0; i <= x1; i++) for(let j = y0; j <= y1; j++){ const kk = i + "," + j; if(!GR.has(kk)) GR.set(kk, []); GR.get(kk).push(k); } }
+  const ist = (la, lo, enCok) => { const [px, py] = xy(la, lo); let en = { d: Infinity, s: 0, o: 0 };
+    let K = null; if(enCok){ const r = Math.ceil(enCok / GH), cx = Math.floor(px / GH), cy = Math.floor(py / GH), S = new Set(); for(let i = -r; i <= r; i++) for(let j = -r; j <= r; j++) (GR.get((cx + i) + "," + (cy + j)) || []).forEach(k => S.add(k)); K = [...S]; if(!K.length) return en; }
+    for(const k of (K || X.keys())){ if(k >= X.length - 1) continue; const a = X[k], b = X[k + 1], dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy; if(!L2) continue;
       const t = Math.max(0, Math.min(1, ((px - a[0]) * dx + (py - a[1]) * dy) / L2)), qx = a[0] + dx * t, qy = a[1] + dy * t, d = Math.hypot(px - qx, py - qy);
       if(d < en.d){ const L = Math.sqrt(L2); en = { d, s: C[k] + t * L, o: (dy * (px - a[0]) - dx * (py - a[1])) / L }; } }
     return en; };
@@ -17415,12 +17501,14 @@ function cadYazilar9(TY, h, cev, Y, kaynak){
   const R = { sev: [], B: [], eg: [], alan: [], hacim: [], toplam: { y: null, d: null }, sevUy: [], st: null };
   const KT = TY.map(t => ({ ...t, v: kmSay9(t.t) })).filter(t => t.v != null);
   // istasyon başı: eksen yanındaki km yazılarından (DXF / DWG; LandXML staStart'ı zaten verir)
-  if(kaynak !== "landxml"){ const E = []; KT.forEach(t => { try{ const q = cev(t.p), i = Y.ist(q[0], q[1]); if(i.d < 40) E.push(t.v - i.s); }catch(_){} });
+  if(kaynak !== "landxml"){ const E = []; KT.forEach(t => { try{ const q = cev(t.p), i = Y.ist(q[0], q[1], 40); if(i.d < 40) E.push(t.v - i.s); }catch(_){} });
     if(E.length >= 2){ E.sort((a, b) => a - b); const m = E[E.length >> 1]; if(E.filter(v => Math.abs(v - m) < 5).length >= Math.max(2, E.length * .6)) R.st = m; } }
   const st = R.st != null ? R.st : (h.st || 0);
-  const yerBul = t => { let q = null, i = null; try{ q = cev(t.p); i = Y.ist(q[0], q[1]); }catch(_){}
+  const KG = new Map(); KT.forEach(k => { const kk = Math.floor(k.p[0] / 50) + "," + Math.floor(k.p[1] / 50); if(!KG.has(kk)) KG.set(kk, []); KG.get(kk).push(k); });
+  const yerBul = t => { let q = null, i = null; try{ q = cev(t.p); i = Y.ist(q[0], q[1], 150); }catch(_){}
     if(i && i.d < 150) return { s: i.s, yan: i.o >= 0 ? 1 : -1, ll: q, plan: 1 };
-    let en = null, ed = Infinity; const hh = Math.max(t.h || 1, 1); KT.forEach(k => { const d = Math.hypot(k.p[0] - t.p[0], k.p[1] - t.p[1]); if(d < ed){ ed = d; en = k; } });
+    let en = null, ed = Infinity; const hh = Math.max(t.h || 1, 1), cx = Math.floor(t.p[0] / 50), cy = Math.floor(t.p[1] / 50);
+    for(let a = -1; a <= 1; a++) for(let b = -1; b <= 1; b++) (KG.get((cx + a) + "," + (cy + b)) || []).forEach(k => { const d = Math.hypot(k.p[0] - t.p[0], k.p[1] - t.p[1]); if(d < ed){ ed = d; en = k; } });
     if(en && ed < 40 * hh) return { s: en.v - st, yan: 0, ll: null, plan: 0 }; return null; };
   TY.forEach(t => { const tx = String(t.t || "").trim(); let m;
     if((m = SEV_RE9.exec(tx))){ const a = sayiTR9(m[1]), b = sayiTR9(m[2]); if(a > 0 && b > 0 && a <= 10 && b <= 10 && !/^\d+\/\d{4}$/.test(tx)){ const y = yerBul(t); R.sev.push({ a, b, t: tx, ...(y || { s: null, yan: 0, ll: null, plan: 0 }) }); } return; }
@@ -17494,12 +17582,18 @@ async function kubaj9(j, s1, s2, ay){
     const sevAl = (s, yan, kesme) => { // çizimdeki şev yazısı (o yanda, 300 m içinde) yoksa genel değer
       let en = null, ed = 300; (h.yaz ? h.yaz.sev : []).forEach(v => { if(!v.plan || v.s == null || (v.yan && v.yan !== yan)) return; const d = Math.abs(v.s - s); if(d < ed){ ed = d; en = v; } });
       return en ? { a: en.a, b: en.b, yazi: 1 } : (kesme ? ay.y : ay.d); };
+    const pfV = h.pafta && h.pafta.V.some(r => r.ar != null) ? h.pafta.V : null, dvS = h.pafta && h.pafta.D;
+    let duzKabul = false;
     for(const s of S){ const P = Y.yer(s), zp = yon === "sablon" ? pr(s) : null; if(yon === "sablon" && zp == null){ eksik++; continue; }
-      const nok = async x => zemin(P.x + P.nx * x, P.y + P.ny * x); let ac = 0, af = 0, tam = true;
+      let nok = async x => zemin(P.x + P.nx * x, P.y + P.ny * x); let ac = 0, af = 0, tam = true;
+      if(pfV){ const za = paftaAl9(pfV, (h.st || 0) + s, "ar"); if(za != null){ let u0 = null; if(!demYok){ try{ const q = Y.ll(P.x, P.y); u0 = await yukseklik(q[0], q[1]); }catch(_){ demYok = true; } }
+          if(u0 == null){ duzKabul = true; nok = async () => za; } else nok = async x => { if(x === 0) return za; const q = Y.ll(P.x + P.nx * x, P.y + P.ny * x); try{ return za + (await yukseklik(q[0], q[1])) - u0; }catch(_){ return za; } }; } }
+      const egim = yan => { if(dvS){ const L = yan > 0 ? dvS.sag : dvS.sol, d = deverAl9(L, (h.st || 0) + s); if(d != null) return d; } return -e; };   // dever: eksenden banket kenarına eğim (+ yükselir)
       if(yon === "yuzey"){ for(let x = -X; x <= X; x += 1){ const zd = h.tinP(P.x + P.nx * x, P.y + P.ny * x); if(zd == null) continue; const g = await nok(x); if(g == null){ tam = false; continue; } if(g > zd) ac += g - zd; else af += zd - g; } }
       else for(const yan of [1, -1]){ const ge = await nok(yan * half); if(ge == null){ tam = false; continue; }
-        for(let x = .25; x < half; x += .5){ const z = zp - e * x, g = await nok(yan * x); if(g == null){ tam = false; continue; } if(g > z) ac += (g - z) * .5; else af += (z - g) * .5; }
-        const ze = zp - e * half, kesme = ze < ge, sv = sevAl(s, yan, kesme), k = sv.b / sv.a * (kesme ? 1 : -1); let tut = false;
+        const eg = egim(yan);
+        for(let x = .25; x < half; x += .5){ const z = zp + eg * x, g = await nok(yan * x); if(g == null){ tam = false; continue; } if(g > z) ac += (g - z) * .5; else af += (z - g) * .5; }
+        const ze = zp + eg * half, kesme = ze < ge, sv = sevAl(s, yan, kesme), k = sv.b / sv.a * (kesme ? 1 : -1); let tut = false;
         for(let x = half + .25; x <= X; x += .5){ const z = ze + k * (x - half), g = await nok(yan * x); if(g == null){ tam = false; break; }
           if(kesme ? z >= g : z <= g){ tut = true; break; } if(g > z) ac += (g - z) * .5; else af += (z - g) * .5; }
         if(!tut) ucY++; }
@@ -17508,7 +17602,9 @@ async function kubaj9(j, s1, s2, ay){
     const V = hacim9(K, s1, s2); R.y = V.y; R.d = V.d; R.kes = K.length; R.K = K;
     if(eksik) R.uyari.push(`${eksik} kesitte arazi ya da proje bilgisi eksikti.`);
     if(ucY) R.uyari.push(`${ucY} kesit yanında şev araziyle ${70} m içinde buluşmadı (kesit kısa kaldı).`);
-    if(!h.bulut || !h.bulut.length) if(!h.tinA) R.uyari.push("Arazi uydu verisinden (yaklaşık 30 m çözünürlük) alındı; sonuç kaba tahmindir.");
+    if(pfV) R.kontrol.push(duzKabul ? "Eksendeki arazi paftadaki siyah kottan; enine arazi verisi alınamadığı için arazi enine düz kabul edildi (kaba)." : "Eksendeki arazi paftadaki siyah kottan; enine eğim uydu arazisinden.");
+    else if(!h.bulut || !h.bulut.length) if(!h.tinA) R.uyari.push("Arazi uydu verisinden (yaklaşık 30 m çözünürlük) alındı; sonuç kaba tahmindir.");
+    if(dvS && (dvS.sag.length || dvS.sol.length)) R.kontrol.push("Enine eğim paftadaki dever yazılarından.");
     // kontrol: çizimdeki en kesit alanları
     const AG = h.yaz ? alanGrup9(h.yaz.alan).filter(a => a.s >= s1 - .5 && a.s <= s2 + .5) : [];
     AG.forEach(a => { let en = null, ed = Infinity; K.forEach(k => { const d = Math.abs(k.s - a.s); if(d < ed){ ed = d; en = k; } }); if(!en || ed > adim) return;
@@ -17535,7 +17631,7 @@ function kubSayfa9(j){
 <div class="kbyt">${esc(KUB_AD9[yon])}</div>
 <div class="kbsat"><label>Başlangıç km<input id="kub9a" inputmode="decimal" value="${esc(kt(0))}"></label><label>Bitiş km<input id="kub9b" inputmode="decimal" value="${esc(kt(Y.top))}"></label></div>
 <div class="kbisr"><button data-kubis="a">Başlangıç = grafikteki işaret</button><button data-kubis="b">Bitiş = grafikteki işaret</button></div>
-${yon === "sablon" ? `<div class="kbsat"><label>Platform genişliği (m)<input id="kub9B" inputmode="decimal" value="${Bv != null ? String(Bv).replace(".", ",") : "12"}">${Bv != null ? "<small>çizimden</small>" : ""}</label><label>Enine eğim (%)<input id="kub9e" inputmode="decimal" value="${Ev != null ? String(+(Ev * 100).toFixed(2)).replace(".", ",") : "2,5"}">${Ev != null ? "<small>çizimden</small>" : ""}</label></div>
+${yon === "sablon" ? `<div class="kbsat"><label>Platform genişliği (m)<input id="kub9B" inputmode="decimal" value="${Bv != null ? String(Bv).replace(".", ",") : "12"}">${Bv != null ? "<small>çizimden</small>" : ""}</label><label>Enine eğim (%)${h.pafta && (h.pafta.D.sag.length || h.pafta.D.sol.length) ? "<small>paftadaki dever kullanılır</small>" : ""}<input id="kub9e" inputmode="decimal" value="${Ev != null ? String(+(Ev * 100).toFixed(2)).replace(".", ",") : "2,5"}">${Ev != null ? "<small>çizimden</small>" : ""}</label></div>
 <div class="kbsat"><label>Yarma şevi (yatay/düşey)<input id="kub9y" value="1/1"></label><label>Dolgu şevi (yatay/düşey)<input id="kub9d" value="3/2"></label></div>
 <div class="kbnot">${sevN ? `Çizimdeki ${sevN} şev yazısı bulunduğu yerde bu değerlerden önce gelir. ` : ""}"1/3" = 1 yatay, 3 düşey.</div>` : ""}
 <button class="go" data-kubhes>Hesapla</button><div id="kub9s"></div></div>`;
@@ -17646,6 +17742,17 @@ document.addEventListener("click", async e => { if(!(e.target.closest && e.targe
     document.body.appendChild(i); i.addEventListener("change", () => { const x = i.files && i.files[0]; i.remove(); ok(x || null); }); i.click(); });
   if(!f) return; if(!ARS_UZ9.test(f.name || "")){ bildir("RAR, ZIP ya da 7z dosyası seçin"); return; } arsivSayfa9(f);
 }, true);
+
+// v477: Zafer Alan'a "Proje dosyaları ve kübaj" yetkisi bir kez verilir (sonra yetki ekranından değiştirilebilir)
+async function cadGoc9(den){
+  try{ if(!YON9 || !KILIT || !KILIT.kul){ if((den || 0) < 12) setTimeout(() => cadGoc9((den || 0) + 1), 10000); return; }
+    if(localStorage.getItem("istakip-cad9-goc")) return; const d = await yonDepo9(); if(!d || !d.erisim) return; d.erisim.yetki = d.erisim.yetki || {};
+    const k = Object.keys(d.ad || {}).find(k => GIRIS.norm(d.ad[k] || "") === GIRIS.norm("Zafer Alan"));
+    if(k){ const y = d.erisim.yetki[k] || { o: {}, i: { t: "tum" } }; y.o = y.o || {}; if(y.o.cad === undefined){ y.o.cad = true; d.erisim.yetki[k] = y; await erisimYaz9(d); } }
+    localStorage.setItem("istakip-cad9-goc", k ? "1" : "yok");
+  }catch(e){ console.warn("cad yetki", e); }
+}
+setTimeout(() => cadGoc9(0), 6000);
 
 function itp9Kapat(){
   const p = document.getElementById("itp9"); if(p){ try{ p._temizle9 && p._temizle9(); }catch(_){} p.remove(); } setTimeout(() => { try{ olcKartYer9(); }catch(_){} }, 0);
@@ -18585,7 +18692,7 @@ async function yetkiSayfa9(d, e, ciz2){
   const y = JSON.parse(JSON.stringify(d.erisim.yetki[e.k] || { o: {}, i: { t: "tum" } })); y.o = y.o || {}; y.i = y.i || { t: "tum" };
   const iller = [...new Set(ISLER.flatMap(j => j.il || []))].sort((a, b) => a.localeCompare(b, "tr")), birimler = [...new Set(ISLER.map(j => j.birim).filter(Boolean))].sort((a, b) => a.localeCompare(b, "tr"));
   const ov = altSayfa(IK("kisi"), "Yetkiler", d.ad[e.k] || "", `<div class="yt9">
-<div class="kb9">Özellikler</div>${OZ9.map(([k, ad]) => `<label class="ys9"><span>${esc(ad)}</span><input type="checkbox" data-yo="${k}"${y.o[k] === false ? "" : " checked"}><i></i></label>`).join("")}
+<div class="kb9">Özellikler</div>${OZ9.map(([k, ad]) => `<label class="ys9"><span>${esc(ad)}</span><input type="checkbox" data-yo="${k}"${y.o[k] === false ? "" : " checked"}><i></i></label>`).join("")}<label class="ys9"><span>Proje dosyaları ve kübaj (DXF, DWG, LandXML, arşiv)</span><input type="checkbox" data-yocad${y.o.cad === true ? " checked" : ""}><i></i></label>
 <div class="kb9">İşler</div><div class="yc9"><button data-y13t="tum" class="${y.i.t !== "sec" ? "on" : ""}">Tüm işler</button><button data-y13t="sec" class="${y.i.t === "sec" ? "on" : ""}">Seçilenler</button></div>
 <div id="yt9sec"${y.i.t === "sec" ? "" : " hidden"}><div class="kb9 k">İller</div><div class="yh9">${iller.map(x => `<button data-y13il="${esc(x)}" class="${(y.i.il || []).includes(x) ? "on" : ""}">${esc(x)}</button>`).join("")}</div>
 ${birimler.length ? `<div class="kb9 k">Birimler</div><div class="yh9">${birimler.map(x => `<button data-y13bi="${esc(x)}" class="${(y.i.birim || []).includes(x) ? "on" : ""}">${esc(x)}</button>`).join("")}</div>` : ""}
@@ -18598,6 +18705,7 @@ ${birimler.length ? `<div class="kb9 k">Birimler</div><div class="yh9">${birimle
     if(b.dataset.y13bi){ b.classList.toggle("on"); return; }
     if(b.hasAttribute("data-ykay")){
       ov.querySelectorAll("[data-yo]").forEach(i => { if(i.checked) delete y.o[i.dataset.yo]; else y.o[i.dataset.yo] = false; });
+      { const c = ov.querySelector("[data-yocad]"); if(c && c.checked) y.o.cad = true; else delete y.o.cad; }   // varsayılan kapalı: yalnız açıkken kaydedilir
       y.i.il = [...ov.querySelectorAll("[data-y13il].on")].map(x => x.dataset.y13il); y.i.birim = [...ov.querySelectorAll("[data-y13bi].on")].map(x => x.dataset.y13bi); y.i.is = [...ov.querySelectorAll("[data-yis]:checked")].map(x => x.dataset.yis);
       if(y.i.t === "sec" && !y.i.il.length && !y.i.birim.length && !y.i.is.length){ bildir("En az bir il, birim ya da iş seçin"); return; }
       if(!Object.keys(y.o).length && y.i.t !== "sec") delete d.erisim.yetki[e.k]; else d.erisim.yetki[e.k] = y;

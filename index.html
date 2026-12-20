@@ -328,6 +328,7 @@ tr.t td{ font-weight:800; background:#fff7ed; color:#7c2d12; }
 .mapin img{ display:block; width:100%; height:auto; user-select:none; -webkit-user-select:none; -webkit-user-drag:none; pointer-events:none; }
 .oz9on{ width:100%; margin-top:10px; justify-content:center; gap:8px; }
 .h5 .gdsa9{ height:23px !important; } .h5 .gdsa9 .yil5{ height:23px !important; padding:0 8px !important; font-size:13.2px !important; border-radius:7px !important; } .h5 .gdsa9 .rp9b{ height:23px !important; padding:0 9px !important; font-size:13.2px !important; border-radius:7px !important; } .h5 .gdsa9 .rp9b svg, .h5 .gdsa9 .rp9b .ik{ width:15px !important; height:15px !important; }
+.h5 .gdsa9 .gdcz9{ width:1px; align-self:stretch; background:rgba(255,255,255,.28); margin:0 4px 0 6px; flex:none; } .h5 .gdsa9 .dt{ margin-top:0 !important; align-self:center; white-space:nowrap; font-size:11.5px; } .h5 .gdsa9 .dt.eski6{ margin-top:0 !important; padding:2px 7px; }
 .srm9m{ display:flex; justify-content:space-between; align-items:center; margin-top:4px; padding:10px 12px 4px; border-top:1px solid rgba(255,255,255,.1); font-size:12px; color:#8ea0c0; } .srm9m b{ font-weight:700; color:#a9b8d3; }
 .kutu9sil{ position:absolute; background:#fff; border-radius:2px; pointer-events:none; }
 .kutu{ position:absolute; border:2px solid #ea580c; background:rgba(234,88,12,.14); border-radius:3px; padding:0; }
@@ -6996,7 +6997,7 @@ function anasayfa(){
 <div id="isListe" style="display:flex;flex-direction:column;gap:10px">${isListesi(list)}</div></div>`;
   }
   const d = new Date(D.olusturma);
-  return `<div class="h5">${kontur()}${anaUst()}<div class="gd5 gdust9"><div class="gdsa9"><span class="ysr9">${yillar().length > 1 ? `<button class="yil5" data-yilsec>${D.yil} ▾</button>` : `<span class="yil5">${D.yil}</span>`}</span>${rapor9Dugme()}</div><div class="dt"><i></i>Veri ${p2(d.getDate())}.${p2(d.getMonth() + 1)}.${d.getFullYear()} · ${p2(d.getHours())}:${p2(d.getMinutes())}</div></div>
+  return `<div class="h5">${kontur()}${anaUst()}<div class="gd5 gdust9"><div class="gdsa9"><span class="ysr9">${yillar().length > 1 ? `<button class="yil5" data-yilsec>${D.yil} ▾</button>` : `<span class="yil5">${D.yil}</span>`}</span><span class="gdcz9" aria-hidden="true"></span><div class="dt"><i></i>Veri ${p2(d.getDate())}.${p2(d.getMonth() + 1)}.${d.getFullYear()} · ${p2(d.getHours())}:${p2(d.getMinutes())}</div>${rapor9Dugme()}</div></div>
 <div class="hs"><div><span class="ikt">${SVG_IS5}</span><div><b>${ISLER.length}</b><small>TOPLAM İŞ</small></div></div><div><span class="ikt o">${SVG_HEDEF5}</span><div><b>${ISLER.filter(j => j.fh).length}</b><small>FİZİKSEL HEDEFLİ</small></div></div></div></div>
 <div class="pad ana5">${eskiUyari()}${genelDurum()}${hikayeSatiri()}</div>`;
 }
@@ -9050,7 +9051,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v467";
+const SURUM9 = "v468";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -12535,7 +12536,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v467`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v468`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -12660,7 +12661,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v467 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v468 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();

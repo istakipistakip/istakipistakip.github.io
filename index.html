@@ -1886,7 +1886,7 @@ html.dark .ghy9{ background:#e2e8f0; color:#0f172a; }
 .sb9{ height:5px; border-radius:3px; background:#e2e8f0; margin-top:7px; overflow:hidden; } .sb9 i{ display:block; height:100%; width:0; border-radius:3px; transition:width .2s, background .2s; }
 .sb9.d0 i{ width:33%; background:#dc2626; } .sb9.d1 i{ width:66%; background:#eab308; } .sb9.d2 i{ width:100%; background:#16a34a; }
 .sn9{ font-size:12px; color:#64748b; margin-top:5px; } .sb9.d0 + .sn9{ color:#b91c1c; } .sb9.d2 + .sn9{ color:#166534; }
-.tq9{ display:flex; flex-direction:column; align-items:center; text-align:center; } .tq9 .qr{ width:min(72vw,280px); aspect-ratio:1; background:#fff; border-radius:16px; border:1px solid #e2e8f0; padding:10px; display:flex; align-items:center; justify-content:center; box-sizing:border-box; }
+.tq9{ display:flex; flex-direction:column; align-items:center; text-align:center; } .tq9 .qr{ width:min(86vw,340px); aspect-ratio:1; background:#fff; border-radius:16px; border:1px solid #e2e8f0; padding:10px; display:flex; align-items:center; justify-content:center; box-sizing:border-box; }
 .tq9 .qr svg{ width:100%; height:100%; display:block; } .tq9 p{ font-size:13px; color:#475569; line-height:1.45; margin:14px 4px 0; } .tq9 p.alt{ font-size:12px; color:#94a3b8; margin-top:10px; }
 .tq9 .kod{ margin-top:12px; width:100%; max-height:64px; overflow:auto; font:11px/1.35 ui-monospace, SFMono-Regular, Menlo, monospace; color:#334155; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:8px; word-break:break-all; user-select:all; -webkit-user-select:all; box-sizing:border-box; }
 .tq9 .dg{ display:flex; gap:8px; margin-top:10px; width:100%; } .tq9 .dg .eb{ flex:1; }
@@ -5831,20 +5831,20 @@ function tumIslerCiz(){
   if(tumGrup){ m.removeLayer(tumGrup); tumGrup = null; }
   tumYarim9 = []; tumAlt9 = {};
   if(!hatTum) return;
-  tumGrup = L.layerGroup().addTo(m);
-  // v254: her işin boyanmış hali telefonda saklanır; Tüm İşler kayıtlı hallerle hemen açılır, değişen işler arkada yeniden hesaplanır
-  const grp = tumGrup, tur = ++tumTur9;
-  if(!m._ty9){ m._ty9 = 1; m.on("zoomend moveend viewreset", () => tumYarimGuncelle9()); }
-  kbcAl9().then(C => { if(tur !== tumTur9 || tumGrup !== grp || hatHarita !== m) return;
-    const mc = m.getCenter();
-    const L0 = ISLER.filter(x => x.hat && x !== hatIs && !birGizle9(x) && x.hat.cizgi && x.hat.cizgi.length).map(x => { const q = (x.hat.cizgi[0].p || [])[0] || [0, 0]; return { x, d: (q[0] - mc.lat) ** 2 + (q[1] - mc.lng) ** 2 }; }).sort((a, b) => a.d - b.d).map(o => o.x);
-    const eksik = [];
-    L0.forEach(x => { const g = L.layerGroup().addTo(grp); tumAlt9[x.id] = g; const c = C[x.id]; let s = null; try{ s = kbImza9(x); }catch(_){}
-      try{ if(c && c.L) kbcCiz9(g, x, c.L); else hamCiz9(g, x); }catch(_){}
-      if(!c || c.s !== s) eksik.push(x); });
-    tumYarimGuncelle9(); if(uc) try{ uc.guncelle(); }catch(_){}
-    kbcSiraEkle9(eksik, true); });
+  // v474: Tüm İşler'de öbür işler KMZ'nin kendi renkleriyle hesapsız, doğrudan çizilir (dronlar gibi bir anda gelir);
+  // km'ye göre boyama, beyaz orta çizgi, yarım çizgiler yalnız açık olan işte. Arkada boyama hesabı da yapılmaz.
+  tumGrup = L.layerGroup().addTo(m); ++tumTur9;
+  ISLER.filter(x => x.hat && x !== hatIs && !birGizle9(x) && x.hat.cizgi && x.hat.cizgi.length).forEach(x => {
+    const g = L.layerGroup().addTo(tumGrup); tumAlt9[x.id] = g; try{ duzCiz9(g, x); }catch(_){} });
+  if(uc) try{ uc.guncelle(); }catch(_){}
   tumSecili = hatIs.id;
+}
+// v474: ham KMZ çizgileri — 1 m toleransla sadeleştirilmiş kopya hat nesnesinde saklanır (her açılışta yeniden hesaplanmaz)
+function duzCiz9(g, x){
+  const h = x.hat, tik = e => { L.DomEvent.stopPropagation(e); tumSec(x.id); };
+  if(!h._tz9){ const S = kbKompakt9(h.cizgi.map(c => [c.p])); h._tz9 = h.cizgi.map((c, k) => ({ r: c.r, i: c.i, p: (S[k] && S[k][0]) || c.p })); }
+  h._tz9.forEach(c => { if(c.p.length > 1) L.polyline(c.p, { color: c.r, weight: c.i ? 2 : 5, opacity: .7, smoothFactor: 1.5, isId: x.id }).on("click", tik).addTo(g); });
+  try{ ozCiz9(g, x, 5, tik); }catch(_){}
 }
 // ---------- v254: Tüm İşler KMZ önbelleği ----------
 const KBV9 = "kbc9";                  // boyama kuralları değişince artırılır: bütün kayıtlar yeniden hesaplanır (kbc7: v301–v313 yol eşleme / kol kuralları)
@@ -5920,7 +5920,7 @@ function tumYarimGuncelle9(){
   tumYarim9.forEach(o => { if(o.z === z || !v.intersects(o.bb)) return; try{ o.ly.setLatLngs(kbKaydir9(m, o.p, o.f)); o.z = z; }catch(_){} });
 }
 // arkada sırayla yeniden hesapla (her iş ayrı adımda; ekran donmaz)
-function kbcSiraEkle9(L1, once){ L1.forEach(x => { if(!kbcSira9.includes(x.id)) once ? kbcSira9.unshift(x.id) : kbcSira9.push(x.id); }); if(!kbcCalis9) kbcIsle9(); }
+function kbcSiraEkle9(L1, once){ return; /* v474: Tüm İşler artık boyama hesabı kullanmıyor */ L1.forEach(x => { if(!kbcSira9.includes(x.id)) once ? kbcSira9.unshift(x.id) : kbcSira9.push(x.id); }); if(!kbcCalis9) kbcIsle9(); }
 async function kbcIsle9(){
   kbcCalis9 = true; const C = await kbcAl9();
   const adim = () => {
@@ -5940,7 +5940,7 @@ function kbcDurum9(){ const hv = document.getElementById("hatv"); if(!hv) return
   if(!hatTum || !n){ if(e) e.remove(); return; } if(!e){ e = document.createElement("div"); e.className = "kbc9d"; hv.appendChild(e); }
   e.textContent = `Boyamalar hazırlanıyor · ${n} iş kaldı`; }
 // KMZ ekranı açılınca birkaç saniye sonra eksik / eski kayıtlar arkada hazırlanır (Tüm İşler açılınca anında görünsün)
-function kbcArka9(){ kbcAl9().then(C => { if(!hatHarita) return; const L1 = ISLER.filter(x => x.hat && x.hat.cizgi && x.hat.cizgi.length && (() => { try{ const c = C[x.id]; return !c || c.s !== kbImza9(x); }catch(_){ return false; } })()); kbcSiraEkle9(L1, false); }); }
+function kbcArka9(){ return; /* v474 */ kbcAl9().then(C => { if(!hatHarita) return; const L1 = ISLER.filter(x => x.hat && x.hat.cizgi && x.hat.cizgi.length && (() => { try{ const c = C[x.id]; return !c || c.s !== kbImza9(x); }catch(_){ return false; } })()); kbcSiraEkle9(L1, false); }); }
 let tumTur9 = 0;
 // Tüm İşler: bir hatta dokununca doğrudan o işe gidilir (pencere yok)
 function tumSec(id){ if(byId(id) && (!hatIs || id !== hatIs.id)){ if(!tumIlk9 && hatIs) tumIlk9 = hatIs.id; window._tumGecis9 = true; hatGoster(id, true); } }
@@ -9095,7 +9095,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v473";
+const SURUM9 = "v474";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -12580,7 +12580,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v473`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v474`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -12705,7 +12705,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v473 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v474 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -17515,7 +17515,7 @@ function betikYukle9(src, ad){ return new Promise((ok, no) => { if(window[ad]) r
 const qrLib9 = () => QRLIB9 || (QRLIB9 = betikYukle9("lib/qrcode.min.js", "qrcode").catch(e => { QRLIB9 = null; throw e; }));
 const jsqr9 = () => JSQR9 || (JSQR9 = betikYukle9("lib/jsqr.min.js", "jsQR").catch(e => { JSQR9 = null; throw e; }));
 async function qrSvg9(metin){
-  const qrcode = await qrLib9(); const q = qrcode(0, "M"); q.addData(metin); q.make();
+  const qrcode = await qrLib9(); const q = qrcode(0, "L"); q.addData(metin); q.make();   // v474: L — daha az kare, ekranda okunması kolay
   const n = q.getModuleCount(), m = 4; let d = "";
   for(let r = 0; r < n; r++) for(let c = 0; c < n; c++) if(q.isDark(r, c)) d += `M${c + m} ${r + m}h1v1h-1z`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n + 2 * m} ${n + 2 * m}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#0f172a"/></svg>`;
@@ -17540,7 +17540,7 @@ document.addEventListener("click", e => { if(e.target.closest && e.target.closes
 function qrOkut9(){
   return new Promise(cozum => {
     let bitti = false, akis = null, dongu = 0;
-    const kapat = v => { if(bitti) return; bitti = true; try{ akis && akis.getTracks().forEach(t => t.stop()); }catch(_){} cancelAnimationFrame(dongu); document.getElementById("qo9")?.remove(); cozum(v); };
+    const kapat = v => { if(bitti) return; bitti = true; try{ akis && akis.getTracks().forEach(t => t.stop()); }catch(_){} clearTimeout(dongu); cancelAnimationFrame(dongu); document.getElementById("qo9")?.remove(); cozum(v); };
     const ov = document.createElement("div"); ov.className = "qo9"; ov.id = "qo9";
     ov.innerHTML = `<div class="kut"><b>Telefon kodunu okut</b><div class="kam" id="qo9kam"><video playsinline muted></video><i></i><span id="qo9d">Kamera açılıyor…</span></div>
 <div class="dg"><button class="eb" data-qo9foto>Fotoğraftan seç</button><button class="eb" data-qo9yaz>Kodu yapıştır</button></div>
@@ -17548,15 +17548,21 @@ function qrOkut9(){
 <button class="eb" data-qo9kapat>Vazgeç</button></div>`;
     document.body.appendChild(ov);
     const v = ov.querySelector("video"), d = ov.querySelector("#qo9d"), cv = document.createElement("canvas"), cx = cv.getContext("2d", { willReadFrequently: true });
-    const tara = async () => { if(bitti) return; try{ if(v.readyState >= 2 && v.videoWidth){ const s = Math.min(1, 720 / Math.max(v.videoWidth, v.videoHeight)); cv.width = v.videoWidth * s; cv.height = v.videoHeight * s; cx.drawImage(v, 0, 0, cv.width, cv.height); const q = (await jsqr9())(cx.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height); if(q && q.data && q.data.startsWith("IT9.")) return kapat(q.data); } }catch(_){} dongu = requestAnimationFrame(tara); };
-    (async () => { try{ await jsqr9(); akis = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false }); if(bitti){ akis.getTracks().forEach(t => t.stop()); return; } v.srcObject = akis; await v.play(); d.textContent = "Kodu çerçeveye tutun"; tara(); }catch(_){ d.textContent = "Kamera açılamadı. Fotoğraftan seçin ya da kodu yapıştırın."; } })();
+    // v474: IT10 kodları da kabul edilir (önceden kamera yalnız "IT9." ile başlayanı alıyordu — yeni kodları görüp geçiyordu);
+    // görüntünün ortası (çerçeve) yüksek çözünürlükle taranır, sık karekod da okunur
+    let tek = 0;
+    const tara = async () => { if(bitti) return; try{ if(v.readyState >= 2 && v.videoWidth){ const vw = v.videoWidth, vh = v.videoHeight, kenar = Math.min(vw, vh), orta = (tek++ % 3) !== 2;
+        const sx = orta ? (vw - kenar * .8) / 2 : 0, sy = orta ? (vh - kenar * .8) / 2 : 0, sw = orta ? kenar * .8 : vw, sh = orta ? kenar * .8 : vh, s = Math.min(1, 1000 / Math.max(sw, sh));
+        cv.width = Math.round(sw * s); cv.height = Math.round(sh * s); cx.drawImage(v, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
+        const q = (await jsqr9())(cx.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height, { inversionAttempts: "dontInvert" }); if(q && q.data && /^IT(9|10)\./.test(q.data)) return kapat(q.data); } }catch(_){} dongu = setTimeout(() => requestAnimationFrame(tara), 60); };
+    (async () => { try{ await jsqr9(); akis = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }); if(bitti){ akis.getTracks().forEach(t => t.stop()); return; } v.srcObject = akis; await v.play(); d.textContent = "Kodu çerçeveye tutun"; tara(); }catch(_){ d.textContent = "Kamera açılamadı. Fotoğraftan seçin ya da kodu yapıştırın."; } })();
     ov.addEventListener("click", async e => {
       if(e.target.closest("[data-qo9kapat]")) return kapat(null);
       if(e.target.closest("[data-qo9yaz]")){ ov.querySelector("#qo9t").hidden = false; ov.querySelector("[data-qo9tamam]").hidden = false; ov.querySelector("#qo9t").focus(); return; }
       if(e.target.closest("[data-qo9tamam]")){ const t = ov.querySelector("#qo9t").value.trim(); if(t) kapat(t); return; }
       if(e.target.closest("[data-qo9foto]")){
         const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*";
-        inp.onchange = async () => { const f = inp.files && inp.files[0]; if(!f) return; try{ const img = await createImageBitmap(f); const s = Math.min(1, 1600 / Math.max(img.width, img.height)); cv.width = img.width * s; cv.height = img.height * s; cx.drawImage(img, 0, 0, cv.width, cv.height); const q = (await jsqr9())(cx.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height); if(q && q.data) kapat(q.data); else d.textContent = "Fotoğrafta kod bulunamadı."; }catch(_){ d.textContent = "Fotoğraf okunamadı."; } };
+        inp.onchange = async () => { const f = inp.files && inp.files[0]; if(!f) return; try{ const img = await createImageBitmap(f); const s = Math.min(1, 2400 / Math.max(img.width, img.height)); cv.width = img.width * s; cv.height = img.height * s; cx.drawImage(img, 0, 0, cv.width, cv.height); const q = (await jsqr9())(cx.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height); if(q && q.data) kapat(q.data); else d.textContent = "Fotoğrafta kod bulunamadı."; }catch(_){ d.textContent = "Fotoğraf okunamadı."; } };
         inp.click();
       }
     });

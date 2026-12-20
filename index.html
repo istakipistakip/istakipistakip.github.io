@@ -9051,7 +9051,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v469";
+const SURUM9 = "v470";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -12536,7 +12536,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v469`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v470`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -12661,7 +12661,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v469 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v470 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -20302,11 +20302,19 @@ async function ozetOnizle9(){
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-ozon9]"); if(!b) return; e.stopPropagation(); setTimeout(ozetOnizle9, 0); }, true);
 // v467: "Veri girişi" — hâlâ duran kayıtların en yenisi. Ekleyip silinen, değiştirip eskisine döndürülen sayılmaz;
 // düzeltme sayılır, silme sayılmaz. Taban: programın hazırlandığı an.
-function veriAn9(){
+function veriAn9(F){
+  const yerel = veriAnHesap9(F);
+  if(YON9 || F) return yerel;
+  let g = 0; try{ g = +localStorage.getItem("istakip-vg9") || 0; }catch(_){}
+  return Math.max(yerel, g) || Date.now();
+}
+// F: bu işlerle sınırlı (Set) — kişiye özel dosyada yalnız görebildiği işler
+function veriAnHesap9(F){
+  const icinde = id => !F || F.has(String(id));
   let t = 0; try{ t = D ? new Date(D.olusturma).getTime() || 0 : 0; }catch(_){}
   const kmA = k => k ? [k.s, k.a, k.e, k.t || ""].join("|") : "";
   const var9 = new Map();
-  (ISLER || []).forEach(j => { const S = new Set((j.kmler || []).map(kmA)); var9.set(String(j.id), S); (j.kmler || []).forEach(k => { const g = +k.g || 0; if(g > t && g <= Date.now() + 6e4) t = g; }); });
+  (ISLER || []).forEach(j => { const S = new Set((j.kmler || []).map(kmA)); var9.set(String(j.id), S); if(!icinde(j.id)) return; (j.kmler || []).forEach(k => { const g = +k.g || 0; if(g > t && g <= Date.now() + 6e4) t = g; }); });
   const L = (typeof GUN9 !== "undefined" && Array.isArray(GUN9)) ? GUN9 : [];
   const js = x => { try{ return JSON.stringify(canon9(x)); }catch(_){ return String(x); } };
   const notr = new Set();
@@ -20320,7 +20328,7 @@ function veriAn9(){
       if(js(fo) === js(sonra) && js(fs) === js(once)){ notr.add(i); notr.add(k); break; } }
   });
   L.forEach((e, i) => {
-    if(!e || notr.has(i)) return; const z = +e.t || 0; if(z <= t) return;
+    if(!e || notr.has(i) || !icinde(e.is)) return; const z = +e.t || 0; if(z <= t) return;
     // v469: yalnız iş verisi sayılır — km (ekle / düzelt), ihale, fiziksel hedef, köprü / tünel durumu.
     // Silme, köprü / tünel listesine ekleme, KMZ / itinerer / harita düzenleme, illere bölme sayılmaz.
     if(!/^(ekle|duz|ihale|fh|yap9)$/.test(e.tip)) return;
@@ -20339,6 +20347,15 @@ function veriAn9(){
 { const _a = avatarMenu; avatarMenu = function(){ const r = _a.apply(this, arguments); try{
   const m = document.querySelector("#avm .m"); if(YON9 && m && !m.querySelector(".srm9m")){ const d = document.createElement("div"); d.className = "srm9m"; d.innerHTML = `<span>Sürüm</span><b>${esc(SURUM9)}</b>`; m.appendChild(d); }
 }catch(_){} return r; }; }
+// v470: son veri girişi eşitlemeyle herkese gider — kişiye yalnız görebildiği işlerdeki son giriş
+{ const _p = paketle9; paketle9 = async function(v, K){ try{
+  if(YON9 && v && typeof v === "object" && !v.vg9 && (OZ9_DOSYA || OZ9_KISI)){
+    const F = OZ9_KISI && Array.isArray(v.isler) ? new Set(v.isler.map(j => String(j.id))) : null;
+    v = { ...v, vg9: veriAnHesap9(F) };
+  } }catch(_){} return _p.call(this, v, K); }; }
+function vgAlYaz9(x){ if(YON9 || !(+x > 0)) return; try{ localStorage.setItem("istakip-vg9", String(+x)); }catch(_){} try{ eskiVeri(); }catch(_){} }
+{ const _v = veriYukle; veriYukle = async function(v){ try{ if(v && v.vg9){ vgAlYaz9(v.vg9); delete v.vg9; } }catch(_){} return _v.apply(this, arguments); }; }
+{ const _s = dosyaSonrasi9; dosyaSonrasi9 = async function(o, g){ try{ if(g && g.vg9) vgAlYaz9(g.vg9); }catch(_){} return _s.apply(this, arguments); }; }
 </script>
 <script>
 // v196: açılış ekranı en az 2 sn görünür (yol kesiti kurulup İşTakip yazısı açılınca kaybolur), uygulama hazır olunca kaybolur; bu haftanın km daireleri sayarak gelir

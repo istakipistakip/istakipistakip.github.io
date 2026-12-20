@@ -9161,7 +9161,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v478";
+const SURUM9 = "v479";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -12646,7 +12646,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v478`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v479`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -12771,7 +12771,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v478 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v479 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -17068,6 +17068,42 @@ function dgn7Oku9(buf){
   return M;
 }
 
+// ---------- Netcad NCZ (8.x) ----------
+// Biçim bilgisi: netcad-araclari (MIT lisansı, © 2026 Samet Hüseyin Can) biçim notları + örnek dosyalar üzerinde doğrulama. Resmî belge yok.
+// Dosya art arda bloklardır: [tür u8][boy u32][içerik]. Katman tablosu tür 6; çizim öğeleri tür 21 (CAD) ve 22 (GIS; alanlar 28 bayt kayar).
+// Okunanlar: nokta (adı, kotu), çizgi, daire, yazı, çoklu çizgi / kapalı alan (köşe kotlarıyla), sembol noktası, pafta çerçevesi.
+// Koordinat sırası Netcad'de X = yukarı (kuzey), Y = sağa (doğu). Okunamayan öğe türleri sayılır ve açılışta bildirilir.
+function nczOku9(buf){
+  const u = new Uint8Array(buf), dv = new DataView(buf), n = u.length, cp = new TextDecoder("windows-1254");
+  if(n < 100 || u[0] !== 1) throw new Error("NCZ dosyası tanınmadı (Netcad 8 biçimi değil)");
+  const M = { katman: {}, cizgi: [], nokta: [], yazi: [], yuz: [], kaynak: "ncz", eksik: {} }, KAT = [];
+  const d64 = o => dv.getFloat64(o, true), f32 = o => dv.getFloat32(o, true), gec = (x, y) => Number.isFinite(x) && Number.isFinite(y) && Math.abs(x) < 1e8 && Math.abs(y) < 1e8 && (x !== 0 || y !== 0);
+  const zOk = z => Number.isFinite(z) && Math.abs(z) < 9000 ? z : 0, yazi = (o, l) => cp.decode(u.subarray(o, o + l)).replace(/\0[\s\S]*$/, "").trim();
+  const TIP_AD = { 4: "yay", 8: "sembol", 9: "blok", 11: "üçgen", 12: "kutu", 15: "akıllı nesne" };
+  let o = 0, uzun = null, blokSay = 0, ogeSay = 0;
+  while(o + 5 <= n){ const k = u[o]; let l = dv.getUint32(o + 1, true); if((k === 21 || k === 22) && o + 7 <= n && u[o + 6] === 15) l += 81;   // akıllı nesnede boy 81 eksik yazılır
+    const son = o + 5 + l; if(son > n) break; blokSay++;
+    if(k === 6 && l >= 13){ const ad = dv.getUint16(o + 16, true); for(let i = 0; i < ad && o + 18 + (i + 1) * 29 <= son; i++){ const r = o + 18 + i * 29, al = Math.min(24, u[r + 4]); KAT.push(yazi(r + 5, al) || ("Katman " + i)); } }
+    else if(k === 33){ let a = o + 5, b = son; if(l > 1 && u[a] === l - 1) a++; uzun = cp.decode(u.subarray(a, b)).replace(/[\x00-\x1f]/g, "").trim() || null; }
+    else if(k === 21 || k === 22){ const t = u[o + 6], sh = k === 22 ? 28 : 0, li = u[o + 7], ly = KAT[li] || ("Katman " + li), r = aciRenk9(li ? (li * 37) % 240 + 1 : 7), x = d64(o + 8), y = d64(o + 16), ext = uzun; uzun = null; ogeSay++;
+      if(!M.katman[ly]) M.katman[ly] = { r };
+      try{
+        if(t === 1 || t === 6){ if(gec(x, y)){ const z = zOk(f32(o + 24)); M.nokta.push({ ly, r, p: [y, x, z] }); if(t === 1){ const al = u[o + 86 + sh], ad = ext || (al && o + 87 + sh + al <= son ? yazi(o + 87 + sh, Math.min(al, 10)) : ""); if(ad) M.yazi.push({ ly, r, t: ad, h: 1, p: [y, x, z], nokAd: 1 }); } } }
+        else if(t === 2){ const x2 = d64(o + 86 + sh), y2 = d64(o + 94 + sh); if(gec(x, y) && gec(x2, y2)) M.cizgi.push({ ly, r, p: [[y, x, zOk(f32(o + 24))], [y2, x2, o + 106 + sh <= son ? zOk(f32(o + 102 + sh)) : 0]] }); }
+        else if(t === 3){ const rr = d64(o + 86 + sh); if(gec(x, y) && rr > 0 && rr < 1e6){ const P = [], z = zOk(f32(o + 24)); for(let q = 0; q <= 48; q++){ const a = q / 48 * 2 * Math.PI; P.push([y + rr * Math.cos(a), x + rr * Math.sin(a), z]); } M.cizgi.push({ ly, r, p: P }); } }
+        else if(t === 5){ const al = u[o + 97 + sh]; let tx = al && o + 98 + sh + al <= son ? yazi(o + 98 + sh, al) : ""; if(ext) tx += ext; const hh = f32(o + 86 + sh); if(tx && gec(x, y)) M.yazi.push({ ly, r, t: tx, h: hh > 0 && hh < 1e4 ? hh : 1, p: [y, x, 0] }); }
+        else if(t === 7){ const bas = o + 113 + sh, ks = Math.floor((son - bas) / 24), P = []; for(let q = 0; q < ks; q++){ const vx = d64(bas + q * 24), vy = d64(bas + q * 24 + 8); if(gec(vx, vy)) P.push([vy, vx, zOk(d64(bas + q * 24 + 16))]); }
+          if(P.length > 1){ if((dv.getInt32(o + 101 + sh, true) & 1) && (P[0][0] !== P[P.length - 1][0] || P[0][1] !== P[P.length - 1][1])) P.push(P[0].slice()); M.cizgi.push({ ly, r, p: P }); const al = u[o + 86 + sh], ad = ext || (al && al <= 10 ? yazi(o + 87 + sh, al) : ""); if(ad){ let sx = 0, sy = 0; P.forEach(p => { sx += p[0]; sy += p[1]; }); M.yazi.push({ ly, r, t: ad, h: 1, p: [sx / P.length, sy / P.length, 0], nokAd: 1 }); } } }
+        else if(t === 10){ const x3 = d64(o + 104), y3 = d64(o + 112), th = f32(o + 120); if(gec(x, y) && gec(x3, y3)){ const W = y3 - y, H = x3 - x, c = Math.cos(th || 0), s = Math.sin(th || 0), K = [[0, 0], [W, 0], [W, H], [0, H], [0, 0]].map(([a, b]) => [y + a * c - b * s, x + a * s + b * c, 0]); M.cizgi.push({ ly, r, p: K }); } }
+        else if(t !== 14){ const a = TIP_AD[t] || ("tür " + t); M.eksik[a] = (M.eksik[a] || 0) + 1; }
+      }catch(_){ M.eksik["bozuk kayıt"] = (M.eksik["bozuk kayıt"] || 0) + 1; }
+    }
+    o = son; }
+  if(o !== n && !ogeSay) throw new Error("NCZ dosyası okunamadı (bilinmeyen sürüm)");
+  if(!M.cizgi.length && !M.nokta.length && !M.yazi.length) throw new Error("NCZ dosyasında çizim bulunamadı");
+  if(o !== n) M.eksik["dosyanın sonu okunamadı"] = 1;
+  return M;
+}
 // ---------- DWG: LibreDWG (açık kaynak, telefonda çalışır) ile DXF'e çevrilip okunur ----------
 let DWG9 = null; const DWG_KOK9 = "https://cdn.jsdelivr.net/npm/@mlightcad/libredwg-web@0.9.16/";
 // ===================== v478: yeni biçim DGN (V8) — telefonda okunur =====================
@@ -17121,6 +17157,7 @@ function cfbOku9(buf){
   return { yol, akis };
 }
 // ---- DGN V8 ----
+const DGN_EKS9 = { 27: "B-spline eğri", 33: "ölçü", 35: "paylaşımlı sembol", 36: "çoklu çizgi (multi-line)", 87: "resim", 88: "resim", 105: "ağ (mesh)", 106: "özel nesne" };
 async function dgn8Oku9(buf, sis){   // sis(u8) → Promise<u8> (zlib aç)
   const C = cfbOku9(buf); const M = { katman: {}, cizgi: [], nokta: [], yazi: [], kaynak: "dgn" };
   if(!C.yol.has("/Dgn~H")) throw new Error("Bu dosya DGN değil");
@@ -17146,7 +17183,7 @@ async function dgn8Oku9(buf, sis){   // sis(u8) → Promise<u8> (zlib aç)
       if(bul < 0) continue; H = H.subarray(bul); }
     const hv = new DataView(H.buffer, H.byteOffset, H.byteLength); if(H.length < 0xe8) continue;
     const upm = hv.getFloat64(0xe0, true), org = [hv.getFloat64(0xc8, true), hv.getFloat64(0xd0, true), hv.getFloat64(0xd8, true)]; if(!(upm > 0) || !Number.isFinite(upm)) continue;
-    modeller.push({ md, sc: 1 / upm, org: org.map(v => Number.isFinite(v) ? v : 0), L: [], Y: [], N: [] }); }
+    modeller.push({ md, sc: 1 / upm, org: org.map(v => Number.isFinite(v) ? v : 0), L: [], Y: [], N: [], E: {} }); }
   for(const m of modeller){ const sc = m.sc, org = m.org;
     for(const pg of await sayfalar(m.md + "/Dgn^G/")) for(const n of nesneler(pg)){ const dv = n.dv, pb = n.pb; if(pb < 0x68) continue;
       const d3 = (dv.getUint32(0x28, true) & 0x800) !== 0, nk = d3 ? 24 : 16, sev = dv.getUint32(0x0c, true), ozl = dv.getUint32(0x24, true); let ri = dv.getUint32(0x34, true);
@@ -17165,6 +17202,7 @@ async function dgn8Oku9(buf, sis){   // sis(u8) → Promise<u8> (zlib aç)
             if(gecerli(c) && P.every(gecerli)) m.L.push({ ly, r, p: P }); } }
         else if(n.tip === 17){ const tl = dv.getUint16(0x6e, true), ts = (d3 ? 0xc8 : 0xa8) + 2, oo = d3 ? 0xb0 : 0x98; if(ts + tl <= pb){ const t = metin(n.u.subarray(ts, ts + tl)).replace(/\0/g, "").trim(), p = nok(oo), h = dv.getFloat64(0x78, true) * 6 / 1000 * sc;
             if(t && gecerli(p)) m.Y.push({ ly, r, t, p, h: Number.isFinite(h) && h > 0 ? h : undefined }); } }
+        else if(DGN_EKS9[n.tip]) m.E[n.tip] = (m.E[n.tip] || 0) + 1;   // v479: okunamayan öğe türleri sayılır
       }catch(_){}
     } }
   if(!modeller.length) throw new Error("DGN dosyasında model bulunamadı");
@@ -17172,6 +17210,10 @@ async function dgn8Oku9(buf, sis){   // sis(u8) → Promise<u8> (zlib aç)
   modeller.sort((a, b) => (b.L.length + b.Y.length) - (a.L.length + a.Y.length)); const ana = modeller[0];
   M.cizgi = ana.L; M.yazi = ana.Y; M.nokta = ana.N; M.cizgi.concat(M.yazi, M.nokta).forEach(c => { if(!M.katman[c.ly]) M.katman[c.ly] = { r: c.r }; });
   M._modeller = modeller.map(m => ({ md: m.md, L: m.L.length, Y: m.Y.length, N: m.N.length, sc: m.sc, org: m.org }));
+  M.eksik = {}; Object.entries(ana.E).forEach(([t, n]) => { const a = DGN_EKS9[t]; M.eksik[a] = (M.eksik[a] || 0) + n; });
+  // bağlı (referans) dosyalar: modelin denetim kayıtlarındaki referans ekleri (tür 100) içindeki dosya adları
+  try{ const R = new Set(); for(const pg of await sayfalar(ana.md + "/Dgn^C/")) for(const n of nesneler(pg)){ if(n.tip !== 100) continue; const t = new TextDecoder("utf-16le").decode(n.u.subarray(0, n.u.length & ~1)), re = /[^\\\/:*?"<>|\x00-\x1f]{1,80}\.(?:dgn|dwg|dxf|tif|tiff|ecw|jpg|png)/gi; let q; while((q = re.exec(t))) R.add(q[0].trim()); }
+    if(R.size) M.refs = [...R]; }catch(_){}
   if(!M.cizgi.length && !M.yazi.length) throw new Error("DGN dosyasında çizgi bulunamadı");
   return M;
 }
@@ -17270,7 +17312,7 @@ async function cadHat9(M0, adi){
   const gec = z => z != null && z !== 0 && Number.isFinite(z) && Math.abs(z - zm) < 400;
   // kot yazıları (yalnız planda)
   const KY = [], digerY = [];
-  M.yazi.forEach(y => { const m = /[oö]l[cç][uü]|dim|[çc]ap|genisl|genişl/i.test(y.ly) ? null : KOT_YAZI9.exec(y.t); const v = m ? parseFloat(m[1].replace(",", ".")) : NaN;   // ölçülendirme (3.50 şerit) kot değildir
+  M.yazi.forEach(y => { const m = y.nokAd || /[oö]l[cç][uü]|dim|[çc]ap|genisl|genişl/i.test(y.ly) ? null : KOT_YAZI9.exec(y.t); const v = m ? parseFloat(m[1].replace(",", ".")) : NaN;   // ölçülendirme (3.50 şerit) kot değildir
     if(Number.isFinite(v) && v > -50 && v < 5500 && (!kotlu || Math.abs(v - zm) < 400)) KY.push({ ...y, v }); else digerY.push(y); });
   if(!kotlu && KY.length >= 3){ const V = KY.map(y => y.v).sort((a, b) => a - b), m2 = V[V.length >> 1]; for(let q = KY.length - 1; q >= 0; q--) if(Math.abs(KY[q].v - m2) > 400){ digerY.push(KY[q]); KY.splice(q, 1); } }
   M._kotOrn = KY.map(y => [y.p[0], y.p[1], y.v]);
@@ -17365,14 +17407,19 @@ function cadCiz9(m, j){
   const h = j.hat.cad9; if(!h || !m) return;
   if(!m.getPane("cad9")){ m.createPane("cad9").style.zIndex = 395; }
   const rn = L.canvas({ pane: "cad9", padding: .3 });
-  const km = h.kaynak === "kmz";
-  const pl9 = (() => { try{ return cadPlan9(h); }catch(_){ return null; } })();   // v478: km tiki, ölçü, ok, tarama gibi yardımcı çizgiler haritada (2B / 3B) çizilmez
-  h.L.forEach(c => { if(c.ana && !h.proje) return; if(pl9 && pl9.yrd.has(c.ly)) return; L.polyline(c.p.map(p => [p[0], p[1]]), { renderer: rn, color: c.r, weight: c.ana ? 3 : 1.8, opacity: km ? 0 : .95, interactive: false, uc3bKot: c, cad9: 1 }).addTo(m); });
+  const km = kmzEski9(h);
+  const pl9 = (() => { try{ return h.L.length > 8000 && !h.proje ? null : cadPlan9(h); }catch(_){ return null; } })();   // v478: km tiki, ölçü, ok, tarama gibi yardımcı çizgiler; v479: çok kalabalık kotsuz dosyada plan çözümü açılışı bekletmesin (ad ve boydan tanınır)
+  // v479: küçük ayrıntılar (tarama, km tiki, ölçü, kısa çizgiler) tek tuvalde: uzaktan çizilmez, yaklaşınca yalnız ekrandakiler (3B'de yok)
+  const DT = [], kotluC = c => h.kotVar && c.p.some(p => p[2] != null);
+  h.L.forEach(c => { if(c.ana && !h.proje) return;
+    if(!km && !c.ana && ((pl9 && pl9.yrd.has(c.ly)) || rolAd9(c.ly) === "yrd" || (!kotluC(c) && cadBoy9(c) < 12))){ DT.push(c); return; }
+    L.polyline(c.p.map(p => [p[0], p[1]]), { renderer: rn, color: c.r, weight: c.ana ? 3 : 1.8, opacity: km ? 0 : .95, interactive: false, uc3bKot: c, cad9: 1 }).addTo(m); });
+  if(DT.length){ h._detay = new (detayKur9())(DT); h._detay.addTo(m); }
   const yr = () => { const z = m.getZoom(); return z >= 18.5 ? 3 : z >= 17 ? 2 : z >= 15.5 ? 1.2 : .7; }, PN = h.P.map(q => L.circleMarker([q[0], q[1]], { renderer: rn, radius: yr(), weight: 0, fillColor: q[3] || "#f8fafc", fillOpacity: .9, interactive: false, uc3bKotN: q, cad9: 1 }).addTo(m));
   if(PN.length){ let son = yr(); m.on("zoomend", () => { const r = yr(); if(r !== son){ son = r; PN.forEach(x => x.setRadius(r)); } }); }   // uzaktan noktalar küçük, yaklaşınca büyür
   h.uyus.forEach(u => { const mk = L.circleMarker([u[0], u[1]], { radius: 7, color: "#fff", weight: 2, fillColor: "#f97316", fillOpacity: 1, pane: "cad9" }).addTo(m);
     mk.bindPopup(`<b>Kot tutmuyor</b><br>Yazılan: ${esc(u[2].toFixed(2))} m<br>Noktanın kotu: ${esc((+u[3]).toFixed(2))} m<br>Fark: ${esc((u[2] - u[3]).toFixed(2))} m`); });
-  if(!km) try{ const B = []; h.L.forEach(c => { B.push(c.p[0], c.p[c.p.length - 1]); }); h.P.forEach((q, k) => { if(k % 20 === 0) B.push(q); }); if(B.length > 1) m.fitBounds(B.map(p => [p[0], p[1]]), { padding: [30, 30], maxZoom: 18 }); }catch(_){}
+  if(!km) try{ const B = []; h.L.forEach(c => { B.push(c.p[0], c.p[c.p.length - 1]); }); h.P.forEach((q, k) => { if(k % 20 === 0) B.push(q); }); if(B.length > 1) m.fitBounds(B.map(p => [p[0], p[1]]), { padding: [30, 30], maxZoom: 18, animate: false }); }catch(_){}
   (h.sevUy || []).forEach(u => { if(!u.ll) return; const mk = L.circleMarker([u.ll[0], u.ll[1]], { radius: 7, color: "#fff", weight: 2, fillColor: "#f97316", fillOpacity: 1, pane: "cad9" }).addTo(m);
     mk.bindPopup(`<b>Şev tutmuyor</b><br>Yazılan: ${esc(u.t)} (yatay/düşey)<br>Çizimdeki: ${esc(u.yat.toFixed(2))} / ${esc(u.dus.toFixed(2))} ≈ ${esc((u.yat / u.dus).toFixed(2))}/1`); });
   // dilim / kot bilgisi
@@ -17417,7 +17464,7 @@ async function cadBk9(j){
   const p = document.createElement("div"); p.className = "bk6p cbk9"; p.id = "bk6";
   p.innerHTML = `<div class="b1"><b>Boykesit</b><em>${h.pafta ? "pafta" : h.kotVar ? "dosya kotu" : "yaklaşık"}</em><span></span><div class="kd9" id="bk6kd"></div><button data-bkkapat aria-label="Kapat">${IK("x")}</button></div><div class="bko9" id="bk6o"></div><div class="yk" id="bk6yk">Hazırlanıyor…</div>`;
   hv.appendChild(p); p.querySelector("[data-bkkapat]").addEventListener("click", () => { p.remove(); bkTemizle9(); });
-  const ana = (h.kaynak === "kmz" ? j.hat.cizgi.slice().sort((a, b) => b.p.length - a.p.length)[0] : j.hat.cizgi[0]).p, Z = h.kaynak === "kmz" ? [] : (h.anaZ || []), cum = [0]; for(let k = 1; k < ana.length; k++) cum.push(cum[k - 1] + mesafe6(ana[k - 1], ana[k]));
+  const ana = (kmzEski9(h) ? j.hat.cizgi.slice().sort((a, b) => b.p.length - a.p.length)[0] : j.hat.cizgi[0]).p, Z = kmzEski9(h) ? [] : (h.anaZ || []), cum = [0]; for(let k = 1; k < ana.length; k++) cum.push(cum[k - 1] + mesafe6(ana[k - 1], ana[k]));
   const top = cum[cum.length - 1]; if(!(top > 1)){ p.querySelector("#bk6yk").textContent = "Boykesit için çizgi yetersiz."; return; }
   bkHat9 = { p: ana, kop: new Set() };
   const N = Math.max(60, Math.min(600, Math.round(top / 3))), S = []; let k = 0;
@@ -17485,45 +17532,50 @@ function cadIzin9(){ if(YON9) return true; try{ const y = yetkiBul9(); return !!
 async function hariciDosya9(f){
   const adT = String(f.name || ""), uz = (/\.([a-z0-9]+)$/i.exec(adT) || [])[1]?.toLowerCase() || "";
   if(!/\.(kmz|kml)$/i.test(adT) && !cadIzin9()){ bildir("Bu dosya türünü açma yetkiniz yok (yalnız KMZ / KML)"); return; }
-  if(!CAD_UZ9.test(adT)){ bildir("Açılabilen dosyalar: KMZ, KML, DXF, DWG, LandXML (.xml), DGN ve bunları içeren RAR / ZIP / 7z"); return; }
-  if(uz === "ncz"){ await onay9("Netcad dosyası açılamıyor", "NCZ, Netcad'in kapalı biçimi. Netcad'de <b>Dosya → Dışa aktar → DXF</b> (ya da LandXML) ile kaydedip o dosyayı yükleyin. Çizgiler kotlu (3B) aktarılırsa boy kesit ve 3B de çıkar.", [{ t: "Tamam", v: 1, ana: 1 }]); return; }
+  if(!CAD_UZ9.test(adT)){ bildir("Açılabilen dosyalar: KMZ, KML, DXF, DWG, DGN, NCZ, LandXML (.xml) ve bunları içeren RAR / ZIP / 7z"); return; }
   if(/\.(zip|rar|7z)$/i.test(adT)){ const L = await arsivAc9(f); if(!L) return; const A = L.filter(x => /\.(kmz|kml|dxf|dwg|xml|landxml|dgn|ncz)$/i.test(x.ad));
-    if(!A.length){ bildir("Arşivde açılabilir dosya yok (DXF, DWG, LandXML, KMZ, KML, DGN)"); return; }
+    if(!A.length){ bildir("Arşivde açılabilir dosya yok (DXF, DWG, DGN, NCZ, LandXML, KMZ, KML)"); return; }
     const sec = A.length === 1 ? A[0] : await arsListe9(adT, "Hangi dosya açılsın?", A, true); if(!sec) return;
     const b = sec.b || await sec.al(); return hariciDosya9(new File([b], sec.ad.split("/").pop())); }
   let hat, ad = adT.replace(/\.[^.]+$/, "");
   try{
-    if(uz === "kmz" || uz === "kml"){ bildir("KMZ açılıyor…"); hat = await kmzDosya9(f); try{ if(Array.isArray(hat.cizgi) && hat.cizgi.length) ozAyir9(hat); }catch(_){}
-      if(cadIzin9()) try{ const z = await kmlKot9(f); if(z) hat.cad9 = z; }catch(_){} }
+    if(uz === "kmz" || uz === "kml"){ bildir("KMZ açılıyor…"); await bekle9(); const metin = await kmlMetin9(f);   // v479: dosya bir kez okunur
+      let nL = 0; for(let i = metin.indexOf("<LineString"); i >= 0 && nL <= 2500; i = metin.indexOf("<LineString", i + 11)) nL++;
+      if(nL > 2500){ bildir("Çizgiler okunuyor…"); await bekle9(); hat = await kmzCadHat9(metin, ad); }   // kalabalık KMZ proje dosyası gibi açılır
+      else { hat = kmlOku9(metin); try{ if(Array.isArray(hat.cizgi) && hat.cizgi.length) ozAyir9(hat); }catch(_){}
+        if(cadIzin9()) try{ const z = kmlKot9(metin, f.name); if(z) hat.cad9 = z; }catch(_){} } }
     else {
       const buf = await f.arrayBuffer(), u8 = new Uint8Array(buf, 0, Math.min(8, buf.byteLength)); let M;
       if(uz === "dgn"){ bildir("DGN açılıyor…");
         if(u8[0] === 0xd0 && u8[1] === 0xcf && u8[2] === 0x11 && u8[3] === 0xe0){ try{ M = await dgn8Oku9(buf, zlibAc9); }catch(e8){ console.warn("dgn8", e8); await onay9("Bu DGN açılamadı", "Yeni biçim DGN (V8) okunurken sorun çıktı: " + esc(e8.message || "bilinmeyen hata") + ". MicroStation'da <b>File → Save As → DXF</b> ile kaydedip o dosyayı yükleyebilirsiniz.", [{ t: "Tamam", v: 1, ana: 1 }]); return; } }
         else M = dgn7Oku9(buf); }
+      else if(uz === "ncz"){ bildir("NCZ açılıyor…"); await bekle9();
+        try{ M = nczOku9(buf); }catch(en){ console.warn("ncz", en); await onay9("Bu NCZ açılamadı", esc(en.message || "bilinmeyen hata") + ". Netcad'de <b>Dosya → Dışa aktar → DXF</b> (ya da LandXML) ile kaydedip o dosyayı yükleyebilirsiniz.", [{ t: "Tamam", v: 1, ana: 1 }]); return; } }
       else if(uz === "dwg"){ M = await dwgOku9(buf); M.kaynak = "dwg"; }
       else if(uz === "dxf"){ bildir("DXF açılıyor…"); M = dxfOku9(dxfMetin9(buf)); }
       else { bildir("LandXML açılıyor…"); M = landxmlOku9(dxfMetin9(buf)); }
-      M.kaynak = M.kaynak || uz; bildir("Yerleştiriliyor…"); hat = await cadHat9(M, ad);
+      M.kaynak = M.kaynak || uz; bildir("Yerleştiriliyor…"); hat = await cadHat9(M, ad); if(hat.cad9){ hat.cad9.eksik = M.eksik || null; hat.cad9.refs = M.refs || null; }
     }
   }catch(err){ bildir(err.message || "Dosya okunamadı"); return; }
   if(HRC9) hariciTemizle9();
   const j = { id: "__harici9", ad, il: [], firma: "Harici " + (uz === "kml" ? "KMZ" : uz.toUpperCase()), sef: "", durum: "", cats: [], kmler: [], kutular: [], iti: [], uz: [], ek: [], par: { it: "", st: "", ib: null, pb: null, iller: null }, hat, _harici9: 1 };
   HRC9 = { j, eski: ISLER }; window._hrc9 = j; ISLER = ISLER.concat([j]);
   try{ await hatGoster(j.id); document.getElementById("hatv")?.classList.add("hrc9");
-    const h = hat.cad9; if(h && h.uyus && h.uyus.length) bildir(`${h.uyus.length} noktada yazılan kot, noktanın kotuyla tutmuyor (turuncu)`); }
+    const h = hat.cad9; if(h && h.uyus && h.uyus.length) bildir(`${h.uyus.length} noktada yazılan kot, noktanın kotuyla tutmuyor (turuncu)`);
+    // v479: okunamayan öğeler ve bağlı (referans) dosyalar açıkça söylenir
+    if(h){ const E = Object.entries(h.eksik || {}).filter(([, n]) => n > 0), R = h.refs || []; if(E.length || R.length) await onay9("Dosya açıldı, bazı şeyler eksik olabilir",
+      (E.length ? "Okunamayan öğeler: " + E.map(([a, n]) => `<b>${n.toLocaleString("tr-TR")}</b> ${esc(a)}`).join(", ") + ".<br>" : "") + (R.length ? "Bu dosya başka dosyalara bağlı (referans); onlar ayrıca açılmalı: " + R.slice(0, 8).map(a => `<b>${esc(a)}</b>`).join(", ") + (R.length > 8 ? " …" : "") + ".<br>" : "") + "<small>Eksiksiz görmek için dosyayı DXF olarak kaydedip yükleyebilirsiniz.</small>", [{ t: "Tamam", v: 1, ana: 1 }]); } }
   catch(err){ hariciTemizle9(); bildir("Dosya gösterilemedi"); }
 }
 // kotlu KMZ / KML: çizgilerin yükseklikleri (altitudeMode absolute) varsa boy kesit ve 3B onlarla
-async function kmlKot9(f){
-  const ad = String(f.name || "").toLowerCase(); let metin;
-  if(ad.endsWith(".kml")) metin = await f.text(); else { const JSZip = await jszip9(); const z = await JSZip.loadAsync(f); const k = Object.keys(z.files).find(n => /\.kml$/i.test(n) && !z.files[n].dir); metin = await z.files[k].async("string"); }
+function kmlKot9(metin, adi){
   if(!/<altitudeMode>\s*absolute/i.test(metin)) return null;
   const x = new DOMParser().parseFromString(metin, "application/xml"), L2 = [], P = [];
-  x.querySelectorAll("LineString coordinates").forEach(c => { const p = c.textContent.trim().split(/\s+/).map(s => s.split(",").map(Number)).filter(a => a.length >= 3 && Number.isFinite(a[2]) && a[2] !== 0).map(a => [a[1], a[0], a[2]]); if(p.length > 1) L2.push({ ly: "KMZ", r: "#38bdf8", p: cadSik9(p.map(q => [q[1] * 111320 * Math.cos(q[0] * Math.PI / 180), q[0] * 110540, q[2]]), 10).map(q => [q[1] / 110540, q[0] / (111320 * Math.cos(q[1] / 110540 * Math.PI / 180)), q[2]]) }); });
+  x.querySelectorAll("LineString coordinates").forEach(c => { const p = c.textContent.trim().split(/\s+/).map(s => s.split(",").map(Number)).filter(a => a.length >= 3 && Number.isFinite(a[2]) && a[2] !== 0).map(a => [a[1], a[0], a[2]]); if(p.length > 1) L2.push({ ly: "KMZ", r: "#38bdf8", p: cadSik9(p.map(q => [q[1] * 111320 * Math.cos(q[0] * Math.PI / 180), q[0] * 110540, q[2]]), 25).map(q => [q[1] / 110540, q[0] / (111320 * Math.cos(q[1] / 110540 * Math.PI / 180)), q[2]]) }); });
   x.querySelectorAll("Point coordinates").forEach(c => { const a = c.textContent.trim().split(",").map(Number); if(a.length >= 3 && a[2]) P.push([a[1], a[0], a[2], "#f8fafc", "KMZ", ""]); });
   if(!L2.length && !P.length) return null;
   const bulut = []; L2.forEach(c => c.p.forEach(p => bulut.push(p))); P.forEach(q => bulut.push([q[0], q[1], q[2]]));
-  return { L: L2, P, bulut, uyus: [], kotVar: true, kotlu: true, dil: null, anaZ: [], proje: null, st: 0, kaynak: "kmz", ad: f.name, kotYazi: 0 };
+  return { L: L2, P, bulut, uyus: [], kotVar: true, kotlu: true, dil: null, anaZ: [], proje: null, st: 0, kaynak: "kmz", ad: adi, kotYazi: 0 };
 }
 
 // ===================== v476: Kübaj (iki km arası yarma / dolgu m³) ve çizimdeki yazılar =====================
@@ -17721,7 +17773,7 @@ const rolAd9 = ly => { const a = String(ly || "").toLocaleLowerCase("tr-TR").rep
 function cadPlan9(h){
   if(h.plan9 !== undefined) return h.plan9; h.plan9 = null;
   try{
-    const Y = h.yer; if(!Y || !(Y.top > 20) || !h.L || h.kaynak === "kmz") return null;
+    const Y = h.yer; if(!Y || !(Y.top > 20) || !h.L || kmzEski9(h)) return null;
     const AD = 10, NB = Math.ceil(Y.top / AD) + 1, KAT = new Map(), UZAK = 90;
     const katAl = ly => { let k = KAT.get(ly); if(!k){ k = { ly, rol: rolAd9(ly), boy: [], cap: [], ucD: [], n: 0, uzB: 0, uzT: 0 }; KAT.set(ly, k); } return k; };
     h.L.forEach(c => { if(c.ana || !c.p || c.p.length < 2) return; const k = katAl(c.ly); if(k.rol === "yok" || k.rol === "eksen") return;
@@ -17886,8 +17938,8 @@ function kubSayfa9(j){
   const ov = document.createElement("div"); ov.className = "kub9"; ov.id = "kub9";
   ov.innerHTML = `<div class="kbk"><div class="b1"><b>Kübaj</b><em>ön bilgi</em><span></span><button data-kubkapat aria-label="Kapat">${IK("x")}</button></div>
 <div class="kbyt">${esc(KUB_AD9[yon])}</div>
-<div class="kbsat"><label>Başlangıç km<input id="kub9a" inputmode="decimal" autocomplete="off" value="${esc(kt(ay.s1 != null ? ay.s1 : 0))}"></label><label>Bitiş km<input id="kub9b" inputmode="decimal" autocomplete="off" value="${esc(kt(ay.s2 != null ? ay.s2 : Y.top))}"></label></div>
-<div class="kbnot">Km'yi artısız yazabilirsiniz: 17 → 17+000 · 17,4 → 17+400 · 17404 → 17+404</div>
+<div class="kbsat"><label>Başlangıç km<input id="kub9a" inputmode="decimal" autocomplete="off" value="" placeholder="${esc(kt(0))}"></label><label>Bitiş km<input id="kub9b" inputmode="decimal" autocomplete="off" value="" placeholder="${esc(kt(Y.top))}"></label></div>
+<div class="kbnot">Boş bırakılan kutu projenin başı / sonu sayılır. Km'yi artısız yazabilirsiniz: 17 → 17+000 · 17,4 → 17+400 · 17404 → 17+404</div>
 <div class="kbisr"><button data-kubis="a">Başlangıç = grafikteki işaret</button><button data-kubis="b">Bitiş = grafikteki işaret</button></div>
 ${kesitOlur9(h) ? `<div class="kbad"><label>En kesit aralığı (m)</label><div class="kbch">${ADIM_SEC9.map(v => `<button data-kubad="${v}"${v === ay.adim ? ' class="on"' : ""}>${v}</button>`).join("")}<input id="kub9ad" inputmode="decimal" autocomplete="off" value="${vir(ay.adim)}" aria-label="En kesit aralığı"></div></div>` : ""}
 ${yon === "sablon" ? `<div class="kbsat"><label>${plan && plan.var ? "Çizgi olmayan yerde genişlik (m)" : "Platform genişliği (m)"}${kayEt9(ay.Bk)}<input id="kub9B" inputmode="decimal" value="${vir(ay.B)}"></label><label>${dev ? "Dever olmayan yerde enine eğim (%)" : "Enine eğim (%)"}${kayEt9(ay.ek)}<input id="kub9e" inputmode="decimal" value="${vir(+(ay.e * 100).toFixed(2))}"></label></div>
@@ -17897,7 +17949,8 @@ ${plan && plan.var ? `<div class="kbkn ok">Platform genişliği plandaki çizgil
 <button class="go" data-kubhes>Hesapla</button><div id="kub9s"></div></div>`;
   (document.getElementById("hatv") || document.body).appendChild(ov);
   const enCok = () => (h.st || 0) + Y.top; ["#kub9a", "#kub9b"].forEach(q => kmKutu9(ov.querySelector(q), enCok));
-  const kmOku = id => { const v = kmGir9(ov.querySelector(id).value, enCok()); return v != null && Number.isFinite(v) ? v - (h.st || 0) : null; };
+  const kmOku = id => { const t = ov.querySelector(id).value.trim(); if(!t) return id === "#kub9a" ? 0 : Y.top;   // v479: kutular boş gelir; boş = projenin başı / sonu
+    const v = kmGir9(t, enCok()); return v != null && Number.isFinite(v) ? v - (h.st || 0) : null; };
   const adInp = ov.querySelector("#kub9ad"); if(adInp) adInp.addEventListener("input", () => { const v = sayiTR9(adInp.value); ov.querySelectorAll("[data-kubad]").forEach(b => b.classList.toggle("on", +b.dataset.kubad === v)); });
   [["#kub9B", "Bk"], ["#kub9e", "ek"], ["#kub9y", "yk"], ["#kub9d", "dk"]].forEach(([q, k]) => { const i = ov.querySelector(q); if(i) i.addEventListener("input", () => { ay[k] = "siz"; const sm = i.parentNode.querySelector("small.ky9"); if(sm && !/dever/.test(sm.textContent)){ sm.className = "ky9"; sm.textContent = "sizin yazdığınız"; } }); });
   const ayOku = () => { if(adInp){ const v = sayiTR9(adInp.value); if(!(v >= 1 && v <= 1000)){ bildir("En kesit aralığını 1 ile 1000 m arasında yazın"); return false; } ay.adim = v; }
@@ -17998,6 +18051,76 @@ ${o.K ? "" : `<div class="kbad"><label>En kesit aralığı (m)</label><div class
 document.addEventListener("click", e => { const t = e.target; if(!t.closest) return; const b = t.closest("[data-kub9]"), eb = t.closest("[data-enk9]"); if(!b && !eb) return; e.stopPropagation(); if(!(hatIs && hatIs.hat && hatIs.hat.cad9)) return;
   if(b) kubSayfa9(hatIs); else enkAc9(hatIs, { s: window._kubSon9 != null ? window._kubSon9 : 0 }); }, true);
 
+// ===================== v479: kalabalık KMZ / proje dosyası hızlı · NCZ okuyucu · DGN (V8) eksikleri =====================
+// Kalabalık KMZ (binlerce çizgi) proje dosyası gibi açılır: KML bir kez okunur, çizgiler katmanlarıyla (klasör adı) alınır.
+// Tarama, km tiki, ölçü gibi küçük ayrıntılar ayrı tek bir katmanda çizilir: uzaktan görünmez, yaklaşınca yalnız ekrandakiler çizilir.
+const kmzEski9 = h => h.kaynak === "kmz" && !h.kmzCad;
+async function kmlMetin9(f){
+  const ad = String(f.name || "").toLowerCase(); if(ad.endsWith(".kml")) return f.text();
+  const JSZip = await jszip9(); const z = await JSZip.loadAsync(f); const k = Object.keys(z.files).find(n => /\.kml$/i.test(n) && !z.files[n].dir); if(!k) throw new Error("KMZ'nin içinde KML yok"); return z.files[k].async("string");
+}
+// enlem / boylam → TM (GRS80), tmTers9'un tersi
+function tmDuz9(lat, lon, lon0, k0, FE){
+  const a = 6378137, f = 1 / 298.257222101, e2 = f * (2 - f), ep2 = e2 / (1 - e2), fi = lat * Math.PI / 180, s = Math.sin(fi), c = Math.cos(fi), t = Math.tan(fi);
+  const N = a / Math.sqrt(1 - e2 * s * s), T = t * t, C = ep2 * c * c, A = (lon - lon0) * Math.PI / 180 * c;
+  const M = a * ((1 - e2 / 4 - 3 * e2 * e2 / 64 - 5 * e2 ** 3 / 256) * fi - (3 * e2 / 8 + 3 * e2 * e2 / 32 + 45 * e2 ** 3 / 1024) * Math.sin(2 * fi) + (15 * e2 * e2 / 256 + 45 * e2 ** 3 / 1024) * Math.sin(4 * fi) - (35 * e2 ** 3 / 3072) * Math.sin(6 * fi));
+  return [FE + k0 * N * (A + (1 - T + C) * A ** 3 / 6 + (5 - 18 * T + T * T + 72 * C - 58 * ep2) * A ** 5 / 120), k0 * (M + N * t * (A * A / 2 + (5 - T + 9 * C + 4 * C * C) * A ** 4 / 24 + (61 - 58 * T + T * T + 600 * C - 330 * ep2) * A ** 6 / 720))];
+}
+function kmlModel9(metin){
+  const x = new DOMParser().parseFromString(metin, "application/xml"); if(x.querySelector("parsererror")) throw new Error("KML okunamadı");
+  const ST = {}; x.querySelectorAll("Style").forEach(s => { const id = s.getAttribute("id"); const c = s.querySelector("LineStyle > color"); if(id && c) ST["#" + id] = c.textContent.trim(); });
+  x.querySelectorAll("StyleMap").forEach(sm => { const id = sm.getAttribute("id"); let u = null; sm.querySelectorAll("Pair").forEach(p => { const k = p.querySelector("key"); if(k && k.textContent.trim() === "normal") u = (p.querySelector("styleUrl") || {}).textContent; }); if(id && u && ST[u.trim()]) ST["#" + id] = ST[u.trim()]; });
+  const renk = kc => { const s = String(kc || "").replace(/[^0-9a-f]/gi, ""); if(s.length !== 8) return null; return "#" + s.slice(6, 8) + s.slice(4, 6) + s.slice(2, 4); };
+  const cocuk = (el, t) => { for(const c of el.children) if(c.localName === t) return c; return null; };
+  const ham = t => { const O = [], A = String(t || "").trim().split(/\s+/); for(const s of A){ const q = s.split(","); const lo = +q[0], la = +q[1], z = q.length > 2 ? +q[2] : 0; if(Number.isFinite(lo) && Number.isFinite(la)) O.push([lo, la, Number.isFinite(z) ? z : 0]); } return O; };
+  // ortalama boylamdan dilim
+  let sl = 0, sn = 0; const KO = [...x.getElementsByTagName("coordinates")]; for(let i = 0; i < KO.length; i += Math.max(1, Math.floor(KO.length / 300))){ const m = /(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/.exec(KO[i].textContent || ""); if(m){ sl += +m[1]; sn++; } }
+  if(!sn) throw new Error("Dosyada çizgi ya da nokta yok"); const cm = Math.round(sl / sn / 3) * 3, d = DILIM9.find(q => q.cm === cm && q.k0 === 1) || { ad: `TM 3° · DOM ${cm}`, kisa: `DOM ${cm}`, cm, k0: 1 };
+  const tm = p => { const q = tmDuz9(p[1], p[0], cm, 1, 500000); return [q[0], q[1], p[2]]; };
+  const mutlak = /<altitudeMode>\s*absolute/i.test(metin);
+  const M = { katman: {}, cizgi: [], nokta: [], yazi: [], yuz: [], kaynak: "kmz" };
+  const gez = (el, ly) => { for(const c of el.children){ const n = c.localName;
+      if(n === "Folder" || n === "Document"){ const a = n === "Folder" ? ((cocuk(c, "name") || {}).textContent || "").trim() : ""; gez(c, a && !/^(levels?|katmanlar)$/i.test(a) ? a : ly); }
+      else if(n === "Placemark"){ const isim = ((cocuk(c, "name") || {}).textContent || "").trim(); let kc = null; const ic = c.querySelector("Style LineStyle > color"); if(ic) kc = ic.textContent.trim(); else { const u = cocuk(c, "styleUrl"); if(u) kc = ST[u.textContent.trim()] || null; }
+        const r = renk(kc) || "#ffffff", kat = ly || "KMZ"; if(!M.katman[kat]) M.katman[kat] = { r };
+        for(const g of c.getElementsByTagName("LineString")){ const p = ham((cocuk(g, "coordinates") || {}).textContent); if(p.length > 1) M.cizgi.push({ ly: kat, r, p: p.map(q => { const v = tm(q); if(!mutlak) v[2] = 0; return v; }) }); }
+        for(const g of c.getElementsByTagName("LinearRing")){ const p = ham((cocuk(g, "coordinates") || {}).textContent); if(p.length > 2) M.cizgi.push({ ly: kat, r, p: p.map(q => { const v = tm(q); if(!mutlak) v[2] = 0; return v; }) }); }
+        for(const g of c.getElementsByTagName("Point")){ const p = ham((cocuk(g, "coordinates") || {}).textContent)[0]; if(!p) continue; const v = tm(p); if(!mutlak) v[2] = 0; if(isim) M.yazi.push({ ly: kat, r, t: isim, h: 1, p: v }); else if(v[2]) M.nokta.push({ ly: kat, r, p: v }); } } } };
+  gez(x.documentElement, "");
+  if(!M.cizgi.length && !M.yazi.length) throw new Error("Dosyada çizgi ya da nokta yok");
+  return { M, d };
+}
+async function kmzCadHat9(metin, ad){
+  const { M, d } = kmlModel9(metin); if(!cadIzin9()){ M.cizgi.forEach(c => c.p.forEach(p => { p[2] = 0; })); M.nokta = []; }   // yetkisizde kot kullanılmaz
+  CAD_ZORLA9 = d; let hat; try{ hat = await cadHat9(M, ad); }finally{ CAD_ZORLA9 = null; }
+  const h = hat.cad9; h.kaynak = "kmz"; h.kmzCad = 1; h.dil = null; return hat;
+}
+// ---- ayrıntı katmanı: tek tuvalde, yalnız yakından ve yalnız ekrandakiler ----
+const DETAY_Z9 = 16.5;
+let DetayKat9 = null; const detayKur9 = () => DetayKat9 || (DetayKat9 = L.Layer.extend({
+  initialize(C){ this._C = C; const H = this._H = .003, G = this._G = new Map();
+    C.forEach((c, i) => { let a = Infinity, b = Infinity, e = -Infinity, f = -Infinity; for(const p of c.p){ if(p[0] < a) a = p[0]; if(p[0] > e) e = p[0]; if(p[1] < b) b = p[1]; if(p[1] > f) f = p[1]; }
+      const x0 = Math.floor(b / H), x1 = Math.floor(f / H), y0 = Math.floor(a / H), y1 = Math.floor(e / H); if((x1 - x0 + 1) * (y1 - y0 + 1) > 64){ (this._buyuk = this._buyuk || []).push(i); return; }
+      for(let X = x0; X <= x1; X++) for(let Y = y0; Y <= y1; Y++){ const k = X + "," + Y; let l = G.get(k); if(!l){ l = []; G.set(k, l); } l.push(i); } }); },
+  onAdd(m){ const c = this._c = L.DomUtil.create("canvas", "leaflet-zoom-hide"); c.style.pointerEvents = "none"; c.style.position = "absolute"; (m.getPane("cad9") || m.getPanes().overlayPane).appendChild(c);
+    m.on("moveend zoomend resize rotate", this._ciz, this); this._ciz(); },
+  onRemove(m){ m.off("moveend zoomend resize rotate", this._ciz, this); if(this._c){ this._c.remove(); this._c = null; } },
+  _ciz(){ try{ this._ciz2(); }catch(_){ } },   // harita kapanırken gelen olaylarda sessiz
+  _ciz2(){ const m = this._map, c = this._c; if(!m || !c || !m._loaded || !m._mapPane) return; const z = m.getZoom();
+    if(z < DETAY_Z9){ if(c.width){ c.width = 0; c.height = 0; } this.cizilen = 0; return; }
+    const sz = m.getSize(), K = [[0, 0], [sz.x, 0], [sz.x, sz.y], [0, sz.y]].map(p => m.containerPointToLayerPoint(p)); let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; K.forEach(p => { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); });
+    const pay = Math.max(sz.x, sz.y) * .25; x0 = Math.floor(x0 - pay); y0 = Math.floor(y0 - pay); x1 = Math.ceil(x1 + pay); y1 = Math.ceil(y1 + pay);
+    const W = x1 - x0, Hh = y1 - y0, dpr = Math.min(2, devicePixelRatio || 1, Math.sqrt(6e6 / (W * Hh))); c.width = Math.round(W * dpr); c.height = Math.round(Hh * dpr); c.style.width = W + "px"; c.style.height = Hh + "px"; L.DomUtil.setPosition(c, L.point(x0, y0));
+    const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, -x0 * dpr, -y0 * dpr); g.lineWidth = 1.2; g.lineCap = "round";
+    const LL = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(p => m.layerPointToLatLng(p)); let a = Infinity, b = Infinity, e = -Infinity, f = -Infinity; LL.forEach(q => { a = Math.min(a, q.lat); e = Math.max(e, q.lat); b = Math.min(b, q.lng); f = Math.max(f, q.lng); });
+    const H = this._H, S = new Set(this._buyuk || []); for(let X = Math.floor(b / H); X <= Math.floor(f / H); X++) for(let Y = Math.floor(a / H); Y <= Math.floor(e / H); Y++){ const l = this._G.get(X + "," + Y); if(l) for(const i of l) S.add(i); }
+    const R = new Map(); for(const i of S){ const cz = this._C[i]; let l = R.get(cz.r); if(!l){ l = []; R.set(cz.r, l); } l.push(cz); }
+    let n = 0; R.forEach((l, r) => { g.strokeStyle = r; g.beginPath(); for(const cz of l){ const p = cz.p; let q = m.latLngToLayerPoint([p[0][0], p[0][1]]); g.moveTo(q.x, q.y); for(let k = 1; k < p.length; k++){ q = m.latLngToLayerPoint([p[k][0], p[k][1]]); g.lineTo(q.x, q.y); } n++; } g.stroke(); });
+    this.cizilen = n; }
+}));
+// çizginin boyu (m, yaklaşık)
+const cadBoy9 = c => { let t = 0; const k = Math.cos(c.p[0][0] * Math.PI / 180) * 111320; for(let i = 1; i < c.p.length; i++) t += Math.hypot((c.p[i][1] - c.p[i - 1][1]) * k, (c.p[i][0] - c.p[i - 1][0]) * 110540); return t; };
+
 // ===================== v476: Arşiv — ZIP / RAR / 7z (Harici'de içindeki proje dosyası; GH menüsünde Arşiv Aç) =====================
 // Hepsi telefonda açılır, internete dosya gitmez. ZIP: JSZip; RAR: telefondaki unrar okuyucusu; 7z ve şifreli ZIP: 7-Zip (ilk kullanımda indirilir).
 // Şifreli arşivde şifre sorulur, hiçbir yere kaydedilmez.
@@ -18045,7 +18168,7 @@ async function kaydet9(u8, ad){
 function arsListe9(baslik, alt, L, secim){   // secim: Harici için dosya seçtirir (Promise döner); yoksa tam sayfa (indir / aç / göster)
   document.getElementById("ars9")?.remove();
   const ov = document.createElement("div"); ov.className = "ars9"; ov.id = "ars9"; let sonuc = null; const soz = new Promise(ok => { sonuc = ok; });
-  const tur = n => /\.(dxf|dwg|xml|landxml|kmz|kml|dgn)$/i.test(n) ? "cad" : /\.pdf$/i.test(n) ? "pdf" : /\.(png|jpe?g|gif|webp|bmp)$/i.test(n) ? "res" : "";
+  const tur = n => /\.(dxf|dwg|xml|landxml|kmz|kml|dgn|ncz)$/i.test(n) ? "cad" : /\.pdf$/i.test(n) ? "pdf" : /\.(png|jpe?g|gif|webp|bmp)$/i.test(n) ? "res" : "";
   const top = L.reduce((t, x) => t + (x.boy || 0), 0);
   ov.innerHTML = `<div class="a9u"><button data-arskapat aria-label="Kapat">${IK("x")}</button><div><b>${esc(baslik)}</b><small>${esc(alt || `${L.length} dosya${top ? " · " + boyYaz9(top) : ""}`)}</small></div></div>
 ${secim ? "" : `<div class="a9t"><button data-arstum>${IK("yukle")}Tümünü indir (ZIP)</button></div>`}

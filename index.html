@@ -330,6 +330,7 @@ tr.t td{ font-weight:800; background:#fff7ed; color:#7c2d12; }
 .h5 .gdsa9{ height:23px !important; } .h5 .gdsa9 .yil5{ height:23px !important; padding:0 8px !important; font-size:13.2px !important; border-radius:7px !important; } .h5 .gdsa9 .rp9b{ height:23px !important; padding:0 9px !important; font-size:13.2px !important; border-radius:7px !important; } .h5 .gdsa9 .rp9b svg, .h5 .gdsa9 .rp9b .ik{ width:15px !important; height:15px !important; }
 .h5 .gdsa9 .gdcz9{ width:1px; align-self:stretch; background:rgba(255,255,255,.28); margin:0 4px 0 6px; flex:none; } .h5 .gdsa9 .dt{ margin-top:0 !important; align-self:center; white-space:nowrap; font-size:11.5px; } .h5 .gdsa9 .dt.eski6{ margin-top:0 !important; padding:2px 7px; }
 .srm9m{ display:flex; justify-content:space-between; align-items:center; margin-top:4px; padding:10px 12px 4px; border-top:1px solid rgba(255,255,255,.1); font-size:12px; color:#8ea0c0; } .srm9m b{ font-weight:700; color:#a9b8d3; }
+.h5 .r .hr9p{ height:34px; padding:0 13px; border-radius:17px; display:flex; align-items:center; gap:6px; flex:none; background:rgba(13,148,136,.22); border:1px solid rgba(94,234,212,.45); color:#ccfbf1; font-size:12.5px; font-weight:700; } .h5 .r .hr9p svg.ik{ width:16px; height:16px; }
 .kutu9sil{ position:absolute; background:#fff; border-radius:2px; pointer-events:none; }
 .kutu{ position:absolute; border:2px solid #ea580c; background:rgba(234,88,12,.14); border-radius:3px; padding:0; }
 .kutu.on{ border-color:#16a34a; background:rgba(22,163,74,.22); }
@@ -551,6 +552,7 @@ main.dolu > .pad{ display:flex; flex-direction:column; }
 .pon-z{ display:flex; gap:4px; } .pon-z button{ width:34px; height:32px; border-radius:9px; border:none; background:rgba(255,255,255,.1); color:#fff; font-size:18px; font-weight:800; }
 .pon-govde{ flex:1; overflow:auto; -webkit-overflow-scrolling:touch; padding:8px; }
 .pon-sayfalar canvas{ display:block; margin:0 auto 10px; background:#fff; box-shadow:0 4px 14px rgba(0,0,0,.4); }
+.pon-sy{ margin:0 auto 10px; background:#fff; box-shadow:0 4px 14px rgba(0,0,0,.4); } .pon-sy canvas{ margin:0 !important; box-shadow:none !important; }
 .pon-yuk{ color:#cbd5e1; text-align:center; padding:40px 10px; font-size:14px; }
 .pon-alt{ flex:none; padding:10px 12px calc(10px + env(safe-area-inset-bottom)); background:#0f172a; }
 .pon-alt .go{ width:100%; }
@@ -4952,24 +4954,37 @@ async function pdfOnizle(){
   const gv = ov.querySelector("#pon-govde");
   gv._olcek = 1;
   gv._yakinlas = yeni => { olcek = yeni; gv._olcek = yeni; ciz(); };
+  // v473: tembel çizim — sayfaların yalnız yer tutucusu konur; ekranda görünen ve yakınındaki sayfalar çizilir,
+  // uzaklaşanların tuvali bırakılır. Çok sayfalı raporda hızlı kaydırınca bellek dolup sayfanın yenilenmesi önlenir.
   const ciz = async () => {
     const no = ++ciziliyor, g = document.getElementById("pon-govde"); if(!g || !belge) return;
+    if(g._goz){ try{ g._goz.disconnect(); }catch(_){} g._goz = null; }
     const gen = (g.clientWidth - 16) * olcek, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const ilk = (await belge.getPage(1)).getViewport({ scale: 1 }); if(no !== ciziliyor) return;
     const kap = document.createElement("div"); kap.className = "pon-sayfalar";
-    for(let i = 1; i <= belge.numPages; i++){
-      const sy = await belge.getPage(i); if(no !== ciziliyor) return;
-      const v1 = sy.getViewport({ scale: 1 }), sc = gen / v1.width, v = sy.getViewport({ scale: Math.min(sc * dpr, Math.sqrt(14e6 / (v1.width * v1.height))) });   // v273: çok büyütünce tuval sınırı (iPhone)
-      const c = document.createElement("canvas"); c.width = Math.round(v.width); c.height = Math.round(v.height);
-      c.style.width = Math.round(v1.width * sc) + "px"; c.style.height = Math.round(v1.height * sc) + "px";
-      kap.appendChild(c);
-      await sy.render({ canvasContext: c.getContext("2d"), viewport: v }).promise;
-      if(i === 1){ g.innerHTML = ""; g.appendChild(kap); if(g._hedef){ g.scrollLeft = g._hedef.x; g.scrollTop = g._hedef.y; } }
-    }
-    if(!kap.parentNode){ g.innerHTML = ""; g.appendChild(kap); }
+    for(let i = 1; i <= belge.numPages; i++){ const ph = document.createElement("div"); ph.className = "pon-sy"; ph.dataset.i = i; const sc = gen / ilk.width; ph.style.width = Math.round(ilk.width * sc) + "px"; ph.style.height = Math.round(ilk.height * sc) + "px"; kap.appendChild(ph); }
+    const eski = g.querySelector(".pon-sayfalar"); if(eski) eski.querySelectorAll(".pon-sy").forEach(p => { try{ p._t && p._t.cancel(); }catch(_){} const c = p.querySelector("canvas"); if(c){ c.width = 0; c.height = 0; } });
+    g.innerHTML = ""; g.appendChild(kap);
     if(g._hedef){ g.scrollLeft = g._hedef.x; g.scrollTop = g._hedef.y; g._hedef = null; }
+    const birak = ph => { try{ ph._t && ph._t.cancel(); }catch(_){} ph._t = null; ph._is = 0; const c = ph.querySelector("canvas"); if(c){ c.width = 0; c.height = 0; c.remove(); } };
+    const ciz1 = async ph => {
+      if(ph._is || ph.querySelector("canvas")) return; ph._is = 1;
+      try{
+        const sy = await belge.getPage(+ph.dataset.i); if(no !== ciziliyor || !ph._is) return;
+        const v1 = sy.getViewport({ scale: 1 }), sc = gen / v1.width, v = sy.getViewport({ scale: Math.min(sc * dpr, Math.sqrt(14e6 / (v1.width * v1.height))) });
+        ph.style.width = Math.round(v1.width * sc) + "px"; ph.style.height = Math.round(v1.height * sc) + "px";
+        const c = document.createElement("canvas"); c.width = Math.round(v.width); c.height = Math.round(v.height); c.style.width = "100%"; c.style.height = "100%";
+        const t = sy.render({ canvasContext: c.getContext("2d"), viewport: v }); ph._t = t;
+        await t.promise; ph._t = null;
+        if(no !== ciziliyor || !ph._is){ c.width = 0; c.height = 0; return; }
+        ph.appendChild(c); ph._is = 0; try{ sy.cleanup(); }catch(_){}
+      }catch(_){ ph._is = 0; }
+    };
+    const goz = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? ciz1(e.target) : birak(e.target)), { root: g, rootMargin: "120% 0px" });
+    kap.querySelectorAll(".pon-sy").forEach(p => goz.observe(p)); g._goz = goz;
   };
   ov.addEventListener("click", e => {
-    if(e.target.closest("[data-ponkapat]")){ ciziliyor++; ov.remove(); return; }
+    if(e.target.closest("[data-ponkapat]")){ ciziliyor++; try{ gv._goz && gv._goz.disconnect(); }catch(_){} gv.querySelectorAll("canvas").forEach(c => { c.width = 0; c.height = 0; }); ov.remove(); return; }
     if(e.target.closest("[data-ponpaylas]")){ pdfPaylas(); return; }
     const z = e.target.closest("[data-ponz]");
     if(z){ const yeni = Math.max(0.25, Math.min(10, +(olcek * (Number(z.dataset.ponz) > 0 ? 1.5 : 1 / 1.5)).toFixed(3))); if(yeni !== olcek){ const r = gv.getBoundingClientRect(), cx = r.width / 2, cy = r.height / 2; gv._hedef = { x: (gv.scrollLeft + cx) / olcek * yeni - cx, y: (gv.scrollTop + cy) / olcek * yeni - cy }; olcek = yeni; gv._olcek = yeni; ciz(); } }
@@ -5834,7 +5849,10 @@ function tumIslerCiz(){
 // ---------- v254: Tüm İşler KMZ önbelleği ----------
 const KBV9 = "kbc9";                  // boyama kuralları değişince artırılır: bütün kayıtlar yeniden hesaplanır (kbc7: v301–v313 yol eşleme / kol kuralları)
 let kbcDokun9 = 0, KBC9 = null, kbcZam9 = 0, tumYarim9 = [], tumAlt9 = {}, kbcSira9 = [], kbcCalis9 = false;
-async function kbcAl9(){ if(KBC9) return KBC9; let v = null; try{ v = await idbOku("kbc9"); }catch(_){} KBC9 = v && v._v === KBV9 ? v : { _v: KBV9 }; return KBC9; }
+async function kbcAl9(){ if(KBC9) return KBC9; let v = null; try{ v = await idbOku("kbc9"); }catch(_){} KBC9 = v && v._v === KBV9 ? v : { _v: KBV9 };
+  // v473: eski (sıkıştırılmamış) kayıtlar bir kez küçültülür
+  if(!KBC9._k){ try{ Object.keys(KBC9).forEach(id => { const c = KBC9[id]; if(c && Array.isArray(c.L)) c.L = kbKompakt9(c.L); }); }catch(_){} KBC9._k = 1; kbcKaydet9(); }
+  return KBC9; }
 function kbcKaydet9(){ clearTimeout(kbcZam9); kbcZam9 = setTimeout(() => { try{ idbYaz9("kbc9", KBC9); }catch(_){} }, 2000); }
 const ozet9 = t => { let h = 2166136261; for(let i = 0; i < t.length; i++){ h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + "." + t.length; };
 // işin boyanmasını etkileyen her şeyin özeti: KMZ, km girişleri, itinerer kayıtları / yolları / eşitlikleri, yıl
@@ -5872,8 +5890,25 @@ function kbcCiz9(g, x, Lst){
     if(f){ let a0 = 90, a1 = -90, o0 = 180, o1 = -180; p.forEach(q => { if(q[0] < a0) a0 = q[0]; if(q[0] > a1) a1 = q[0]; if(q[1] < o0) o0 = q[1]; if(q[1] > o1) o1 = q[1]; });
       tumYarim9.push({ ly, p, f, id: x.id, bb: L.latLngBounds([a0, o0], [a1, o1]), z: null }); } });
 }
+// v473: önbelleğe yazılan boyalı çizgiler sıkıştırılır — koordinat 5 ondalık (≈1 m), 1,5 m'den yakın ardışık noktalar atlanır.
+// 70 işte önbellek ~26 MB'tan birkaç MB'a iner; bellek dolup sayfanın kapanması önlenir. Çizim gözle aynı.
+function kbKompakt9(Lst){
+  // Douglas–Peucker, 1 m tolerans (metre düzleminde): şekil gözle aynı, nokta sayısı çok azalır; koordinat 5 ondalık
+  const r5 = v => Math.round(v * 1e5) / 1e5, TOL2 = 1;
+  const sade = p => { const n = p.length; if(n < 3) return p.map(q => [r5(+q[0]), r5(+q[1])]);
+    const la0 = +p[0][0], ky = 111320, kx = 111320 * Math.cos(la0 * Math.PI / 180), X = new Float64Array(n), Y = new Float64Array(n);
+    for(let i = 0; i < n; i++){ X[i] = (+p[i][1]) * kx; Y[i] = (+p[i][0]) * ky; }
+    const tut = new Uint8Array(n); tut[0] = tut[n - 1] = 1; const st = [[0, n - 1]];
+    while(st.length){ const [a, b] = st.pop(); if(b - a < 2) continue; const dx = X[b] - X[a], dy = Y[b] - Y[a], L2 = dx * dx + dy * dy; let en = -1, ei = -1;
+      for(let i = a + 1; i < b; i++){ let d2; if(L2 === 0){ const ex = X[i] - X[a], ey = Y[i] - Y[a]; d2 = ex * ex + ey * ey; } else { const c = (X[i] - X[a]) * dy - (Y[i] - Y[a]) * dx; d2 = c * c / L2; } if(d2 > en){ en = d2; ei = i; } }
+      if(en > TOL2){ tut[ei] = 1; st.push([a, ei], [ei, b]); } }
+    const out = []; for(let i = 0; i < n; i++) if(tut[i]) out.push([r5(+p[i][0]), r5(+p[i][1])]); return out; };
+  return (Lst || []).map(e => { if(!Array.isArray(e) || !Array.isArray(e[0]) || !e[0].length || !Array.isArray(e[0][0])) return e; try{ return [sade(e[0]), ...e.slice(1)]; }catch(_){ return e; } });
+}
 function hamCiz9(g, x){
-  try{ yumYolEkle9(x); }catch(_){}
+  // v473: önbellekte boyası olmayan iş Tüm İşler'de önce yalnız ham çizgiyle hemen çizilir; yol modeli arkadaki sırada hesaplanır
+  // (eskiden 70 işin hepsi için burada eşzamanlı hesaplanıyordu — açılışta telefon saniyelerce donuyordu)
+  if(!(hatTum && tumGrup)){ try{ yumYolEkle9(x); }catch(_){} }
   const tik = e => { L.DomEvent.stopPropagation(e); tumSec(x.id); };
   const cz = c => { if(c.p.length > 1) L.polyline(c.p, { yum9: 1, color: c.r, weight: c.i ? 2 : 5, opacity: .6, isId: x.id }).on("click", tik).addTo(g); };
   x.hat.cizgi.filter(c => !c.i).forEach(cz); if(!itiModu9(x)) x.hat.cizgi.filter(c => c.i).forEach(cz);
@@ -5895,9 +5930,9 @@ async function kbcIsle9(){
     if(x && x.hat){ let s = null; try{ s = kbImza9(x); }catch(_){}
       if(!C[id] || C[id].s !== s){ let Lst = null; try{ Lst = kbYakala9(m, x); }catch(_){}
         if(!Lst){ C[id] = { s, L: null }; kbcKaydet9(); }   // v322: hesaplanamayan iş de not edilir — her açılışta yeniden ~1 sn harcanmaz
-        if(Lst){ C[id] = { s, L: Lst }; kbcKaydet9();
+        if(Lst){ Lst = kbKompakt9(Lst); C[id] = { s, L: Lst }; kbcKaydet9();
           const g = tumAlt9[id]; if(hatTum && tumGrup && g && x !== hatIs){ g.clearLayers(); tumYarim9 = tumYarim9.filter(o => o.id !== id); kbcCiz9(g, x, Lst); tumYarimGuncelle9(); } } } }
-    kbcDurum9(); setTimeout(adim, hatTum ? 30 : 150); };
+    kbcDurum9(); setTimeout(adim, hatTum ? 250 : 400); };   // v473: işler arasında ekran nefes alsın
   adim();
 }
 // v322: Tüm İşler'de boyamalar hazırlanırken küçük bir yazı — kısa takılmaların geçici olduğu görünsün
@@ -8886,13 +8921,13 @@ document.addEventListener("touchend", () => {
 // Bu kullanıcının dosyasında yalnız iş adı, il, firma, birim, harita kutusu ve KMZ hattı
 // vardır (İhale, KM, PDF, detay bilgisi hiç gelmez). Ekranda iş listesi + KMZ ekranı.
 let kmzAra9 = "";
-const kmzMi9 = () => !!(D && D.yetki === "kmz");
+const kmzMi9 = () => !!(D && (D.yetki === "kmz" || telKmz9()));   // v473: telefondaki yetkiyle "Sadece KMZ" verilenler de
 function kmzSatir9(j){
   return `<button class="jr" data-hat="${esc(j.id)}" data-kmzad="${esc(fold([j.ad, j.firma, j.il.join(" "), j.birim || ""].join(" ")))}"><span class="k9">${IK("kmz")}KMZ</span><div class="t"><b>${esc(j.ad)}</b></div><div class="m">${esc([j.il.join(" · "), j.firma].filter(Boolean).join(" · "))}</div></button>`;
 }
 function kmzSayfa9(){
   const d = new Date(D.olusturma), l = ISLER.filter(j => j.hat).sort((a, b) => a.ad.localeCompare(b.ad, "tr"));
-  return `<div class="h5 kmz9">${kontur()}${anaUst()}<div class="gd5"><div><b>KMZ</b><div class="dt"><i></i>Veri ${p2(d.getDate())}.${p2(d.getMonth() + 1)}.${d.getFullYear()} · ${p2(d.getHours())}:${p2(d.getMinutes())}</div></div><span class="yil5">${l.length} iş</span></div></div>
+  return `<div class="h5 kmz9">${kontur()}${anaUst().replace('<button class="av" data-avatar', `<button class="hr9p" data-harici9 aria-label="Harici KMZ aç">${IK("kmz")}<span>Harici</span></button><button class="av" data-avatar`)}<div class="gd5"><div><b>KMZ</b><div class="dt"><i></i>Veri ${p2(d.getDate())}.${p2(d.getMonth() + 1)}.${d.getFullYear()} · ${p2(d.getHours())}:${p2(d.getMinutes())}</div></div><span class="yil5">${l.length} iş</span></div></div>
 <div class="pad kmz9b"><div class="ust"><input class="search" id="kmzAra9" type="search" placeholder="İş, yüklenici ya da il ara…" value="${esc(kmzAra9)}" autocomplete="off"><button class="btn teal" data-kmztum9>${IK("lejant")}Tüm İşler</button></div>
 <div id="kmzListe9" style="display:flex;flex-direction:column;gap:10px">${l.map(kmzSatir9).join("") || '<div class="not9">Bu veride KMZ bağlı iş yok.</div>'}</div></div>`;
 }
@@ -9060,7 +9095,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v472";
+const SURUM9 = "v473";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -12545,7 +12580,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v472`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v473`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -12670,7 +12705,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v472 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v473 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -17418,7 +17453,7 @@ async function kulYaz9(d){
 }
 
 // ---------- yetkiler ----------
-const OZ9 = [["km", "KM Bilgileri"], ["ihale", "İhale Bilgileri"], ["pdf", "PDF"], ["kmz", "KMZ ve Yol Tarifi"], ["iti", "İtinerer"], ["rapor", "KM Raporu ve Görsel Kart"], ["drone", "Drone Uçuşları"]];
+const OZ9 = [["km", "KM Bilgileri"], ["ihale", "İhale Bilgileri"], ["pdf", "PDF"], ["kmz", "KMZ ve Yol Tarifi"], ["biten", "Biten kısımları göster (KMZ'de kırmızı)"], ["iti", "İtinerer"], ["rapor", "KM Raporu ve Görsel Kart"], ["drone", "Drone Uçuşları"]];
 function yetkiBul9(){ if(!D || !D.erisim || !KK9 || YON9) return null; return (D.erisim.yetki || {})[KK9] || null; }
 function yetkiUygula9(){
   const y = yetkiBul9(), b = document.body;
@@ -20365,6 +20400,28 @@ function veriAnHesap9(F){
 function vgAlYaz9(x){ if(YON9 || !(+x > 0)) return; try{ localStorage.setItem("istakip-vg9", String(+x)); }catch(_){} try{ eskiVeri(); }catch(_){} }
 { const _v = veriYukle; veriYukle = async function(v){ try{ if(v && v.vg9){ vgAlYaz9(v.vg9); delete v.vg9; } }catch(_){} return _v.apply(this, arguments); }; }
 { const _s = dosyaSonrasi9; dosyaSonrasi9 = async function(o, g){ try{ if(g && g.vg9) vgAlYaz9(g.vg9); }catch(_){} return _s.apply(this, arguments); }; }
+// v473: telefondaki yetki ekranıyla "Sadece KMZ" verilen kullanıcı (km, ihale, PDF, itinerer, rapor kapalı; KMZ açık)
+function telKmz9(){ try{ if(YON9 || !D) return false; const y = yetkiBul9(), o = y && y.o; return !!o && o.km === false && o.ihale === false && o.pdf === false && o.iti === false && o.rapor === false && o.kmz !== false; }catch(_){ return false; } }
+// v473: "Biten kısımları göster" kapalıysa — KMZ'de kırmızı (biten) her yer yapılmamış mavisiyle; km girişleri ve köprü / tünel durumları yok.
+// Diğer renkler (açık mavi, sarı, yol ağı…) olduğu gibi kalır.
+function bitenGizle9(){ try{ if(YON9 || !D) return false; const y = yetkiBul9(); return !!(y && y.o && y.o.biten === false); }catch(_){ return false; } }
+function bitenSil9(L){
+  const mavi = j => { let r = null; (j.hat && j.hat.cizgi || []).forEach(c => { if(!r && kmzTon9(c.r) === "m") r = c.r; }); return r || "#1e40ff"; };
+  (L || []).forEach(j => { if(!j) return;
+    if(j.hat && Array.isArray(j.hat.cizgi)){ const m = mavi(j); j.hat.cizgi.forEach(c => { if(kmzTon9(c.r) === "k") c.r = m; }); try{ delete j.hat._iz9; }catch(_){} }
+    j.kmler = []; if(j.yillik) Object.keys(j.yillik).forEach(k => { if(j.yillik[k]) j.yillik[k].kmler = []; });
+    (j.yap9 || []).forEach(x => { (x.s || []).forEach(q => { if(q){ delete q.d; delete q.y; } }); });
+    (j.cats || []).forEach(c => { c.b = 0; });
+  });
+}
+{ const _y = yetkiUygula9; yetkiUygula9 = function(){ const r = _y.apply(this, arguments); try{ if(bitenGizle9()){ const S = new Set([...(ISLER || []), ...((D && D.isler) || [])]); bitenSil9([...S]); } }catch(_){} return r; }; }
+{ const _i = itiModu9; itiModu9 = function(j){ if(bitenGizle9()) return false; return _i.apply(this, arguments); }; }
+{ const _l = leafletHazir; leafletHazir = async function(){ const r = await _l.apply(this, arguments);
+  try{ if(window.L && !L._b9){ L._b9 = 1; const P = L.polyline; L.polyline = function(p, o){ if(o && o.color && bitenGizle9() && kmzTon9(o.color) === "k") o = { ...o, color: "#1e40ff" }; return P.call(this, p, o); }; } }catch(_){}
+  return r; }; }
+// gönderirken: o kişinin dosyasına biten bilgisi hiç girmez
+{ const _s = suzVeri9; suzVeri9 = function(v, y){ let n = _s.apply(this, arguments);
+  try{ if(y && y.o && y.o.biten === false && n && Array.isArray(n.isler)){ n = { ...n, isler: JSON.parse(JSON.stringify(n.isler)) }; bitenSil9(n.isler); } }catch(_){} return n; }; }
 </script>
 <script>
 // v196: açılış ekranı en az 2 sn görünür (yol kesiti kurulup İşTakip yazısı açılınca kaybolur), uygulama hazır olunca kaybolur; bu haftanın km daireleri sayarak gelir

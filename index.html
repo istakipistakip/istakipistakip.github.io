@@ -5495,7 +5495,7 @@ const UC3B = (() => {
       duz(); };
     const KUTU = { n: 0 };
     const isle = ly => {
-      if(ly && ly._pk9v){ const V = cad3b9(ly._pk9v.h); let kn = 0; V.U3.forEach(c => kotCizgi(c, { color: c.r })); V.N.forEach(q => { if(q.rel != null && q.rel >= (V.esik || 1.2) && kn++ < 600) knokta.push({ type: "Feature", properties: { renk: renk(q[3] || "#f8fafc"), alt: Math.max(.05, q.rel - .25), ust: Math.max(.35, q.rel + .25) }, geometry: { type: "Polygon", coordinates: [kKare(q[1], q[0], .3)] } });
+      if(ly && ly._pk9v){ const V = cad3b9(ly._pk9v.h); let kn = 0; V.U3.forEach(c => kotCizgi(c, { color: c.r })); V.N.forEach(q => { if(false && q.rel != null && kn++ < 600) knokta.push({ type: "Feature", properties: { renk: renk(q[3] || "#f8fafc"), alt: Math.max(.05, q.rel - .25), ust: Math.max(.35, q.rel + .25) }, geometry: { type: "Polygon", coordinates: [kKare(q[1], q[0], .3)] } });
           else nokta.push({ type: "Feature", properties: { renk: renk(q[3] || "#f8fafc"), r: 1.6, yan: 0, ucusId: -1 }, geometry: { type: "Point", coordinates: [q[1], q[0]] } }); });
         { const T = V.T || [], ad = Math.max(1, Math.ceil(T.length / 40)); for(let k = 0; k < T.length; k += ad){ const y = T[k], t = String(y[2] || "").trim(); if(t) etiket.push({ ll: [y[1], y[0]], t }); } } return; }   // v484: 3B'de en çok 40 yazı (her biri ayrı ekran öğesi, çoğu telefonu yorar)   // v481: proje dosyası katmanı
       if(ly instanceof L.LayerGroup){ ly.eachLayer(isle); return; }
@@ -9184,7 +9184,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v484";
+const SURUM9 = "v485";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -12669,7 +12669,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v484`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v485`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -12794,7 +12794,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v484 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v485 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -17397,7 +17397,7 @@ async function cadHat9(M0, adi){
   // v482: kot bulutu tekrarsız (üçgen modelde her köşe 6 kez geliyor; büyük hâlihazırda bellek)
   const bulut = [], bGor = new Set(), bYeni = p => { const k = Math.round(p[0] * 1e6) * 134217728 + Math.round(p[1] * 1e6); if(bGor.has(k)) return false; bGor.add(k); return true; };
   P.forEach(q => { if(q[2] != null && q[5] !== "p" && bYeni(q)) bulut.push([q[0], q[1], q[2]]); });
-  const TAS9 = { eksen: 1, refuj: 1, icbanket: 1, serit: 1, kenar: 1, banket: 1, hendek: 1, duvar: 1, sev: 1 };   // v480: proje dosyasında tasarım çizgilerinin kotu arazi sayılmaz (aşağıda, proje kotu varsa ayıklanır)
+  const TAS9 = TAS_ROL9;   // v480: proje dosyasında tasarım çizgilerinin kotu arazi sayılmaz (aşağıda, proje kotu varsa ayıklanır)
   L.forEach(c => { if(c.ana && kotE(ana) && !M.eksen) return; if(c.ana && M.eksen) return; const tas = TAS9[rolAd9(c.ly)] ? 1 : 0; c.p.forEach((p, k) => { if(p[2] != null && bYeni(p)) bulut.push(tas ? [p[0], p[1], p[2], 1] : [p[0], p[1], p[2]]); }); }); bGor.clear();
   kotBulut.forEach(p => { const a = cev(p); bulut.push([a[0], a[1], p[2]]); });
   const kmzK = M.kaynak === "kmz", nok = M.yazi.slice(0, 60000).map(y => { const a = cev(y.p); return [a[0], a[1], y.t, y.r || "#f8fafc", kmzK || y.nokAd ? 0 : (y.h > 0 ? y.h : 0), y.a || 0]; });   // v482: bütün yazılar, kendi renginde, gerçek boyunda
@@ -17441,6 +17441,7 @@ async function cadDilimDegis9(j, d){
 // ---------- araziye göre yükseklik (3B): dosya kotu − arazi − ortalama fark ----------
 // v482: 3B'ye dosyanın tamamı değil, telefonun kaldıracağı kadarı gider (büyük hâlihazırda yüz binlerce parça sayfayı çökertiyordu):
 // çizgiler uzundan kısaya, köşeleri seyreltilerek; parça ve nokta sayısı sınırlı. Araziye göre yükseklik de yalnız bu küme için, 3B açılınca hesaplanır.
+const TAS_ROL9 = { eksen: 1, refuj: 1, icbanket: 1, serit: 1, kenar: 1, banket: 1, hendek: 1, duvar: 1, sev: 1 };   // tasarım (proje) çizgisi sayılan katman rolleri
 const UC_PARCA9 = 26000, UC_NOKTA9 = 5000, UC_KUTU9 = 5000;   // UC_KUTU9: 3B'de yükseltilmiş (şerit + perde) parça sınırı; gerisi yere düz çizgi
 function cad3b9(h){
   if(!h) return { U3: [], N: [], T: [] }; if(h._uc3) return h._uc3;
@@ -17452,24 +17453,30 @@ function cad3b9(h){
   if(say > UC_PARCA9){ const boy = o => { const a = o.p[0], b = o.p[o.p.length - 1]; let u = 0; for(let k = 1; k < o.p.length; k++) u += Math.abs(o.p[k][0] - o.p[k - 1][0]) + Math.abs(o.p[k][1] - o.p[k - 1][1]); return u; };
     B.forEach(o => { o.u = boy(o); }); B.sort((x, y) => y.u - x.u); let t = 0, n = 0; for(; n < B.length; n++){ t += B[n].p.length - 1; if(t > UC_PARCA9) break; } atilan = B.length - n; B = B.slice(0, n); }
   { const boy2 = o => { let u = 0; for(let k = 1; k < o.p.length; k++) u += Math.abs(o.p[k][0] - o.p[k - 1][0]) + Math.abs(o.p[k][1] - o.p[k - 1][1]); return u; }; B.forEach(o => { if(o.u == null) o.u = boy2(o); }); B.sort((x, y) => y.u - x.u); }   // uzun çizgiler önce
-  const U3 = B.map(o => ({ p: o.p, r: o.c.r, ana: o.c.ana, rel: null, esik: null }));
+  // v485: yalnız proje kotu olan dosyada ve yalnız tasarım çizgileri (eksen, kenar, banket, hendek, şev, duvar…) araziye göre kaldırılabilir.
+  // Hâlihazırda (eş yükselti eğrileri, mevcut durum) hiçbir şey kaldırılmaz: dosyanın kendisi arazidir, uydu arazisiyle farkı yalnız veri hatasıdır.
+  const kal = c => !!h.proje && !km && (c.ana || !!TAS_ROL9[rolAd9(c.ly)]);
+  const U3 = B.map(o => ({ p: o.p, r: o.c.r, ana: o.c.ana, rel: null, esik: null, kal: kal(o.c) }));
   const NK = h.P, ad = Math.max(1, Math.ceil(NK.length / UC_NOKTA9)), N = []; for(let k = 0; k < NK.length; k += ad){ const q = NK[k]; N.push([q[0], q[1], q[2], q[3]]); }
   h._uc3 = { U3, N, T: km ? [] : (h.yzN || []), sade: kat > 1 || atilan > 0 || ad > 1, tum: A.length, alinan: U3.length };
   if(h._uc3.sade) try{ bildir(`3B: dosya büyük, sadeleştirilerek gösteriliyor (${U3.length.toLocaleString("tr-TR")} / ${A.length.toLocaleString("tr-TR")} çizgi)`); }catch(_){}
-  if(h.kotVar && !h.gor && !h._gorIs){ h._gorIs = 1; setTimeout(() => cadGoreli9({ hat: { cad9: h } }).catch(() => {}).then(() => { h._gorIs = 0; }), 60); }
+  if(h.kotVar && h.proje && !h.gor && !h._gorIs && U3.some(c => c.kal)){ h._gorIs = 1; setTimeout(() => cadGoreli9({ hat: { cad9: h } }).catch(() => {}).then(() => { h._gorIs = 0; }), 60); }
   return h._uc3;
 }
 // ---------- araziye göre yükseklik (3B): dosya kotu − arazi − ortalama fark ----------
 async function cadGoreli9(j){
-  const h = j.hat && j.hat.cad9; if(!h || h.gor || !h.kotVar || !h._uc3) return; const V = h._uc3, T = [];
-  V.U3.forEach(c => c.p.forEach(p => { if(p[2] != null) T.push(p); })); V.N.forEach(q => { if(q[2] != null) T.push(q); });
-  if(!T.length) return; const F = new Float64Array(T.length), ad = Math.max(1, Math.ceil(T.length / 6000));   // arazi seyrek sorulur, aradakiler en yakından
-  try{ let son = performance.now(); for(let k = 0; k < T.length; k += ad){ F[k] = await yukseklik(T[k][0], T[k][1]); for(let q = 1; q < ad && k + q < T.length; q++) F[k + q] = F[k]; if(performance.now() - son > 12){ await bekle9(); son = performance.now(); } } }catch(_){ return; }
-  const fr = []; for(let k = 0; k < T.length; k += Math.max(1, Math.floor(T.length / 3000))){ const v = T[k][2] - F[k]; if(Number.isFinite(v)) fr.push(v); } if(!fr.length) return; fr.sort((a, b) => a - b); const off = fr[fr.length >> 1];
-  // v484: eşik — uydu arazi verisi birkaç metre oynar; dosya arazinin kendisiyse (hâlihazır) bütün farklar bu oynamadan ibarettir.
-  // Farkların dağılımının (ortanca sapma) 2,5 katından az kalan parça "arazide" sayılır, yere düz çizilir.
-  const sp = fr.map(v => Math.abs(v - off)).sort((a, b) => a - b), mad = sp[sp.length >> 1], esik = Math.max(1.2, Math.min(25, mad * 2.5));
-  let i = 0; V.U3.forEach(c => { c.rel = c.p.map(p => p[2] == null ? null : p[2] - F[i++] - off); c.esik = esik; }); V.N.forEach(q => { q.rel = q[2] == null ? null : q[2] - F[i++] - off; }); V.esik = esik;
+  const h = j.hat && j.hat.cad9; if(!h || h.gor || !h.kotVar || !h._uc3) return; const V = h._uc3, K = V.U3.filter(c => c.kal && c.p.length > 1 && c.p.every(p => p[2] != null)); if(!K.length) return;
+  // v485: arazi her çizgide KENDİ noktalarından sorulur (ilk, son ve aradan seyrek), aradakiler aynı çizgi boyunca oranlanır.
+  // Eskiden aradaki noktalara bir önceki sorgunun cevabı veriliyordu; çizgi başlarında başka çizginin arazisi kullanılınca onlarca metrelik sahte dikmeler çıkıyordu.
+  const top = K.reduce((t, c) => t + c.p.length, 0), ad = Math.max(1, Math.ceil(top / 7000)), R = [];
+  try{ let son = performance.now(); for(const c of K){ const n = c.p.length, F = new Float64Array(n), I = []; for(let k = 0; k < n - 1; k += ad) I.push(k); I.push(n - 1);
+      for(const k of I){ F[k] = await yukseklik(c.p[k][0], c.p[k][1]); if(performance.now() - son > 12){ await bekle9(); son = performance.now(); } }
+      for(let q = 1; q < I.length; q++){ const a = I[q - 1], b = I[q]; for(let k = a + 1; k < b; k++) F[k] = F[a] + (F[b] - F[a]) * (k - a) / (b - a); }
+      R.push(F); } }catch(_){ return; }
+  const fr = []; K.forEach((c, ci) => { const F = R[ci], st = Math.max(1, Math.floor(c.p.length / 40)); for(let k = 0; k < c.p.length; k += st){ const v = c.p[k][2] - F[k]; if(Number.isFinite(v)) fr.push(v); } }); if(!fr.length) return; fr.sort((a, b) => a - b); const off = fr[fr.length >> 1];
+  // eşik: uydu arazi verisi birkaç metre oynar; farkların dağılımının (ortanca sapma) 2,5 katından az kalan parça "arazide" sayılır, yere düz çizilir
+  const sp = fr.map(v => Math.abs(v - off)).sort((a, b) => a - b), mad = sp[sp.length >> 1], esik = Math.max(1.5, Math.min(25, mad * 2.5));
+  K.forEach((c, ci) => { const F = R[ci]; c.rel = c.p.map((p, k) => { const v = p[2] - F[k] - off; return Number.isFinite(v) ? v : null; }); c.esik = esik; }); V.esik = esik;
   h.gor = { off, esik }; try{ uc && uc.guncelle && uc.guncelle(); }catch(_){}
 }
 

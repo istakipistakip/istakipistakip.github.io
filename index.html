@@ -5912,7 +5912,9 @@ function hat2bAc(){
   const kap = document.getElementById("hat3b"); if(kap){ kap.hidden = true; kap.innerHTML = ""; }
   document.querySelector(".hatv .katman")?.style.removeProperty("display");
   document.getElementById("hatv")?.classList.remove("uc");
-  if(hatHarita) setTimeout(() => hatHarita.invalidateSize(), 50);
+  const pkYen = () => { try{ if(hatHarita) hatHarita.eachLayer(x => { if(x._pk9v && x.yenile) x.yenile(); }); }catch(_){ } };   // v486: harici dosya katmanı 3B'deyken çizmez; 2B'ye dönünce bir kez çizer
+  pkYen();
+  if(hatHarita) setTimeout(() => { hatHarita.invalidateSize(); pkYen(); }, 50);
 }
 function tumSinir(){ const out = []; ISLER.forEach(x => x.hat && x.hat.cizgi.forEach(c => c.p.forEach(p => out.push(p)))); return out; }
 function tumIslerCiz(){
@@ -9184,7 +9186,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v485";
+const SURUM9 = "v486";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -12669,7 +12671,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v485`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v486`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -12794,7 +12796,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v485 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v486 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -18382,17 +18384,26 @@ let ProjeKat9 = null; const projeKur9 = () => ProjeKat9 || (ProjeKat9 = L.Render
   _initContainer(){ const d = this._container = document.createElement("div"); d.style.cssText = "position:absolute;pointer-events:none;";
     const mk = () => { const c = document.createElement("canvas"); c.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;"; d.appendChild(c); return c; };
     this._c1 = mk(); this._c2 = mk(); this._g1 = this._c1.getContext("2d"); this._g2 = this._c2.getContext("2d"); },
-  _destroyContainer(){ this._jt = (this._jt || 0) + 1; this._anah = null; if(this._container) this._container.remove(); this._container = this._c1 = this._c2 = this._g1 = this._g2 = null; },
+  _destroyContainer(){ this._jt = (this._jt || 0) + 1; this._anah = null; try{ [this._c1, this._c2].forEach(c => { if(c){ c.width = 0; c.height = 0; } }); }catch(_){ } if(this._container) this._container.remove(); this._container = this._c1 = this._c2 = this._g1 = this._g2 = null; },
   _updatePaths(){},
   _update(){ try{ this._update2(); }catch(e){ console.warn("pk9", e); this._anah = null; if(!this._hataS){ this._hataS = 1; try{ bildir("Çizim gösterilemedi: " + (e && e.message || "bilinmeyen hata")); }catch(_){} } } },
-  _update2(){ const m = this._map, d = this._container; if(!m || !d || !m._loaded) return; if(m._animatingZoom && this._bounds) return;
+  _update2(){ const m = this._map, d = this._container; if(!m || !d || !m._loaded) return;
+    // v486: 3B açıkken arkadaki 2B harita 3B kamerasını izler ve her harekette bu katmanı yeniden çizdirirdi (görünmeyen harita için iki büyük tuval,
+    // her seferinde baştan). iPhone tuval belleğini hemen geri vermediği için 3B'de biraz gezince sayfa donup kapanıyordu. 3B'deyken hiç çizilmez,
+    // tuvaller boşaltılır; 2B'ye dönünce bir kez çizilir.
+    { const hv = m.getContainer().closest ? m.getContainer().closest("#hatv") : null; if(hv && hv.classList.contains("uc")){ this._jt = (this._jt || 0) + 1; this._anah = null; if(!this._bos3b){ this._bos3b = 1; [this._c1, this._c2].forEach(c => { c.width = 0; c.height = 0; }); this._cw = this._ch = 0; } this.atlanan = (this.atlanan || 0) + 1; return; } this._bos3b = 0; }
+    if(m._animatingZoom && this._bounds) return;
     { // görüntü aynıysa (aynı yakınlık, aynı yer, aynı boyut) yeniden çizme — çizim yarıdaysa da kaldığı yerden sürer
       const sz0 = m.getSize(), pd = this.options.padding, mn = m.containerPointToLayerPoint(sz0.multiplyBy(-pd)).round(), anah = m.getZoom() + "|" + mn.x + "|" + mn.y + "|" + sz0.x + "|" + sz0.y + "|" + m.getPixelOrigin().x + "|" + m.getPixelOrigin().y + "|" + (m.getBearing ? m.getBearing() : 0);
       if(anah === this._anah){ if(this._bounds) L.DomUtil.setPosition(d, this._bounds.min); return; } this._anah = anah; }
     L.Renderer.prototype._update.call(this);
     const bd = this._bounds, sz = bd.getSize(), dpr = Math.min(2, devicePixelRatio || 1, Math.sqrt(5e6 / Math.max(1, sz.x * sz.y)));
     d.style.width = sz.x + "px"; d.style.height = sz.y + "px"; L.DomUtil.setPosition(d, bd.min);
-    [this._c1, this._c2].forEach(c => { c.width = Math.round(sz.x * dpr); c.height = Math.round(sz.y * dpr); });
+    { // tuval yalnız boyutu değişince yeniden oluşturulur; değişmediyse temizlenip yeniden kullanılır (her çizimde yeni tuval = bellek israfı)
+      const cw = Math.round(sz.x * dpr), ch = Math.round(sz.y * dpr);
+      if(cw !== this._cw || ch !== this._ch){ [this._c1, this._c2].forEach(c => { c.width = cw; c.height = ch; }); this._cw = cw; this._ch = ch; this.tuvalSay = (this.tuvalSay || 0) + 1; }
+      else [this._g1, this._g2].forEach(q => { q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, cw, ch); q.globalAlpha = 1; }); }
+    this.cizimSay = (this.cizimSay || 0) + 1;
     const g = this._g1, g2 = this._g2; [g, g2].forEach(q => { q.setTransform(dpr, 0, 0, dpr, -bd.min.x * dpr, -bd.min.y * dpr); q.lineCap = "butt"; q.lineJoin = "bevel"; });   // ince çizgide yuvarlak uç görünmez, boyaması pahalıdır
     const z = this._zoom, S = m.options.crs.scale(z), o = m.getPixelOrigin(), ox = o.x, oy = o.y, vx0 = (bd.min.x + ox) / S, vy0 = (bd.min.y + oy) / S, vx1 = (bd.max.x + ox) / S, vy1 = (bd.max.y + oy) / S;
     const N = this._N, H = this._H, a = this._a, b = this._b, I = this._C, dm = this._dm, dn = ++this._dn;
@@ -21430,9 +21441,14 @@ function silinenSayfa9(){
 
 // ---------- günün özeti: kayıt (yalnız yönetici), dağıtım, sayfa ----------
 const OZET9_ANAH = "istakip-ozet9", FOTO9_ANAH = "istakip-ozet9foto";
-function ozetOku9(){ const G = lsO61(OZET9_ANAH, { g: {} }); if(!G.g || typeof G.g !== "object") G.g = {}; return G; }
+// v486: köprü / tüneller ŞİMDİLİK Günün Özeti'ne girmez (sayfa, PDF, bildirim, diğer telefonlara giden özet). Öneriden "bitti" durumuyla eklenen yapı
+// "bugün biten köprü" diye görünüyordu. Sonra: yalnız listede dururken durumu o gün "bitti" yapılan yapı girecek — o zaman OZ_KOPRU9 = true.
+const OZ_KOPRU9 = false;
+function ozetOku9(){ const G = lsO61(OZET9_ANAH, { g: {} }); if(!G.g || typeof G.g !== "object") G.g = {};
+  if(!OZ_KOPRU9) Object.keys(G.g).forEach(k => { if(Array.isArray(G.g[k]) && G.g[k].some(x => x && x.tur === "kopru")){ G.g[k] = G.g[k].filter(x => !(x && x.tur === "kopru")); if(!G.g[k].length) delete G.g[k]; } });
+  return G; }
 function ozetEkle9(m, gunk){
-  if(!YON9) return;
+  if(!YON9) return; if(!OZ_KOPRU9 && m && m.tur === "kopru") return;
   const G = ozetOku9(), k = gunk || gunAnah9(), L = G.g[k] = G.g[k] || [];
   m.zt = Date.now();
   if(m.tur === "ihale"){ const e = L.find(x => x.tur === "ihale"); if(e){ m.isler.forEach(y => { if(!e.isler.some(z => z.is === y.is)) e.isler.push(y); }); } else L.push(m); }
@@ -21959,7 +21975,7 @@ ozetFark9 = function(){
     const eskiKm = new Set(a.km);
     b.km.forEach(key => { if(eskiKm.has(key)) return; const [s, ka, ke, t, y] = key.split("|"); L.push({ tur: "km", is: id, ad: b.ad, s, a: ka, e: ke, t, y: +y }); });
     const eskiKp = new Set(a.kp);
-    b.kp.forEach(kid => { if(eskiKp.has(kid)) return; const x = (j.yap9 || []).find(q => String(q.id) === kid); if(x) L.push({ tur: "kopru", is: id, ad: b.ad, yid: kid, yapi: yapOzetAd9(x) }); });
+    b.kp.forEach(kid => { if(eskiKp.has(kid)) return; const x = (j.yap9 || []).find(q => String(q.id) === kid); if(x && OZ_KOPRU9) L.push({ tur: "kopru", is: id, ad: b.ad, yid: kid, yapi: yapOzetAd9(x) }); });
     if(a.sef !== b.sef) L.push({ tur: "kontrol", is: id, ad: b.ad, eski: a.sef, yeni: b.sef });
     if(a.ih !== b.ih) ih.push({ is: id, ad: b.ad });
   });

@@ -9177,7 +9177,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v482";
+const SURUM9 = "v483";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -12662,7 +12662,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v482`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v483`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -12787,7 +12787,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v482 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v483 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -13544,7 +13544,7 @@ function ilrAc9(ad){ ilrKapat9(); const d = document.createElement("div"); d.id 
   document.body.appendChild(d); const I = ILR9 = { d, iptal: false }; d.querySelector("[data-ilr9ip]").addEventListener("click", () => { I.iptal = true; if(ILR9 === I) ilrKapat9(); bildir("Vazgeçildi"); }); return I; }
 function ilr9(m, y){ const I = ILR9; if(!I) return; if(m) I.d.querySelector(".irs9").textContent = m; if(y != null) I.d.querySelector(".irb9 b").style.transform = "scaleX(" + Math.max(.03, Math.min(1, y)) + ")"; }
 function ilrKapat9(){ const I = ILR9; ILR9 = null; if(I && I.d) I.d.remove(); document.querySelectorAll("#ilr9").forEach(x => x.remove()); }
-const ilrKare9 = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));   // ekrana bir kare çizdirip devam et
+const ilrKare9 = () => new Promise(r => { let b = 0; const git = () => { if(!b){ b = 1; r(); } }; requestAnimationFrame(() => setTimeout(git, 0)); setTimeout(git, 70); });   // ekrana bir kare çizdirip devam et (kare gelmezse beklemez)
 { const _b481 = bildir; bildir = function(m){ if(ILR9 && /…\s*$/.test(String(m))){ ilr9(String(m)); return; } return _b481.apply(this, arguments); }; }   // açılış sürerken "…" ile biten ara bilgiler ilerleme ekranına yazılır
 document.addEventListener("click", e => { if(e.target.closest("[data-sifre]") && KILIT){ GIRIS.sifreDegistir(KILIT.kul); return; } }, true);
 document.addEventListener("click", e => { if(e.target.closest("[data-yukle]")){ e.preventDefault(); e.stopImmediatePropagation(); dosyaSec(); } }, true);
@@ -17465,12 +17465,15 @@ async function cadGoreli9(j){
 // ---------- 2B çizim (KMZ ekranında işin kendi çizgisinin altında) ----------
 function cadCiz9(m, j){
   const h = j.hat.cad9; if(!h || !m) return;
-  if(!m.getPane("cad9")){ m.createPane("cad9").style.zIndex = 395; }
+  // v483: katman, haritanın döndürülebilir bölmesinin (uydu / sokak karolarının bulunduğu bölme) İÇİNDE olmalı. Dışında kalınca karolar çizimin üstünü
+  // tamamen örtüyordu (çevrimiçiyken çizim hiç görünmüyordu; çevrimdışı denemede karo olmadığı için fark edilmedi).
+  { const ust = m._rotatePane || m.getPane("mapPane"); let pn = m.getPane("cad9"); if(!pn) pn = m.createPane("cad9", ust); else if(pn.parentNode !== ust) ust.appendChild(pn); pn.style.zIndex = 395; pn.style.pointerEvents = "none"; }
   const km = kmzEski9(h);
   // v482: harici dosya bilgisayarda nasıl görünüyorsa öyle — bütün çizgiler (eksen dahil) kendi renginde, noktalar, yazılar gerçek boyunda; hiçbir şey gizlenmez.
   // İşlerin KMZ'sine özgü kalın mavi hat harici dosyada çizilmez (eksen yalnız boy kesit / kübaj km'si için arkada durur).
   try{ const esk = []; m.eachLayer(x => { if(x._pk9v || (j._harici9 && !km && x instanceof L.Polyline && x.options && x.options.yum9)) esk.push(x); }); esk.forEach(x => m.removeLayer(x)); }catch(_){}
-  h._pk9 = new (projeKur9())({ C: km ? [] : h.L, N: h.P, T: km ? [] : (h.yzN || []), pin: h.kaynak === "kmz", h }); h._pk9.addTo(m); h._detay = h._pk9;
+  try{ h._pk9 = new (projeKur9())({ C: km ? [] : h.L, N: h.P, T: km ? [] : (h.yzN || []), pin: h.kaynak === "kmz", h }); h._pk9.addTo(m); h._detay = h._pk9; }
+  catch(e){ console.warn("pk9 kur", e); h._pk9 = null; try{ bildir("Çizim gösterilemedi: " + (e && e.message || "bilinmeyen hata")); }catch(_){} }   // v483: boş harita yerine nedeni yazılır
   h.uyus.forEach(u => { const mk = L.circleMarker([u[0], u[1]], { radius: 7, color: "#fff", weight: 2, fillColor: "#f97316", fillOpacity: 1, pane: "cad9" }).addTo(m);
     mk.bindPopup(`<b>Kot tutmuyor</b><br>Yazılan: ${esc(u[2].toFixed(2))} m<br>Noktanın kotu: ${esc((+u[3]).toFixed(2))} m<br>Fark: ${esc((u[2] - u[3]).toFixed(2))} m`); });
   if(!km) try{ const B = []; h.L.forEach(c => { B.push(c.p[0], c.p[c.p.length - 1]); }); h.P.forEach((q, k) => { if(k % 20 === 0) B.push(q); }); if(B.length > 1) m.fitBounds(B.map(p => [p[0], p[1]]), { padding: [30, 30], maxZoom: 18, animate: false }); }catch(_){}
@@ -18363,10 +18366,10 @@ let ProjeKat9 = null; const projeKur9 = () => ProjeKat9 || (ProjeKat9 = L.Render
     this._c1 = mk(); this._c2 = mk(); this._g1 = this._c1.getContext("2d"); this._g2 = this._c2.getContext("2d"); },
   _destroyContainer(){ this._jt = (this._jt || 0) + 1; this._anah = null; if(this._container) this._container.remove(); this._container = this._c1 = this._c2 = this._g1 = this._g2 = null; },
   _updatePaths(){},
-  _update(){ try{ this._update2(); }catch(e){ console.warn("pk9", e); } },
+  _update(){ try{ this._update2(); }catch(e){ console.warn("pk9", e); this._anah = null; if(!this._hataS){ this._hataS = 1; try{ bildir("Çizim gösterilemedi: " + (e && e.message || "bilinmeyen hata")); }catch(_){} } } },
   _update2(){ const m = this._map, d = this._container; if(!m || !d || !m._loaded) return; if(m._animatingZoom && this._bounds) return;
     { // görüntü aynıysa (aynı yakınlık, aynı yer, aynı boyut) yeniden çizme — çizim yarıdaysa da kaldığı yerden sürer
-      const sz0 = m.getSize(), pd = this.options.padding, mn = m.containerPointToLayerPoint(sz0.multiplyBy(-pd)).round(), anah = m.getZoom() + "|" + mn.x + "|" + mn.y + "|" + sz0.x + "|" + sz0.y + "|" + m.getPixelOrigin().x + "|" + m.getPixelOrigin().y;
+      const sz0 = m.getSize(), pd = this.options.padding, mn = m.containerPointToLayerPoint(sz0.multiplyBy(-pd)).round(), anah = m.getZoom() + "|" + mn.x + "|" + mn.y + "|" + sz0.x + "|" + sz0.y + "|" + m.getPixelOrigin().x + "|" + m.getPixelOrigin().y + "|" + (m.getBearing ? m.getBearing() : 0);
       if(anah === this._anah){ if(this._bounds) L.DomUtil.setPosition(d, this._bounds.min); return; } this._anah = anah; }
     L.Renderer.prototype._update.call(this);
     const bd = this._bounds, sz = bd.getSize(), dpr = Math.min(2, devicePixelRatio || 1, Math.sqrt(5e6 / Math.max(1, sz.x * sz.y)));

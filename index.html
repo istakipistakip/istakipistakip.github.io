@@ -3827,7 +3827,7 @@ function mhCiz9(){
 function hatKapat(){
   try{ zamanKapat9(); }catch(_){}
   clearTimeout(kmiT9); KMI9 = null; try{ mhKapat9(); }catch(_){} try{ koKapat9(); }catch(_){}
-  if(uc){ uc.yokEt(); uc = null; }
+  if(uc){ uc.yokEt(); uc = null; } try{ ucCik9(); }catch(_){ }
   konumDurdur();
   olcBitir(); kat = null; hatIs = null; kapatAlt();
   if(hatHarita){ hatHarita.remove(); hatHarita = null; }
@@ -5481,13 +5481,14 @@ const UC3B = (() => {
   // Leaflet katmanlarını GeoJSON'a çevir (+ HTML işaretler)
   function topla(lm){
     const cizgi = [], nokta = [], serit = [], perde = [], etiket = [], isaret = [], kserit = [], kperde = [], knokta = [];
+    const ccizgi = [], cdetay = [], cnokta = [];   // v487: harici dosya — ana çizgiler (gölgesiz, ince), ayrıntı (yalnız yakından), noktalar (yalnız yakından)
     // v475: harici dosyanın kotlu çizgi / noktaları: araziye göre kendi yüksekliğinde (dosya kotu − arazi − ortalama fark)
     const kKare = (lng, lat, w) => { const k = Math.cos(lat * Math.PI / 180), a = w / 111320; return [[lng - a / k, lat - a], [lng + a / k, lat - a], [lng + a / k, lat + a], [lng - a / k, lat + a], [lng - a / k, lat - a]]; };
     const kotCizgi = (c, o) => { const P = c.p, Rl = c.rel, rk = renk(c.r || o.color); let ham = [];
-      const duz = () => { if(ham.length > 1) cizgi.push({ type: "Feature", properties: { renk: rk, gen: 1.6, op: .9, isId: "", ucusId: -1, yan: 0, ofs: 0 }, geometry: { type: "LineString", coordinates: ham } }); ham = []; };
+      const duz = () => { if(ham.length > 1){ if(o.hedef) o.hedef.push({ type: "Feature", properties: { renk: rk, gen: c.ana ? 2 : 1.3 }, geometry: { type: "LineString", coordinates: ham } }); else cizgi.push({ type: "Feature", properties: { renk: rk, gen: 1.6, op: .9, isId: "", ucusId: -1, yan: 0, ofs: 0 }, geometry: { type: "LineString", coordinates: ham } }); } ham = []; };
       for(let i = 1; i < P.length; i++){ const a = P[i - 1], b = P[i], ra = Rl && Rl[i - 1], rb = Rl && Rl[i];
         // v484: araziye yapışık parça (fark eşiğin altında) ya da kutu sınırı dolduysa yere düz çizgi; yalnız gerçekten yukarıda kalanlar şerit + perde
-        if(ra == null || rb == null || (c.esik != null && ((ra + rb) / 2 < c.esik || KUTU.n >= UC_KUTU9))){ if(!ham.length) ham.push([a[1], a[0]]); ham.push([b[1], b[0]]); continue; } duz(); if(c.esik != null) KUTU.n += (ra + rb) / 2 > 1.2 ? 2 : 1;
+        if(ra == null || rb == null || (c.esik != null && ((ra + rb) / 2 < c.esik || KUTU.n >= (KUTU.max == null ? UC_KUTU9 : KUTU.max)))){ if(!ham.length) ham.push([a[1], a[0]]); ham.push([b[1], b[0]]); continue; } duz(); if(c.esik != null) KUTU.n += (ra + rb) / 2 > 1.2 ? 2 : 1;
         const k = Math.cos(a[0] * Math.PI / 180), dx = (b[1] - a[1]) * k, dy = b[0] - a[0], L2 = Math.hypot(dx, dy) || 1e-9, w = (c.ana ? .5 : .3) / 111320, nx = -dy / L2 * w / k, ny = dx / L2 * w;
         const poly = [[a[1] + nx, a[0] + ny], [b[1] + nx, b[0] + ny], [b[1] - nx, b[0] - ny], [a[1] - nx, a[0] - ny], [a[1] + nx, a[0] + ny]], h = (ra + rb) / 2;
         kserit.push({ type: "Feature", properties: { renk: rk, alt: Math.max(.05, h - .2), ust: Math.max(.3, h + .2) }, geometry: { type: "Polygon", coordinates: [poly] } });
@@ -5495,9 +5496,12 @@ const UC3B = (() => {
       duz(); };
     const KUTU = { n: 0 };
     const isle = ly => {
-      if(ly && ly._pk9v){ const V = cad3b9(ly._pk9v.h); let kn = 0; V.U3.forEach(c => kotCizgi(c, { color: c.r })); V.N.forEach(q => { if(false && q.rel != null && kn++ < 600) knokta.push({ type: "Feature", properties: { renk: renk(q[3] || "#f8fafc"), alt: Math.max(.05, q.rel - .25), ust: Math.max(.35, q.rel + .25) }, geometry: { type: "Polygon", coordinates: [kKare(q[1], q[0], .3)] } });
-          else nokta.push({ type: "Feature", properties: { renk: renk(q[3] || "#f8fafc"), r: 1.6, yan: 0, ucusId: -1 }, geometry: { type: "Point", coordinates: [q[1], q[0]] } }); });
-        { const T = V.T || [], ad = Math.max(1, Math.ceil(T.length / 40)); for(let k = 0; k < T.length; k += ad){ const y = T[k], t = String(y[2] || "").trim(); if(t) etiket.push({ ll: [y[1], y[0]], t }); } } return; }   // v484: 3B'de en çok 40 yazı (her biri ayrı ekran öğesi, çoğu telefonu yorar)   // v481: proje dosyası katmanı
+      if(ly && ly._pk9v){ const V = cad3b9(ly._pk9v.h); KUTU.max = V.kutu;   // v487: harici dosya katmanı
+        V.U3.forEach(c => kotCizgi(c, { color: c.r, hedef: ccizgi }));
+        { const G = new Map(); V.D.forEach(c => { const rk = renk(c.r); let l = G.get(rk); if(!l){ l = []; G.set(rk, l); } l.push(c.p.map(p => [p[1], p[0]])); });   // ayrıntı: renk başına çoklu çizgi (az öğe)
+          G.forEach((l, rk) => { for(let k = 0; k < l.length; k += 400) cdetay.push({ type: "Feature", properties: { renk: rk }, geometry: { type: "MultiLineString", coordinates: l.slice(k, k + 400) } }); }); }
+        { const G = new Map(); V.N.forEach(q => { const rk = renk(q[3] || "#f8fafc"); let l = G.get(rk); if(!l){ l = []; G.set(rk, l); } l.push([q[1], q[0]]); }); G.forEach((l, rk) => { for(let k = 0; k < l.length; k += 500) cnokta.push({ type: "Feature", properties: { renk: rk }, geometry: { type: "MultiPoint", coordinates: l.slice(k, k + 500) } }); }); }
+        { const T = V.T || [], ad = Math.max(1, Math.ceil(T.length / Math.max(1, V.yazi))); if(V.yazi > 0) for(let k = 0; k < T.length; k += ad){ const y = T[k], t = String(y[2] || "").trim(); if(t) etiket.push({ ll: [y[1], y[0]], t }); } } return; }
       if(ly instanceof L.LayerGroup){ ly.eachLayer(isle); return; }
       if(ly instanceof L.Polyline && !(ly instanceof L.Polygon)){
         const ham = ly.getLatLngs(), parcalar = ham.length && Array.isArray(ham[0]) ? ham : [ham];
@@ -5552,7 +5556,7 @@ const UC3B = (() => {
     };
     lm.eachLayer(ly => { if(!(ly instanceof L.TileLayer)) isle(ly); });
     const fc = f => ({ type: "FeatureCollection", features: f });
-    return { cizgi: fc(cizgi), nokta: fc(nokta), serit: fc(serit), perde: fc(perde), kserit: fc(kserit), kperde: fc(kperde), knokta: fc(knokta), etiket, isaret };
+    return { cizgi: fc(cizgi), nokta: fc(nokta), serit: fc(serit), perde: fc(perde), kserit: fc(kserit), kperde: fc(kperde), knokta: fc(knokta), ccizgi: fc(ccizgi), cdetay: fc(cdetay), cnokta: fc(cnokta), etiket, isaret };
   }
   // container: boş bir div; lm: Leaflet haritası
   // secenek: { kok, onBasili(ll), onIs(isId, ll), onUcus(ucusId, ll), onBos(), onHareket(kamera), basla:[[lat,lng],...], kamera:{center:[lat,lng], zoom, bearing} (Leaflet cinsinden) }
@@ -5592,6 +5596,12 @@ const UC3B = (() => {
       map.addLayer({ id: "nokta", type: "circle", source: "nokta", paint: { "circle-color": ["get", "renk"], "circle-radius": ["*", ["get", "r"], .8], "circle-stroke-color": "#fff", "circle-stroke-width": 1.5, "circle-pitch-alignment": "map" } });
       map.addLayer({ id: "perde", type: "fill-extrusion", source: "perde", paint: { "fill-extrusion-color": ["get", "renk"], "fill-extrusion-base": 0, "fill-extrusion-height": ["get", "ust"], "fill-extrusion-opacity": .16 } });
       map.addLayer({ id: "serit", type: "fill-extrusion", source: "serit", paint: { "fill-extrusion-color": ["get", "renk"], "fill-extrusion-base": ["get", "alt"], "fill-extrusion-height": ["get", "ust"], "fill-extrusion-opacity": .95 } });
+      // v487: harici dosya katmanları — ana çizgiler her yakınlıkta (gölgesiz, ince); ayrıntı (şev taraması, kısa çizgiler) ve noktalar yalnız yakından.
+      // Uzaktan her şeyin birden araziye boyanması telefonu donduruyordu; yakından yalnız ekrandaki karoların içindekiler çizilir.
+      ["ccizgi", "cdetay", "cnokta"].forEach(k => map.addSource(k, { type: "geojson", data: son[k], maxzoom: 16, tolerance: .5 }));
+      map.addLayer({ id: "ccizgi", type: "line", source: "ccizgi", paint: { "line-color": ["get", "renk"], "line-width": ["get", "gen"], "line-opacity": .95 } });
+      map.addLayer({ id: "cdetay", type: "line", source: "cdetay", minzoom: 15.2, paint: { "line-color": ["get", "renk"], "line-width": 1, "line-opacity": .9 } });
+      map.addLayer({ id: "cnokta", type: "circle", source: "cnokta", minzoom: 14.6, paint: { "circle-color": ["get", "renk"], "circle-radius": 2, "circle-pitch-alignment": "map" } });
       ["kperde", "kserit", "knokta"].forEach(k => map.addSource(k, { type: "geojson", data: son[k] }));
       map.addLayer({ id: "kperde", type: "fill-extrusion", source: "kperde", paint: { "fill-extrusion-color": ["get", "renk"], "fill-extrusion-base": 0, "fill-extrusion-height": ["get", "ust"], "fill-extrusion-opacity": .2 } });
       map.addLayer({ id: "kserit", type: "fill-extrusion", source: "kserit", paint: { "fill-extrusion-color": ["get", "renk"], "fill-extrusion-base": ["get", "alt"], "fill-extrusion-height": ["get", "ust"], "fill-extrusion-opacity": .95 } });
@@ -5677,7 +5687,7 @@ const UC3B = (() => {
     return {
       map, yuklendi, kamera,
       // art arda gelen güncellemeler tek seferde yapılır (akıcılık)
-      guncelle(){ clearTimeout(guncelZaman); guncelZaman = setTimeout(() => yuklendi.then(() => { son = topla(lm); ["cizgi", "nokta", "serit", "perde", "kserit", "kperde", "knokta"].forEach(k => map.getSource(k) && map.getSource(k).setData(son[k])); htmlKur(); }), 120); },
+      guncelle(){ clearTimeout(guncelZaman); guncelZaman = setTimeout(() => yuklendi.then(() => { son = topla(lm); ["cizgi", "nokta", "serit", "perde", "kserit", "kperde", "knokta", "ccizgi", "cdetay", "cnokta"].forEach(k => map.getSource(k) && map.getSource(k).setData(son[k])); htmlKur(); }), 120); },
       git(ll, ani){ gitIc(ll, ani); },
       // K↑: kuzey yukarı ve tepeden bakış
       kuzey(){ map.easeTo({ bearing: 0, pitch: 0, duration: 700 }); },
@@ -5890,6 +5900,8 @@ async function hat3bAc(){
   if(olc) olcBitir();
   kap.hidden = false; kap.style.top = (document.querySelector(".hb2")?.offsetHeight || 100) + "px"; document.querySelector(".hatv .katman")?.style.setProperty("display", "none");
   document.getElementById("hatv")?.classList.add("uc");
+  try{ if(hatIs && hatIs._harici9 && hatIs.hat && hatIs.hat.cad9) ucGir9(); }catch(_){ }   // v487: 3B'de sayfa kapanırsa fark etmek için
+  try{ hatHarita.eachLayer(x => { if(x._pk9v && x.yenile) x.yenile(); }); }catch(_){ }   // v487: 2B harita artık 3B'yi izlemediği için tuvaller girişte boşaltılır (bellek)
   hatHarita.closePopup();
   // 2B'de bakılan yer (merkez, yakınlık, döndürme) korunur
   const c = hatHarita.getCenter();
@@ -5903,7 +5915,8 @@ async function hat3bAc(){
       onUcus: (i, ll) => droneKart(i, ll),
       onBos: () => droneVurguSil(),
       // 2B haritası 3B'yi arkadan izler: 2B'ye dönünce aynı yer, drone balonları da bu yakınlığa göre
-      onHareket: k => { if(!hatHarita) return; hatHarita.setView(k.center, k.zoom, { animate: false }); if(hatHarita.setBearing) hatHarita.setBearing(k.bearing); if(kat && kat.drone){ droneNoktalar(); if(uc) uc.guncelle(); } } });
+      onHareket: k => { if(!hatHarita) return; if(hatIs && hatIs._harici9 && hatIs.hat && hatIs.hat.cad9) return;   // v487: harici dosyada arkadaki 2B harita 3B'yi izlemez (karo indirmez); 2B'ye dönünce son bakılan yere gider
+        hatHarita.setView(k.center, k.zoom, { animate: false }); if(hatHarita.setBearing) hatHarita.setBearing(k.bearing); if(kat && kat.drone){ droneNoktalar(); if(uc) uc.guncelle(); } } });
     if(isDegisti){ const u = uc; u.yuklendi.then(() => setTimeout(() => uc === u && u.git(hatSinir), 60)); }
   }catch(e){ bildir(e.message); hatMod = "2b"; hatYenidenBaslik(); hat2bAc(); }
 }
@@ -5911,7 +5924,7 @@ function hat2bAc(){
   if(uc){ const k = uc.kamera(); uc.yokEt(); uc = null; if(hatHarita){ hatHarita.setView(k.center, k.zoom, { animate: false }); if(hatHarita.setBearing) hatHarita.setBearing(k.bearing); } }
   const kap = document.getElementById("hat3b"); if(kap){ kap.hidden = true; kap.innerHTML = ""; }
   document.querySelector(".hatv .katman")?.style.removeProperty("display");
-  document.getElementById("hatv")?.classList.remove("uc");
+  document.getElementById("hatv")?.classList.remove("uc"); try{ ucCik9(); }catch(_){ }
   const pkYen = () => { try{ if(hatHarita) hatHarita.eachLayer(x => { if(x._pk9v && x.yenile) x.yenile(); }); }catch(_){ } };   // v486: harici dosya katmanı 3B'deyken çizmez; 2B'ye dönünce bir kez çizer
   pkYen();
   if(hatHarita) setTimeout(() => { hatHarita.invalidateSize(); pkYen(); }, 50);
@@ -9186,7 +9199,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v486";
+const SURUM9 = "v487";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -12671,7 +12684,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v486`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v487`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -12796,7 +12809,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v486 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v487 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -16928,7 +16941,7 @@ let ITP9 = null;   // { j, kodlar, i, z, B, isaret }
 // v318: Harici KMZ — dışarıdan herhangi bir KMZ / KML'yi KMZ ekranında açar (herkes kullanabilir). İtinerer, km girişi, düzenleme yok;
 // hiçbir yere kaydedilmez, internete gönderilmez — kapatınca gider, yeniden görmek için tekrar yüklenir
 let HRC9 = null;   // { j, eski }
-function hariciTemizle9(){ if(!HRC9) return; const { j, eski } = HRC9; HRC9 = null;
+function hariciTemizle9(){ try{ ucCik9(); }catch(_){ } if(!HRC9) return; const { j, eski } = HRC9; HRC9 = null;
   window._hrc9 = null; ISLER = (D && eski === D.isler) ? eski : ISLER.filter(x => x !== j); document.getElementById("hatv")?.classList.remove("hrc9"); }
 { const _hk318 = hatKapat; hatKapat = function(){ const r = _hk318.apply(this, arguments); try{ hariciTemizle9(); }catch(_){} return r; }; }
 async function hariciAc9(){
@@ -17444,30 +17457,67 @@ async function cadDilimDegis9(j, d){
 // v482: 3B'ye dosyanın tamamı değil, telefonun kaldıracağı kadarı gider (büyük hâlihazırda yüz binlerce parça sayfayı çökertiyordu):
 // çizgiler uzundan kısaya, köşeleri seyreltilerek; parça ve nokta sayısı sınırlı. Araziye göre yükseklik de yalnız bu küme için, 3B açılınca hesaplanır.
 const TAS_ROL9 = { eksen: 1, refuj: 1, icbanket: 1, serit: 1, kenar: 1, banket: 1, hendek: 1, duvar: 1, sev: 1 };   // tasarım (proje) çizgisi sayılan katman rolleri
-const UC_PARCA9 = 26000, UC_NOKTA9 = 5000, UC_KUTU9 = 5000;   // UC_KUTU9: 3B'de yükseltilmiş (şerit + perde) parça sınırı; gerisi yere düz çizgi
+const UC_KUTU9 = 5000;   // UC_KUTU9: 3B'de yükseltilmiş (şerit + perde) parça sınırı; gerisi yere düz çizgi
+// v487: 3B kademeleri — telefon kaldıramayıp sayfayı kapatırsa (aşağıda ucCokme9) bir sonraki açılışta bir kademe hafif açılır.
+const UC_KADEME9 = [{ ana: 10000, det: 30000, nok: 1500, kutu: 2000, yazi: 40 }, { ana: 6000, det: 12000, nok: 700, kutu: 800, yazi: 20 }, { ana: 3500, det: 4000, nok: 300, kutu: 300, yazi: 0 }, { ana: 1800, det: 0, nok: 0, kutu: 0, yazi: 0 }];
+const UC_KD_ANAH9 = "istakip-3bkademe", UC_GIR_ANAH9 = "istakip-3bgir";
+const ucKademe9 = () => { let k = 0; try{ k = parseInt(localStorage.getItem(UC_KD_ANAH9) || "0", 10) || 0; }catch(_){ } return Math.max(0, Math.min(UC_KADEME9.length - 1, k)); };
+// şekli koruyan sadeleştirme (Douglas–Peucker, metre): düz giden yerde köşe atılır, kıvrımda kalır
+function cadSade9(p, tol){
+  const n = p.length; if(n <= 2 || !(tol > 0)) return p; const la0 = p[0][0], kx = 111320 * Math.cos(la0 * Math.PI / 180), ky = 110540, X = new Float64Array(n), Y = new Float64Array(n);
+  for(let i = 0; i < n; i++){ X[i] = (p[i][1] - p[0][1]) * kx; Y[i] = (p[i][0] - la0) * ky; }
+  const tut = new Uint8Array(n); tut[0] = tut[n - 1] = 1; const yig = [0, n - 1], t2 = tol * tol;
+  while(yig.length){ const b = yig.pop(), a = yig.pop(); if(b - a < 2) continue; const dx = X[b] - X[a], dy = Y[b] - Y[a], L2 = dx * dx + dy * dy; let en = -1, ei = -1;
+    for(let i = a + 1; i < b; i++){ let d; if(L2 < 1e-12){ const ex = X[i] - X[a], ey = Y[i] - Y[a]; d = ex * ex + ey * ey; } else { let t = ((X[i] - X[a]) * dx + (Y[i] - Y[a]) * dy) / L2; if(t < 0) t = 0; else if(t > 1) t = 1; const ex = X[i] - X[a] - dx * t, ey = Y[i] - Y[a] - dy * t; d = ex * ex + ey * ey; } if(d > en){ en = d; ei = i; } }
+    if(en > t2){ tut[ei] = 1; yig.push(a, ei, ei, b); } }
+  const o = []; for(let i = 0; i < n; i++) if(tut[i]) o.push(p[i]); return o;
+}
+// 3B'ye dosyanın tamamı değil, telefonun kaldıracağı kadarı gider:
+//  - üçgen model (TIN) katmanları hiç gitmez (arazi zaten 3B'de var);
+//  - ana çizgiler (yol, şev kenarı, eş yükselti…) şekli korunarak sadeleştirilir; sınır aşılırsa tolerans büyür, yine aşılırsa en kısalar bırakılır;
+//  - ayrıntı (şev taraması, kısa çizgiler) ayrı tutulur, 3B'de yalnız yakından çizilir; sınır aşılırsa eşit aralıkla seyreltilir (tarama görünümü kalır).
 function cad3b9(h){
-  if(!h) return { U3: [], N: [], T: [] }; if(h._uc3) return h._uc3;
-  const km = kmzEski9(h), kotlu = c => h.kotVar && c.p.some(p => p[2] != null);
-  let A = h.L.filter(c => c.p.length > 1 && (km || !h.kotVar || kotlu(c) || c.ana)); if(!A.length) A = h.L.filter(c => c.p.length > 1);
-  const top = A.reduce((t, c) => t + c.p.length - 1, 0), kat = Math.max(1, Math.min(8, Math.ceil(top / UC_PARCA9)));
-  let B = A.map(c => { if(kat === 1 || c.p.length <= 3) return { c, p: c.p }; const p = []; for(let k = 0; k < c.p.length - 1; k += kat) p.push(c.p[k]); p.push(c.p[c.p.length - 1]); return { c, p }; });
-  let say = B.reduce((t, o) => t + o.p.length - 1, 0), atilan = 0;
-  if(say > UC_PARCA9){ const boy = o => { const a = o.p[0], b = o.p[o.p.length - 1]; let u = 0; for(let k = 1; k < o.p.length; k++) u += Math.abs(o.p[k][0] - o.p[k - 1][0]) + Math.abs(o.p[k][1] - o.p[k - 1][1]); return u; };
-    B.forEach(o => { o.u = boy(o); }); B.sort((x, y) => y.u - x.u); let t = 0, n = 0; for(; n < B.length; n++){ t += B[n].p.length - 1; if(t > UC_PARCA9) break; } atilan = B.length - n; B = B.slice(0, n); }
-  { const boy2 = o => { let u = 0; for(let k = 1; k < o.p.length; k++) u += Math.abs(o.p[k][0] - o.p[k - 1][0]) + Math.abs(o.p[k][1] - o.p[k - 1][1]); return u; }; B.forEach(o => { if(o.u == null) o.u = boy2(o); }); B.sort((x, y) => y.u - x.u); }   // uzun çizgiler önce
-  // v485: yalnız proje kotu olan dosyada ve yalnız tasarım çizgileri (eksen, kenar, banket, hendek, şev, duvar…) araziye göre kaldırılabilir.
-  // Hâlihazırda (eş yükselti eğrileri, mevcut durum) hiçbir şey kaldırılmaz: dosyanın kendisi arazidir, uydu arazisiyle farkı yalnız veri hatasıdır.
+  if(!h) return { U3: [], D: [], N: [], T: [], kutu: 0, yazi: 0 }; const kd = ucKademe9(); if(h._uc3 && h._uc3.kd === kd) return h._uc3; const K = UC_KADEME9[kd];
+  const km = kmzEski9(h), A0 = h.L.filter(c => c.p.length > 1);
+  // üçgen model katmanları: adından ya da çizgilerinin çoğu kapalı üçgen olmasından
+  const KS = new Map(); A0.forEach(c => { let s2 = KS.get(c.ly); if(!s2){ s2 = { n: 0, uc: 0 }; KS.set(c.ly, s2); } s2.n++; const p = c.p; if(p.length === 4 && p[0][0] === p[3][0] && p[0][1] === p[3][1]) s2.uc++; });
+  const ucgen = ly => { const s2 = KS.get(ly); return /triang|[uü][cç]gen|\btin\b/i.test(String(ly || "")) || (s2 && s2.n >= 100 && s2.uc / s2.n > .8); };
+  const A = A0.filter(c => c.ana || !ucgen(c.ly)), boy = p => { let u = 0; const k = Math.cos(p[0][0] * Math.PI / 180); for(let q = 1; q < p.length; q++) u += Math.hypot((p[q][0] - p[q - 1][0]) * 110540, (p[q][1] - p[q - 1][1]) * 111320 * k); return u; };
+  const ANA = [], DET = []; A.forEach(c => { const u = boy(c.p); if(c.ana || u >= 20) ANA.push({ c, u }); else if(u > .05) DET.push({ c, u }); });
+  // v485: yalnız proje kotu olan dosyada ve yalnız tasarım çizgileri araziye göre kaldırılabilir; hâlihazırda hiçbir şey kaldırılmaz.
+  // Kaldırılacak çizgi sadeleştirilmez: köşeleri kot taşır, araziyle farkı köşe köşe hesaplanır.
   const kal = c => !!h.proje && !km && (c.ana || !!TAS_ROL9[rolAd9(c.ly)]);
+  // ana çizgiler: tolerans 0,3 m'den başlar
+  // tolerans en çok 1 m (şekil bozulmasın); sınır yine aşılıyorsa kısa olanlar bırakılmaz, "yakından" sınıfına geçer
+  let tol = .3, B = null, say = 0; for(const t of [.3, .6, 1]){ tol = t; B = ANA.map(o => ({ c: o.c, u: o.u, p: kal(o.c) ? o.c.p : cadSade9(o.c.p, tol) })); say = B.reduce((t2, o) => t2 + o.p.length - 1, 0); if(say <= K.ana) break; }
+  const oncelik = o => (o.c.ana ? 4 : 0) + (TAS_ROL9[rolAd9(o.c.ly)] ? 2 : 0); B.sort((x, y) => (oncelik(y) - oncelik(x)) || (y.u - x.u)); let atilan = 0; const TAS = [];
+  if(say > K.ana){ let t = 0, n = 0; for(; n < B.length; n++){ t += B[n].p.length - 1; if(t > K.ana) break; } for(let q = n; q < B.length; q++) TAS.push(B[q]); B = B.slice(0, n); }
   const U3 = B.map(o => ({ p: o.p, r: o.c.r, ana: o.c.ana, rel: null, esik: null, kal: kal(o.c) }));
-  const NK = h.P, ad = Math.max(1, Math.ceil(NK.length / UC_NOKTA9)), N = []; for(let k = 0; k < NK.length; k += ad){ const q = NK[k]; N.push([q[0], q[1], q[2], q[3]]); }
-  h._uc3 = { U3, N, T: km ? [] : (h.yzN || []), sade: kat > 1 || atilan > 0 || ad > 1, tum: A.length, alinan: U3.length };
-  if(h._uc3.sade) try{ bildir(`3B: dosya büyük, sadeleştirilerek gösteriliyor (${U3.length.toLocaleString("tr-TR")} / ${A.length.toLocaleString("tr-TR")} çizgi)`); }catch(_){}
-  if(h.kotVar && h.proje && !h.gor && !h._gorIs && U3.some(c => c.kal)){ h._gorIs = 1; setTimeout(() => cadGoreli9({ hat: { cad9: h } }).catch(() => {}).then(() => { h._gorIs = 0; }), 60); }
+  // ayrıntı
+  // ayrıntı (yalnız yakından): önce ana sınıfa sığmayan çizgiler (uzundan kısaya), sonra kısa çizgiler (tarama); sınır aşılırsa kısa çizgiler eşit aralıkla seyrelir
+  let D = [], dTop = DET.length + TAS.length; if(K.det > 0){ let kalan = K.det; for(const o of TAS){ const n = o.p.length - 1; if(n > kalan){ atilan++; continue; } D.push({ p: o.p, r: o.c.r }); kalan -= n; }
+    if(DET.length && kalan > 0){ const ds = DET.reduce((t, o) => t + o.c.p.length - 1, 0), ad = Math.max(1, Math.ceil(ds / kalan)); for(let k = 0; k < DET.length; k += ad) D.push({ p: DET[k].c.p.length > 3 ? cadSade9(DET[k].c.p, .15) : DET[k].c.p, r: DET[k].c.r }); } }
+  else atilan += TAS.length;
+  const NK = h.P, N = []; if(K.nok > 0){ const ad = Math.max(1, Math.ceil(NK.length / K.nok)); for(let k = 0; k < NK.length; k += ad){ const q = NK[k]; N.push([q[0], q[1], q[2], q[3]]); } }
+  const sade = atilan > 0 || A.length < A0.length || D.length < dTop || N.length < NK.length;
+  h._uc3 = { U3, D, N, T: km ? [] : (h.yzN || []), kutu: K.kutu, yazi: K.yazi, kd, tol, sade, tum: A0.length, alinan: U3.length + D.length, ucgen: A0.length - A.length };
+  h.gor = null;
+  if(sade || kd > 0) try{ bildir(`3B: ${kd > 0 ? "bu telefonda ağır geldiği için hafifletildi (kademe " + kd + ")" : "dosya büyük, sadeleştirilerek gösteriliyor"} · ${(U3.length + D.length).toLocaleString("tr-TR")} / ${A0.length.toLocaleString("tr-TR")} çizgi`); }catch(_){}
+  if(h.kotVar && h.proje && !h._gorIs && K.kutu > 0 && U3.some(c => c.kal)){ h._gorIs = 1; setTimeout(() => cadGoreli9({ hat: { cad9: h } }).catch(() => {}).then(() => { h._gorIs = 0; }), 60); }
   return h._uc3;
 }
+// 3B'de sayfa kapanırsa (telefon belleği yetmeyince uyarısız kapatır) bunu fark et: girerken işaret konur, düzgün çıkışta / uygulama arka plana
+// alınınca silinir. Açılışta işaret duruyorsa 3B o sırada kapanmıştır → kademe bir düşürülür. Dosya adı ya da yeri yazılmaz.
+function ucGir9(){ try{ localStorage.setItem(UC_GIR_ANAH9, String(Date.now())); }catch(_){ } }
+function ucCik9(){ try{ localStorage.removeItem(UC_GIR_ANAH9); }catch(_){ } }
+(function ucCokme9(){ try{ const t = parseInt(localStorage.getItem(UC_GIR_ANAH9) || "0", 10); localStorage.removeItem(UC_GIR_ANAH9);
+    if(t && Date.now() - t < 30 * 60000){ const k = Math.min(UC_KADEME9.length - 1, ucKademe9() + 1); localStorage.setItem(UC_KD_ANAH9, String(k)); window.UC_COKTU9 = k; } }catch(_){ }
+  document.addEventListener("visibilitychange", () => { if(document.hidden) ucCik9(); else if(document.getElementById("hatv")?.classList.contains("uc") && hatIs && hatIs._harici9) ucGir9(); });
+  window.addEventListener("pagehide", ucCik9);
+})();
 // ---------- araziye göre yükseklik (3B): dosya kotu − arazi − ortalama fark ----------
 async function cadGoreli9(j){
-  const h = j.hat && j.hat.cad9; if(!h || h.gor || !h.kotVar || !h._uc3) return; const V = h._uc3, K = V.U3.filter(c => c.kal && c.p.length > 1 && c.p.every(p => p[2] != null)); if(!K.length) return;
+  const h = j.hat && j.hat.cad9; if(!h || h.gor || !h.kotVar || !h._uc3) return; const V = h._uc3; if(V.gorOk) return; const K = V.U3.filter(c => c.kal && c.p.length > 1 && c.p.every(p => p[2] != null)); if(!K.length) return;
   // v485: arazi her çizgide KENDİ noktalarından sorulur (ilk, son ve aradan seyrek), aradakiler aynı çizgi boyunca oranlanır.
   // Eskiden aradaki noktalara bir önceki sorgunun cevabı veriliyordu; çizgi başlarında başka çizginin arazisi kullanılınca onlarca metrelik sahte dikmeler çıkıyordu.
   const top = K.reduce((t, c) => t + c.p.length, 0), ad = Math.max(1, Math.ceil(top / 7000)), R = [];
@@ -17479,7 +17529,7 @@ async function cadGoreli9(j){
   // eşik: uydu arazi verisi birkaç metre oynar; farkların dağılımının (ortanca sapma) 2,5 katından az kalan parça "arazide" sayılır, yere düz çizilir
   const sp = fr.map(v => Math.abs(v - off)).sort((a, b) => a - b), mad = sp[sp.length >> 1], esik = Math.max(1.5, Math.min(25, mad * 2.5));
   K.forEach((c, ci) => { const F = R[ci]; c.rel = c.p.map((p, k) => { const v = p[2] - F[k] - off; return Number.isFinite(v) ? v : null; }); c.esik = esik; }); V.esik = esik;
-  h.gor = { off, esik }; try{ uc && uc.guncelle && uc.guncelle(); }catch(_){}
+  h.gor = { off, esik }; V.gorOk = 1; try{ uc && uc.guncelle && uc.guncelle(); }catch(_){}
 }
 
 // ---------- 2B çizim (KMZ ekranında işin kendi çizgisinin altında) ----------

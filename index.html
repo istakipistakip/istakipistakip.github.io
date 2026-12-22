@@ -3115,13 +3115,14 @@ async function hatGoster(id, korun){
   let ciz10 = false; try{ ciz10 = kbCiz10(m, m, j, 8, BYZG9, {}); }catch(e){ ciz10 = false; }
   if(!ciz10){
     // v241: kırmızı / mavi yan yana ise kırmızının yanında mavi gösterilmez
-    const yk = [], iti9 = itiModu9(j), RL = renkli.map(c => ({ p: c.p, r: c.r }));
+    const yk = [], iti9 = itiModu9(j), RL = renkli.map(c => (c.w ? { p: c.p, r: c.r, w: c.w } : { p: c.p, r: c.r }));   // v493: w = dosyadaki kalınlık (çizim dosyası)
     if(iti9){ const BYZ = [], koy = (() => { try{ return koyYolu9(j); }catch(_){ return false; } })(), YK = (() => { try{ return kbYollar9(j); }catch(_){ return []; } })();
-      kmzItiMavi9(RL, renkli).forEach(x => { L.polyline(x.p, { yum9: 1, color: x.r, weight: 8, opacity: 1 }).addTo(m); if(!koy) beyazDilim9(j, x.p, YK).forEach(q => BYZ.push(q)); });   // v289: görünen her mavi parçada (yol üstündeyse) beyaz
+      kmzItiMavi9(RL, renkli).forEach(x => { L.polyline(x.p, { yum9: 1, color: x.w ? (renkli.find(c => c.p === x.p) || x).r : x.r, weight: x.w || 8, opacity: 1 }).addTo(m); if(!koy && !x.w) beyazDilim9(j, x.p, YK).forEach(q => BYZ.push(q)); });   // v289: görünen her mavi parçada (yol üstündeyse) beyaz
       itiBeyaz9(j).forEach(p => BYZ.push(p));
       BYZ.forEach(p => L.polyline(p, { yum9: 1, color: "#ffffff", weight: BYZG9, opacity: 1, lineCap: "butt" }).addTo(m));
       try{ Object.defineProperty(j, "_byz9", { value: { h: j.hat, P: BYZ }, configurable: true, writable: true, enumerable: false }); }catch(_){} }
-    else kmzKirMavi9(RL, (pp, r, yan) => { if(!yan) L.polyline(pp, { yum9: 1, color: r, weight: 8, opacity: 1 }).addTo(m);
+    else kmzKirMavi9(RL, (pp, r, yan, x9) => { const w9 = x9 && x9.w; if(w9){ L.polyline(pp, { yum9: 1, color: x9.r, weight: w9, opacity: 1 }).addTo(m); return; }   // v493: çizim dosyasının çizgisi dosyadaki kalınlık ve rengiyle, yarım boyama yok
+      if(!yan) L.polyline(pp, { yum9: 1, color: r, weight: 8, opacity: 1 }).addTo(m);
       else { let ilk = pp; try{ ilk = kbKaydir9(m, pp, yan * 2); }catch(_){} const ly = L.polyline(ilk, { yum9: 1, color: r, weight: 4, opacity: 1, lineCap: "butt", uc3bHam: pp, uc3bOfs: yan * 2 }).addTo(m); yk.push([ly, pp, yan]); } });
     if(yk.length){ const f = () => yk.forEach(([ly, pp, yan]) => { try{ ly.setLatLngs(kbKaydir9(m, pp, yan * 2)); }catch(_){} }); m.on("zoomend", f); m.on("viewreset", f); m.on("yrm9", f); }
     try{ kmzBoya9(m, j); }catch(_){}
@@ -6077,8 +6078,8 @@ function tumIslerCiz(){
 // v474: ham KMZ çizgileri — 1 m toleransla sadeleştirilmiş kopya hat nesnesinde saklanır (her açılışta yeniden hesaplanmaz)
 function duzCiz9(g, x){
   const h = x.hat, tik = e => { L.DomEvent.stopPropagation(e); tumSec(x.id); };
-  if(!h._tz9){ const S = kbKompakt9(h.cizgi.map(c => [c.p])); h._tz9 = h.cizgi.map((c, k) => ({ r: c.r, i: c.i, p: (S[k] && S[k][0]) || c.p })); }
-  h._tz9.forEach(c => { if(c.p.length > 1) L.polyline(c.p, { color: c.r, weight: c.i ? 2 : 5, opacity: .7, smoothFactor: 1.5, isId: x.id }).on("click", tik).addTo(g); });
+  if(!h._tz9){ const S = kbKompakt9(h.cizgi.map(c => [c.p])); h._tz9 = h.cizgi.map((c, k) => ({ r: c.r, i: c.i, w: c.w, p: (S[k] && S[k][0]) || c.p })); }
+  maviAlta9(h._tz9).forEach(c => { if(c.p.length > 1) L.polyline(c.p, { color: c.r, weight: c.w ? Math.min(c.i ? 2 : 5, c.w) : c.i ? 2 : 5, opacity: .7, smoothFactor: 1.5, isId: x.id }).on("click", tik).addTo(g); });
   try{ ozCiz9(g, x, 5, tik); }catch(_){}
 }
 // ---------- v254: Tüm İşler KMZ önbelleği ----------
@@ -6106,7 +6107,7 @@ function kbYakala9(m, x){
   try{ yumYolEkle9(x); }catch(_){}
   const g = L.layerGroup(), yd = [], tik = () => {}; let ok = false;
   try{ ok = kbCiz10(m, g, x, 5, BYZG9, { op: .6, isId: x.id, yarimDis: yd }); }catch(_){ ok = false; }
-  if(!ok){ g.clearLayers(); const cz = c => { if(c.p.length > 1) L.polyline(c.p, { yum9: 1, color: c.r, weight: c.i ? 2 : 5 }).addTo(g); };
+  if(!ok){ g.clearLayers(); const cz = c => { if(c.p.length > 1) L.polyline(c.p, { yum9: 1, color: c.r, weight: c.i ? 2 : c.w ? Math.min(5, c.w) : 5 }).addTo(g); };
     const iti = itiModu9(x), rk = x.hat.cizgi.filter(c => !c.i);
     if(iti) kmzItiMavi9(rk.map(c => ({ p: c.p, r: c.r })), rk).forEach(q => { if(q.p.length > 1) L.polyline(q.p, { yum9: 1, color: q.r, weight: 5 }).addTo(g); }); else maviAlta9(rk).forEach(cz);
     try{ kmzBoya9(g, x, { w: 5, op: .6, isId: x.id, yarimDis: yd }); }catch(_){}
@@ -6145,7 +6146,7 @@ function hamCiz9(g, x){
   // (eskiden 70 işin hepsi için burada eşzamanlı hesaplanıyordu — açılışta telefon saniyelerce donuyordu)
   if(!(hatTum && tumGrup)){ try{ yumYolEkle9(x); }catch(_){} }
   const tik = e => { L.DomEvent.stopPropagation(e); tumSec(x.id); };
-  const cz = c => { if(c.p.length > 1) L.polyline(c.p, { yum9: 1, color: c.r, weight: c.i ? 2 : 5, opacity: .6, isId: x.id }).on("click", tik).addTo(g); };
+  const cz = c => { if(c.p.length > 1) L.polyline(c.p, { yum9: 1, color: c.r, weight: c.i ? 2 : c.w ? Math.min(5, c.w) : 5, opacity: .6, isId: x.id }).on("click", tik).addTo(g); };
   maviAlta9(x.hat.cizgi.filter(c => !c.i)).forEach(cz); if(!itiModu9(x)) x.hat.cizgi.filter(c => c.i).forEach(cz);
   try{ ozCiz9(g, x, 5, tik); }catch(_){}
 }
@@ -9332,7 +9333,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v492";
+const SURUM9 = "v493";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -12817,7 +12818,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v492`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v493`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -12942,7 +12943,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v492 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v493 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -13392,11 +13393,18 @@ function kmlOku9(metin, alanOku){   // alanOku (v491): kapalı alanlar (Polygon)
     x.querySelectorAll("StyleMap").forEach(sm => { const id = sm.getAttribute("id"); let u = null; sm.querySelectorAll("Pair").forEach(p => { const k = p.querySelector("key"); if(k && k.textContent.trim() === "normal"){ const su = p.querySelector("styleUrl"), is = p.querySelector("Style"); u = is ? stilEl(is) : su ? su.textContent.trim() : null; } });
       if(id && u) ST2["#" + id] = typeof u === "string" ? (ST2[u] || ST2[u.replace(/^[^#]*/, "")] || {}) : u; }); return ST2; };
   const alanStil = pm => { const T = stilTablo(), u = ad(pm, "styleUrl"), ic2 = ad(pm, "Style"), t = u ? u.textContent.trim() : ""; return Object.assign({ lc: "ffffffff", lw: 1, pc: "ffffffff", fill: true, outline: true }, T[t] || T[t.replace(/^[^#]*/, "")] || {}, ic2 ? stilEl(ic2) : {}); };
+  // v493: çizim dosyası (MicroStation / Netcad'den çıkmış plan: yüzlerce ince çizgi) — iş KMZ'sine eklenince çizgiler dosyadaki kalınlığıyla,
+  // alanlar (km yazılarının harfleri vb.) ince sınır çizgisiyle gelir; bilgisayardaki gibi okunur. Az çizgili yol hattı dosyası eskisi gibi kalın çizilir.
+  const cizim = !alanOku && x.getElementsByTagName("LineString").length > 100, kal = v => Math.max(1, Math.min(8, Math.round((+v || 1) * 10) / 10));
   x.querySelectorAll("Placemark").forEach(pm => {
     const isim = ((ad(pm, "name") || {}).textContent || "").trim();
     let kc = null; const ic = pm.querySelector("Style LineStyle > color"); if(ic) kc = ic.textContent.trim(); else { const u = ad(pm, "styleUrl"); if(u) kc = ST[u.textContent.trim()] || null; }
-    const r = renk(kc) || "#0000ff", beyaz = /^#(f[0-9a-f]){3}$/i.test(r);
-    pm.querySelectorAll("LineString").forEach(ls => { const p = kor((ls.querySelector("coordinates") || {}).textContent); if(p.length > 1) cizgi.push({ r, i: beyaz ? 1 : 0, p }); });
+    const r = renk(kc) || (cizim ? "#ffffff" : "#0000ff"), beyaz = /^#(f[0-9a-f]){3}$/i.test(r);   // çizim dosyasında renksiz çizgi Google Earth'teki gibi beyaz
+    const SC = cizim ? alanStil(pm) : null, wC = SC ? kal(SC.lw) : 0;
+    pm.querySelectorAll("LineString").forEach(ls => { const p = kor((ls.querySelector("coordinates") || {}).textContent); if(p.length > 1){ const e = { r, i: beyaz ? 1 : 0, p }; if(wC) e.w = wC; cizgi.push(e); } });
+    if(cizim) pm.querySelectorAll("Polygon").forEach(pg => { const cizili = SC.outline && alfa(SC.lc) > 0, dolu = SC.fill && alfa(SC.pc) > 0; if(!cizili && !dolu) return; const rr = dolu ? (renk(SC.pc) || "#ffffff") : (renk(SC.lc) || "#ffffff");   // dolu alan (yazı harfi) dolgu renginde görünür
+      // i: 1 → yol hattı sayılmaz (ana yol / km / boyama hesaplarına girmez), yalnız ince çizgi olarak çizilir
+      pg.querySelectorAll("LinearRing > coordinates").forEach(k0 => { const p = kor(k0.textContent); if(p.length > 2) cizgi.push({ r: rr, i: 1, p, w: 1, al: 1 }); }); });
     pm.querySelectorAll("Point").forEach(pt => { const p = kor((pt.querySelector("coordinates") || {}).textContent)[0]; if(p) nok.push([p[0], p[1], isim]); });
     if(alanOku) pm.querySelectorAll("Polygon").forEach(pg => {
       // v491: alan bilgisayarda (Google Earth) nasıl görünüyorsa öyle — sınır çizgisi dosyadaki renk ve kalınlıkla, dolgu dosyadaki renk ve saydamlıkla (dolgu yoksa boş)
@@ -13410,7 +13418,7 @@ function kmlOku9(metin, alanOku){   // alanOku (v491): kapalı alanlar (Polygon)
     });
   });
   if(!cizgi.length && !nok.length) throw new Error(alanOku ? "Dosyada çizgi, alan ya da nokta yok" : "Dosyada çizgi ya da nokta yok");
-  return { cizgi, nok };
+  return cizim ? { cizgi, nok, cizim9: 1 } : { cizgi, nok };
 }
 async function kmzDosya9(f, alanOku){
   const ad = String(f.name || "").toLowerCase(); let metin;
@@ -13432,7 +13440,7 @@ async function kmzEkle9(j){
   const f = await kmzDosyaSec9(); if(!f) return;
   let v; try{ v = await kmzDosya9(f); }catch(e){ bildir(e.message || "Dosya okunamadı"); return; }
   const km = v.nok.filter(n => KMRX9.test(n[2] || "")).length;
-  const ok = await onay9(j.hat ? "KMZ değiştirilsin mi?" : "KMZ eklensin mi?", `<b>${v.cizgi.length}</b> çizgi, <b>${v.nok.length}</b> nokta (${km} km yazısı).${j.hat ? "<br>Şimdiki KMZ'nin yerine geçer; \"Geri al\" ile dönülür." : ""}<br><small>Eşitlemeyle diğer telefonlara da gider; programa geçmez.</small>`, [{ t: "Vazgeç", v: false }, { t: j.hat ? "Değiştir" : "Ekle", v: true, ana: 1 }]);
+  const ok = await onay9(j.hat ? "KMZ değiştirilsin mi?" : "KMZ eklensin mi?", `<b>${v.cizgi.length}</b> çizgi, <b>${v.nok.length}</b> nokta (${km} km yazısı).${v.cizim9 ? "<br>Çizim dosyası: çizgiler dosyadaki kalınlığı ve rengiyle gösterilir." : ""}${j.hat ? "<br>Şimdiki KMZ'nin yerine geçer; \"Geri al\" ile dönülür." : ""}<br><small>Eşitlemeyle diğer telefonlara da gider; programa geçmez.</small>`, [{ t: "Vazgeç", v: false }, { t: j.hat ? "Değiştir" : "Ekle", v: true, ana: 1 }]);
   if(!ok) return;
   await kmzOp9(j, { t: "tam", v, z: Date.now() }, j.hat ? "KMZ değiştirildi" : "KMZ eklendi");
   if(!(hatIs && hatIs.id === j.id)) try{ kapatAlt(); }catch(_){} if(j.hat && !(hatIs && hatIs.id === j.id && hatHarita)) hatGoster(j.id);
@@ -16820,7 +16828,7 @@ function kbCiz10(m, hedef, j, W, WB, o){
       // iki ucundaki boyalı parçalar aynı renkteyse ve aradaki km'yi bilemiyorsak o renkle doldurulur
       if(uz < 1500 && u0.t.sol === u1.t.sol && u0.t.sag === u1.t.sag && (u0.t.sol || u0.t.sag) && (u0.mv == null || u1.mv == null || Math.abs(u1.mv - u0.mv) > uz * 1.5 + 300)){ dolgu.push({ p, sol: u0.t.sol, sag: u0.t.sag, by: u0.t.by || u1.t.by }); return; }
     }
-    kalan.push({ p, r: c.r, uz, u0, u1 });
+    kalan.push(c.w ? { p, r: c.r, uz, u0, u1, w: c.w } : { p, r: c.r, uz, u0, u1 });
   }));
   // v441: ana yola çok yakın (≤ 60 m), ona paralel giden (iki ucu da yoldan 8–60 m), hiçbir boyalı parçaya değmeyen 300 m'den kısa
   // fazla KMZ parçası (bölünmüş yolun öbür şeridinin kısa bir kopyası, eski güzergah kırıntısı vb.) çizilmez
@@ -16848,6 +16856,7 @@ function kbCiz10(m, hedef, j, W, WB, o){
     for(let i = kalan.length - 1; i >= 0; i--) if(fz(kalan[i])){ const x = kalan.splice(i, 1)[0]; ekle(L.polyline(x.p, { yum9: 1, ...ortak, color: x.r, weight: Math.max(2, W * 0.4), lineCap: "round", lineJoin: "round" })); } } }catch(_){}
   cizK(kalan, (pp, r, yan, x) => {
     const { uz, u0, u1 } = x; let ly;
+    if(x.w){ ekle(L.polyline(pp, { yum9: 1, ...ortak, color: x.r, weight: Math.min(W, x.w), lineCap: "butt", lineJoin: "round" })); return; }   // v493: çizim dosyasının çizgisi dosyadaki kalınlıkla
     if(!yan) ly = ekle(L.polyline(pp, { yum9: 1, ...ortak, color: r, weight: W, lineCap: "butt", lineJoin: "round" }));
     if(!yan && bz9) beyazDilim9(j, pp, YK9).forEach(q => beyazK.push(q));   // v288/v289: yolun üstündeki boyasız KMZ parçasında da beyaz (itinererde BY olan dilimlerde)
     else { ly = ekle(L.polyline(kbKaydir9(m, pp, yan * W / 4), { yum9: 1, ...ortak, color: r, weight: W / 2, lineCap: "butt", lineJoin: "round", uc3bHam: pp, uc3bOfs: yan * W / 4 })); yarimK.push([ly, pp, yan]); }
@@ -16993,7 +17002,8 @@ async function kmzIndir9(j){
     let ok = false; try{ ok = kbCiz10(m, grp, j, 8, BYZG9, {}); }catch(_){ ok = false; }
     if(!ok){
       if(itiModu9(j)){ kmzItiMavi9(renkli.map(c => ({ p: c.p, r: c.r })), renkli).forEach(x => L.polyline(x.p, { color: x.r, weight: 8 }).addTo(grp)); }
-      else kmzKirMavi9(renkli.map(c => ({ p: c.p, r: c.r })), (pp, r, yan) => { L.polyline(pp, { color: r, weight: yan ? 4 : 8, uc3bHam: yan ? pp : undefined, uc3bOfs: yan ? yan * 2 : undefined }).addTo(grp); });
+      else kmzKirMavi9(renkli.map(c => (c.w ? { p: c.p, r: c.r, w: c.w } : { p: c.p, r: c.r })), (pp, r, yan, x9) => { if(x9 && x9.w){ L.polyline(pp, { color: x9.r, weight: x9.w }).addTo(grp); return; }   // v493: çizim dosyası çizgisi dosyadaki kalınlıkla
+        L.polyline(pp, { color: r, weight: yan ? 4 : 8, uc3bHam: yan ? pp : undefined, uc3bOfs: yan ? yan * 2 : undefined }).addTo(grp); });
       try{ kmzBoya9(grp, j); }catch(_){}
       if(!itiModu9(j)) beyaz.forEach(c => L.polyline(c.p, { color: c.r, weight: 3 }).addTo(grp));
       if(itiModu9(j)) itiBeyaz9(j).forEach(p => L.polyline(p, { color: "#ffffff", weight: BYZG9 }).addTo(grp));
@@ -21303,7 +21313,7 @@ function ozAyir9(hat){
 }
 function ozCiz9(hedef, j, w, tik){
   const L9 = (j && j.hat && j.hat.oz9) || []; if(!L9.length || !hedef) return;
-  L9.forEach(c => { if(!c.p || c.p.length < 2) return; const ly = L.polyline(c.p, { yum9: 1, color: c.r, weight: w || 5, opacity: 1, lineCap: "round", lineJoin: "round", interactive: !!tik, ...(j.id != null ? { isId: j.id } : {}) }); if(tik) ly.on("click", tik); ly.addTo(hedef); });
+  L9.forEach(c => { if(!c.p || c.p.length < 2) return; const ly = L.polyline(c.p, { yum9: 1, color: c.r, weight: c.w ? Math.min(w || 5, c.w) : (w || 5), opacity: 1, lineCap: "round", lineJoin: "round", interactive: !!tik, ...(j.id != null ? { isId: j.id } : {}) }); if(tik) ly.on("click", tik); ly.addTo(hedef); });
 }
 
 // =====================================================================

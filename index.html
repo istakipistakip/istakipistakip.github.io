@@ -622,6 +622,13 @@ main.dolu > .pad{ display:flex; flex-direction:column; }
 .tg{ width:44px; height:26px; border-radius:13px; background:#e2e8f0; position:relative; flex:none; border:none; padding:0; }
 .tg:after{ content:""; position:absolute; left:3px; top:3px; width:20px; height:20px; border-radius:50%; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.2); transition:left .15s; }
 .tg.on{ background:#ea580c; } .tg.on:after{ left:21px; }
+#katbb .tg.on, html.dark #katbb .tg.on{ background:#16a34a; }   /* v489: Katmanlar'da açık anahtar yeşil */
+.ki9 .btn{ width:100%; margin-top:6px; } .ki9 .ki9b{ background:#334155; } .ki9 .bld9n{ margin:5px 2px 12px; }
+.gk9d{ display:flex; gap:2px; flex:none; } .gk9d button{ width:30px; height:30px; border:none; background:none; color:#64748b; padding:0; display:grid; place-items:center; border-radius:8px; } .gk9d button svg{ width:16px; height:16px; } .gk9d button:active{ background:rgba(100,116,139,.18); }
+.gk9f{ gap:7px; } .gk9f input{ flex:1; min-width:0; height:34px; border:1px solid #cbd5e1; border-radius:9px; padding:0 10px; font-size:14px; background:#fff; color:#111827; }
+html.dark .gk9f input{ background:#101a2c; border-color:#2b3850; color:#f1f5f9; }
+.gk9b{ flex:none; height:34px; border:none; border-radius:9px; padding:0 11px; font-weight:700; font-size:12.5px; background:#e2e8f0; color:#334155; } .gk9b.on{ background:#16a34a; color:#fff; } html.dark .gk9b{ background:#2b3850; color:#e2e8f0; } html.dark .gk9b.on{ background:#16a34a; color:#fff; }
+.gk9ekle{ flex:1; height:38px; border:1.5px dashed #94a3b8; border-radius:10px; background:none; color:#1d4ed8; font-weight:700; font-size:13px; display:flex; align-items:center; justify-content:center; gap:7px; } .gk9ekle svg{ width:16px; height:16px; } html.dark .gk9ekle{ color:#93c5fd; border-color:#475569; }
 .drk{ border:1.5px solid #e2e8f0; border-radius:14px; overflow:hidden; margin-bottom:10px; }
 .drk.on{ border-color:#ea580c; } .drk.on .kti{ background:#fff7f0; }
 .dro{ padding:10px 12px 12px; border-top:1px solid #f6d3b8; }
@@ -3058,7 +3065,7 @@ async function hatGoster(id, korun){
   hatKapat();
   hatIs = j;
   const K = D.katman || {};
-  const katVar = (K.kmz && K.kmz.length) || (!document.body.classList.contains("y9-drone") && K.drone && K.drone.ucus && K.drone.ucus.length);
+  const katVar = (K.kmz && K.kmz.length) || (!document.body.classList.contains("y9-drone") && K.drone && K.drone.ucus && K.drone.ucus.length) || (typeof DUZ9 !== "undefined" && DUZ9 && YON9);   // v489: düzenleme modunda genel KMZ eklenebilsin
   const v = document.createElement("div"); v.className = "hatv"; v.id = "hatv";
   v.innerHTML = `<div class="hatbar hb2"><div class="hr1"><button class="x" data-hatkapat aria-label="Kapat">${IK("geri")}</button><div class="ad"><b>${hatTum ? "Tüm İşler KMZ" : esc(j.ad)}</b><small>${hatTum ? "Seçili: " + esc(j.ad) : esc([j.il.join(" · "), j.firma].filter(Boolean).join(" · ")) + " · KMZ"}</small></div></div>
 <div class="hr2"><div class="hara h9" id="hara"><button data-hara aria-label="İş ara">${IK("ara")}</button><input id="hara2" type="search" placeholder="İş, yüklenici, km, köprü ara" autocomplete="off"></div><button class="htum${hatTum ? " on" : ""}" data-htum>${IK("lejant")}Tüm İşler</button><div class="hseg"><button data-hmod="2b"${hatMod === "2b" ? ' class="on"' : ""}>2B</button><button data-hmod="3b"${hatMod === "3b" ? ' class="on"' : ""}>3B</button></div></div><div class="honer" id="honer2"></div></div>
@@ -3076,6 +3083,9 @@ async function hatGoster(id, korun){
   hatHarita = m;
   // Katman sırası: drone şeridi < genel KMZ < işin kendi hattı < drone noktaları
   [["serit", 350], ["genel", 380], ["drone", 450]].forEach(([ad, z]) => { m.createPane(ad).style.zIndex = z; });
+  // v489: genel KMZ katmanları (bölge yolu vb.) çiziliyor ama görünmüyordu — bölmesi harita karolarını taşıyan döner bölmenin ALTINDA kalıyordu.
+  // Artık onun içinde: karoların üstünde, işin kendi hattının altında; harita dönünce birlikte döner.
+  try{ if(m._rotatePane){ const pg = m.getPane("genel"); m._rotatePane.appendChild(pg); pg.style.pointerEvents = "none"; } }catch(_){}
   kat = { kmz: new Set(), drone: false, alan: "is", zaman: "3", gruplar: {}, droneGrup: null, seritGrup: null,
           rGenel: L.canvas({ pane: "genel" }), rDrone: L.svg({ pane: "drone" }), rSerit: L.canvas({ pane: "serit" }) };
   const uydu = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, maxNativeZoom: 17, attribution: "Esri", ...KARE9 });
@@ -3252,14 +3262,19 @@ ${kat.drone ? `<div class="dro"><div class="lb">GÖSTERİLECEK ALAN</div><div cl
 <div class="lb">ZAMAN</div><div class="seg2 uc">${Object.keys(ZAMAN).map(k => `<button data-katzaman="${k}"${kat.zaman === k ? ' class="on"' : ""}>${ZAMAN[k][0]}</button>`).join("")}</div>
 <div class="inf">${IK("drone")} ${kat.alan === "is" ? "Bu işin çevresinde (1 km)" : "Tüm bölgede"} ${kat.zaman === "t" ? "" : ZAMAN[kat.zaman][0].toLocaleLowerCase("tr-TR") + "da "}${n} uçuş</div></div>` : ""}</div>`;
   }
-  if(K.kmz && K.kmz.length){
-    h += `<div class="ksec"><span>GENEL KMZ'LER · ${K.kmz.length}</span><button data-kattum>${K.kmz.every(k => kat.kmz.has(k.id)) ? "Tümünü kapat" : "Tümünü aç"}</button></div><div class="ktl">${K.kmz.map(k => {
+  const duz9 = typeof DUZ9 !== "undefined" && DUZ9 && YON9, KM9 = K.kmz || [], Z9 = typeof katDz9 !== "undefined" ? katDz9 : null;   // v489: düzenleme modunda ad / dosya değiştir, sil, yeni ekle
+  if(KM9.length || duz9){
+    const kb = n => n >= 1048576 ? (n / 1048576).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
+    h += `<div class="ksec"><span>GENEL KMZ'LER · ${KM9.length}</span>${KM9.length ? `<button data-kattum>${KM9.every(k => kat.kmz.has(k.id)) ? "Tümünü kapat" : "Tümünü aç"}</button>` : ""}</div><div class="ktl">${KM9.map(k => {
       const renk = kmzRenk(k);
       const say = [k.cizgi.length ? k.cizgi.length + " çizgi" : "", k.nok.length ? k.nok.length + " nokta" : ""].filter(Boolean).join(" · ") || "boş";
-      return `<div class="kti"><span class="sw"><i style="background:${esc(renk)}"></i></span><span class="t"><b>${esc(k.ad)}</b><span>${say}</span></span><button class="tg${kat.kmz.has(k.id) ? " on" : ""}" data-katkmz="${esc(k.id)}" aria-label="${esc(k.ad)}"></button></div>`;
-    }).join("")}</div>`;
+      if(duz9 && Z9 && Z9.id === k.id && Z9.tur === "ad") return `<div class="kti gk9f"><input id="gk9ad" type="text" maxlength="60" value="${esc(k.ad)}" aria-label="Katman adı" autocomplete="off"><button class="gk9b on" data-gk9kaydet>Kaydet</button><button class="gk9b" data-gk9vaz>Vazgeç</button></div>`;
+      if(duz9 && Z9 && Z9.id === k.id && Z9.tur === "dosya") return `<div class="kti gk9f"><span class="t"><b>${esc(k.ad)}</b><span>Yeni dosya: ${esc(Z9.dosya)} · ${Z9.veri.cizgi.length} çizgi, ${Z9.veri.nok.length} nokta · ${kb(Z9.boyut)}${Z9.boyut > 819200 ? " — büyük: bütün telefonların verisi bu kadar büyür" : ""}</span></span><button class="gk9b on" data-gk9kaydet>Değiştir</button><button class="gk9b" data-gk9vaz>Vazgeç</button></div>`;
+      return `<div class="kti"><span class="sw"><i style="background:${esc(renk)}"></i></span><span class="t"><b>${esc(k.ad)}</b><span>${say}</span></span>${duz9 ? `<span class="gk9d"><button data-gk9ad="${esc(k.id)}" aria-label="Adını değiştir">${IK("kalem")}</button><button data-gk9dosya="${esc(k.id)}" aria-label="Dosyasını değiştir">${IK("yukle")}</button><button data-gk9sil="${esc(k.id)}" aria-label="Sil">${IK("cop")}</button></span>` : ""}<button class="tg${kat.kmz.has(k.id) ? " on" : ""}" data-katkmz="${esc(k.id)}" aria-label="${esc(k.ad)}"></button></div>`;
+    }).join("")}${duz9 ? (Z9 && Z9.tur === "ekle" ? `<div class="kti gk9f"><input id="gk9ad" type="text" maxlength="60" value="${esc(Z9.ad)}" aria-label="Yeni katmanın adı" autocomplete="off"><button class="gk9b on" data-gk9kaydet>Ekle</button><button class="gk9b" data-gk9vaz>Vazgeç</button></div><div class="kti gk9f"><span class="t"><span>${esc(Z9.dosya)} · ${Z9.veri.cizgi.length} çizgi, ${Z9.veri.nok.length} nokta · ${kb(Z9.boyut)}${Z9.boyut > 819200 ? " — büyük: bütün telefonların verisi bu kadar büyür" : ""}</span></span></div>`
+      : `<div class="kti"><button class="gk9ekle" data-gk9ekle>${IK("arti")}Yeni katman ekle (KMZ / KML)</button></div>`) : ""}</div>${duz9 ? `<div class="knot" style="margin-bottom:10px">ⓘ Düzenleme modu: değişiklikler diğer telefonlara eşitlemeyle gider, Değişiklikler listesinden geri alınabilir.</div>` : ""}`;
   }
-  h += `${dosyaVar9 && !(dr && dr.ucus && dr.ucus.length) && !(K.kmz && K.kmz.length) ? "" : '<div class="knot">ⓘ ' + (dosyaVar9 ? "Drone ve genel KMZ seçimleri hatırlanmaz" : "Seçimler hatırlanmaz") + '; KMZ her açıldığında katmanlar kapalı başlar.</div>'}<button class="go" data-altkapat style="margin-top:12px">Tamam</button>`;
+  h += `${(dosyaVar9 || duz9) && !(dr && dr.ucus && dr.ucus.length) && !(K.kmz && K.kmz.length) ? "" : '<div class="knot">ⓘ ' + (dosyaVar9 ? "Drone ve genel KMZ seçimleri hatırlanmaz" : "Seçimler hatırlanmaz") + '; KMZ her açıldığında katmanlar kapalı başlar.</div>'}<button class="go" data-altkapat style="margin-top:12px">Tamam</button>`;
   b.innerHTML = h;
 }
 // Katmanın simge rengi: beyaz olmayan ilk çizgi (yoksa nokta) rengi
@@ -3280,7 +3295,8 @@ function katmanOzet(){
 function kmzKatman(id, ac){
   const m = hatHarita; if(!m || !kat) return;
   if(!ac){ if(kat.gruplar[id]){ m.removeLayer(kat.gruplar[id]); delete kat.gruplar[id]; } kat.kmz.delete(id); return; }
-  const k = (D.katman.kmz || []).find(x => x.id === id); if(!k) return;
+  const k = ((D.katman && D.katman.kmz) || []).find(x => x.id === id); if(!k) return;
+  if(kat.gruplar[id]){ m.removeLayer(kat.gruplar[id]); delete kat.gruplar[id]; }
   const g = L.layerGroup();
   k.cizgi.forEach(c => L.polyline(c.p, { color: c.r, weight: 3, opacity: .95, pane: "genel", renderer: kat.rGenel }).addTo(g));
   k.nok.forEach(n => { const mk = L.circleMarker([n[0], n[1]], { radius: 5, color: "#fff", weight: 1.5, fillColor: n[3] || "#f59e0b", fillOpacity: 1, pane: "genel", renderer: kat.rGenel }).addTo(g); if(n[2]) mk.bindTooltip(n[2], { direction: "top", offset: [0, -6] }); });
@@ -3429,8 +3445,9 @@ document.addEventListener("click", e => {
   { const kd = e.target.closest("[data-katdosya]"), kt2 = e.target.closest("[data-katdosyatum]"), hc = hatIs && hatIs.hat && hatIs.hat.cad9;   // v488: dosya katmanları
     if((kd || kt2) && hc){ const kt = cadKat9(hc); if(kd){ const o = kt.liste[+kd.dataset.katdosya]; if(o){ if(kt.kapali.has(o.ad)) kt.kapali.delete(o.ad); else kt.kapali.add(o.ad); } } else { if(kt.kapali.size) kt.kapali.clear(); else kt.liste.forEach(o => kt.kapali.add(o.ad)); }
       kt.ilk = false; const b = document.getElementById("katbb"), kay = b ? b.scrollTop : 0, ust = b && b.parentElement ? b.parentElement.scrollTop : 0; katmanCiz(); if(b){ b.scrollTop = kay; if(b.parentElement) b.parentElement.scrollTop = ust; } cadKatUygula9(); return; } }
+  if(e.target.closest("[data-gk9ad],[data-gk9dosya],[data-gk9sil],[data-gk9ekle],[data-gk9kaydet],[data-gk9vaz]")){ gkmzTik9(e).catch(er => { try{ bildir((er && er.message) || "Yapılamadı"); }catch(_){} }); return; }
   const km = e.target.closest("[data-katkmz]"); if(km){ kmzKatman(km.dataset.katkmz, !kat.kmz.has(km.dataset.katkmz)); katmanOzet(); katmanCiz(); return; }
-  if(e.target.closest("[data-kattum]")){ const K = D.katman.kmz || [], hepsi = K.every(k => kat.kmz.has(k.id)); K.forEach(k => kmzKatman(k.id, !hepsi)); katmanOzet(); katmanCiz(); return; }
+  if(e.target.closest("[data-kattum]")){ const K = (D.katman && D.katman.kmz) || [], hepsi = K.every(k => kat.kmz.has(k.id)); K.forEach(k => kmzKatman(k.id, !hepsi)); katmanOzet(); katmanCiz(); return; }
   if(e.target.closest("[data-katdrone]")){ kat.drone = !kat.drone; droneYenile(); katmanCiz(); return; }
   const al = e.target.closest("[data-katalan]"); if(al){ kat.alan = al.dataset.katalan; droneYenile(); katmanCiz(); return; }
   const zm = e.target.closest("[data-katzaman]"); if(zm){ kat.zaman = zm.dataset.katzaman; droneYenile(); katmanCiz(); return; }
@@ -9247,7 +9264,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v488";
+const SURUM9 = "v489";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -12732,7 +12749,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v488`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v489`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -12857,7 +12874,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v488 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v489 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -14146,6 +14163,117 @@ tekrar9 = function(R, e){ if(e && e.tip === "drone"){ const dr = R.katman && R.k
   return _tekrar208.apply(this, arguments); };
 const _tanim208 = tanim9;
 tanim9 = function(e){ if(e && e.tip === "drone") return ["Drone uçuşları güncellendi", `${e.klasor || ""} · ${e.liste.length} uçuş (${e.yeniN || 0} yeni, ${e.degN || 0} yenilenen)`]; return _tanim208.apply(this, arguments); };
+// ---------- v489: genel KMZ katmanları telefonda düzenlenir (ad, dosya, sil, yeni) ----------
+// Değişiklik tipi "gkmz": islem = ekle | ad | dosya | sil. Ham veriye uygulanır (diğer telefonlara eşitlemeyle gider), Değişiklikler listesinden
+// geri alınır, aktarım dosyasıyla programa da gider (program bunu sonraki sürümünde okuyacak; o zamana kadar listede "alınamadı" görünür, veri bozulmaz).
+const gkKop9 = o => JSON.parse(JSON.stringify(o));
+function gkmzUygula9(R, e, ters){
+  R.katman = R.katman || {}; const K = R.katman.kmz || (R.katman.kmz = []), i = K.findIndex(k => k && k.id === e.kid);
+  if(!ters){
+    if(e.islem === "ekle"){ if(i < 0) K.push(gkKop9(e.yeni)); return true; }
+    if(i < 0) return false;
+    if(e.islem === "ad"){ K[i].ad = e.ad; return true; }
+    if(e.islem === "dosya"){ K[i] = { ...K[i], cizgi: gkKop9(e.yeni.cizgi), nok: gkKop9(e.yeni.nok) }; return true; }
+    if(e.islem === "sil"){ K.splice(i, 1); return true; }
+    return false;
+  }
+  if(e.islem === "ekle"){ if(i >= 0) K.splice(i, 1); return true; }
+  if(e.islem === "sil"){ if(i < 0) K.splice(Math.max(0, Math.min(e.sira == null ? K.length : e.sira, K.length)), 0, gkKop9(e.eski)); return true; }
+  if(i < 0) return false;
+  if(e.islem === "ad"){ K[i].ad = e.eskiAd; return true; }
+  if(e.islem === "dosya"){ K[i] = { ...K[i], cizgi: gkKop9(e.eski.cizgi), nok: gkKop9(e.eski.nok) }; return true; }
+  return false;
+}
+// Genel katmanlar telefonda "ağır parça"da durur (çekirdek veride katman yoktur). Bu yüzden değişiklik çekirdeğe değil ağır parçaya uygulanır;
+// çekirdek için (R._parcali) hiçbir şey yapılmaz, yoksa çekirdekte yarım bir katman listesi oluşurdu.
+async function gkmzAgir9(e, ters, tekrar){
+  try{ await agirHazir(); }catch(_){}
+  const a = (await idbOku("agir")) || { harita: (D && D.harita) || "", iti: (D && D.iti) || null, katman: (D && D.katman) || null, hResim: (D && D.hResim) || null, hResimOrtak: (D && D.hResimOrtak) || null };
+  const R = { katman: a.katman ? gkKop9(a.katman) : null };
+  if(tekrar){ const K = (R.katman && R.katman.kmz) || [], k = K.find(x => x && x.id === e.kid);
+    if(e.islem === "ekle"){ if(k) return false; } else if(!k) return false;
+    if(e.islem === "ad" && k.ad === e.ad) return false;
+    if(e.islem === "dosya" && JSON.stringify([k.cizgi, k.nok]) === JSON.stringify([e.yeni.cizgi, e.yeni.nok])) return false; }
+  if(!gkmzUygula9(R, e, ters)) return false;
+  a.katman = R.katman; await idbYaz9("agir", a);
+  if(D) D.katman = gkKop9(R.katman);
+  return true;
+}
+async function gkmzDegistir9(e){
+  await hazir9; await hamAl9();
+  if(!(await gkmzAgir9(e, false))) throw new Error("Değişiklik uygulanamadı (katman bulunamadı)");
+  e.id = e.id || ("d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)); e.t = e.t || Date.now();
+  GUN9.push(e); HAM9.telDuzen = { t: Date.now(), n: GUN9.length }; HAM9.katmanVar = true;
+  await hamKaydet9(); await gunKaydet9(); guncelYaz9(); try{ exYenile9(); }catch(_){}
+  return e;
+}
+function gkmzEkran9(id){ try{ if(!hatHarita || !kat) return; const var_ = ((D.katman && D.katman.kmz) || []).some(k => k.id === id); if(kat.kmz.has(id) || kat.gruplar[id]){ kmzKatman(id, false); if(var_) kmzKatman(id, true); } katDz9 = null; katmanOzet(); if(document.getElementById("katbb")) katmanCiz(); }catch(_){} }
+{ const _g = geriAl9; geriAl9 = async function(id){
+    await hazir9; const i = GUN9.findIndex(x => x.id === id), e = i >= 0 ? GUN9[i] : null;
+    if(!e || e.tip !== "gkmz") return _g.apply(this, arguments);
+    await hamAl9();
+    if(!(await gkmzAgir9(e, true))){ bildir("Geri alınamadı: katman sonradan değişmiş"); return; }
+    GUN9.splice(i, 1); HAM9.telDuzen = { t: Date.now(), n: GUN9.length };
+    await hamKaydet9(); await gunKaydet9(); guncelYaz9(); try{ exYenile9(); }catch(_){}
+    gkmzEkran9(e.kid); bildir("Geri alındı"); }; }
+// programdan yeni veri gelince (genel katmanlar programdaki hâline döner) telefondaki katman değişiklikleri sessizce yeniden uygulanır
+{ const _ds = dosyaSonrasi9; dosyaSonrasi9 = async function(o, g){
+    const r = await _ds.apply(this, arguments);
+    try{ if(YON9){ await hazir9; let n = 0; for(const e of GUN9){ if(e && e.tip === "gkmz"){ try{ if(await gkmzAgir9(e, false, true)) n++; }catch(_){} } } if(n){ try{ gkmzEkran9(null); }catch(_){} } } }catch(_){}
+    return r; }; }
+{ const _u = uygula9; uygula9 = function(R, e, ters){ if(e && e.tip === "gkmz") return R && R._parcali ? true : gkmzUygula9(R, e, ters); return _u.apply(this, arguments); }; }
+{ const _t = tekrar9; tekrar9 = function(R, e){
+    if(e && e.tip === "gkmz"){ if(R && R._parcali) return false;   // telefonda ağır parçada ayrıca uygulanır (gkmzAgir9)
+      const K = (R.katman && R.katman.kmz) || [], k = K.find(x => x && x.id === e.kid);
+      if(e.islem === "ekle") return k ? false : gkmzUygula9(R, e, false);
+      if(!k) return false;
+      if(e.islem === "ad") return k.ad === e.ad ? false : gkmzUygula9(R, e, false);
+      if(e.islem === "dosya") return JSON.stringify([k.cizgi, k.nok]) === JSON.stringify([e.yeni.cizgi, e.yeni.nok]) ? false : gkmzUygula9(R, e, false);
+      return gkmzUygula9(R, e, false); }
+    return _t.apply(this, arguments); }; }
+{ const _n = tanim9; tanim9 = function(e){
+    if(e && e.tip === "gkmz"){ const say = v => v ? `${(v.cizgi || []).length} çizgi, ${(v.nok || []).length} nokta` : "";
+      if(e.islem === "ekle") return ["Genel KMZ eklendi", `${e.ad || ""} · ${say(e.yeni)}`];
+      if(e.islem === "ad") return ["Genel KMZ adı değişti", `${e.eskiAd || ""} → ${e.ad || ""}`];
+      if(e.islem === "dosya") return ["Genel KMZ dosyası değişti", `${e.ad || ""} · ${say(e.yeni)}`];
+      return ["Genel KMZ silindi", e.ad || ""]; }
+    return _n.apply(this, arguments); }; }
+let katDz9 = null;
+// dosyadan katman: yalnız çizgi rengi + köşeler ve nokta adı / yeri (5 ondalık ≈ 1 m; dosya küçük kalsın)
+async function gkmzOku9(f){
+  const v = await kmzDosya9(f), y = n => Math.round(n * 1e5) / 1e5;
+  const cizgi = v.cizgi.map(c => ({ r: c.r, p: c.p.map(q => [y(q[0]), y(q[1])]) })).filter(c => c.p.length > 1), nok = v.nok.map(n => [y(n[0]), y(n[1]), String(n[2] || "").slice(0, 80)]);
+  if(!cizgi.length && !nok.length) throw new Error("Dosyada çizgi ya da nokta yok");
+  return { veri: { cizgi, nok }, boyut: JSON.stringify([cizgi, nok]).length, dosya: String(f.name || "") };
+}
+async function gkmzTik9(ev){
+  if(!(typeof DUZ9 !== "undefined" && DUZ9 && YON9)) return;
+  const t = ev.target, K = () => (D.katman && D.katman.kmz) || [], bul = id => K().find(k => k.id === id);
+  const ciz = () => { katmanOzet(); katmanCiz(); };
+  const sonra = (id, ac) => { try{ if(ac && bul(id)) kmzKatman(id, true); else if(kat.gruplar[id] || kat.kmz.has(id)) kmzKatman(id, false); }catch(_){} katDz9 = null; ciz(); };
+  if(t.closest("[data-gk9vaz]")){ katDz9 = null; ciz(); return; }
+  let b = t.closest("[data-gk9ad]"); if(b){ katDz9 = { tur: "ad", id: b.dataset.gk9ad }; ciz(); const i = document.getElementById("gk9ad"); if(i){ i.focus(); i.select(); } return; }
+  b = t.closest("[data-gk9sil]"); if(b){ const k = bul(b.dataset.gk9sil); if(!k) return;
+    if(!(await onay9(`"${k.ad}" katmanı silinsin mi? Bütün telefonlardan kalkar; Değişiklikler listesinden geri alabilirsiniz.`))) return;
+    await gkmzDegistir9({ tip: "gkmz", islem: "sil", kid: k.id, ad: k.ad, eski: gkKop9(k), sira: K().indexOf(k) }); sonra(k.id, false); bildir(`"${k.ad}" silindi`); return; }
+  b = t.closest("[data-gk9dosya],[data-gk9ekle]"); if(b){ const id = b.dataset.gk9dosya || null, f = await kmzDosyaSec9(); if(!f) return;
+    if(!/\.(kmz|kml)$/i.test(f.name || "")){ bildir("KMZ ya da KML dosyası seçin"); return; }
+    let o; try{ o = await gkmzOku9(f); }catch(er){ bildir((er && er.message) || "Dosya okunamadı"); return; }
+    if(o.boyut > 4194304){ bildir("Dosya çok büyük (4 MB'den fazla çizim); genel katman olarak eklenemez"); return; }
+    katDz9 = id ? { tur: "dosya", id, ...o } : { tur: "ekle", ad: String(f.name || "Katman").replace(/\.(kmz|kml)$/i, "").slice(0, 60), ...o }; ciz();
+    if(!id){ const i = document.getElementById("gk9ad"); if(i){ i.focus(); i.select(); } } return; }
+  if(t.closest("[data-gk9kaydet]") && katDz9){ const Z = katDz9, inp = document.getElementById("gk9ad"), ad = inp ? String(inp.value || "").trim().slice(0, 60) : "";
+    if(Z.tur === "ad"){ const k = bul(Z.id); if(!k){ katDz9 = null; ciz(); return; } if(!ad){ bildir("Ad boş olamaz"); return; } if(ad === k.ad){ katDz9 = null; ciz(); return; }
+      if(K().some(x => x.id !== k.id && String(x.ad).toLocaleLowerCase("tr-TR") === ad.toLocaleLowerCase("tr-TR"))){ bildir("Bu adda bir katman zaten var"); return; }
+      const acikti = kat.kmz.has(k.id); await gkmzDegistir9({ tip: "gkmz", islem: "ad", kid: k.id, ad, eskiAd: k.ad }); sonra(k.id, acikti); bildir("Ad değişti"); return; }
+    if(Z.tur === "dosya"){ const k = bul(Z.id); if(!k){ katDz9 = null; ciz(); return; }
+      await gkmzDegistir9({ tip: "gkmz", islem: "dosya", kid: k.id, ad: k.ad, yeni: Z.veri, eski: { cizgi: gkKop9(k.cizgi), nok: gkKop9(k.nok) } }); sonra(k.id, true); bildir(`"${k.ad}" yeni dosyayla değişti`); return; }
+    if(Z.tur === "ekle"){ if(!ad){ bildir("Ad boş olamaz"); return; }
+      if(K().some(x => String(x.ad).toLocaleLowerCase("tr-TR") === ad.toLocaleLowerCase("tr-TR"))){ bildir("Bu adda bir katman zaten var"); return; }
+      const kid = "g" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      await gkmzDegistir9({ tip: "gkmz", islem: "ekle", kid, ad, yeni: { id: kid, ad, cizgi: Z.veri.cizgi, nok: Z.veri.nok } }); sonra(kid, true); bildir(`"${ad}" eklendi`); return; }
+  }
+}
 function droneSayfa9(){
   const dr = D && D.katman && D.katman.drone, n = dr && dr.ucus ? dr.ucus.length : 0;
   const ov = altSayfa(IK("drone"), "Drone Uçuşları", n ? `${n} uçuş · ${(dr.klasorler || []).join(", ")}` : "Henüz drone uçuşu yok", `<div class="dr9">
@@ -16825,7 +16953,10 @@ async function kmzIndir9(j){
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
   }catch(e){ bildir("KMZ hazırlanamadı: " + (e.message || e)); }
 }
-document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-kmzindir]"); if(!b) return; e.stopPropagation(); if(hatIs) kmzIndir9(hatIs); }, true);
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-kmzindir]"); if(!b) return; e.stopPropagation(); if(!hatIs) return;
+  // v489: harici proje dosyasında (DGN, NCZ, DXF, DWG, LandXML, DTM, harici KMZ) İndir doğrudan indirmez; KMZ seçenekleri açılır. İşlerin kendi KMZ'sinde eskisi gibi.
+  try{ const h = hatIs._harici9 && hatIs.hat && hatIs.hat.cad9; if(h && !kmzEski9(h) && h.L){ cadIndirSayfa9(hatIs); return; } }catch(_){}
+  kmzIndir9(hatIs); }, true);
 
 
 // ===================== v256: KMZ + itinerer çift ekran =====================
@@ -17017,7 +17148,7 @@ document.addEventListener("click", e => { if(e.target.closest && e.target.closes
 // Yeni DGN (V8) v478'den beri telefonda okunur. Netcad NCZ kapalı biçim: seçilince "DXF olarak kaydedin" uyarısı.
 const ACI9 = "000000ff0000ffff0000ff0000ffff0000ffff00ffffffff808080c0c0c0ff0000ff7f7fa50000a552527f00007f3f3f4c00004c2626260000261313ff3f00ff9f7fa52900a567527f1f007f4f3f4c13004c2f26260900261713ff7f00ffbf7fa55200a57c527f3f007f5f3f4c26004c3926261300261c13ffbf00ffdf7fa57c00a591527f5f007f6f3f4c39004c4226261c00262113ffff00ffff7fa5a500a5a5527f7f007f7f3f4c4c004c4c26262600262613bfff00dfff7f7ca50091a5525f7f006f7f3f394c00424c261c26002126137fff00bfff7f52a5007ca5523f7f005f7f3f264c00394c261326001c26133fff009fff7f29a50067a5521f7f004f7f3f134c002f4c2609260017261300ff007fff7f00a50052a552007f003f7f3f004c00264c2600260013261300ff3f7fff9f00a52952a567007f1f3f7f4f004c13264c2f00260913581700ff7f7fffbf00a55252a57c007f3f3f7f5f004c26264c3900261313581c00ffbf7fffdf00a57c52a591007f5f3f7f6f004c39264c4200261c13585800ffff7fffff00a5a552a5a5007f7f3f7f7f004c4c264c4c00262613585800bfff7fdfff007ca55291a5005f7f3f6f7f00394c26427e001c26135858007fff7fbfff0052a5527ca5003f7f3f5f7f00264c26397e001326131c58003fff7f9fff0029a55267a5001f7f3f4f7f00134c262f7e0009261317580000ff7f7fff0000a55252a500007f3f3f7f00004c26267e0000261313583f00ff9f7fff2900a56752a51f007f4f3f7f13004c2f267e0900261713587f00ffbf7fff5200a57c52a53f007f5f3f7f26004c39267e1300261c1358bf00ffdf7fff7c00a59152a55f007f6f3f7f39004c42264c1c0026581358ff00ffff7fffa500a5a552a57f007f7f3f7f4c004c4c264c260026581358ff00bfff7fdfa5007ca552917f005f7f3f6f4c00394c264226001c581358ff007fff7fbfa50052a5527c7f003f7f3f5f4c00264c263926001358131cff003fff7f9fa50029a552677f001f7f3f4f4c00134c262f260009581317000000656565666666999999ccccccffffff";
 const aciRenk9 = i => "#" + ACI9.substr(Math.max(0, Math.min(255, i | 0)) * 6, 6);
-const CAD_UZ9 = /\.(kmz|kml|dxf|dwg|xml|landxml|dgn|ncz|zip|rar|7z)$/i;
+const CAD_UZ9 = /\.(kmz|kml|dxf|dwg|xml|landxml|dgn|ncz|dtm|zip|rar|7z)$/i;
 
 // ---------- DXF ----------
 function dxfMetin9(buf){
@@ -17169,6 +17300,128 @@ function dgn7Oku9(buf){
 // Dosya art arda bloklardır: [tür u8][boy u32][içerik]. Katman tablosu tür 6; çizim öğeleri tür 21 (CAD) ve 22 (GIS; alanlar 28 bayt kayar).
 // Okunanlar: nokta (adı, kotu), çizgi, daire, yazı, çoklu çizgi / kapalı alan (köşe kotlarıyla), sembol noktası, pafta çerçevesi.
 // Koordinat sırası Netcad'de X = yukarı (kuzey), Y = sağa (doğu). Okunamayan öğe türleri sayılır ve açılışta bildirilir.
+// ===================== v489: InRoads arazi modeli (.dtm) =====================
+// Dosya: "DTM" + sürüm; noktalar 25 baytlık kayıtlar (x, y, kot çift duyarlıklı + 1 bayrak), hemen ardından üçgenler 25 baytlık kayıtlar
+// (3 nokta sırası + 3 komşu üçgen, 4'er bayt + 1 bayrak; bayrağın 1. biti = silinmiş üçgen). Başlık uzunluğu sürüme göre değişebildiği için
+// nokta dizisinin yeri sabit sayılmaz, dosyada aranır. Kırık hatların (breakline) nokta bağlantısı okunmaz.
+// Çıkan model: Sınır, eş yükselti eğrileri (aralık kendiliğinden), üçgen model (kapalı açılır) ve noktalar. ilerle(m, oran) → false: vazgeç.
+async function dtmOku9(buf, ilerle, yalnizNokta){
+  const u = new Uint8Array(buf), dv = new DataView(buf), N = u.length, il = async (m, o) => ilerle ? await ilerle(m, o) : true;
+  if(N < 2000 || u[0] !== 0x44 || u[1] !== 0x54 || u[2] !== 0x4d) throw new Error("Dosya InRoads arazi modeli (DTM) gibi görünmüyor");
+  const gec = o => { const x = dv.getFloat64(o, true), y = dv.getFloat64(o + 8, true), z = dv.getFloat64(o + 16, true); return Number.isFinite(x + y + z) && Math.abs(x) > 1 && Math.abs(x) < 1e8 && Math.abs(y) > 1 && Math.abs(y) < 1e8 && z > -500 && z < 9000 && u[o + 24] < 64; };
+  let s = -1; { const sinir = Math.min(N - 25 * 50, 400000); for(let o = 64; o < sinir && s < 0; o++){ if(!gec(o)) continue; let k = 1; while(k < 48 && gec(o + 25 * k)) k++; if(k >= 48) s = o; } }
+  if(s < 0) throw new Error("Bu DTM sürümü tanınmıyor (nokta dizisi bulunamadı)");
+  const x0 = dv.getFloat64(s, true), y0 = dv.getFloat64(s + 8, true); let nP = 0;
+  while(s + 25 * (nP + 1) <= N && gec(s + 25 * nP) && Math.abs(dv.getFloat64(s + 25 * nP, true) - x0) < 4e5 && Math.abs(dv.getFloat64(s + 25 * nP + 8, true) - y0) < 4e5) nP++;
+  if(nP < 3) throw new Error("DTM'de nokta yok");
+  const PT = new Array(nP); for(let i = 0; i < nP; i++){ const o = s + 25 * i; PT[i] = [dv.getFloat64(o, true), dv.getFloat64(o + 8, true), dv.getFloat64(o + 16, true)]; }
+  const M = { katman: {}, cizgi: [], nokta: [], yazi: [], yuz: [], kaynak: "dtm" };
+  for(let i = 0; i < nP; i++) M.nokta.push({ ly: "Noktalar", r: "#c0c0c0", p: PT[i] });
+  if(!(await il("Üçgenler okunuyor…", .16))) return null;
+  // üçgenler
+  const t0 = s + 25 * nP; let nT = 0; while(t0 + 25 * (nT + 1) <= N){ const o = t0 + 25 * nT, a = dv.getInt32(o, true), b = dv.getInt32(o + 4, true), c = dv.getInt32(o + 8, true); if(a < 0 || a >= nP || b < 0 || b >= nP || c < 0 || c >= nP || a === b || b === c || a === c) break; nT++; }
+  let nG = 0; const TA = new Int32Array(nT), TB = new Int32Array(nT), TC = new Int32Array(nT);
+  for(let i = 0; i < nT; i++){ const o = t0 + 25 * i; if(u[o + 24] & 1) continue; TA[nG] = dv.getInt32(o, true); TB[nG] = dv.getInt32(o + 4, true); TC[nG] = dv.getInt32(o + 8, true); nG++; }
+  M.dtm9 = { nokta: nP, ucgen: nG, silinmis: nT - nG, aralik: 0 };
+  if(yalnizNokta || !nG) return M;
+  // tek tek kenarlar (a < b): sıralı anahtar dizisi; bir kez geçen kenar = sınır
+  const K = new Float64Array(nG * 3); for(let i = 0, k = 0; i < nG; i++){ const a = TA[i], b = TB[i], c = TC[i]; K[k++] = a < b ? a * nP + b : b * nP + a; K[k++] = b < c ? b * nP + c : c * nP + b; K[k++] = a < c ? a * nP + c : c * nP + a; }
+  K.sort(); let nE = 0, nS = 0; const E = new Float64Array(K.length), EC = new Uint8Array(K.length);
+  for(let i = 0; i < K.length; ){ let j = i + 1; while(j < K.length && K[j] === K[i]) j++; E[nE] = K[i]; EC[nE] = j - i; if(j - i === 1) nS++; nE++; i = j; }
+  if(!(await il("Sınır ve üçgen model hazırlanıyor…", .2))) return null;
+  // kenarları uzun çizgilere bağla (her kenar bir kez): nesne sayısı az olsun
+  const zincir = (sec) => { const deg = new Int32Array(nP + 1); let m = 0; for(let i = 0; i < nE; i++) if(sec(i)){ const a = Math.floor(E[i] / nP), b = E[i] - a * nP; deg[a]++; deg[b]++; m++; }
+    const bas = new Int32Array(nP + 1); for(let i = 0, t = 0; i <= nP; i++){ bas[i] = t; t += i < nP ? deg[i] : 0; }
+    const yer = bas.slice(), KO = new Int32Array(m * 2), KE = new Int32Array(m * 2), EA = new Int32Array(m), EB = new Int32Array(m); let e = 0;
+    for(let i = 0; i < nE; i++) if(sec(i)){ const a = Math.floor(E[i] / nP), b = E[i] - a * nP; EA[e] = a; EB[e] = b; KO[yer[a]] = b; KE[yer[a]++] = e; KO[yer[b]] = a; KE[yer[b]++] = e; e++; }
+    const kul = new Uint8Array(m), imlec = bas.slice(0, nP), O = [];
+    const yuru = v0 => { const p = [v0]; let v = v0; for(;;){ let bul = -1; while(imlec[v] < bas[v + 1]){ const q = imlec[v]++; if(!kul[KE[q]]){ bul = q; break; } } if(bul < 0) break; kul[KE[bul]] = 1; v = KO[bul]; p.push(v); } return p; };
+    for(let v = 0; v < nP; v++){ if(deg[v] & 1){ const p = yuru(v); if(p.length > 1) O.push(p); } }   // önce tek dereceli uçlardan
+    for(let v = 0; v < nP; v++){ while(imlec[v] < bas[v + 1]){ const p = yuru(v); if(p.length > 1) O.push(p); } }
+    return O; };
+  zincir(i => EC[i] === 1).forEach(p => M.cizgi.push({ ly: "Sınır", r: "#ffffff", p: p.map(v => PT[v]) }));
+  zincir(() => true).forEach(p => M.cizgi.push({ ly: "Üçgen model", r: "#00ff00", p: p.map(v => PT[v]) }));
+  if(!(await il("Eş yükselti eğrileri çıkarılıyor…", .26))) return null;
+  // eş yükselti: aralık kendiliğinden (toplam parça ~120 bin'i geçmeyecek en küçük aralık)
+  let S = 0, zA = Infinity, zU = -Infinity; for(let i = 0; i < nG; i++){ const a = PT[TA[i]][2], b = PT[TB[i]][2], c = PT[TC[i]][2], lo = Math.min(a, b, c), hi = Math.max(a, b, c); S += hi - lo; if(lo < zA) zA = lo; if(hi > zU) zU = hi; }
+  const AR = [.5, 1, 2, 5, 10, 20, 25, 50, 100]; let iv = AR.find(v => S / v <= 120000 && (zU - zA) / v <= 400) || 100; M.dtm9.aralik = iv;
+  const kenarNo = k => { let lo = 0, hi = nE - 1; while(lo < hi){ const md = (lo + hi) >> 1; if(E[md] < k) lo = md + 1; else hi = md; } return lo; };
+  const SA = [], SB = [], NX = new Map();   // parça uçları: anahtar = kenar no × 8192 + seviye sırası
+  const l0 = Math.ceil(zA / iv), LS = Math.max(1, Math.round(zU / iv) - l0 + 2);
+  const uc = (p, q, li, lv) => { const k = (p < q ? kenarNo(p * nP + q) : kenarNo(q * nP + p)) * 8192 + li; if(!NX.has(k)){ const A = PT[p], B = PT[q], t = (lv - A[2]) / (B[2] - A[2]); NX.set(k, [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t]); } return k; };
+  for(let i = 0; i < nG; i++){ const a = TA[i], b = TB[i], c = TC[i], za = PT[a][2], zb = PT[b][2], zc = PT[c][2], lo = Math.min(za, zb, zc), hi = Math.max(za, zb, zc);
+    for(let n = Math.ceil(lo / iv); n * iv < hi; n++){ const li = n - l0; if(li < 0 || li >= 8192) continue; const lv = n * iv + 1e-7, ua = za > lv, ub = zb > lv, ucc = zc > lv; if(ua === ub && ub === ucc) continue;
+      let k1, k2; if(ua !== ub && ua !== ucc){ k1 = uc(a, b, li, lv); k2 = uc(a, c, li, lv); } else if(ub !== ua && ub !== ucc){ k1 = uc(b, a, li, lv); k2 = uc(b, c, li, lv); } else { k1 = uc(c, a, li, lv); k2 = uc(c, b, li, lv); }
+      SA.push(k1); SB.push(k2); }
+    if((i & 32767) === 32767 && !(await il(null, .26 + .1 * i / nG))) return null; }
+  { const KM = new Map(), ek = (k, e) => { const l = KM.get(k); if(l === undefined) KM.set(k, e); else if(typeof l === "number") KM.set(k, [l, e]); else l.push(e); }; for(let e = 0; e < SA.length; e++){ ek(SA[e], e); ek(SB[e], e); }
+    const kul = new Uint8Array(SA.length), diger = (k, e) => { const l = KM.get(k); if(typeof l === "number") return -1; for(let q = 0; q < l.length; q++) if(l[q] !== e && !kul[l[q]]) return l[q]; return -1; };
+    for(let e0 = 0; e0 < SA.length; e0++){ if(kul[e0]) continue; kul[e0] = 1; const ileri = [SB[e0]], geri = [SA[e0]];
+      for(let k = SB[e0], e = e0;;){ const y = diger(k, e); if(y < 0) break; kul[y] = 1; k = SA[y] === k ? SB[y] : SA[y]; ileri.push(k); e = y; }
+      for(let k = SA[e0], e = e0;;){ const y = diger(k, e); if(y < 0) break; kul[y] = 1; k = SA[y] === k ? SB[y] : SA[y]; geri.push(k); e = y; }
+      const ks = geri.reverse().concat(ileri), li = ks[0] % 8192, n = li + l0, z = +(n * iv).toFixed(3), ana = n % 5 === 0;
+      M.cizgi.push({ ly: ana ? `Eş yükselti ana (${iv * 5} m)` : `Eş yükselti (${iv} m)`, r: ana ? "#ffb020" : "#f07a00", p: ks.map(k => { const q = NX.get(k); return [q[0], q[1], z]; }), kot9: z }); } }
+  return M;
+}
+// ---------- v489: harici dosyayı (DGN, NCZ, DXF, DWG, LandXML, DTM, KMZ) KMZ olarak indir ----------
+// Dosyanın katmanları klasör olur; çizgiler kendi rengiyle (kotu varsa koordinatta yazılır, Google Earth'te araziye serili görünür), noktalar ve yazılar adlarıyla.
+// hepsi = false: yalnız Katman'da açık olanlar. Bir katmanda çok fazla nokta / yazı varsa (KMZ'yi açılmaz yapar) yazılmaz, sayısı bildirilir.
+const KMZ_NOKTA9 = 3000, KMZ_YAZI9 = 3000;
+function cadKmzOzet9(h, hepsi){ const kt = cadKat9(h), kp = hepsi ? new Set() : kt.kapali; let cz = 0, ks = 0, nk = 0, yz = 0, kat = 0;
+  kt.liste.forEach(o => { if(kp.has(o.ad)) return; kat++; nk += o.nok; yz += o.yz; }); h.L.forEach(c => { if(kp.has(c.ly || "")) return; cz++; ks += c.p.length; });
+  return { kat, cz, ks, nk, yz, mb: (ks * 24 + Math.min(nk, kat * KMZ_NOKTA9) * 150 + Math.min(yz, kat * KMZ_YAZI9) * 150) / 1048576 }; }
+async function cadKmzIndir9(j, hepsi){
+  const h = j && j.hat && j.hat.cad9; if(!h) return;
+  const I = ilrAc9(String(j.ad || "") + ".kmz"); ilr9("KMZ hazırlanıyor…", .05); await ilrKare9();
+  try{
+    const X = t => String(t == null ? "" : t).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "");
+    const kr = r => { let m = /^#?([0-9a-f]{6})$/i.exec(String(r || "").trim()); if(!m){ const q = /^#?([0-9a-f])([0-9a-f])([0-9a-f])$/i.exec(String(r || "").trim()); if(q) m = [0, q[1] + q[1] + q[2] + q[2] + q[3] + q[3]]; } const x = m ? m[1].toLowerCase() : "ffffff"; return "ff" + x.slice(4, 6) + x.slice(2, 4) + x.slice(0, 2); };
+    const kt = cadKat9(h), kp = hepsi ? new Set() : kt.kapali, ST = new Map(), stil = (tur, r, w) => { const k = tur + kr(r) + (w || ""); if(!ST.has(k)) ST.set(k, { id: "s" + ST.size, tur, c: kr(r), w: w || 1.5 }); return ST.get(k).id; };
+    const KL = new Map(), kl = ad => { let o = KL.get(ad); if(!o){ o = { C: new Map(), N: [], Y: [], nAt: 0, yAt: 0 }; KL.set(ad, o); } return o; };
+    const kor = p => { const z = p[2]; return (+p[1]).toFixed(7) + "," + (+p[0]).toFixed(7) + "," + (Number.isFinite(z) ? (+z).toFixed(2) : "0"); };
+    let say = 0; for(const c of h.L){ const ly = c.ly || ""; if(kp.has(ly) || !c.p || c.p.length < 2) continue; const o = kl(ly), an = (c.r || "#ffffff") + "|" + (c.ana || c.w > 2 ? 2.5 : 1.5) + "|" + (/^Eş yükselti/.test(ly) && Number.isFinite(c.p[0][2]) ? String(+(+c.p[0][2]).toFixed(2)) : ""); let g = o.C.get(an); if(!g){ g = []; o.C.set(an, g); } g.push(c);
+      if((++say & 8191) === 0){ ilr9(null, .05 + .25 * say / h.L.length); await ilrKare9(); if(I.iptal) return; } }
+    for(const q of h.P){ const ly = q[4] || ""; if(kp.has(ly)) continue; const o = kl(ly); if(o.N.length < KMZ_NOKTA9) o.N.push(q); else o.nAt++; }
+    for(const y of (h.yzN || [])){ const ly = y[6] || ""; if(kp.has(ly) || !String(y[2] || "").trim()) continue; const o = kl(ly); if(o.Y.length < KMZ_YAZI9) o.Y.push(y); else o.yAt++; }
+    // çok noktalı katman (arazi noktaları gibi) hiç yazılmaz: binlerce iğne KMZ'yi kullanılmaz yapar
+    let nAt = 0, yAt = 0; KL.forEach(o => { if(o.nAt){ o.nAt += o.N.length; o.N = []; } if(o.yAt){ o.yAt += o.Y.length; o.Y = []; } nAt += o.nAt; yAt += o.yAt; });
+    const B = [], sirali = kt.liste.map(o => o.ad).filter(a => KL.has(a)); let yazilan = 0, tk = 0;
+    for(const ad of sirali){ const o = KL.get(ad), ucg = cadUcgenKat9(h).has(ad); B.push(`<Folder><name>${X(ad || "(adsız katman)")}</name>${ucg ? "<visibility>0</visibility>" : ""}`);
+      for(const [an, g] of o.C){ const [r, w, kot] = an.split("|"), sid = stil("c", r, +w);
+        for(let k = 0; k < g.length; k += 300){ B.push(`<Placemark>${kot !== "" ? `<name>${X(kot)} m</name>` : ""}${ucg ? "<visibility>0</visibility>" : ""}<styleUrl>#${sid}</styleUrl><MultiGeometry>`);
+          for(const c of g.slice(k, k + 300)){ B.push("<LineString><tessellate>1</tessellate><coordinates>" + c.p.map(kor).join(" ") + "</coordinates></LineString>"); yazilan++; }
+          B.push("</MultiGeometry></Placemark>"); if((++tk & 63) === 0){ ilr9("KMZ yazılıyor…", .3 + .45 * yazilan / Math.max(1, h.L.length)); await ilrKare9(); if(I.iptal) return; } } }
+      if(o.N.length){ B.push("<Folder><name>Noktalar</name>"); for(const q of o.N) B.push(`<Placemark>${q[2] ? `<name>${X(q[2])}</name>` : ""}<styleUrl>#${stil("n", q[3] || "#ffffff")}</styleUrl><Point><coordinates>${(+q[1]).toFixed(7)},${(+q[0]).toFixed(7)},0</coordinates></Point></Placemark>`); B.push("</Folder>"); }
+      if(o.Y.length){ B.push("<Folder><name>Yazılar</name><visibility>0</visibility>"); for(const y of o.Y) B.push(`<Placemark><name>${X(String(y[2]).slice(0, 80))}</name><visibility>0</visibility><styleUrl>#${stil("y", y[3] || "#ffffff")}</styleUrl><Point><coordinates>${(+y[1]).toFixed(7)},${(+y[0]).toFixed(7)},0</coordinates></Point></Placemark>`); B.push("</Folder>"); }
+      B.push("</Folder>"); }
+    if(!yazilan && !B.some(x => x.startsWith("<Placemark"))){ ilrKapat9(); bildir("İndirilecek açık katman yok · Katman'dan açın ya da \"bütün katmanlar\"ı seçin"); return; }
+    const stiller = [...ST.values()].map(v => v.tur === "c" ? `<Style id="${v.id}"><LineStyle><color>${v.c}</color><width>${v.w}</width></LineStyle></Style>`
+      : v.tur === "n" ? `<Style id="${v.id}"><IconStyle><color>${v.c}</color><scale>0.45</scale><Icon><href>http://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon></IconStyle><LabelStyle><scale>0.7</scale></LabelStyle></Style>`
+      : `<Style id="${v.id}"><IconStyle><scale>0</scale></IconStyle><LabelStyle><color>${v.c}</color><scale>0.75</scale></LabelStyle></Style>`).join("");
+    ilr9("KMZ sıkıştırılıyor…", .8); await ilrKare9(); if(I.iptal) return;
+    const kml = new Blob([`<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${X(j.ad || "Dosya")}</name>${stiller}`].concat(B, ["</Document></kml>"]), { type: "application/vnd.google-earth.kml+xml" });
+    const JSZip = await jszip9(), zip = new JSZip(); zip.file("doc.kml", kml);
+    const blob = await zip.generateAsync({ type: "blob", compression: "DEFLATE", compressionOptions: { level: 6 }, mimeType: "application/vnd.google-earth.kmz" }, m => { try{ ilr9(null, .8 + .19 * (m.percent || 0) / 100); }catch(_){} });
+    if(I.iptal) return; ilrKapat9();
+    const ad = String(j.ad || "dosya").replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80) + ".kmz", f = new File([blob], ad, { type: "application/vnd.google-earth.kmz" });
+    window._kmzSon9 = { ad, boyut: blob.size, cizgi: yazilan, nAt, yAt, blob };
+    const not = [yazilan.toLocaleString("tr-TR") + " çizgi", nAt ? nAt.toLocaleString("tr-TR") + " nokta yazılmadı (çok fazla)" : "", yAt ? yAt.toLocaleString("tr-TR") + " yazı yazılmadı (çok fazla)" : ""].filter(Boolean).join(" · ");
+    bildir(`KMZ hazır · ${(blob.size / 1048576).toFixed(1).replace(".", ",")} MB · ${not}`);
+    if(navigator.canShare && navigator.canShare({ files: [f] })){ try{ await navigator.share({ files: [f] }); return; }catch(e){ if(e && e.name === "AbortError") return; } }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = ad; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  }catch(e){ console.warn("cadKmz", e); bildir("KMZ hazırlanamadı: " + (e.message || e)); }
+  finally{ if(ILR9 === I) ilrKapat9(); }
+}
+// İndir düğmesi: harici proje dosyasında doğrudan indirmez, seçenek listesi açar
+const KI_IK9 = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>';
+function cadIndirSayfa9(j){ const h = j.hat.cad9, kt = cadKat9(h), A = cadKmzOzet9(h, false), T = cadKmzOzet9(h, true), sa = n => n.toLocaleString("tr-TR"), mb = v => v < .1 ? "0,1 MB'den az" : "yaklaşık " + v.toFixed(1).replace(".", ",") + " MB (sıkıştırılmadan)";
+  const kapali = kt.liste.length - A.kat, ucg = kt.liste.filter(o => o.ucgen && kt.kapali.has(o.ad)).length;
+  const ov = altSayfa(KI_IK9, "İndir", esc(j.ad || ""), `<div class="ki9">
+<button class="btn" data-ki9="acik"${A.cz + A.nk + A.yz ? "" : " disabled"}>${KI_IK9}KMZ indir (açık katmanlar)</button><p class="bld9n">${A.kat} katman · ${sa(A.cz)} çizgi, ${sa(A.nk)} nokta, ${sa(A.yz)} yazı · ${mb(A.mb)}</p>
+${kapali ? `<button class="btn ki9b" data-ki9="hepsi">${KI_IK9}KMZ indir (bütün katmanlar)</button><p class="bld9n">${kt.liste.length} katman · ${sa(T.cz)} çizgi, ${sa(T.nk)} nokta, ${sa(T.yz)} yazı · ${mb(T.mb)}${ucg ? " · üçgen model dahil" : ""}</p>` : ""}
+<p class="bld9n">Katmanlar KMZ'de klasör olur, Google Earth'te tek tek açılıp kapatılır. Hangi katmanların açık olduğunu sağdaki Katman düğmesinden seçersiniz. Bir katmanda ${sa(KMZ_NOKTA9)}'den çok nokta ya da yazı varsa o katmanın noktaları / yazıları yazılmaz.</p></div>`, null, "kf9s");
+  ov.addEventListener("click", ev => { const b = ev.target.closest("[data-ki9]"); if(!b || b.disabled) return; const hepsi = b.dataset.ki9 === "hepsi"; try{ kapatAlt(); }catch(_){} cadKmzIndir9(j, hepsi); });
+}
 function nczOku9(buf){
   const u = new Uint8Array(buf), dv = new DataView(buf), n = u.length, cp = new TextDecoder("windows-1254");
   if(n < 100 || u[0] !== 1) throw new Error("NCZ dosyası tanınmadı (Netcad 8 biçimi değil)");
@@ -17492,6 +17745,7 @@ async function cadHat9(M0, adi){
   try{ h9.sevUy = cadSevKontrol9(M, TY, cev); }catch(_){ h9.sevUy = []; }
   bildir("Boy kesit paftası okunuyor…"); await bekle9();
   try{ const pf = profPafta9(TY, h9); if(pf){ h9.pafta = pf; if(!h9.proje && pf.V.some(r => r.pr != null)) h9.proje = { tip: "pafta" }; } }catch(e){ console.warn("pafta", e); }
+  if(M.kaynak === "dtm") h9.proje = null;   // v489: arazi modeli bir proje değildir (en uzun eğri eksen sanılıp kübaj / en kesit önerilmesin)
   if(h9.proje && h9.bulut.some(p => p[3])) h9.bulut = h9.bulut.filter(p => !p[3]);
   hat.cad9.ham = buyuk9 ? null : M0;   // v482: büyük dosyada ham model bellekte tutulmaz (dilim değişirse dosya yeniden okunur)
   return hat;
@@ -17765,7 +18019,7 @@ async function cadBk9(j){
 // ---------- dosya seçimi: KMZ / KML / DXF / DWG / LandXML / DGN ----------
 hariciAc9 = async function(){
   const f = await new Promise(ok => { const i = document.createElement("input"); i.type = "file"; i.style.display = "none";
-    i.accept = !cadIzin9() ? "application/octet-stream,application/vnd.google-earth.kmz,application/vnd.google-earth.kml+xml,application/zip,application/x-zip-compressed,.kmz,.kml" : "application/octet-stream,application/vnd.google-earth.kmz,application/vnd.google-earth.kml+xml,application/zip,application/x-zip-compressed,application/xml,text/xml,application/dxf,image/vnd.dxf,image/vnd.dwg,application/acad,application/x-rar-compressed,application/vnd.rar,application/x-7z-compressed,.kmz,.kml,.dxf,.dwg,.xml,.dgn,.ncz,.zip,.rar,.7z"; document.body.appendChild(i);
+    i.accept = !cadIzin9() ? "application/octet-stream,application/vnd.google-earth.kmz,application/vnd.google-earth.kml+xml,application/zip,application/x-zip-compressed,.kmz,.kml" : "application/octet-stream,application/vnd.google-earth.kmz,application/vnd.google-earth.kml+xml,application/zip,application/x-zip-compressed,application/xml,text/xml,application/dxf,image/vnd.dxf,image/vnd.dwg,application/acad,application/x-rar-compressed,application/vnd.rar,application/x-7z-compressed,.kmz,.kml,.dxf,.dwg,.xml,.dgn,.ncz,.dtm,.zip,.rar,.7z"; document.body.appendChild(i);
     i.addEventListener("change", () => { const x = i.files && i.files[0]; i.remove(); ok(x || null); }); i.click(); });
   if(!f) return; return hariciDosya9(f);
 };
@@ -17774,9 +18028,9 @@ function cadIzin9(){ if(YON9) return true; try{ const y = yetkiBul9(); return !!
 async function hariciDosya9(f){
   const adT = String(f.name || ""), uz = (/\.([a-z0-9]+)$/i.exec(adT) || [])[1]?.toLowerCase() || "";
   if(!/\.(kmz|kml)$/i.test(adT) && !cadIzin9()){ bildir("Bu dosya türünü açma yetkiniz yok (yalnız KMZ / KML)"); return; }
-  if(!CAD_UZ9.test(adT)){ bildir("Açılabilen dosyalar: KMZ, KML, DXF, DWG, DGN, NCZ, LandXML (.xml) ve bunları içeren RAR / ZIP / 7z"); return; }
-  if(/\.(zip|rar|7z)$/i.test(adT)){ const L = await arsivAc9(f); if(!L) return; const A = L.filter(x => /\.(kmz|kml|dxf|dwg|xml|landxml|dgn|ncz)$/i.test(x.ad));
-    if(!A.length){ bildir("Arşivde açılabilir dosya yok (DXF, DWG, DGN, NCZ, LandXML, KMZ, KML)"); return; }
+  if(!CAD_UZ9.test(adT)){ bildir("Açılabilen dosyalar: KMZ, KML, DXF, DWG, DGN, NCZ, DTM, LandXML (.xml) ve bunları içeren RAR / ZIP / 7z"); return; }
+  if(/\.(zip|rar|7z)$/i.test(adT)){ const L = await arsivAc9(f); if(!L) return; const A = L.filter(x => /\.(kmz|kml|dxf|dwg|xml|landxml|dgn|ncz|dtm)$/i.test(x.ad));
+    if(!A.length){ bildir("Arşivde açılabilir dosya yok (DXF, DWG, DGN, NCZ, DTM, LandXML, KMZ, KML)"); return; }
     const sec = A.length === 1 ? A[0] : await arsListe9(adT, "Hangi dosya açılsın?", A, true); if(!sec) return;
     const b = sec.b || await sec.al(); return hariciDosya9(new File([b], sec.ad.split("/").pop())); }
   let hat, ad = adT.replace(/\.[^.]+$/, "");
@@ -17797,6 +18051,8 @@ async function hariciDosya9(f){
         else M = dgn7Oku9(buf); }
       else if(uz === "ncz"){
         try{ M = nczOku9(buf); }catch(en){ console.warn("ncz", en); await hataKutu("Bu NCZ açılamadı", esc(en.message || "bilinmeyen hata") + ". Netcad'de <b>Dosya → Dışa aktar → DXF</b> (ya da LandXML) ile kaydedip o dosyayı yükleyebilirsiniz."); return; } }
+      else if(uz === "dtm"){
+        try{ M = await dtmOku9(buf, async (m, o) => { ilr9(m, o); await ilrKare9(); return !vaz(); }); if(!M) return; }catch(ed){ console.warn("dtm", ed); await hataKutu("Bu DTM açılamadı", esc(ed.message || "bilinmeyen hata") + ". InRoads'ta yüzeyi <b>LandXML</b> ya da <b>DXF</b> olarak dışa aktarıp o dosyayı yükleyebilirsiniz."); return; } }
       else if(uz === "dwg"){ M = await dwgOku9(buf); M.kaynak = "dwg"; }
       else if(uz === "dxf"){ M = dxfOku9(dxfMetin9(buf)); }
       else { M = landxmlOku9(dxfMetin9(buf)); }
@@ -18392,7 +18648,7 @@ async function kmlMetin9(f){
 // ===================== v480: Hâlihazır ekle =====================
 // Proje ekranında, kotlu bir hâlihazır dosyası (DXF / DWG / DGN / NCZ / LandXML / KMZ / nokta dosyası; RAR / ZIP / 7z içinde de olur) eklenir.
 // Boy kesit, en kesit ve kübaj araziyi önce bundan alır; kapsamadığı yerde eski sıra (siyah kot / dosya kotu / uydu) sürer. Dosya yalnız telefonda işlenir.
-const HAL_UZ9 = /\.(dxf|dwg|dgn|ncz|xml|landxml|kmz|kml|txt|csv|xyz|ncn|asc|pts|dat)$/i;
+const HAL_UZ9 = /\.(dxf|dwg|dgn|ncz|dtm|xml|landxml|kmz|kml|txt|csv|xyz|ncn|asc|pts|dat)$/i;
 function noktaDosya9(metin){   // satır: [nokta adı] Y X Z — ayırıcı boşluk, sekme, noktalı virgül ya da virgül; ondalık nokta ya da virgül
   const M = { katman: {}, cizgi: [], nokta: [], yazi: [], yuz: [], kaynak: "nokta" }, sat = metin.split(/\r?\n/); let atla = 0;
   for(const s0 of sat){ const s = s0.trim(); if(!s || /^[#;!\/*]/.test(s)) continue; let T;
@@ -18414,6 +18670,7 @@ async function halModel9(f){
   const buf = await f.arrayBuffer(), u8 = new Uint8Array(buf, 0, Math.min(8, buf.byteLength)); let M;
   if(uz === "dgn") M = (u8[0] === 0xd0 && u8[1] === 0xcf) ? await dgn8Oku9(buf, zlibAc9) : dgn7Oku9(buf);
   else if(uz === "ncz") M = nczOku9(buf);
+  else if(uz === "dtm") M = await dtmOku9(buf, null, true);   // v489: InRoads arazi modeli — hâlihazır için yalnız noktaları
   else if(uz === "dwg") M = await dwgOku9(buf);
   else if(uz === "dxf") M = dxfOku9(dxfMetin9(buf));
   else if(uz === "xml" || uz === "landxml") M = landxmlOku9(dxfMetin9(buf));
@@ -18424,7 +18681,7 @@ async function halEkle9(j, f){
   const h = j.hat.cad9, ad = String(f.name || "");
   if(/\.(zip|rar|7z)$/i.test(ad)){ const L = await arsivAc9(f); if(!L) return; const A = L.filter(x => HAL_UZ9.test(x.ad)); if(!A.length){ bildir("Arşivde hâlihazır olabilecek dosya yok"); return; }
     const sec = A.length === 1 ? A[0] : await arsListe9(ad, "Hangi dosya hâlihazır?", A, true); if(!sec) return; const b = sec.b || await sec.al(); return halEkle9(j, new File([b], sec.ad.split("/").pop())); }
-  if(!HAL_UZ9.test(ad)){ bildir("Hâlihazır için: DXF, DWG, DGN, NCZ, LandXML, KMZ ya da nokta dosyası (txt / csv)"); return; }
+  if(!HAL_UZ9.test(ad)){ bildir("Hâlihazır için: DXF, DWG, DGN, NCZ, DTM, LandXML, KMZ ya da nokta dosyası (txt / csv)"); return; }
   const I = ilrAc9(ad); ilr9("Hâlihazır okunuyor…", .15); await ilrKare9();
   try{ return await halEkle9b(j, f, h, ad, I); } finally { if(ILR9 === I) ilrKapat9(); }
 }
@@ -18688,7 +18945,7 @@ async function kaydet9(u8, ad){
 function arsListe9(baslik, alt, L, secim){   // secim: Harici için dosya seçtirir (Promise döner); yoksa tam sayfa (indir / aç / göster)
   document.getElementById("ars9")?.remove();
   const ov = document.createElement("div"); ov.className = "ars9"; ov.id = "ars9"; let sonuc = null; const soz = new Promise(ok => { sonuc = ok; });
-  const tur = n => /\.(dxf|dwg|xml|landxml|kmz|kml|dgn|ncz)$/i.test(n) ? "cad" : /\.pdf$/i.test(n) ? "pdf" : /\.(png|jpe?g|gif|webp|bmp)$/i.test(n) ? "res" : "";
+  const tur = n => /\.(dxf|dwg|xml|landxml|kmz|kml|dgn|ncz|dtm)$/i.test(n) ? "cad" : /\.pdf$/i.test(n) ? "pdf" : /\.(png|jpe?g|gif|webp|bmp)$/i.test(n) ? "res" : "";
   const top = L.reduce((t, x) => t + (x.boy || 0), 0);
   ov.innerHTML = `<div class="a9u"><button data-arskapat aria-label="Kapat">${IK("x")}</button><div><b>${esc(baslik)}</b><small>${esc(alt || `${L.length} dosya${top ? " · " + boyYaz9(top) : ""}`)}</small></div></div>
 ${secim ? "" : `<div class="a9t"><button data-arstum>${IK("yukle")}Tümünü indir (ZIP)</button></div>`}
@@ -18716,10 +18973,10 @@ ${secim ? "" : `<div class="a9t"><button data-arstum>${IK("yukle")}Tümünü ind
   return soz;
 }
 async function arsivSayfa9(f){ const L = await arsivAc9(f); if(!L) return; if(!L.length){ bildir("Arşiv boş"); return; } arsListe9(f.name, "", L, false); }
-// GH menüsü (yalnız yönetici): Arşiv Aç
-{ const _a = avatarMenu; avatarMenu = function(){ const r = _a.apply(this, arguments); try{ if(YON9){ const m = document.querySelector("#avm .m"); if(m && !m.querySelector("[data-ars9]")){
+// Arşiv Aç: yöneticinin GH menüsünde ve "Proje dosyaları ve kübaj" yetkisi olan kullanıcıların isim menüsünde
+{ const _a = avatarMenu; avatarMenu = function(){ const r = _a.apply(this, arguments); try{ if(YON9 || cadIzin9()){ const m = document.querySelector("#avm .m"); if(m && !m.querySelector("[data-ars9]")){   /* v489: "Proje dosyaları ve kübaj" yetkisi olanlarda da */
     const b = document.createElement("button"); b.dataset.ars9 = "1"; b.innerHTML = IK("arsiv") + "Arşiv Aç (RAR / ZIP / 7z)"; const k = m.querySelector("[data-harici9]"); (k && k.nextSibling) ? m.insertBefore(b, k.nextSibling) : m.appendChild(b); } } }catch(_){} return r; }; }
-document.addEventListener("click", async e => { if(!(e.target.closest && e.target.closest("[data-ars9]")) || !YON9) return; e.stopPropagation();
+document.addEventListener("click", async e => { if(!(e.target.closest && e.target.closest("[data-ars9]")) || !(YON9 || cadIzin9())) return; e.stopPropagation();
   try{ document.getElementById("avm")?.remove(); }catch(_){}
   const f = await new Promise(ok => { const i = document.createElement("input"); i.type = "file"; i.style.display = "none"; i.accept = "application/octet-stream,application/zip,application/x-zip-compressed,application/x-rar-compressed,application/vnd.rar,application/x-7z-compressed,.zip,.rar,.7z";
     document.body.appendChild(i); i.addEventListener("change", () => { const x = i.files && i.files[0]; i.remove(); ok(x || null); }); i.click(); });

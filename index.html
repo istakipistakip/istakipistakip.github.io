@@ -1987,6 +1987,9 @@ html.dark .ghy9{ background:#e2e8f0; color:#0f172a; }
 .yt9 .ys9 input{ position:absolute; opacity:0; pointer-events:none; } .yt9 .ys9 i{ width:44px; height:26px; border-radius:13px; background:#cbd5e1; position:relative; transition:background .18s; flex:none; }
 .yt9 .ys9 i::after{ content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.25); transition:transform .18s; }
 .yt9 .ys9 input:checked + i{ background:#16a34a; } .yt9 .ys9 input:checked + i::after{ transform:translateX(18px); }
+.ihyl9 .ihys9{ display:flex; align-items:flex-start; gap:10px; padding:9px 0; border-top:1px solid rgba(148,163,184,.25); font-size:14px; line-height:1.35; } .ihyl9 .ihys9 input{ width:20px; height:20px; flex:none; margin:1px 0 0; accent-color:#ea580c; } .ihyl9 i{ font-style:normal; opacity:.7; padding:0 3px; }
+.ihyl9 .ihyx9{ padding:9px 0; border-top:1px solid rgba(148,163,184,.25); font-size:14px; line-height:1.35; } .ihyl9 .ihyx9 em{ display:block; font-style:normal; font-size:12.5px; color:#b45309; margin-top:2px; }
+.ihyl9 .ihyd9{ display:flex; gap:8px; margin-top:10px; } .ihyl9 .ihyd9 button{ flex:1; padding:11px 8px; border-radius:11px; border:1px solid rgba(148,163,184,.45); background:transparent; color:inherit; font:700 14px system-ui; } .ihyl9 .ihyd9 .ana{ flex:1.4; background:#ea580c; border-color:#ea580c; color:#fff; } .ihyl9 .ihyd9 .ana:disabled{ opacity:.45; }
 .yc9{ display:flex; gap:6px; background:#f1f5f9; padding:4px; border-radius:12px; } .yc9 button{ flex:1; height:36px; border-radius:9px; border:none; background:none; font-weight:800; color:#475569; } .yc9 button.on{ background:#fff; color:#0f172a; box-shadow:0 1px 3px rgba(0,0,0,.12); }
 .yh9{ display:flex; flex-wrap:wrap; gap:6px; } .yh9 button{ height:32px; padding:0 12px; border-radius:16px; border:1px solid #d6dbe3; background:#fff; font-weight:700; font-size:13px; color:#334155; } .yh9 button.on{ background:#1e3a5f; border-color:#1e3a5f; color:#fff; }
 .yl9{ max-height:40vh; overflow:auto; border:1px solid #e2e8f0; border-radius:12px; margin-top:8px; } .yl9 label{ display:flex; align-items:center; gap:10px; padding:9px 11px; border-bottom:1px solid #f1f5f9; font-size:13.5px; color:#0f172a; } .yl9 label:last-child{ border-bottom:none; } .yl9 input{ width:19px; height:19px; flex:none; }
@@ -9345,7 +9348,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v496";
+const SURUM9 = "v497";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -10812,6 +10815,64 @@ function ihaleSec9(){
 }
 // uygulamadaki işlerde görünen İhale Bilgileri başlıkları (programda seçilen sütunlar)
 function ekBasliklar9(){ const s = new Set(); ISLER.forEach(j => (j.ek || []).forEach(([b]) => s.add(nb9(b)))); return s; }
+// ---------- v497: Excel'de yılı değişen sütun başlıkları ----------
+// İhale Bilgileri Excel'inde başlıklar yılla başlar ("2025 …", "2026 …"); yeni yılda aynı sütunların başlığı bir yıl ilerler. Sütunlar başlık
+// yazısıyla tanındığı için eski başlık bulunamıyor, yenisi hiç okunmuyordu. Yılı ilerlemiş başlıklar listelenir; yönetici onaylarsa o sütun yeni
+// başlıktan okunur ve uygulamada yeni adıyla görünür. Onaylanmayan sütun okunmaz, uygulamadaki değeri korunur. Her başlık ayrı değerlendirilir.
+function ihYilAyir9(h){ const m = String(h || "").match(/^\s*(20\d\d)(?!\d)(.*)$/); return m ? { y: +m[1], rest: nb9(m[2]) } : null; }
+function ihYil9(hs){
+  const bilAd = new Map(); ISLER.forEach(j => (j.ek || []).forEach(([b]) => { const n = nb9(b); if(!bilAd.has(n)) bilAd.set(n, String(b)); }));
+  const F = new Map(), al = r => { let f = F.get(r); if(!f) F.set(r, f = { kay: [], dos: [] }); return f; };
+  bilAd.forEach((ad, n) => { const a = ihYilAyir9(ad); if(a) al(a.rest).kay.push({ y: a.y, ad, n }); });
+  (hs || []).forEach((h, i) => { const a = ihYilAyir9(h); if(a && F.has(a.rest)) F.get(a.rest).dos.push({ y: a.y, i, ad: h }); });
+  const R = { oner: [], sorun: [], bekle: new Set(), eskimis: new Set(), eskiAd: new Set(), onay: [] };
+  const esle = (K, Dd) => K.forEach((k, x) => { const d = Dd[x]; if(d.y === k.y) return; R.bekle.add(d.i); R.eskiAd.add(k.n);
+    if(d.y === k.y + 1) R.oner.push({ eski: k.ad, yeni: d.ad, i: d.i, n: k.n, tik: true });
+    else R.sorun.push({ eski: k.ad, yeni: d.ad, n: k.n, neden: d.y < k.y ? "yıl geriye gitmiş — eski yılın dosyası olabilir" : "yıl birden fazla atlamış" }); });
+  F.forEach(f => {
+    let K = f.kay.slice().sort((a, b) => a.y - b.y); const Dd = f.dos.slice().sort((a, b) => a.y - b.y || a.i - b.i);
+    const ayni = () => K.length === Dd.length && K.every((k, x) => k.y === Dd[x].y); if(ayni()) return;
+    const dy = new Set(Dd.map(d => d.y));
+    if(K.length > Dd.length){ const ky = new Set(K.map(k => k.y));   // Excel'e bağlı olmayan işlerde kalmış eski yıllı ad (bir sonraki yılı zaten kayıtlı): yok sayılır
+      const K2 = K.filter(k => dy.has(k.y) || !ky.has(k.y + 1)); K.forEach(k => { if(!K2.includes(k)) R.eskimis.add(k.n); }); K = K2; if(ayni()) return; }
+    if(K.length === Dd.length){ esle(K, Dd); return; }
+    const ky = new Set(K.map(k => k.y)), K3 = K.filter(k => !dy.has(k.y)), D3 = Dd.filter(d => !ky.has(d.y));
+    if(!K3.length || !D3.length) return;                      // yalnız eksik ya da yalnız fazla sütun: bugünkü "bulunamayan sütunlar" uyarısı
+    if(K3.length === D3.length) esle(K3, D3);
+    else K3.forEach(k => { R.eskiAd.add(k.n); D3.forEach(d => R.bekle.add(d.i)); R.sorun.push({ eski: k.ad, yeni: D3.map(d => d.ad).join(" / "), n: k.n, neden: "sütun sayısı tutmuyor" }); });
+  });
+  return R;
+}
+// onaylanan sütunlar okunur; parasal rapordaki kayıtlı alan seçimi de yeni ada taşınır
+function ihYilOnay9(S){
+  const Y = S && S.yil; if(!Y) return 0; const sec = Y.oner.filter(o => o.tik); if(!sec.length) return 0;
+  sec.forEach(o => { if(!S.sec.includes(o.i)) S.sec.push(o.i); Y.bekle.delete(o.i); Y.onay.push(o); });
+  S.sec.sort((a, b) => a - b); Y.oner = Y.oner.filter(o => !o.tik);
+  try{ const k = JSON.parse(localStorage.getItem(PRR9K) || "null"); if(k && Array.isArray(k.a)){ let d = false; sec.forEach(o => { const e = prr9Anahtar(o.eski), y = prr9Anahtar(baslikGuzel(o.yeni)); k.a = k.a.map(x => x === e ? (d = true, y) : x); if(Array.isArray(k.d)) k.d = k.d.map(x => x === e ? y : x); }); if(d) localStorage.setItem(PRR9K, JSON.stringify(k)); } }catch(_){}
+  return sec.length;
+}
+// onay bekleyen (ya da eşleşmeyen) sütunların uygulamadaki eski değerleri kaydederken silinmez
+function ihYilKoru9(S, yeniL, eskiL){
+  const Y = S && S.yil; if(!Y) return yeniL; const bek = new Set([...Y.oner.map(o => o.n), ...Y.sorun.map(o => o.n)]); if(!bek.size) return yeniL;
+  const var9 = new Set((yeniL || []).map(([b]) => nb9(b))), ek = (eskiL || []).filter(([b]) => bek.has(nb9(b)) && !var9.has(nb9(b)));
+  return ek.length ? (yeniL || []).concat(ek.map(x => [x[0], x[1]])) : yeniL;
+}
+function ihYilKutu9(S){
+  const Y = S && S.yil; if(!Y) return "";
+  const bitti = Y.onay.length ? `<div class="ihu9 ihyo9"><b>Yılı değişen ${Y.onay.length} sütun onaylandı:</b> ${Y.onay.map(o => `${esc(baslikGuzel(o.eski))} → ${esc(baslikGuzel(o.yeni))}`).join(" · ")}<small>Aşağıdan "Önizle ve kaydet" deyince işlere yazılır.</small></div>` : "";
+  if(S.yilGizle || (!Y.oner.length && !Y.sorun.length)) return bitti;
+  const n = Y.oner.filter(o => o.tik).length;
+  return bitti + `<div class="ihu9 y ihyl9"><b>Excel'de yılı değişen sütunlar var</b><small>${Y.oner.length ? "Onaylarsanız bu sütunlar yeni yıllı başlıktan okunur ve uygulamada yeni adıyla görünür. Onaylanmayan sütun okunmaz; uygulamadaki değeri korunur." : "Bu sütunlar okunmadı; uygulamadaki değerleri korunur."}</small>
+${Y.oner.map((o, x) => `<label class="ihys9"><input type="checkbox" data-ihy9t="${x}"${o.tik ? " checked" : ""}><span>${esc(baslikGuzel(o.eski))} <i>→</i> <b>${esc(baslikGuzel(o.yeni))}</b></span></label>`).join("")}
+${Y.sorun.map(o => `<div class="ihyx9"><span>${esc(baslikGuzel(o.eski))} <i>→</i> ${esc(baslikGuzel(o.yeni))}</span><em>Emin olunamadı: ${esc(o.neden)}. Okunmadı.</em></div>`).join("")}
+<div class="ihyd9"><button type="button" data-ihy9red>Şimdi değil</button>${Y.oner.length ? `<button type="button" class="ana" data-ihy9onay${n ? "" : " disabled"}>Onayla (${n})</button>` : ""}</div></div>`;
+}
+document.addEventListener("click", e => { const S = typeof IH9 !== "undefined" ? IH9 : null; if(!S || !S.yil || !e.target.closest || !e.target.closest("#ihr9")) return;
+  const koru = f => { const eb = document.getElementById("ih9b"), sc = eb ? eb.scrollTop : 0; f(); ihaleCiz9(); const e2 = document.getElementById("ih9b"); if(e2) e2.scrollTop = sc; };
+  if(e.target.closest("[data-ihy9onay]")){ koru(() => { const n = ihYilOnay9(S); if(n) bildir(`${n} sütun yeni yıllı başlığa bağlandı`); }); return; }
+  if(e.target.closest("[data-ihy9red]")){ koru(() => { S.yilGizle = 1; }); return; } });
+document.addEventListener("change", e => { const S = typeof IH9 !== "undefined" ? IH9 : null, t = e.target; if(!S || !S.yil || !t.matches || !t.matches("[data-ihy9t]")) return;
+  const o = S.yil.oner[+t.dataset.ihy9t]; if(o) o.tik = t.checked; const b = document.querySelector("#ihr9 [data-ihy9onay]"), n = S.yil.oner.filter(x => x.tik).length; if(b){ b.disabled = !n; b.textContent = `Onayla (${n})`; } });
 async function ihaleOku9(f){
   const wb = XLSX.read(new Uint8Array(await f.arrayBuffer()), { type: "array", cellDates: false });
   const bilinen = ekBasliklar9(), kay = lsOku9(IH_SUT9, {});
@@ -10835,6 +10896,7 @@ async function ihaleOku9(f){
   if(!en){ bildir("Excel'de başlık satırı bulunamadı"); return; }
   const hs = (() => { const seen = {}; return (en.rows[en.i] || []).map((h, k) => { let b = h || `Sütun ${k + 1}`; if(seen[b]){ seen[b]++; b = `${b} (${seen[b]})`; } else seen[b] = 1; return b; }); })();
   const tahmin = kalip => { for(const k of kalip){ const i = hs.findIndex(h => k.test(fold(h))); if(i >= 0) return i; } return -1; };
+  let yk9; try{ yk9 = ihYil9(hs); }catch(_){ yk9 = { oner: [], sorun: [], bekle: new Set(), eskimis: new Set(), eskiAd: new Set(), onay: [] }; }
   const bedel = tur => { const i = hs.findIndex(h => nb9(h) === tur + " bedeli"); return i >= 0 ? i : hs.findIndex(h => { const x = fold(h); return x.includes(tur) && x.includes("bedel"); }); };
   const S = {
     sayfa: en.ad, dosya: f.name, hs, rows: en.rows, raws: en.raws, bas: en.i,
@@ -10842,9 +10904,10 @@ async function ihaleOku9(f){
     il: tahmin([/^il$|^il ad|^iller?$|^il\b/, /^il[il]$|^illeri$|bulundugu il|^il ?\(/]),
     ihale: bedel("ihale"), proje: bedel("proje"), uz: tahmin([/ihale\s*uzunlu/, /^(?!.*(hedef|yapilan|kopru|tunel)).*uzunlu/]),
     // listede gösterilecek sütunlar: programda seçilmiş olanlar (Excel sırasıyla)
-    sec: hs.map((h, i) => bilinen.has(nb9(h)) ? i : -1).filter(i => i >= 0)
+    sec: hs.map((h, i) => bilinen.has(nb9(h)) && !yk9.bekle.has(i) ? i : -1).filter(i => i >= 0)
   };
-  S.kayip = [...bilinen].filter(b => !hs.some(h => nb9(h) === b));
+  S.yil = yk9;   // v497: yılı değişen başlıklar (onay bekler)
+  S.kayip = [...bilinen].filter(b => !hs.some(h => nb9(h) === b) && !yk9.eskimis.has(b) && !yk9.eskiAd.has(b));
   if(S.ad < 0){ bildir("İş adı sütunu bulunamadı"); return; }
   if(S.il < 0) S.il = ilSutBul9(S);
   ihaleSatirlar9(S);
@@ -11002,7 +11065,9 @@ function ihaleYeni9(S, g){
   const ilDag = g.iller.filter(x => x.sec);
   const eki = ilDag.length ? Object.fromEntries(ilDag.map(x => [x.sec, ek(x.r)]).filter(([, v]) => v.length)) : null;
   const iller = ilDag.length ? Object.fromEntries(ilDag.map(x => [x.sec, { ihaleTutari: bed(x, S.ihale), projeBedeli: bed(x, S.proje) }])) : null;
-  return { ek: ek(g.r), eki: eki && Object.keys(eki).length ? eki : null, par: { ib: bed(g, S.ihale), pb: bed(g, S.proje), iller }, uzU: uzun() };
+  let ekT = ek(g.r), ekI = eki && Object.keys(eki).length ? eki : null;
+  try{ if(S.yil && (S.yil.oner.length || S.yil.sorun.length)){ const j = ISLER.find(x => x.id === g.sec); if(j){ ekT = ihYilKoru9(S, ekT, j.ek); if(j.eki) Object.keys(j.eki).forEach(il => { const y = ihYilKoru9(S, (ekI && ekI[il]) || [], j.eki[il]); if(y.length){ ekI = ekI || {}; ekI[il] = y; } }); } } }catch(_){}
+  return { ek: ekT, eki: ekI, par: { ib: bed(g, S.ihale), pb: bed(g, S.proje), iller }, uzU: uzun() };
 }
 // Ham veride işin İhale Bilgileri parçası
 function ihaleAl9(R, id){
@@ -11042,6 +11107,8 @@ function ihaleFark9(a, b){
   const am = new Map(a.ek.map(([k, v]) => [nb9(k), [k, v]])), bm = new Map(b.ek.map(([k, v]) => [nb9(k), [k, v]]));
   bm.forEach(([k, v], n) => { const o = am.get(n); if(!o) L.push(`${k}: – → ${v}`); else if(String(o[1]) !== String(v)) L.push(`${k}: ${o[1]} → ${v}`); });
   am.forEach(([k, v], n) => { if(!bm.has(n)) L.push(`${k}: ${v} → –`); });
+  try{ const Y = typeof IH9 !== "undefined" && IH9 && IH9.yil; if(Y && Y.onay.length) Y.onay.forEach(o => { const yn = nb9(baslikGuzel(o.yeni)), e = am.get(o.n), y = bm.get(yn); if(!e || !y || bm.has(o.n) || am.has(yn)) return;
+    const i1 = L.indexOf(`${e[0]}: ${e[1]} → –`), i2 = L.indexOf(`${y[0]}: – → ${y[1]}`); if(i1 < 0 || i2 < 0) return; L[i2] = `${e[0]} → ${y[0]}: ${e[1]} → ${y[1]}`; L.splice(i1, 1); }); }catch(_){}
   if(!ihaleEsit9(a.eki, b.eki) || !ihaleEsit9(a.par.iller, b.par.iller)) L.push("İl dağılımı değişti");
   return L;
 }
@@ -11071,11 +11138,13 @@ function ihaleCiz9(){
   const etk = { ok: ["Kayıtlı", "ok"], tahmin: ["Tahmin — kontrol edin", "th"], bos: ["Excel'de bulunamadı", "bs"], yok: ["Excel'de yok", "yk"] };
   const kaynak = g => ({ kayitli: "bu telefonda kaydedildi", program: "masaüstünde eşleştirildi", secildi: "şimdi seçildi", tahmin: "program tahmini" })[g.tur] || "";
   const yeniDis = S.G.filter(g => g.yeni && !g.sec);
+  const kayipG = S.kayip.concat(S.yil && S.yilGizle ? [...new Set(S.yil.oner.map(o => o.eski).concat(S.yil.sorun.map(o => o.eski)))] : []);
   const uyari = [
+    ihYilKutu9(S),
     yeniDis.length ? `<div class="ihu9 y"><b>Excel'de ${yeniDis.length} yeni iş var:</b> ${yeniDis.slice(0, 8).map(g => esc(g.ad)).join(" · ")}${yeniDis.length > 8 ? ` ve ${yeniDis.length - 8} iş daha` : ""}<small>Programdaki bir işe aitse o işe dokunup bu satırı seçin.</small></div>` : "",
     S.silinen.length ? `<div class="ihu9 s"><b>${S.silinen.length} iş bu Excel'de artık yok</b> (geçen yüklemede vardı): ${S.silinen.slice(0, 6).map(esc).join(" · ")}${S.silinen.length > 6 ? ` ve ${S.silinen.length - 6} iş daha` : ""}<small>Uygulamadaki değerleri korunur.</small></div>` : "",
     (() => { const E = S.G.filter(g => g.sec && g.sec !== "-" && g.iller.some(x => !x.sec)); return E.length ? `<div class="ihu9 y"><b>${E.length} işte il satırı eşleşmedi:</b> ${E.slice(0, 6).map(g => esc(g.ad)).join(" · ")}${E.length > 6 ? ` ve ${E.length - 6} iş daha` : ""}<small>Bu işlerde il dağılımı eksik kaydedilir; Excel'deki il yazısı işin illeriyle aynı olmalı.</small></div>` : ""; })(),
-    S.kayip.length ? `<div class="ihu9"><b>Bu Excel'de bulunamayan sütunlar:</b> ${S.kayip.map(esc).join(" · ")}<small>Bu sütunların uygulamadaki değerleri korunur.</small></div>` : ""
+    kayipG.length ? `<div class="ihu9"><b>Bu Excel'de bulunamayan sütunlar:</b> ${kayipG.map(esc).join(" · ")}<small>Bu sütunların uygulamadaki değerleri korunur.</small></div>` : ""
   ].join("");
   const chip = (k, t) => `<button data-ih9f="${k}"${f === k ? ' class="on"' : ""}>${t}</button>`;
   const isSat = o => { const g = o.i != null ? S.G[o.i] : null, [et, c] = etk[o.d];
@@ -12839,7 +12908,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v496`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v497`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -12964,7 +13033,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v496 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v497 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -22662,6 +22731,7 @@ const num9 = (ham, yazi) => {
 const r3g64 = v => Math.round(v * 1000) / 1000;
 function canon9(o){ if(Array.isArray(o)) return o.map(canon9); if(o && typeof o === "object"){ const r = {}; Object.keys(o).sort().forEach(k => { r[k] = canon9(o[k]); }); return r; } return o; }
 function gtYil9(S){
+  { let en = 0; (S.hs || []).forEach(h => { const a = ihYilAyir9(h); if(a && a.y > en) en = a.y; }); if(en) return en; }   // v497: başlıklar yılla başlıyorsa dosyanın yılı oradaki en büyük yıldır (dosya adı eski kalmış olabilir)
   const m = String(S.dosya || "").match(/20[2-9]\d/); if(m) return +m[0];
   for(const r of (S.rows || []).slice(0, Math.max(0, S.bas))){ const t = r.join(" ").match(/20[2-9]\d/); if(t) return +t[0]; }
   return trSimdi9().getUTCFullYear();

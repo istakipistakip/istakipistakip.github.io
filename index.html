@@ -1987,6 +1987,9 @@ html.dark .ghy9{ background:#e2e8f0; color:#0f172a; }
 .yt9 .ys9 input{ position:absolute; opacity:0; pointer-events:none; } .yt9 .ys9 i{ width:44px; height:26px; border-radius:13px; background:#cbd5e1; position:relative; transition:background .18s; flex:none; }
 .yt9 .ys9 i::after{ content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.25); transition:transform .18s; }
 .yt9 .ys9 input:checked + i{ background:#16a34a; } .yt9 .ys9 input:checked + i::after{ transform:translateX(18px); }
+.ihyn9 .ihyr9, .ihyg9 .ihyr9{ display:flex; align-items:center; gap:10px; padding:7px 0; border-top:1px solid rgba(148,163,184,.25); font-size:14px; line-height:1.3; } .ihyr9 span{ flex:1; min-width:0; font-weight:600; }
+.ihyr9 button{ flex:none; width:36px; height:36px; border-radius:50%; border:1px solid rgba(148,163,184,.45); background:transparent; color:inherit; font:700 20px/1 system-ui; display:grid; place-items:center; } .ihyr9 button.g{ width:auto; height:auto; padding:8px 12px; border-radius:10px; font:700 13px system-ui; }
+.ihyn9 > small{ display:block; margin:2px 0 6px; } .ihyg9{ padding-top:4px; padding-bottom:4px; } .ihyb9{ width:100%; text-align:left; border:0; background:transparent; color:inherit; font:700 13px system-ui; padding:8px 0; opacity:.85; }
 .ihyl9 .ihys9{ display:flex; align-items:flex-start; gap:10px; padding:9px 0; border-top:1px solid rgba(148,163,184,.25); font-size:14px; line-height:1.35; } .ihyl9 .ihys9 input{ width:20px; height:20px; flex:none; margin:1px 0 0; accent-color:#ea580c; } .ihyl9 i{ font-style:normal; opacity:.7; padding:0 3px; }
 .ihyl9 .ihyx9{ padding:9px 0; border-top:1px solid rgba(148,163,184,.25); font-size:14px; line-height:1.35; } .ihyl9 .ihyx9 em{ display:block; font-style:normal; font-size:12.5px; color:#b45309; margin-top:2px; }
 .ihyl9 .ihyd9{ display:flex; gap:8px; margin-top:10px; } .ihyl9 .ihyd9 button{ flex:1; padding:11px 8px; border-radius:11px; border:1px solid rgba(148,163,184,.45); background:transparent; color:inherit; font:700 14px system-ui; } .ihyl9 .ihyd9 .ana{ flex:1.4; background:#ea580c; border-color:#ea580c; color:#fff; } .ihyl9 .ihyd9 .ana:disabled{ opacity:.45; }
@@ -9348,7 +9351,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v497";
+const SURUM9 = "v498";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -10355,7 +10358,7 @@ async function excelOku9(fs){
   EX9 = { kay, ...eslesKur9(kay), i: 0, filtre: false, degisen: new Set(), toplam: kay.length, ys: calYeniSilinen9(kay) };
   bagHepsi9();   // v343: bulunan bütün eşleşmeler hemen kalıcı
   anlik9(); exBasla9();
-  exAc9(EX9.bos.length || EX9.ys.yeni.length || EX9.ys.silinen.length ? "esle" : "isler");
+  exAc9(EX9.bos.length || calYeniL9().yeni.length || EX9.ys.silinen.length ? "esle" : "isler");
 }
 // Excel satırlarını işlerle eşleştir. Elle bağlananlar hatırlanır. Aynı işe birden çok satır
 // kendiliğinden eşleşirse yalnız en benzeri eşleşir, diğerleri elle bağlanmayı bekler.
@@ -10487,7 +10490,7 @@ function exCiz9(){
     const grup = (ad, f) => { const ix = EX9.sat.map((x, i) => i).filter(i => f(EX9.sat[i].id)); return ix.length ? `<div class="eslg">${ad} (${ix.length})</div>` + ix.map(satir).join("") : ""; };
     ov.innerHTML = `<div class="eh"><button data-ex9kapat>${IK("geri")}</button><div class="et"><b>Excel'deki işler</b><small>${EX9.toplam} iş · ${EX9.esl.size} eşleşti · ${EX9.bos.length} bekliyor</small></div></div>
 <div class="eb">${(() => { const y = (EX9.ys || {}).yeni || [], sl = (EX9.ys || {}).silinen || [];
-  return (y.length ? `<div class="ihu9 y"><b>Excel'e ${y.length} yeni iş eklenmiş:</b> ${y.slice(0, 6).map(esc).join(" · ")}${y.length > 6 ? ` ve ${y.length - 6} iş daha` : ""}</div>` : "")
+  return (() => { const L = calYeniL9(); return yn9Kutu(L.yeni, L.sil, YN9A.ex, "Programdaki bir işe aitse aşağıdan eşleştirin. İstemediğiniz öneriyi × ile silin."); })()
     + (sl.length ? `<div class="ihu9 s"><b>${sl.length} iş bu Excel'de artık yok</b> (geçen yüklemede vardı): ${sl.slice(0, 6).map(esc).join(" · ")}${sl.length > 6 ? ` ve ${sl.length - 6} iş daha` : ""}<small>Uygulamadaki iş silinmez; iş silme yalnız programda.</small></div>` : ""); })()}${grup("Eşleşmeyen", id => !id)}${grup("Eşleşen", id => id && id !== "-")}${grup("Atlanan", id => id === "-")}</div>
 <div class="ef"><button class="ana" data-ex9devam>Karşılaştırmaya geç ›</button></div>`;
     return;
@@ -10797,6 +10800,7 @@ function eslestirici9(){
 }
 
 // ---------- İhale Bilgileri Excel'i ----------
+const IH_YSIL9 = "istakip-ihale9-ysil", CAL_YENI9 = "istakip-excel9-yeni", CAL_YSIL9 = "istakip-excel9-ysil";   // v498: silinen "yeni iş" önerileri; çalışma Excel'lerinin bekleyen önerileri
 const IH_BAG9 = "istakip-ihale9-bag", IH_AD9 = "istakip-ihale9-adlar", IH_SUT9 = "istakip-ihale9-sutun", IH_YOK9 = "istakip-ihale9-yok", IH_YENI9 = "istakip-ihale9-yeni";
 let IH9 = null;
 function ihaleSec9(){
@@ -10913,12 +10917,43 @@ async function ihaleOku9(f){
   ihaleSatirlar9(S);
   // v183: son Excel bu telefonda saklanır (internete gitmez) — üstteki "yeni iş" şeridinden yeniden açmak için
   try{ await idbYaz9("ihale9-dosya", { ad: f.name, veri: await f.arrayBuffer(), t: Date.now() }); }catch(_){}
-  { const y = lsOku9(IH_YENI9, {}); S.G.forEach(g => { if(g.yeni && !g.sec) y[nAd9(g.ad)] = g.ad; if(g.sec && y[nAd9(g.ad)] && g.tur !== "tahmin") delete y[nAd9(g.ad)]; }); lsYaz9(IH_YENI9, y); eskiUyariYenile9(); }
+  // v498: "Excel'de yeni iş" önerisi bağlanana ya da silinene kadar her yüklemede çıkar; Excel'den kalkan ad listeden düşer (yeniden gelirse baştan önerilir)
+  { const y = lsOku9(IH_YENI9, {}), sl = lsOku9(IH_YSIL9, {}), var9 = new Set(S.G.map(g => nAd9(g.ad))); let ad = null;
+    S.G.forEach(g => { const n = nAd9(g.ad); if(g.yeni && !g.sec) y[n] = g.ad; if(g.sec && y[n] && g.tur !== "tahmin") delete y[n]; });
+    const dus = (o, n) => { delete o[n]; if(ad === null) ad = lsOku9(IH_AD9, false); if(ad && !Array.isArray(ad)) delete ad[n]; };
+    Object.keys(y).forEach(n => { if(!var9.has(n)) dus(y, n); }); Object.keys(sl).forEach(n => { if(!var9.has(n)) dus(sl, n); });
+    if(ad && !Array.isArray(ad)) lsYaz9(IH_AD9, ad); lsYaz9(IH_YENI9, y); lsYaz9(IH_YSIL9, sl); eskiUyariYenile9(); }
   IH9 = S; ihaleAc9();
 }
 // üstteki şerit: Excel'de bakılmamış yeni iş
-function ihaleSerit9(){ const y = lsOku9(IH_YENI9, {}), n = Object.keys(y).length; if(!n) return "";
+function ihaleSerit9(){ return "";   // v498: anasayfada şerit yok — öneri Excel yüklenince İhale Bilgileri ekranının en üstünde çıkar
+  const y = lsOku9(IH_YENI9, {}), n = Object.keys(y).length; if(!n) return "";
   return `<button class="ihsr9" id="ih9ser" data-ih9serit><b>Excel'de ${n} yeni iş var</b><small>${Object.values(y).slice(0, 3).map(esc).join(" · ")}${n > 3 ? ` ve ${n - 3} iş daha` : ""} — bakmak için dokunun</small></button>`; }
+// ---------- v498: "Excel'de yeni iş" önerileri — ekranın en üstünde, tek tek silinebilir, silinenler geri alınabilir ----------
+let YN9 = []; const YN9A = { ih: false, ex: false };
+function yn9Kutu(yeni, silinen, acik, not){
+  YN9 = []; const ix = o => YN9.push(o) - 1; if(!yeni.length && !silinen.length) return "";
+  return (yeni.length ? `<div class="ihu9 y ihyn9"><b>Excel'de ${yeni.length} yeni iş var</b><small>${not}</small>${yeni.map(o => `<div class="ihyr9"><span>${esc(o.ad)}</span><button type="button" data-yn9sil="${ix(o)}" aria-label="Öneriyi sil">×</button></div>`).join("")}</div>` : "")
+    + (silinen.length ? `<div class="ihu9 ihyg9"><button type="button" class="ihyb9" data-yn9gor>Silinen öneriler (${silinen.length}) ${acik ? "▴" : "▾"}</button>${acik ? silinen.map(o => `<div class="ihyr9"><span>${esc(o.ad)}</span><button type="button" class="g" data-yn9geri="${ix(o)}">Geri al</button></div>`).join("") : ""}</div>` : "");
+}
+function ihYeniL9(S){ const y = lsOku9(IH_YENI9, {}), sl = lsOku9(IH_YSIL9, {}), yeni = [], sil = [], gor = new Set();
+  (S.G || []).forEach(g => { const n = nAd9(g.ad); if(gor.has(n)) return; gor.add(n); if(g.sec) return; if(sl[n]) sil.push({ tur: "ih", n, ad: g.ad }); else if(y[n]) yeni.push({ tur: "ih", n, ad: g.ad }); });
+  return { yeni, sil }; }
+// çalışma Excel'leri: her Excel (kim) kendi listesini tutar; bir işe bağlanan ya da "atla" denen satır öneriden düşer
+function calYeniL9(){ const yeni = [], sil = []; if(typeof EX9 === "undefined" || !EX9 || !EX9.sat) return { yeni, sil };
+  const Y = lsOku9(CAL_YENI9, {}), Z = lsOku9(CAL_YSIL9, {}), gor = new Set(); let deg = false;
+  EX9.sat.forEach(x => { const k = x.k || {}, kim = k.kim, n = nrm9(k.ad || ""); if(!kim || !n || gor.has(kim + "|" + n)) return; gor.add(kim + "|" + n);
+    if(x.id){ if(Y[kim] && Y[kim][n]){ delete Y[kim][n]; deg = true; } return; }
+    if(Z[kim] && Z[kim][n]) sil.push({ tur: "ex", kim, n, ad: k.ad }); else if(Y[kim] && Y[kim][n]) yeni.push({ tur: "ex", kim, n, ad: k.ad }); });
+  if(deg) lsYaz9(CAL_YENI9, Y); return { yeni, sil }; }
+document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-yn9sil],[data-yn9geri],[data-yn9gor]"); if(!t) return; e.preventDefault(); e.stopPropagation();
+  const ih = !!t.closest("#ihr9"), ciz = () => { if(ih){ const eb = document.getElementById("ih9b"), sc = eb ? eb.scrollTop : 0; ihaleCiz9(); const e2 = document.getElementById("ih9b"); if(e2) e2.scrollTop = sc; } else { const eb = document.querySelector("#exr9 .eb"), sc = eb ? eb.scrollTop : 0; exCiz9(); const e2 = document.querySelector("#exr9 .eb"); if(e2) e2.scrollTop = sc; } };
+  if(t.hasAttribute("data-yn9gor")){ YN9A[ih ? "ih" : "ex"] = !YN9A[ih ? "ih" : "ex"]; ciz(); return; }
+  const sil = t.hasAttribute("data-yn9sil"), o = YN9[+(sil ? t.dataset.yn9sil : t.dataset.yn9geri)]; if(!o) return;
+  if(o.tur === "ih"){ const sl = lsOku9(IH_YSIL9, {}), y = lsOku9(IH_YENI9, {}); if(sil) sl[o.n] = o.ad; else { delete sl[o.n]; y[o.n] = o.ad; } lsYaz9(IH_YSIL9, sl); lsYaz9(IH_YENI9, y); }
+  else { const Z = lsOku9(CAL_YSIL9, {}), Y = lsOku9(CAL_YENI9, {}); Z[o.kim] = Z[o.kim] || {}; Y[o.kim] = Y[o.kim] || {}; if(sil) Z[o.kim][o.n] = o.ad; else { delete Z[o.kim][o.n]; Y[o.kim][o.n] = o.ad; } lsYaz9(CAL_YSIL9, Z); lsYaz9(CAL_YENI9, Y); }
+  if(!sil && !(ih ? ihYeniL9(IH9).sil : calYeniL9().sil).length) YN9A[ih ? "ih" : "ex"] = false;
+  ciz(); bildir(sil ? "Öneri silindi — \"Silinen öneriler\"den geri alınabilir" : "Öneri geri alındı"); }, true);
 function eskiUyariYenile9(){ const el = document.getElementById("ih9ser"), h = ihaleSerit9();
   if(el){ if(h) el.outerHTML = h; else el.remove(); } }
 document.addEventListener("click", async e => { if(!e.target.closest("[data-ih9serit]")) return;
@@ -11141,7 +11176,7 @@ function ihaleCiz9(){
   const kayipG = S.kayip.concat(S.yil && S.yilGizle ? [...new Set(S.yil.oner.map(o => o.eski).concat(S.yil.sorun.map(o => o.eski)))] : []);
   const uyari = [
     ihYilKutu9(S),
-    yeniDis.length ? `<div class="ihu9 y"><b>Excel'de ${yeniDis.length} yeni iş var:</b> ${yeniDis.slice(0, 8).map(g => esc(g.ad)).join(" · ")}${yeniDis.length > 8 ? ` ve ${yeniDis.length - 8} iş daha` : ""}<small>Programdaki bir işe aitse o işe dokunup bu satırı seçin.</small></div>` : "",
+    (() => { const L = ihYeniL9(S); return yn9Kutu(L.yeni, L.sil, YN9A.ih, "Programdaki bir işe aitse o işe dokunup bu satırı seçin. İstemediğiniz öneriyi × ile silin."); })(),
     S.silinen.length ? `<div class="ihu9 s"><b>${S.silinen.length} iş bu Excel'de artık yok</b> (geçen yüklemede vardı): ${S.silinen.slice(0, 6).map(esc).join(" · ")}${S.silinen.length > 6 ? ` ve ${S.silinen.length - 6} iş daha` : ""}<small>Uygulamadaki değerleri korunur.</small></div>` : "",
     (() => { const E = S.G.filter(g => g.sec && g.sec !== "-" && g.iller.some(x => !x.sec)); return E.length ? `<div class="ihu9 y"><b>${E.length} işte il satırı eşleşmedi:</b> ${E.slice(0, 6).map(g => esc(g.ad)).join(" · ")}${E.length > 6 ? ` ve ${E.length - 6} iş daha` : ""}<small>Bu işlerde il dağılımı eksik kaydedilir; Excel'deki il yazısı işin illeriyle aynı olmalı.</small></div>` : ""; })(),
     kayipG.length ? `<div class="ihu9"><b>Bu Excel'de bulunamayan sütunlar:</b> ${kayipG.map(esc).join(" · ")}<small>Bu sütunların uygulamadaki değerleri korunur.</small></div>` : ""
@@ -11251,7 +11286,7 @@ async function ihaleBagKaydet9(){
   lsYaz9(IH_AD9, Object.fromEntries(S.G.map(g => [nAd9(g.ad), g.ad])));
   const ad = nb9(S.hs[S.ad]); lsYaz9(IH_SUT9, { ad, basliklar: 1 });
   // üstteki "Excel'de yeni iş" şeridi: bakılmamış (bağlanmamış, "programda yok" denmemiş) yeni satırlar kalır
-  lsYaz9(IH_YENI9, {});   // v184: kaydedince yeni işlere bakılmış sayılır
+  { const y = lsOku9(IH_YENI9, {}); S.G.forEach(g => { if(g.sec && g.tur !== "tahmin") delete y[nAd9(g.ad)]; }); lsYaz9(IH_YENI9, y); }   // v498: bağlanmayan öneri kaydedince de kalır (silinene kadar)
 }
 // kaydetmeden çıkılsa da yeni / silinen karşılaştırması bir sonraki yüklemeye kalsın diye
 // görülen adlar yalnız kaydedince güncellenir (masaüstündeki gibi)
@@ -11273,6 +11308,12 @@ function calYeniSilinen9(kay){
     Object.keys(simdi[kim]).forEach(n => { if(!(n in o)) yeni.push(simdi[kim][n]); });
     Object.keys(o).forEach(n => { if(!(n in simdi[kim])) silinen.push(o[n]); });
   });
+  // v498: yeni iş önerisi bağlanana / silinene kadar kalır; Excel'den kalkan ad listelerden düşer
+  { const Y = lsOku9(CAL_YENI9, {}), Z = lsOku9(CAL_YSIL9, {});
+    Object.keys(simdi).forEach(kim => { const o = once[kim], y = Y[kim] = Y[kim] || {}, z = Z[kim] = Z[kim] || {};
+      if(o && !Array.isArray(o)) Object.keys(simdi[kim]).forEach(n => { if(!(n in o)) y[n] = simdi[kim][n]; });
+      Object.keys(y).forEach(n => { if(!(n in simdi[kim])) delete y[n]; }); Object.keys(z).forEach(n => { if(!(n in simdi[kim])) delete z[n]; }); });
+    lsYaz9(CAL_YENI9, Y); lsYaz9(CAL_YSIL9, Z); }
   lsYaz9(CAL_AD9, { ...once, ...simdi });
   return { yeni, silinen };
 }
@@ -12908,7 +12949,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v497`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v498`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -13033,7 +13074,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v497 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v498 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();

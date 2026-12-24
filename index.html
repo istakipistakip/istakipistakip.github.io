@@ -2898,12 +2898,12 @@ function harita(){
   if(!j || KD9 || OT9){ PAY9 = 0; KART9 = null; }
   const kutular = [];
   ISLER.forEach(x => x.kutular.forEach((k, ki) => kutular.push([x.id, k, ki])));
-  return `<div class="mapwrap" id="mapwrap"><div class="mapin${typeof DUZ9 !== "undefined" && DUZ9 && YON9 ? " dz9k" : ""}" id="mapin"><img src="${D.harita}" id="mapimg" alt="">
+  return `<div class="mapwrap" id="mapwrap"><div class="mapin${typeof DUZ9 !== "undefined" && DUZ9 && YON9 ? " dz9k" : ""}" id="mapin"><img src="${D.harita}" id="mapimg" alt="">${typeof czKatman9 === "function" ? czKatman9() : ""}
 ${kutular.map(([id, k, ki]) => { const ed = kd9Bu(id, ki); if(ed) k = KD9.k; const ote = otEski9(id, ki), tk = tikVar9(id, ki), yz = yldAl9(id, ki); return `<button class="kutu${secKutu === id && !ote ? " on" : ""}${ed ? " kd9" : ""}${ote ? " ot9e" : ""}${tk ? " tik9" : ""}" data-kutu="${esc(id)}" data-ki="${ki}" style="left:${k[0]}%;top:${k[1]}%;width:${k[2]}%;height:${k[3]}%" aria-label="${esc(byId(id).ad)}">${tk ? '<i class="tik9i"></i>' : ""}${yz ? `<i class="yld9i${yz.not ? " dolu" : ""}" data-yld9="${esc(yz.a)}"><svg viewBox="0 0 10 10"><path d="M5 .6l1.3 2.9 3.1.3-2.4 2.1.7 3.1L5 7.4 2.3 9l.7-3.1L.6 3.8l3.1-.3z"/></svg></i>` : ""}${ed ? ["nw", "ne", "sw", "se"].map(c => `<i class="kh9 ${c}" data-kh="${c}"></i>`).join("") : ""}</button>`; }).join("")}${silKutular9()}${KD9 && KD9.ciz && KD9.k ? `<div class="kc9" id="kc9" style="left:${KD9.k[0]}%;top:${KD9.k[1]}%;width:${KD9.k[2]}%;height:${KD9.k[3]}%"></div>` : ""}${otOner9()}</div>
 ${haritaUst()}<div class="zoom"><button class="sfr9" data-hsifir aria-label="Haritayı sıfırla"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button><button data-zoom="1.5">+</button><button data-zoom="0.667">−</button>${typeof DUZ9 !== "undefined" && DUZ9 && YON9 && !KD9 && !OT9 ? `<button class="kyeni9" data-kd9yeni aria-label="Yeni kutu">▭<b>+</b></button>${tikSay9() + yldSay9() ? `<button class="ktik9" data-tik9sil aria-label="Tikleri / yıldızları temizle">✓<b>${tikSay9() + yldSay9()}</b></button>` : ""}` : ""}</div>
-${KD9 ? kd9Cubuk() : ""}${OT9 && !KD9 ? otCubuk9() : ""}${j && !KD9 && !OT9 ? `<div class="sheet"><div class="handle"></div><button class="x" data-kutukapat aria-label="Kapat">${IK("x")}</button><button class="nm nmac" data-is="${esc(j.id)}">${esc(j.ad)}<span>›</span></button><div class="mt" style="margin-bottom:0">${esc([j.il.join(" · "), j.firma].filter(Boolean).join(" · "))}</div>
+${KD9 ? kd9Cubuk() : ""}${OT9 && !KD9 ? otCubuk9() : ""}${typeof CZ9 !== "undefined" && CZ9 && !KD9 && !OT9 ? czCubuk9() : ""}${j && !KD9 && !OT9 && !(typeof CZ9 !== "undefined" && CZ9) ? `<div class="sheet"><div class="handle"></div><button class="x" data-kutukapat aria-label="Kapat">${IK("x")}</button><button class="nm nmac" data-is="${esc(j.id)}">${esc(j.ad)}<span>›</span></button><div class="mt" style="margin-bottom:0">${esc([j.il.join(" · "), j.firma].filter(Boolean).join(" · "))}</div>
 ${stdSatirlari(j, true)}
-<div class="hdalt">${daDugmeler(j)}</div>${typeof DUZ9 !== "undefined" && DUZ9 && YON9 && j.kutular.length ? `<button class="eb kd9ac" data-kd9duz>▭ Kutuyu düzenle${j.kutular.length > 1 ? ` <span>(${Math.min(secKi9 || 0, j.kutular.length - 1) + 1}/${j.kutular.length})</span>` : ""}</button>` : ""}</div>` : ""}
+<div class="hdalt">${daDugmeler(j)}</div>${typeof DUZ9 !== "undefined" && DUZ9 && YON9 && j.kutular.length ? `<button class="eb kd9ac" data-kd9duz>▭ Kutuyu düzenle${j.kutular.length > 1 ? ` <span>(${Math.min(secKi9 || 0, j.kutular.length - 1) + 1}/${j.kutular.length})</span>` : ""}</button>` : ""}${typeof DUZ9 !== "undefined" && DUZ9 && YON9 && typeof czSay9 === "function" ? `<button class="eb kd9ac" data-cz9ac>✎ Yol çizgisi ve ok bağla${czSay9(j.id) ? ` <span>(${czSay9(j.id)})</span>` : ""}</button>` : ""}</div>` : ""}
 </div>`;
 }
 function mapUygula(){
@@ -9351,7 +9351,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v502";
+const SURUM9 = "v503";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -12950,7 +12950,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v502`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v503`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -13075,7 +13075,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v502 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v503 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -20072,6 +20072,7 @@ async function kisiDosyasi9(k){
   try{ const A = await idbOku("bulut9"); if(A && A.kisi && A.kisi[k] && A.oa && A.os) v.bulut9 = { u: A.u, b: A.b, r: A.r, a: A.oa, s: A.os, ad: A.kisi[k] }; }catch(_){}
   try{ await kmzHazir9; v.kmzTel9 = { ops: JSON.parse(JSON.stringify(KMZ9 || {})), ek: ekOku9(), itiSil: itiSilOku9(), itiGiz: itiGizOku9(), t: Date.now() }; }catch(_){}
   v.erisim = { ...JSON.parse(JSON.stringify(d.erisim || {})), yetki: y ? { [k]: y } : {} };
+  try{ delete v.maske9; if(y && y.kt && v !== v0){ const M = ktMaske9(v0, v, d); if(M) v.maske9 = M; } if(v.erisim.kt9){ delete v.erisim.kt9.cz; delete v.erisim.kt9.czo; } }catch(_){}   // v503: göremediği işler beyaz; çizim listesi kişiye gitmez
   try{ if(v.erisim.kt9){ const bb = y && y.kt ? y.kt.b : null, K0 = v.erisim.kt9; v.erisim.kt9 = bb && K0.b && K0.b[bb] ? { v: K0.v, b: { [bb]: K0.b[bb] } } : null; if(!v.erisim.kt9) delete v.erisim.kt9; } }catch(_){}   // v502: kişiye yalnız kendi biriminin kadrosu
   let KD = r.K, kul = [e];
   if(d.yeni9){ const pk = await kulPaket9(d, [e]); if(pk.disi.length) throw new Error("Bu kullanıcının anahtarı yok; önce Şifreleri yenile."); KD = pk.K; kul = pk.kul; }
@@ -20562,6 +20563,125 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 .avm .kt9rol{ display:block; margin-top:3px; font-weight:700; color:#ea580c; }
 .ku9t{ display:flex; gap:6px; overflow-x:auto; margin:10px 0 4px; padding-bottom:2px; } .ku9t button{ flex:none; padding:8px 13px; border-radius:999px; border:1px solid rgba(148,163,184,.45); background:transparent; color:inherit; font:700 13px system-ui; white-space:nowrap; } .ku9t button.on{ background:#ea580c; border-color:#ea580c; color:#fff; } .ku9t button.kalem{ padding:8px 10px; opacity:.8; }
 .kr9.bos{ opacity:.6; }
+</style>`);
+
+// =====================================================================
+// v503: başka birimlerin işleri haritada beyaz. Harita tek resim olduğundan işin kutusu, yol çizgisi ve yön oku resmin parçası;
+// yönetici düzenleme modunda işin kartından "Yol çizgisi ve ok bağla" ile çizginin ve okun üstünden parmağıyla geçer (işe bağlanır).
+// Kadrodaki kişinin dosyasına, göremediği işlerin kutuları ve bağlı çizgileri adsız bir "maske" olarak girer; telefonu bunları beyaz çizer.
+// Birim: x = resim genişliğinin binde biri, y aynı birimle (o = yükseklik / genişlik). erisim.kt9.cz = { [iş]: [{ w, p: [x,y,x,y…] }] }
+// =====================================================================
+var CZ9 = null, czS9 = null;
+const CZ_W9 = [["İnce", 5], ["Orta", 9], ["Kalın", 16]];
+function czO9(){ try{ const i = document.getElementById("mapimg"); if(i && i.naturalWidth) return +(i.naturalHeight / i.naturalWidth).toFixed(4); }catch(_){} try{ return (D.maske9 && D.maske9.o) || (D.erisim.kt9 && D.erisim.kt9.czo) || 1; }catch(_){ return 1; } }
+function czHepsi9(){ try{ return (YON9 && D && D.erisim && D.erisim.kt9 && D.erisim.kt9.cz) || {}; }catch(_){ return {}; } }
+function czSay9(id){ const a = czHepsi9()[id]; return Array.isArray(a) ? a.length : 0; }
+const czYol9 = (c, renk, ek) => `<polyline points="${(c.p || []).join(" ")}" fill="none" stroke="${renk}" stroke-width="${+c.w || 9}" stroke-linecap="round" stroke-linejoin="round"${(c.p || []).length === 2 ? "" : ""}${ek || ""}/>`;
+function czKatman9(){
+  try{
+    const o = czO9(), M = !YON9 && D && D.maske9, par = [];
+    let kut = "";
+    if(M){ kut = (M.k || []).filter(k => Array.isArray(k) && +k[2] > 0).map(k => `<div class="kutu9sil" aria-hidden="true" style="left:${+k[0] - .2}%;top:${+k[1] - .2}%;width:${+k[2] + .4}%;height:${+k[3] + .4}%;border-radius:0"></div>`).join(""); (M.c || []).forEach(c => par.push(czYol9(c, "#fff"))); }
+    if(CZ9){ const H = czHepsi9(); Object.keys(H).forEach(id => { if(id !== CZ9.id) (H[id] || []).forEach(c => par.push(czYol9(c, "rgba(100,116,139,.45)"))); }); CZ9.s.forEach(c => par.push(czYol9(c, "rgba(234,88,12,.6)"))); }
+    if(!par.length && !CZ9) return kut;
+    return kut + `<svg class="cz9svg" id="cz9svg" viewBox="0 0 1000 ${(1000 * o).toFixed(1)}" preserveAspectRatio="none" aria-hidden="true">${par.join("")}</svg>`;
+  }catch(_){ return ""; }
+}
+function czCubuk9(){ const j = byId(CZ9.id);
+  return `<div class="kd9bar cz9bar"><div class="kd9t">${esc(j ? j.ad : "")}</div><div class="kd9a">Parmağınla bu işin yol çizgisinin ve okunun üstünden geç. İki parmakla harita kayar / büyür. Bu iş başka birimde beyaz görünecek.</div>
+<div class="yc9 cz9w">${CZ_W9.map(([ad, w]) => `<button data-cz9w="${w}" class="${CZ9.w === w ? "on" : ""}">${ad}</button>`).join("")}</div>
+<div class="kd9d"><button class="eb" data-cz9="geri"${CZ9.s.length ? "" : " disabled"}>Geri al</button><button class="eb" data-cz9="iptal">İptal</button><button class="eb ana" data-cz9="tamam"${CZ9.deg ? "" : " disabled"}>Tamam</button></div></div>`; }
+function czNokta9(x, y){ const p = kd9Yuzde(x, y); if(!p) return null; const o = czO9(); return [Math.round(Math.max(0, Math.min(100, p[0])) * 10), Math.round(Math.max(0, Math.min(100, p[1])) * 10 * o)]; }
+function czBas9(x, y){ const n = czNokta9(x, y); if(!n) return; const sv = document.getElementById("cz9svg"); if(!sv) return; const el = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+  el.setAttribute("fill", "none"); el.setAttribute("stroke", "rgba(234,88,12,.6)"); el.setAttribute("stroke-width", CZ9.w); el.setAttribute("stroke-linecap", "round"); el.setAttribute("stroke-linejoin", "round"); el.setAttribute("points", n.join(" ") + " " + n.join(" ")); sv.appendChild(el);
+  czS9 = { p: [n[0], n[1]], el }; }
+function czGit9(x, y){ if(!czS9) return; const n = czNokta9(x, y); if(!n) return; const p = czS9.p, L = p.length; if(Math.hypot(n[0] - p[L - 2], n[1] - p[L - 1]) < 3) return; p.push(n[0], n[1]); czS9.el.setAttribute("points", p.join(" ")); }
+function czBit9(vazgec){ const S = czS9; czS9 = null; if(!S) return; if(vazgec || !CZ9){ try{ S.el.remove(); }catch(_){} return; }
+  if(S.p.length === 2) S.p.push(S.p[0], S.p[1]);   // tek dokunuş: nokta
+  CZ9.s.push({ w: CZ9.w, p: S.p }); CZ9.deg = true; kd9Yenile(); }
+async function czKaydet9(){ const C = CZ9; if(!C) return; const d = await yonDepo9(), K = ktAl9(d); K.cz = K.cz || {}; if(C.s.length) K.cz[C.id] = C.s; else delete K.cz[C.id]; K.czo = czO9();
+  await erisimYaz9(d); try{ bulutPlanla9(); }catch(_){} }
+document.addEventListener("click", async e => {
+  const t = e.target.closest && e.target.closest("[data-cz9ac],[data-cz9],[data-cz9w]"); if(!t || !YON9) return; e.stopPropagation();
+  if(t.hasAttribute("data-cz9ac")){ const j = secKutu && byId(secKutu); if(!j) return; CZ9 = { id: j.id, w: 9, s: JSON.parse(JSON.stringify(czHepsi9()[j.id] || [])), deg: false }; secKutu = null; kd9Yenile(); return; }
+  if(!CZ9) return;
+  if(t.dataset.cz9w){ CZ9.w = +t.dataset.cz9w; kd9Yenile(); return; }
+  const a = t.dataset.cz9;
+  if(a === "geri"){ CZ9.s.pop(); CZ9.deg = true; kd9Yenile(); return; }
+  if(a === "iptal"){ const id = CZ9.id; CZ9 = null; secKutu = id; kd9Yenile(); return; }
+  if(a === "tamam"){ const id = CZ9.id, n = CZ9.s.length; try{ await czKaydet9(); CZ9 = null; secKutu = id; kd9Yenile(); bildir(n ? n + " çizim işe bağlandı" : "İşin çizimleri kaldırıldı"); }catch(er){ bildir(er.message || "Kaydedilemedi"); } return; }
+}, true);
+// çizim açıkken tek parmak çizer (haritanın kendi kaydırması araya girmesin diye yakalama aşamasında); iki parmak haritaya bırakılır
+{ const alan = t => !!(CZ9 && t && t.closest && t.closest("#mapwrap") && !t.closest(".kd9bar, .zoom, .hust, .sheet"));
+  document.addEventListener("touchstart", e => { if(!alan(e.target)) return; if(e.touches.length === 1){ e.stopPropagation(); czBas9(e.touches[0].clientX, e.touches[0].clientY); } else czBit9(true); }, { capture: true, passive: true });
+  document.addEventListener("touchmove", e => { if(!czS9) return; if(e.touches.length !== 1){ czBit9(true); return; } e.stopPropagation(); if(e.cancelable) e.preventDefault(); czGit9(e.touches[0].clientX, e.touches[0].clientY); }, { capture: true, passive: false });
+  document.addEventListener("touchend", e => { if(!czS9) return; e.stopPropagation(); if(e.cancelable) e.preventDefault(); czBit9(); }, { capture: true, passive: false });
+  document.addEventListener("touchcancel", () => czBit9(true), true);
+  let fare = false;
+  document.addEventListener("mousedown", e => { if(!alan(e.target) || e.button) return; e.stopPropagation(); fare = true; czBas9(e.clientX, e.clientY); }, true);
+  document.addEventListener("mousemove", e => { if(fare && czS9){ e.stopPropagation(); czGit9(e.clientX, e.clientY); } }, true);
+  document.addEventListener("mouseup", e => { if(fare){ fare = false; e.stopPropagation(); czBit9(); } }, true);
+  document.addEventListener("click", e => { if(alan(e.target) && !e.target.closest("[data-cz9],[data-cz9w]")){ e.stopPropagation(); e.preventDefault(); } }, true);   // çizim açıkken kutuya dokunmak iş açmaz
+}
+{ const _g = kd9Gecerli; kd9Gecerli = function(){ if(CZ9 && (typeof DUZ9 === "undefined" || !DUZ9 || !YON9 || tab !== "map" || detay || !byId(CZ9.id))){ CZ9 = null; czS9 = null; } return _g.apply(this, arguments); }; }
+// kişinin dosyasına girecek maske: göremediği işlerin kutuları + bağlı çizgileri (iş adı / kimliği yok)
+function ktMaske9(v0, v, d){ try{ const gor = new Set((v.isler || []).map(j => j.id)), K = (d.erisim && d.erisim.kt9) || {}, cz = K.cz || {}, k = [], c = [];
+    (v0.isler || []).forEach(j => { if(gor.has(j.id)) return; (j.kutular || []).forEach(q => { if(Array.isArray(q) && +q[2] > 0) k.push(q.slice(0, 4).map(n => +(+n).toFixed(2))); }); (cz[j.id] || []).forEach(q => c.push({ w: q.w, p: q.p })); });
+    return { o: K.czo || 1, k, c }; }catch(_){ return null; } }
+document.head.insertAdjacentHTML("beforeend", `<style>
+.cz9svg{ position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; overflow:visible; }
+.cz9bar .cz9w{ margin:8px 0 2px; } .cz9bar .kd9a{ line-height:1.35; }
+</style>`);
+
+// =====================================================================
+// v503: "Deneme: rol değiştir" (yalnız yönetici). Seçilen rolün (başmühendis / arazi mühendisi / diğer kişi / kontrol) telefonunda
+// göreceği hâli bu telefonda gösterir. Yalnız bakmak içindir: deneme sürerken bu telefonun kayıtlarına (veri, ayar) hiçbir şey yazılmaz,
+// internete hiçbir şey gönderilmez; "Çık" uygulamayı yeniden açar ve her şey eski hâline döner.
+// =====================================================================
+let ROL9 = null;
+{ const P = IDBObjectStore.prototype; ["put", "add", "delete", "clear"].forEach(m => { const o = P[m]; P[m] = function(){ return ROL9 ? this.count() : o.apply(this, arguments); }; });
+  try{ const F = IDBFactory.prototype, o = F.deleteDatabase; F.deleteDatabase = function(){ return ROL9 ? {} : o.apply(this, arguments); }; }catch(_){}
+  try{ const S = Storage.prototype; ["setItem", "removeItem", "clear"].forEach(m => { const o = S[m]; S[m] = function(){ if(ROL9) return; return o.apply(this, arguments); }; }); }catch(_){}
+  const _f = window.fetch; window.fetch = function(u, o){ try{ const mt = String((o && o.method) || (u && typeof u === "object" && u.method) || "GET").toUpperCase(); if(ROL9 && mt !== "GET" && mt !== "HEAD") return Promise.reject(new Error("Deneme görünümünde gönderim kapalı")); }catch(_){} return _f.apply(this, arguments); };
+  try{ const _b = navigator.sendBeacon; if(_b) navigator.sendBeacon = function(){ return ROL9 ? false : _b.apply(this, arguments); }; }catch(_){}
+}
+{ const _e = erisimDenetle9; erisimDenetle9 = async function(){ if(ROL9) return; return _e.apply(this, arguments); }; }
+async function rolGir9(b, r, kisi){
+  if(!YON9 || ROL9) return;
+  const d = await yonDepo9(), v0 = await tamOku9(); if(!v0){ bildir("Veri bulunamadı"); return; }
+  const o0 = kisi && kisi.k && (d.erisim.yetki || {})[kisi.k] ? JSON.parse(JSON.stringify((d.erisim.yetki[kisi.k].o) || {})) : {};
+  const i = r === "kon" ? { t: "sec", il: [], birim: [], is: (v0.isler || []).filter(j => String(j.birim || "").trim() === b && ktN9(j.sef) === ktN9(kisi && kisi.ad)).map(j => j.id) } : { t: "sec", il: [], birim: [b], is: [] };
+  const y = { o: o0, i, kt: { b, r } };
+  const v = suzVeri9(v0, y); v.maske9 = ktMaske9(v0, v, d);
+  const e = JSON.parse(JSON.stringify(d.erisim || {})); e.yetki = { rol9: y }; if(e.kt9){ delete e.kt9.cz; delete e.kt9.czo; e.kt9 = { v: e.kt9.v, b: e.kt9.b && e.kt9.b[b] ? { [b]: e.kt9.b[b] } : {} }; } v.erisim = e;
+  ROL9 = { b, r, ad: (kisi && kisi.ad) || "" };   // bundan sonra bu telefona hiçbir şey yazılmaz
+  try{ document.getElementById("avm")?.remove(); document.querySelectorAll(".on9, #bsov").forEach(x => x.remove()); }catch(_){}
+  CZ9 = null; KD9 = null; DUZ9 = false; kur(v); YON9 = false; KK9 = "rol9"; ISLER = D.isler; try{ yetkiUygula9(); }catch(_){}
+  document.getElementById("tabs").style.display = ""; ciz(); ust();
+  const s = document.createElement("div"); s.id = "rol9b"; s.innerHTML = `<span>Deneme · <b>${esc(KT_ROL9[r])}</b>${ROL9.ad ? " · " + esc(ROL9.ad) : ""}<small>${esc(b)} · yalnız görünüm, kayıt yapılmaz</small></span><button data-rol9cik>Çık</button>`; document.body.appendChild(s);
+}
+async function rolSec9(){
+  if(!YON9) return; const d = await yonDepo9(), K = ktAl9(d), BL = Object.keys(K.b); if(!BL.length){ bildir("Önce Kontrollük'ten bir birim kurun"); return; }
+  const dg = document.createElement("div"); dg.className = "on9"; dg.id = "rol9s";
+  const ciz2 = b => { const B = ktBirim9(d, b), C = ktKontroller9(b), L = [];
+    L.push(["bm", B.bm || { ad: "" }]); (B.am.length ? B.am : [{ ad: "" }]).forEach(o => L.push(["am", o])); (B.dk.length ? B.dk : [{ ad: "" }]).forEach(o => L.push(["dk", o])); C.forEach(c => L.push(["kon", { ad: c.ad, k: (B.kon[c.n] || {}).k, n: c.is.length }]));
+    dg._L = L; dg._b = b;
+    dg.innerHTML = `<div class="kut kdt9"><b>Deneme: rol değiştir</b><p>Seçtiğiniz kişinin telefonunda uygulamanın nasıl görüneceğini gösterir. Yalnız bakmak içindir; kayıt yapılmaz, bir şey gönderilmez.</p>
+${BL.length > 1 ? `<div class="yh9">${BL.map(x => `<button data-rol9b="${esc(x)}" class="${x === b ? "on" : ""}">${esc(x)}</button>`).join("")}</div>` : `<p class="bld9n">${esc(b)}</p>`}
+<div class="kt9s">${L.map(([r, o], i) => `<button class="eb" data-rol9="${i}">${KT_ROL9[r]}${o.ad ? " · " + esc(o.ad) : ""}${r === "kon" ? ` (${o.n} iş)` : ""}</button>`).join("")}</div>
+<button class="eb" data-rol9="x">Vazgeç</button></div>`; };
+  ciz2(BL.includes(KT_SEC9) ? KT_SEC9 : BL[0]); document.body.appendChild(dg);
+  dg.addEventListener("click", e => { const t = e.target.closest("button"); if(!t){ if(e.target === dg) dg.remove(); return; }
+    if(t.dataset.rol9b){ ciz2(t.dataset.rol9b); return; } if(t.dataset.rol9 === "x"){ dg.remove(); return; }
+    const x = dg._L[+t.dataset.rol9]; if(!x) return; const b = dg._b; dg.remove(); rolGir9(b, x[0], x[1]).catch(er => { ROL9 = null; bildir(er.message || "Açılamadı"); }); });
+}
+document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-rol9ac],[data-rol9cik]"); if(!t) return; e.stopPropagation(); if(t.hasAttribute("data-rol9cik")){ location.reload(); return; } if(YON9){ document.getElementById("avm")?.remove(); setTimeout(rolSec9, 0); } }, true);
+{ const _a = avatarMenu; avatarMenu = function(){ const r = _a.apply(this, arguments); try{ const m = document.querySelector("#avm .m"), k = m && m.querySelector("[data-kt9ac]");
+    if(m && YON9 && k && !m.querySelector("[data-rol9ac]")){ const b = document.createElement("button"); b.dataset.rol9ac = "1"; b.innerHTML = IK("kisi") + "Deneme: rol değiştir"; k.nextSibling ? m.insertBefore(b, k.nextSibling) : m.appendChild(b); } }catch(_){} return r; }; }
+document.head.insertAdjacentHTML("beforeend", `<style>
+#rol9b{ position:fixed; left:50%; transform:translateX(-50%); bottom:calc(env(safe-area-inset-bottom, 0px) + 92px); z-index:99999; display:flex; align-items:center; gap:10px; max-width:calc(100vw - 24px); padding:8px 8px 8px 14px; border-radius:16px; background:#7c2d12; color:#fff; font:600 13px system-ui; box-shadow:0 8px 24px rgba(0,0,0,.35); }
+#rol9b span{ min-width:0; } #rol9b small{ display:block; font-weight:500; opacity:.85; font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:62vw; }
+#rol9b button{ flex:none; border:0; border-radius:11px; padding:9px 14px; background:#fff; color:#7c2d12; font:800 13px system-ui; }
 </style>`);
 
 async function ghAyar9(ciz2){

@@ -9351,7 +9351,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v505";
+const SURUM9 = "v506";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -12950,7 +12950,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v505`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v506`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -13075,7 +13075,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v505 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v506 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -20073,7 +20073,7 @@ async function kisiDosyasi9(k){
   try{ await kmzHazir9; v.kmzTel9 = { ops: JSON.parse(JSON.stringify(KMZ9 || {})), ek: ekOku9(), itiSil: itiSilOku9(), itiGiz: itiGizOku9(), t: Date.now() }; }catch(_){}
   v.erisim = { ...JSON.parse(JSON.stringify(d.erisim || {})), yetki: y ? { [k]: y } : {} };
   try{ delete v.kt9; const T = await ktKisiPaket9(d, k, y); if(T) v.kt9 = T; }catch(_){}   // v504: giriş / onay için kişinin anahtarları
-  try{ delete v.maske9; if(y && y.kt && v !== v0){ const M = ktMaske9(v0, v, d); if(M) v.maske9 = M; } if(v.erisim.kt9){ delete v.erisim.kt9.cz; delete v.erisim.kt9.czo; } }catch(_){}   // v503: göremediği işler beyaz; çizim listesi kişiye gitmez
+  try{ delete v.maske9; if(y && y.kt && v !== v0){ const M = ktMaske9(v0, v, d, y.kt.b); if(M) v.maske9 = M; } if(v.erisim.kt9){ delete v.erisim.kt9.cz; delete v.erisim.kt9.czo; } }catch(_){}   // v503: göremediği işler beyaz; çizim listesi kişiye gitmez
   try{ if(v.erisim.kt9){ const bb = y && y.kt ? y.kt.b : null, K0 = v.erisim.kt9; v.erisim.kt9 = bb && K0.b && K0.b[bb] ? { v: K0.v, b: { [bb]: K0.b[bb] } } : null; if(!v.erisim.kt9) delete v.erisim.kt9; } }catch(_){}   // v502: kişiye yalnız kendi biriminin kadrosu
   let KD = r.K, kul = [e];
   if(d.yeni9){ const pk = await kulPaket9(d, [e]); if(pk.disi.length) throw new Error("Bu kullanıcının anahtarı yok; önce Şifreleri yenile."); KD = pk.K; kul = pk.kul; }
@@ -20658,7 +20658,7 @@ async function rolGir9(b, r, kisi){
   const o0 = kisi && kisi.k && (d.erisim.yetki || {})[kisi.k] ? JSON.parse(JSON.stringify((d.erisim.yetki[kisi.k].o) || {})) : {};
   const i = r === "kon" ? { t: "sec", il: [], birim: [], is: (v0.isler || []).filter(j => String(j.birim || "").trim() === b && ktN9(j.sef) === ktN9(kisi && kisi.ad)).map(j => j.id) } : { t: "sec", il: [], birim: [b], is: [] };
   const y = { o: o0, i, kt: { b, r } };
-  const v = suzVeri9(v0, y); v.maske9 = ktMaske9(v0, v, d);
+  const v = suzVeri9(v0, y); v.maske9 = ktMaske9(v0, v, d, b);
   const e = JSON.parse(JSON.stringify(d.erisim || {})); e.yetki = { rol9: y }; if(e.kt9){ delete e.kt9.cz; delete e.kt9.czo; e.kt9 = { v: e.kt9.v, b: e.kt9.b && e.kt9.b[b] ? { [b]: e.kt9.b[b] } : {} }; } v.erisim = e;
   ROL9 = { b, r, ad: (kisi && kisi.ad) || "" };   // bundan sonra bu telefona hiçbir şey yazılmaz
   try{ document.getElementById("avm")?.remove(); document.querySelectorAll(".on9, #bsov").forEach(x => x.remove()); }catch(_){}
@@ -21261,6 +21261,216 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 .kt9dv{ margin:6px 0; padding:9px 11px; border-radius:12px; background:#fef3c7; color:#78350f; font-size:13px; line-height:1.4; } .kt9dv .eb{ display:inline-block; width:auto; margin:4px 0 0; padding:6px 10px; font-size:12.5px; }
 .kt9mj{ margin:6px 0; border-radius:12px; background:rgba(148,163,184,.14); } .kt9mj.yeni{ background:#dbeafe; color:#1e3a8a; } .kt9mj summary{ padding:10px 11px; list-style:none; cursor:pointer; } .kt9mj summary::-webkit-details-marker{ display:none; } .kt9mj summary b{ display:block; font-size:14px; } .kt9mj summary small{ display:block; font-size:12px; opacity:.85; } .kt9mj p{ margin:0; padding:0 11px 11px; font-size:14px; line-height:1.45; white-space:normal; }
 .kt9n.m{ background:#2563eb; }
+</style>`);
+
+// =====================================================================
+// v506: haritada otomatik bağlama. İşin kutusundan çıkan oklar (dallananlar dahil), ok ucundaki işaretler ve okun değdiği yol
+// harita resminden bulunur; yönetici turuncu önizlemeye bakıp onaylar, fazlasını "Sil" fırçasıyla alır, eksiğini çizerek ekler.
+// Kapatma artık beyaz yerine zemin rengiyle yapılır (denizde mavi). Açıklama kutuları ("… İhaleli İşler (13 Adet)") birime bağlanır.
+// Resim yalnız telefonda işlenir; hiçbir yere gönderilmez.
+// =====================================================================
+// otomatik bulma çekirdeği: saf fonksiyonlar ({ w, h, d: RGBA }) — uygulamaya aynen gömülür
+function obRenk9(I, x, y){ const i = (y * I.w + x) * 4; return [I.d[i], I.d[i + 1], I.d[i + 2]]; }
+function obTon9(r, g, b){ const mx = Math.max(r, g, b), mn = Math.min(r, g, b), c = mx - mn; if(c < 1) return [0, 0, mx]; let h = mx === r ? ((g - b) / c) % 6 : mx === g ? (b - r) / c + 2 : (r - g) / c + 4; h *= 60; if(h < 0) h += 360; return [h, c, mx]; }
+// kutunun çerçeve rengi: kenar bandındaki doygun piksellerin baskın tonu
+function obKutuRenk9(I, K){
+  const say = new Array(36).fill(0), top = Array.from({ length: 36 }, () => [0, 0, 0]);
+  const bak = (x, y) => { if(x < 0 || y < 0 || x >= I.w || y >= I.h) return; const [r, g, b] = obRenk9(I, x, y), [h, c] = obTon9(r, g, b); if(c < 70) return; const k = Math.floor(h / 10) % 36; say[k]++; top[k][0] += r; top[k][1] += g; top[k][2] += b; };
+  for(let t = -3; t <= 3; t++){ for(let x = K.x - 3; x <= K.x + K.w + 3; x++){ bak(x, K.y + t); bak(x, K.y + K.h + t); } for(let y = K.y - 3; y <= K.y + K.h + 3; y++){ bak(K.x + t, y); bak(K.x + K.w + t, y); } }
+  let en = 0; for(let k = 1; k < 36; k++) if(say[k] + say[(k + 1) % 36] > say[en] + say[(en + 1) % 36]) en = k;
+  const n = say[en] + say[(en + 1) % 36]; if(n < 20) return null;
+  const r = (top[en][0] + top[(en + 1) % 36][0]) / n, g = (top[en][1] + top[(en + 1) % 36][1]) / n, b = (top[en][2] + top[(en + 1) % 36][2]) / n;
+  return { h: obTon9(r, g, b)[0], rgb: [r, g, b] };
+}
+function obHazirla9(I, C){   // B[i] = 1: kutu renginde (ok / yol), 2: koyu (işaret içi, yol kenarı)
+  const B = new Uint8Array(I.w * I.h), d = I.d;
+  for(let i = 0, p = 0; i < B.length; i++, p += 4){ const r = d[p], g = d[p + 1], b = d[p + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b), c = mx - mn;
+    if(c >= 55){ let h = mx === r ? ((g - b) / c) % 6 : mx === g ? (b - r) / c + 2 : (r - g) / c + 4; h *= 60; if(h < 0) h += 360; let f = Math.abs(h - C.h); if(f > 180) f = 360 - f; if(f <= 16) B[i] = 1; }
+    else if(mx < 75) B[i] = 2; }
+  return B;
+}
+// elle çizilmiş kutuyu resimdeki gerçek çerçeveye oturt: her kenar ±pay içinde, çerçeve renginin en yoğun olduğu en dış satır / sütuna çekilir
+function obOturt9(I, B, K, pay){
+  const W = I.w, H = I.h, sat = (y, x0, x1) => { if(y < 0 || y >= H) return 0; let n = 0, t = 0; for(let x = Math.max(0, x0); x <= Math.min(W - 1, x1); x++){ t++; if(B[y * W + x] === 1) n++; } return t ? n / t : 0; }, sut = (x, y0, y1) => { if(x < 0 || x >= W) return 0; let n = 0, t = 0; for(let y = Math.max(0, y0); y <= Math.min(H - 1, y1); y++){ t++; if(B[y * W + x] === 1) n++; } return t ? n / t : 0; };
+  const ix0 = Math.round(K.x + K.w * .15), ix1 = Math.round(K.x + K.w * .85), iy0 = Math.round(K.y + K.h * .15), iy1 = Math.round(K.y + K.h * .85);
+  let ust = K.y, alt = K.y + K.h, sol = K.x, sag = K.x + K.w, b;
+  b = null; for(let y = K.y - pay; y <= K.y + pay; y++) if(sat(y, ix0, ix1) >= .6){ b = y; break; } if(b !== null) ust = b;
+  b = null; for(let y = K.y + K.h + pay; y >= K.y + K.h - pay; y--) if(sat(y, ix0, ix1) >= .6){ b = y; break; } if(b !== null) alt = b;
+  b = null; for(let x = K.x - pay; x <= K.x + pay; x++) if(sut(x, iy0, iy1) >= .6){ b = x; break; } if(b !== null) sol = b;
+  b = null; for(let x = K.x + K.w + pay; x >= K.x + K.w - pay; x--) if(sut(x, iy0, iy1) >= .6){ b = x; break; } if(b !== null) sag = b;
+  let t0 = 0; for(let y = ust; y <= ust + 30 && sat(y, ix0, ix1) >= .6; y++) t0++;   // çerçeve kalınlığı: resmin ölçeğini verir (ok ≈ çerçeve kadar ince, yol bunun birkaç katı)
+  return { x: sol, y: ust, w: Math.max(4, sag - sol), h: Math.max(4, alt - ust), t0: Math.max(2, t0) };
+}
+// K: kutu (piksel), haric: girilmeyecek dikdörtgenler (bütün kutular). Dönen: { M: maske (Uint8Array), oklar, uyari }
+function obBul9(I, K, haric, ayar){
+  ayar = ayar || {}; const W = I.w, H = I.h, C = obKutuRenk9(I, K); if(!C) return { M: null, uyari: "Kutunun çerçeve rengi okunamadı" };
+  const B = obHazirla9(I, C), Y = new Uint8Array(W * H);   // Y: yasak bölge
+  K = obOturt9(I, B, K, ayar.pay || 18); const T0 = K.t0, INCE = Math.max(8, Math.round(T0 * 2.4)), KALIN = Math.max(9, Math.round(T0 * 2.6)), KO = Math.max(3, Math.round(T0 * .8)), TB = Math.max(14, T0 * 4);
+  (haric || []).concat([K]).forEach(q => { for(let y = Math.max(0, q.y - 2); y <= Math.min(H - 1, q.y + q.h + 2); y++) Y.fill(1, y * W + Math.max(0, q.x - 2), y * W + Math.min(W - 1, q.x + q.w + 2) + 1); });
+  const ok = (x, y) => x >= 0 && y >= 0 && x < W && y < H, renk = (x, y) => ok(x, y) && B[y * W + x] === 1 && !Y[y * W + x];
+  const M = new Uint8Array(W * H), cx = K.x + K.w / 2, cy = K.y + K.h / 2;
+  const oklar = [], uclar = [];
+  const kutuUzak = (x, y) => Math.max(K.x - x, x - (K.x + K.w), K.y - y, y - (K.y + K.h), 0);
+  const kalin = (x, y, ux, uy, mak) => { let n = 0; for(let s2 = -1; s2 <= 1; s2 += 2) for(let t = (s2 < 0 ? 1 : 0); t <= mak; t++){ if(renk(Math.round(x - uy * t * s2), Math.round(y + ux * t * s2))) n++; else break; } return n; };
+  // ince mi: ışın boyunca dik kalınlığın ortancası (kalın yolun içinden geçen ışın ok değildir)
+  const ince = (ox, oy, r) => { const k = []; for(let i = 1; i <= 9; i++){ const t = r.L * i / 10; k.push(kalin(ox + r.ux * t, oy + r.uy * t, r.ux, r.uy, TB)); } k.sort((a, b) => a - b); return k[4] <= INCE; };
+  const kenarda = (x, y) => (haric || []).some(q => { const dx = Math.max(q.x - x, x - (q.x + q.w)), dy = Math.max(q.y - y, y - (q.y + q.h)); return dx <= 12 && dy <= 12 && (Math.abs(dx) <= 12 || Math.abs(dy) <= 12) && !(dx < -12 && dy < -12); });
+  const cerceve = (ox, oy, r) => { let n = 0; for(let i = 1; i <= 10; i++){ const t = r.L * i / 10; if(kenarda(ox + r.ux * t, oy + r.uy * t)) n++; } return n >= 6; };
+  // ışın: (ox,oy)'den a açısıyla düz git; renkli piksel üstünde kaldıkça ilerle (yanal ±tol, en çok 7 piksel boşluk). Dönen: son renkli noktaya uzaklık
+  const isin = (ox, oy, a, tol) => { const ux = Math.cos(a), uy = Math.sin(a); let son = 0, kacak = 0, dolu = 0;
+    for(let t = 2; t < 3000; t++){ const x = ox + ux * t, y = oy + uy * t, rx = Math.round(x), ry = Math.round(y); if(!ok(rx, ry) || Y[ry * W + rx]) break;
+      let v = renk(rx, ry); for(let q = 1; q <= tol && !v; q++) v = renk(Math.round(x - uy * q), Math.round(y + ux * q)) || renk(Math.round(x + uy * q), Math.round(y - ux * q));
+      if(v){ son = t; kacak = 0; dolu++; } else if(++kacak > 7) break; }
+    return { L: son, dolu, ux, uy }; };
+  // bir noktadan çıkan düz çizgiler: kaba tarama (0,5°), sonra en uzun yöne ince ayar (0,05°)
+  const cizgiler = (ox, oy, geri, enaz) => { const N = 720, U = new Float32Array(N); for(let i = 0; i < N; i++){ const a = i * Math.PI / 360; if(geri && Math.cos(a) * geri[0] + Math.sin(a) * geri[1] > .9) continue; const r = isin(ox, oy, a, 2); U[i] = r.dolu >= r.L * .8 ? r.L : 0; }
+    const L = []; for(let i = 0; i < N; i++){ if(U[i] < enaz) continue; let tepe = true; for(let q = -3; q <= 3; q++) if(U[(i + q + N) % N] > U[i] || (U[(i + q + N) % N] === U[i] && q < 0)) tepe = false; if(!tepe) continue;
+      let en = null; for(let q = -14; q <= 14; q++){ const a = i * Math.PI / 360 + q * Math.PI / 3600, r = isin(ox, oy, a, 1); if(r.dolu >= r.L * .8 && (!en || r.L > en.L)) en = { ...r, a }; } if(en && en.L >= enaz && ince(ox, oy, en) && !cerceve(ox, oy, en)) L.push(en); }
+    return L; };
+  const ustunde = (o, x, y) => { const dx = o.x1 - o.x0, dy = o.y1 - o.y0, L2 = dx * dx + dy * dy || 1, t = ((x - o.x0) * dx + (y - o.y0) * dy) / L2; return t > -.05 && t < 1.05 && Math.abs((x - o.x0) * dy - (y - o.y0) * dx) / Math.sqrt(L2) < 5; };
+  const okEkle = (ox, oy, r, derin) => { const x1 = ox + r.ux * r.L, y1 = oy + r.uy * r.L;
+    for(let i = oklar.length - 1; i >= 0; i--){ const o = oklar[i], par = Math.abs((o.x1 - o.x0) * r.ux + (o.y1 - o.y0) * r.uy) / (Math.hypot(o.x1 - o.x0, o.y1 - o.y0) || 1) > .985; if(Math.hypot(o.x1 - x1, o.y1 - y1) < Math.max(10, T0 * 1.3) || (par && ustunde(o, x1, y1) && ustunde(o, ox + r.ux * r.L * .5, oy + r.uy * r.L * .5))) return; }   /* aynı ok (başka çıkış noktasından) ya da onun parçası */
+    const yol = []; for(let t = 0; t <= r.L; t++) yol.push([ox + r.ux * t, oy + r.uy * t]);
+    // ışın çıkış noktasından tam geçmeyen çizgide erken biter: uçtan itibaren çizgiyi adım adım izleyerek sürdür
+    if(r.L > 60){ yol.length = Math.round(r.L * .75); }   // ışının son çeyreği çizgiden sapmış olabilir: izleme %75'ten başlar
+    let x = yol[yol.length - 1][0], y = yol[yol.length - 1][1], ux = r.ux, uy = r.uy, kacak = 0, kal9 = 0;
+    for(let adim = 0; adim < 3000; adim++){ x += ux; y += uy; const rx = Math.round(x), ry = Math.round(y); if(!ok(rx, ry) || Y[ry * W + rx]) break;
+      let bul = null; for(let t = 0; t <= 4 && bul === null; t++) for(const s2 of (t ? [1, -1] : [1])){ if(renk(Math.round(x - uy * t * s2), Math.round(y + ux * t * s2))){ bul = t * s2; break; } }
+      if(bul === null){ if(++kacak > 7) break; continue; } kacak = 0; x += -uy * bul * .5; y += ux * bul * .5; yol.push([x, y]);
+      if(kalin(x, y, ux, uy, TB) >= KALIN){ if(++kal9 >= 4) break; } else kal9 = 0;
+      if(yol.length % 12 === 0 && yol.length > 45){ const q = yol[yol.length - 40], L = Math.hypot(x - q[0], y - q[1]); if(L > 20){ ux = (x - q[0]) / L; uy = (y - q[1]) / L; } } }
+    const son = yol[yol.length - 1 - Math.min(kacak, 0)] || [x1, y1];
+    oklar.push({ x0: ox, y0: oy, x1: son[0], y1: son[1], yol }); uclar.push({ x: son[0], y: son[1], ux, uy, derin }); };
+  // 1) kutunun çerçevesi nerede bitiyor (e); hemen dışındaki halkada renkli öbekler = okların çıktığı noktalar
+  const halka = d => { const P = []; for(let x = K.x - d; x <= K.x + K.w + d; x++){ P.push([x, K.y - d]); P.push([x, K.y + K.h + d]); } for(let y = K.y - d + 1; y < K.y + K.h + d; y++){ P.push([K.x - d, y]); P.push([K.x + K.w + d, y]); } return P; };
+  let e = 0; for(let d = 0; d <= 16; d++){ const P = halka(d).filter(([x, y]) => ok(x, y)); const n = P.filter(([x, y]) => B[y * W + x] === 1).length; e = d; if(P.length && n / P.length < .12) break; }
+  for(let y = Math.max(0, K.y - e - 1); y <= Math.min(H - 1, K.y + K.h + e + 1); y++) Y.fill(1, y * W + Math.max(0, K.x - e - 1), y * W + Math.min(W - 1, K.x + K.w + e + 1) + 1);   // kutu + çerçevesi: girilmez
+  const kume = []; halka(e + 3).concat(halka(e + 5)).forEach(([x, y]) => { if(!renk(x, y)) return; const k = kume.find(q => Math.abs(q[0] / q[2] - x) <= 6 && Math.abs(q[1] / q[2] - y) <= 6); if(k){ k[0] += x; k[1] += y; k[2]++; } else kume.push([x, y, 1]); });
+  kume.forEach(k => { const ox = k[0] / k[2], oy = k[1] / k[2]; cizgiler(ox, oy, null, 26).sort((p, q) => q.L - p.L).forEach(r => { if(kutuUzak(ox + r.ux * r.L, oy + r.uy * r.L) < 22 || kutuUzak(ox + r.ux * r.L * .5, oy + r.uy * r.L * .5) < 11) return; okEkle(ox, oy, r, 0); }); });
+  // 2) uçlar: dallanma, ok ucu + işaret
+  let ta = []; oklar.forEach(o => { for(let i = 2; i <= 8; i++){ const p = o.yol[Math.floor(o.yol.length * i / 10)]; if(p){ const dx = o.x1 - o.x0, dy = o.y1 - o.y0, L = Math.hypot(dx, dy) || 1; ta.push(kalin(p[0], p[1], dx / L, dy / L, TB)); } } }); ta.sort((a, b) => a - b); const TA = ta.length ? Math.max(2, ta[Math.floor(ta.length * .3)]) : 3, KO2 = Math.max(3, Math.round(TA * .9));   // ok kalınlığı: yol bundan belirgin kalın olandır
+  // işaret (heyelan üçgeni vb.): uç çevresinde dolu koyu leke var mı (yolun ince koyu kenarı sayılmaz)
+  const DW = Math.max(2, Math.round(TA * .7)), derin = (x, y) => { let n = 0, t = 0; for(let b = -DW; b <= DW; b++) for(let a = -DW; a <= DW; a++){ t++; if(ok(x + a, y + b) && B[(y + b) * W + x + a] === 2) n++; } return n >= t * .85; };
+  const yolTohum = [];
+  for(let i = 0; i < uclar.length && i < 60; i++){ const u = uclar[i];
+    if(u.derin < 2 && kalin(u.x, u.y, u.ux, u.uy, TB) < INCE && kalin(u.x - u.ux * 3, u.y - u.uy * 3, u.ux, u.uy, TB) < INCE) cizgiler(u.x, u.y, [-u.ux, -u.uy], 22).forEach(r => { if(r.ux * u.ux + r.uy * u.uy > .985) return; okEkle(u.x, u.y, r, u.derin + 1); });   // uçtan ayrılan başka oklar
+    const R = ayar.ucR || Math.max(22, Math.min(40, T0 * 3)), kuy = [[Math.round(u.x), Math.round(u.y)]], gor = new Set(); let say = 0;
+    for(let dy = -4; dy <= 4; dy++) for(let dx = -4; dx <= 4; dx++) kuy.push([Math.round(u.x + u.ux * 4) + dx, Math.round(u.y + u.uy * 4) + dy]);
+    while(kuy.length && say < 6000){ const [x, y] = kuy.pop(); if(!ok(x, y)) continue; const id = y * W + x; if(gor.has(id) || Y[id] || !B[id]) continue; if((x - u.x) ** 2 + (y - u.y) ** 2 > R * R) continue; gor.add(id); say++; kuy.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); }
+    if(gor.size >= 12){ let mx = 0, my = 0; gor.forEach(id => { mx += id % W; my += (id / W) | 0; }); mx /= gor.size; my /= gor.size; let rr = 0; gor.forEach(id => { rr = Math.max(rr, Math.hypot(id % W - mx, ((id / W) | 0) - my)); }); rr = Math.min(R, rr + 2);
+      for(let yy = Math.round(my - rr); yy <= my + rr; yy++) for(let xx = Math.round(mx - rr); xx <= mx + rr; xx++) if(ok(xx, yy) && !Y[yy * W + xx] && (xx - mx) ** 2 + (yy - my) ** 2 <= rr * rr) M[yy * W + xx] = 1; }
+    gor.forEach(id => { M[id] = 1; });
+    let koyu = 0; { const R2 = Math.round(R * 1.6); for(let b = -R2; b <= R2 && koyu < 4; b++) for(let a = -R2; a <= R2; a++){ const x = Math.round(u.x) + a, y = Math.round(u.y) + b; if(a * a + b * b <= R2 * R2 && ok(x, y) && !Y[y * W + x] && B[y * W + x] === 2 && derin(x, y)){ koyu++; if(koyu >= 4) break; } } }
+    u.isaret = koyu >= 4;
+    if(u.isaret){ // işaretin çerçevesi: uca bağlı ince renkli pikseller (kalın yol hariç), 2R içinde; hepsini saran daire kapatılır
+      const kalP = (x, y) => renk(x, y) && renk(x + KO2, y) && renk(x - KO2, y) && renk(x, y + KO2) && renk(x, y - KO2);
+      const kuy2 = [...gor].map(id => [id % W, (id / W) | 0]), gor2 = new Set(gor); let n2 = 0; while(kuy2.length && n2 < 20000){ const [x, y] = kuy2.pop(); for(const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const xx = x + a, yy = y + b; if(!ok(xx, yy)) continue; const id = yy * W + xx; if(gor2.has(id) || Y[id] || B[id] !== 1 || kalP(xx, yy) || (xx - u.x) ** 2 + (yy - u.y) ** 2 > 4 * R * R) continue; gor2.add(id); n2++; kuy2.push([xx, yy]); } }
+      let mx = 0, my = 0; gor2.forEach(id => { mx += id % W; my += (id / W) | 0; }); mx /= gor2.size || 1; my /= gor2.size || 1; let rr = 0; gor2.forEach(id => { rr = Math.max(rr, Math.hypot(id % W - mx, ((id / W) | 0) - my)); }); rr = Math.min(2.6 * R, rr + 6);
+      for(let yy = Math.round(my - rr); yy <= my + rr; yy++) for(let xx = Math.round(mx - rr); xx <= mx + rr; xx++) if(ok(xx, yy) && !Y[yy * W + xx] && (xx - mx) ** 2 + (yy - my) ** 2 <= rr * rr) M[yy * W + xx] = 1; }   // işaretin tamamı (içindeki beyaz ve siyah dahil)   // uçta işaret (heyelan üçgeni vb.) varsa bu ok noktasal bir işi gösterir: altındaki yol başka işindir, alınmaz
+    if(!u.isaret) yolTohum.push(u);
+  }
+  const BANT = Math.max(3, Math.min(8, TA + 2));
+  oklar.forEach(o => o.yol.forEach(([px, py]) => { for(let a = -BANT; a <= BANT; a++) for(let b = -BANT; b <= BANT; b++){ const qx = Math.round(px + a), qy = Math.round(py + b); if(ok(qx, qy) && !Y[qy * W + qx]) M[qy * W + qx] = 1; } }));
+  // 3) kalın yol: uç çevresindeki "kalın" renkli piksellerden taşma (ince oklar taşımaz)
+    const kal = (x, y) => renk(x, y) && renk(x + KO2, y) && renk(x - KO2, y) && renk(x, y + KO2) && renk(x, y - KO2);
+  const G = new Uint8Array(W * H); let yolSay = 0; const SINIR = ayar.yolSinir || Math.round(W * H * 0.02);
+  yolTohum.forEach(u => { const kuy = []; for(let dy = -12; dy <= 12; dy++) for(let dx = -12; dx <= 12; dx++){ const x = Math.round(u.x + u.ux * 6) + dx, y = Math.round(u.y + u.uy * 6) + dy; if(ok(x, y) && kal(x, y)) kuy.push([x, y]); }
+    while(kuy.length && yolSay < SINIR){ const [x, y] = kuy.pop(); if(!ok(x, y)) continue; const id = y * W + x; if(G[id] || !kal(x, y)) continue; G[id] = 1; yolSay++; kuy.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1], [x + 1, y + 1], [x - 1, y - 1], [x + 1, y - 1], [x - 1, y + 1]); } });
+  // yol: kalın çekirdeği 5 piksel genişlet (kenar ve koyu çerçeve dahil)
+  const GEN = KO2 + 3;
+  if(yolSay){ for(let y = 0; y < H; y++) for(let x = 0; x < W; x++) if(G[y * W + x]){ for(let b = -GEN; b <= GEN; b++){ const yy = y + b; if(yy < 0 || yy >= H) continue; for(let a = -GEN; a <= GEN; a++){ const xx = x + a; if(xx >= 0 && xx < W && !Y[yy * W + xx]) M[yy * W + xx] = 1; } } } }
+  return { M, oklar, C, e, K, isaret: uclar.filter(u => u.isaret).length, yol: yolSay >= 400 ? yolSay : 0, tasti: yolSay >= SINIR, uyari: !oklar.length ? "Kutudan çıkan ok bulunamadı" : (yolSay >= SINIR ? "Yol çok büyük çıktı; başka işlerin yoluna taşmış olabilir" : "") };
+}
+
+let OB_I9 = null;
+function obResim9(){ const im = document.getElementById("mapimg"); if(!im || !im.naturalWidth) return null; const key = String(im.src).length + ":" + im.naturalWidth; if(OB_I9 && OB_I9.key === key) return OB_I9;
+  const w = Math.min(2200, im.naturalWidth), h = Math.round(w * im.naturalHeight / im.naturalWidth), c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0, w, h); OB_I9 = { key, w, h, d: g.getImageData(0, 0, w, h).data }; return OB_I9; }
+const obPx9 = (I, k) => ({ x: Math.round(+k[0] / 100 * I.w), y: Math.round(+k[1] / 100 * I.h), w: Math.round(+k[2] / 100 * I.w), h: Math.round(+k[3] / 100 * I.h) });
+const obAcik9 = (I, x, y) => { if(x < 0 || y < 0 || x >= I.w || y >= I.h) return 0; const i = (y * I.w + x) * 4, r = I.d[i], g = I.d[i + 1], b = I.d[i + 2]; if(Math.min(r, g, b) < 150 || Math.max(r, g, b) - Math.min(r, g, b) > 75) return 0; return b - r > 18 ? 2 : 1; };   // 1 beyaz zemin, 2 deniz
+// tam çözünürlüklü maskeyi yarı çözünürlükte satır parçalarına çevirir; her parçaya zemin rengi (0 beyaz, 1 deniz) verir
+function obParca9(I, M){
+  const gw = Math.ceil(I.w / 2), gh = Math.ceil(I.h / 2), r = []; let dz = [0, 0, 0, 0], sonF = 0;
+  for(let y = 0; y < gh; y++){ let x = 0; while(x < gw){ const dolu = q => { const a = 2 * q, b = 2 * y; return M[b * I.w + a] || M[b * I.w + a + 1] || (b + 1 < I.h && (M[(b + 1) * I.w + a] || M[(b + 1) * I.w + a + 1])); };
+      if(!dolu(x)){ x++; continue; } const x0 = x; while(x < gw && dolu(x)) x++; const x1 = x - 1; let bz = 0, dn = 0;
+      for(let q = 3; q <= 9; q++) for(const sx of [2 * x0 - q, 2 * x1 + 1 + q]){ const t = obAcik9(I, sx, 2 * y); if(t === 1) bz++; else if(t === 2){ dn++; const i = (2 * y * I.w + sx) * 4; dz[0] += I.d[i]; dz[1] += I.d[i + 1]; dz[2] += I.d[i + 2]; dz[3]++; } }
+      const f = bz + dn ? (dn > bz ? 1 : 0) : sonF; sonF = f; r.push(y, x0, (x1 - x0 + 1) * 2 + f); } }
+  return { g: gw, h: gh, r, z: dz[3] ? [Math.round(dz[0] / dz[3]), Math.round(dz[1] / dz[3]), Math.round(dz[2] / dz[3])] : null };
+}
+function obHaric9(I, haricId){ const L = []; (ISLER || []).forEach(j => { if(j.id === haricId) return; (j.kutular || []).forEach(k => { if(Array.isArray(k) && +k[2] > 0) L.push(obPx9(I, k)); }); }); try{ ((D.erisim.kt9 || {}).bk || []).forEach(q => L.push(obPx9(I, q.k))); }catch(_){} return L; }
+function obIs9(j){
+  const I = obResim9(); if(!I) return { uyari: "Harita resmi hazır değil" }; const kut = (j.kutular || []).filter(k => Array.isArray(k) && +k[2] > 0); if(!kut.length) return { uyari: "Bu işin haritada kutusu yok" };
+  const haric = obHaric9(I, j.id), tum = new Uint8Array(I.w * I.h); let ok = 0, yol = 0; const uy = [];
+  kut.forEach((k, i) => { const K = obPx9(I, k), R = obBul9(I, K, haric.concat(kut.filter((_, q) => q !== i).map(q => obPx9(I, q)))); if(R.M){ for(let n = 0; n < tum.length; n++) if(R.M[n]) tum[n] = 1; ok += (R.oklar || []).length; yol += R.yol || 0; } if(R.uyari) uy.push(R.uyari); });
+  if(!ok) return { uyari: uy[0] || "Kutudan çıkan ok bulunamadı" };
+  return { m: obParca9(I, tum), ok, yol, uyari: uy.filter(x => /büyük/.test(x))[0] || "" };
+}
+// işlerin kutuları denizin üstünde mi (kapatma rengi için): { "iş|sıra": 1 } ve deniz rengi
+function obKutuZemin9(){ const I = obResim9(); if(!I) return null; const kz = {}, dz = [0, 0, 0, 0];
+  (ISLER || []).forEach(j => (j.kutular || []).forEach((k, ki) => { if(!Array.isArray(k) || !(+k[2] > 0)) return; const K = obPx9(I, k); let bz = 0, dn = 0; for(let d = 6; d <= 14; d += 4){ for(let x = K.x - d; x <= K.x + K.w + d; x += 3) for(const y of [K.y - d, K.y + K.h + d]){ const t = obAcik9(I, x, y); if(t === 1) bz++; else if(t === 2){ dn++; const i = (y * I.w + x) * 4; dz[0] += I.d[i]; dz[1] += I.d[i + 1]; dz[2] += I.d[i + 2]; dz[3]++; } }
+      for(let y = K.y - d; y <= K.y + K.h + d; y += 3) for(const x of [K.x - d, K.x + K.w + d]){ const t = obAcik9(I, x, y); if(t === 1) bz++; else if(t === 2) dn++; } }
+    if(dn > bz * 1.5) kz[j.id + "|" + ki] = 1; }));
+  return { kz, z: dz[3] ? [Math.round(dz[0] / dz[3]), Math.round(dz[1] / dz[3]), Math.round(dz[2] / dz[3])] : null }; }
+// maske resmi: işler tek tek çizilir (bir işin "Sil" çizgisi yalnız o işin kapatmasını siler)
+let MK_ONB9 = null;
+function mkResim9(JL, o, onizle, z0){
+  const G = 1100, H = Math.max(1, Math.round(G * o)), c = document.createElement("canvas"), t = document.createElement("canvas"); c.width = t.width = G; c.height = t.height = H; const g = c.getContext("2d"), tg = t.getContext("2d"), bz = onizle ? "rgba(234,88,12,.62)" : "#fff";
+  (JL || []).forEach(items => { tg.clearRect(0, 0, G, H); tg.globalCompositeOperation = "source-over";
+    (items || []).forEach(it => { if(!it || !it.m || !it.m.r) return; const m = it.m, sx = G / m.g, sy = H / m.h, dn = onizle ? "rgba(234,88,12,.62)" : (m.z || z0) ? `rgb(${(m.z || z0).join(",")})` : "#fff"; for(let i = 0; i < m.r.length; i += 3){ const v = m.r[i + 2]; tg.fillStyle = v & 1 ? dn : bz; tg.fillRect(m.r[i + 1] * sx - .4, m.r[i] * sy - .4, (v >> 1) * sx + .8, sy + .8); } });
+    const ciz = it => { const p = it.p || []; if(p.length < 2) return; tg.lineWidth = (+it.w || 9) * G / 1000; tg.lineCap = "round"; tg.lineJoin = "round"; tg.beginPath(); tg.moveTo(p[0] * G / 1000, p[1] * G / 1000); for(let i = 2; i < p.length; i += 2) tg.lineTo(p[i] * G / 1000, p[i + 1] * G / 1000); if(p.length === 2) tg.lineTo(p[0] * G / 1000 + .01, p[1] * G / 1000); tg.stroke(); };
+    tg.strokeStyle = bz; (items || []).forEach(it => { if(it && it.p && !it.sil) ciz(it); });
+    tg.globalCompositeOperation = "destination-out"; tg.strokeStyle = "#000"; (items || []).forEach(it => { if(it && it.p && it.sil) ciz(it); }); tg.globalCompositeOperation = "source-over";
+    g.drawImage(t, 0, 0); });
+  return c.toDataURL("image/png");
+}
+// ---------- katman: kullanıcıda maske resmi; yöneticide önizleme, çizim ve açıklama kutuları ----------
+czKatman9 = function(){
+  try{
+    const o = czO9(), M = !YON9 && D && D.maske9; let h = "";
+    if(M){ const zr = M.z ? `rgb(${M.z.join(",")})` : "#fff";
+      h += (M.k || []).filter(k => Array.isArray(k) && +k[2] > 0).map(k => `<div class="kutu9sil" aria-hidden="true" style="left:${+k[0] - .2}%;top:${+k[1] - .2}%;width:${+k[2] + .4}%;height:${+k[3] + .4}%;border-radius:0${k[4] ? ";background:" + zr : ""}"></div>`).join("");
+      const JL = (M.j || []).slice(); if(!M.j && (M.c || []).length) JL.push(M.c);
+      if(JL.length){ const an = JSON.stringify(JL).length + ":" + (D.olusturma || 0) + ":" + (M.o || o); if(!MK_ONB9 || MK_ONB9.an !== an) MK_ONB9 = { an, url: mkResim9(JL, M.o || o, false, M.z) }; h += `<img class="cz9svg mk9i" alt="" src="${MK_ONB9.url}">`; } }
+    if(YON9 && typeof DUZ9 !== "undefined" && DUZ9 && !CZ9){ const bk = ((D.erisim || {}).kt9 || {}).bk || []; h += bk.map(q => `<button class="bk9" data-bk9id="${esc(q.id)}" style="left:${+q.k[0]}%;top:${+q.k[1]}%;width:${+q.k[2]}%;height:${+q.k[3]}%"><span>${esc((q.b || []).join(" · ") || "birim yok")}</span></button>`).join(""); }
+    if(CZ9){ const par = []; if(CZ9.s.some(it => it.m)) h += `<img class="cz9svg mk9i" alt="" src="${mkResim9([CZ9.s.filter(it => it.m)], o, true)}">`;
+      CZ9.s.forEach(c => { if(c.p) par.push(czYol9(c, c.sil ? "rgba(255,255,255,.9)" : "rgba(234,88,12,.6)", c.sil ? ' stroke-dasharray="1 0"' : "")); });
+      h += `<svg class="cz9svg" id="cz9svg" viewBox="0 0 1000 ${(1000 * o).toFixed(1)}" preserveAspectRatio="none" aria-hidden="true">${par.join("")}</svg>`; }
+    return h;
+  }catch(_){ return ""; }
+};
+czSay9 = function(id){ const a = czHepsi9()[id]; return Array.isArray(a) ? a.length : 0; };
+{ const _c = czCubuk9; czCubuk9 = function(){ let h = _c.apply(this, arguments); try{ h = h.replace('<div class="kd9d">', `<div class="kt9g cz9ob"><button class="eb ana" data-cz9ob="bul">Otomatik bul</button><button class="eb${CZ9.sil ? " ana" : ""}" data-cz9ob="sil">${CZ9.sil ? "Siliyor · çizime dön" : "Sil fırçası"}</button></div>${CZ9.not ? `<div class="kd9a">${esc(CZ9.not)}</div>` : ""}<div class="kd9d">`).replace("Parmağınla bu işin yol çizgisinin ve okunun üstünden geç.", "“Otomatik bul” okları, işaretleri ve yolu kendisi bulur; turuncuya bak, fazlayı Sil fırçasıyla al, eksiği parmağınla çiz."); }catch(_){} return h; }; }
+{ const _b = czBit9; czBit9 = function(vazgec){ const S = czS9, n0 = CZ9 ? CZ9.s.length : 0; const r = _b.apply(this, arguments); try{ if(CZ9 && CZ9.sil && CZ9.s.length > n0){ CZ9.s[CZ9.s.length - 1].sil = 1; kd9Yenile(); } }catch(_){} return r; }; }
+{ const _k = czKaydet9; czKaydet9 = async function(){ const r = await _k.apply(this, arguments); try{ const Z = obKutuZemin9(); if(Z){ const d = await yonDepo9(), K = ktAl9(d); if(JSON.stringify([K.kz, K.deniz]) !== JSON.stringify([Z.kz, Z.z])){ K.kz = Z.kz; K.deniz = Z.z; await erisimYaz9(d); } } }catch(_){} return r; }; }
+document.addEventListener("click", async e => {
+  const t = e.target.closest && e.target.closest("[data-cz9ob]"); if(!t || !YON9 || !CZ9) return; e.stopPropagation(); e.preventDefault();
+  if(t.dataset.cz9ob === "sil"){ CZ9.sil = !CZ9.sil; kd9Yenile(); return; }
+  const j = byId(CZ9.id); if(!j) return; t.disabled = true; t.textContent = "Aranıyor…"; await new Promise(r => setTimeout(r, 30));
+  try{ const R = obIs9(j); if(!R.m){ CZ9.not = R.uyari || "Bulunamadı"; bildir(CZ9.not); kd9Yenile(); return; }
+    CZ9.s = CZ9.s.filter(it => !it.m); CZ9.s.unshift({ m: R.m }); CZ9.deg = true; CZ9.not = `${R.ok} ok bulundu${R.yol ? ", yol alındı" : ", yol alınmadı (ok ucunda işaret var ya da kalın çizgi yok)"}.${R.uyari ? " " + R.uyari + ": fazlasını Sil fırçasıyla alın." : ""}`; kd9Yenile(); bildir(R.ok + " ok bulundu"); }
+  catch(er){ CZ9.not = "Bulunamadı: " + (er.message || er); kd9Yenile(); }
+}, true);
+// ---------- kişinin maskesi: göremediği işlerin kutuları (zemin rengiyle), bağlı çizim / otomatik kapatmaları, başka birimlerin açıklama kutuları ----------
+ktMaske9 = function(v0, v, d, birim){ try{ const gor = new Set((v.isler || []).map(j => j.id)), K = (d.erisim && d.erisim.kt9) || {}, cz = K.cz || {}, kz = K.kz || {}, k = [], jl = [], c = [];
+    (v0.isler || []).forEach(j => { if(gor.has(j.id)) return; (j.kutular || []).forEach((q, ki) => { if(Array.isArray(q) && +q[2] > 0){ const r = q.slice(0, 4).map(n => +(+n).toFixed(2)); if(kz[j.id + "|" + ki]) r.push(1); k.push(r); } }); const it = cz[j.id]; if(Array.isArray(it) && it.length){ jl.push(it); it.forEach(q => { if(q.p && !q.sil) c.push({ w: q.w, p: q.p }); }); } });
+    (K.bk || []).forEach(q => { if(!(q.b || []).includes(birim)) k.push(q.k.slice(0, 4).map(n => +(+n).toFixed(2))); });
+    return { o: K.czo || 1, k, c, j: jl, z: K.deniz || null }; }catch(_){ return null; } };
+// ---------- açıklama kutularını birime bağlama ----------
+async function bkBirimSec9(mevcut){
+  const BL = birimler9(), sec = new Set(mevcut || []);
+  return new Promise(ok => { const dg = document.createElement("div"); dg.className = "on9"; dg.id = "bk9s"; const ciz = () => { dg.innerHTML = `<div class="kut kdt9"><b>Bu kutu hangi birimin?</b><p>Seçilen birim(ler)de olmayan kişilerin haritasında bu kutu beyaz görünür.</p><div class="yh9">${BL.map(b => `<button data-b="${esc(b)}" class="${sec.has(b) ? "on" : ""}">${esc(b)}</button>`).join("") || `<p class="bld9n">İşlerde birim bilgisi yok.</p>`}</div>${mevcut ? `<button class="eb teh" data-a="sil">Kutuyu kaldır</button>` : ""}<button class="eb ana" data-a="tamam">Kaydet</button><button class="eb" data-a="vaz">Vazgeç</button></div>`; }; ciz(); document.body.appendChild(dg);
+    dg.addEventListener("click", e => { const t = e.target.closest("button"); if(!t) return; if(t.dataset.b){ sec.has(t.dataset.b) ? sec.delete(t.dataset.b) : sec.add(t.dataset.b); ciz(); return; } dg.remove(); ok(t.dataset.a === "tamam" ? { b: [...sec] } : t.dataset.a === "sil" ? { sil: 1 } : null); }); });
+}
+{ const _c = kd9Cubuk; kd9Cubuk = function(){ let h = _c.apply(this, arguments); try{ if(KD9 && KD9.ciz && KD9.k) h = h.replace('<button class="eb ana" data-kd9="is">', '<button class="eb" data-bk9="bagla">Birime bağla</button><button class="eb ana" data-kd9="is">'); }catch(_){} return h; }; }
+document.addEventListener("click", async e => {
+  const t = e.target.closest && e.target.closest("[data-bk9],[data-bk9id]"); if(!t || !YON9) return; e.stopPropagation(); e.preventDefault();
+  try{ const d = await yonDepo9(), K = ktAl9(d); K.bk = K.bk || [];
+    if(t.dataset.bk9 === "bagla"){ if(!KD9 || !KD9.k) return; const k = KD9.k.map(n => +(+n).toFixed(2)), r = await bkBirimSec9(null); if(!r || !r.b || !r.b.length){ if(r) bildir("En az bir birim seçin"); return; } K.bk.push({ id: "b" + Math.random().toString(36).slice(2, 8), k, b: r.b }); await erisimYaz9(d); try{ bulutPlanla9(); }catch(_){} KD9 = null; kd9Yenile(); bildir("Kutu birime bağlandı"); return; }
+    if(t.dataset.bk9id){ const q = K.bk.find(x => x.id === t.dataset.bk9id); if(!q) return; const r = await bkBirimSec9(q.b || []); if(!r) return; if(r.sil) K.bk = K.bk.filter(x => x !== q); else if(r.b.length) q.b = r.b; else { bildir("En az bir birim seçin"); return; } await erisimYaz9(d); try{ bulutPlanla9(); }catch(_){} kd9Yenile(); bildir(r.sil ? "Kutu kaldırıldı" : "Kaydedildi"); }
+  }catch(er){ bildir(er.message || "Yapılamadı"); }
+}, true);
+document.head.insertAdjacentHTML("beforeend", `<style>
+.mk9i{ image-rendering:auto; } .cz9ob{ margin:8px 0 2px; }
+.bk9{ position:absolute; border:2px dashed #7c3aed; background:rgba(124,58,237,.12); border-radius:3px; padding:0; display:flex; align-items:flex-start; justify-content:flex-start; overflow:hidden; } .bk9 span{ font:700 calc(10px * var(--kz, 1)) system-ui; color:#fff; background:#7c3aed; padding:1px 4px; border-radius:0 0 4px 0; white-space:nowrap; }
 </style>`);
 
 async function ghAyar9(ciz2){

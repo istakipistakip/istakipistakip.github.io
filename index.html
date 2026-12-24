@@ -9351,7 +9351,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v500";
+const SURUM9 = "v501";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -12950,7 +12950,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v500`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v501`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -13075,7 +13075,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v500 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v501 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -21105,6 +21105,7 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 .bld9og{ font-size:11.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#64748b; margin:8px 0 2px; }
 .bld9os{ display:flex; justify-content:space-between; gap:10px; font-size:13px; padding:5px 0; border-bottom:1px solid #f1f5f9; } .bld9os span{ color:#64748b; flex:none; } .bld9os b{ text-align:right; word-break:break-all; font-weight:700; color:#0f172a; }
 .bld9or{ border-radius:10px; padding:8px 10px; background:#f8fafc; border-left:3px solid #94a3b8; display:flex; flex-direction:column; gap:2px; } .bld9or b{ font-size:13px; } .bld9or small{ font-size:12px; color:#475569; word-break:break-all; }
+.bld9or b{ color:#0f172a !important; } .bld9or small{ color:#334155 !important; }
 .bld9or.iyi{ border-left-color:#16a34a; background:#f0fdf4; } .bld9or.kotu{ border-left-color:#dc2626; background:#fef2f2; } .bld9or.bel{ border-left-color:#f59e0b; background:#fffbeb; }
 .bld9kv{ display:flex; align-items:center; gap:8px; font-size:13px; color:#334155; margin-top:6px; } .bld9kv input{ width:18px; height:18px; }
 </style>`);
@@ -21280,6 +21281,9 @@ async function bulutSayfa9(){
 <div class="bld9og">Okuma anahtarı (kişilere şifreli gider)</div>
 <label>Access Key</label><input name="oa" value="${esc(A.oa || "")}" autocapitalize="off" spellcheck="false" autocomplete="off">
 <label>Secret Key</label><input name="os" type="password" placeholder="${A.os ? "kayıtlı · değiştirmek için yazın" : ""}" autocapitalize="off" spellcheck="false" autocomplete="new-password">
+<div class="bld9og">Geri dönüş anahtarı (yalnız yazma · henüz kimseye gitmez)</div>
+<label>Access Key</label><input name="ga" value="${esc(A.ga || "")}" autocapitalize="off" spellcheck="false" autocomplete="off">
+<label>Secret Key</label><input name="gs" type="password" placeholder="${A.gs ? "kayıtlı · değiştirmek için yazın" : ""}" autocapitalize="off" spellcheck="false" autocomplete="new-password">
 <div class="bld9og">Buluttan alacak kişiler</div>
 <div class="blt9k">${kisiler.length ? kisiler.map(x => `<label class="bld9kv"><input type="checkbox" name="k" value="${esc(x.k)}"${A.kisi[x.k] ? " checked" : ""}> ${esc(x.ad)}</label>`).join("") : `<p class="bld9n">Kullanıcı bulunamadı.</p>`}</div>
 <p class="bld9n">Yeni seçilen kişi, ona gidecek bir sonraki veri dosyasıyla (tam, değişiklik ya da kişiye özel) bağlanır. Sonrası kendiliğinden.</p>
@@ -21289,6 +21293,9 @@ async function bulutSayfa9(){
 <p class="bld9n">Kişilere giden okuma anahtarı buluta yazabiliyor mu? Küçük, boş bir deneme dosyasıyla sınanır; iş verisi ve mevcut dosyalar etkilenmez.</p>
 <button class="btn bld9dz" type="button" data-blt9yaz>Okuma anahtarıyla yazma denemesi</button>
 <div id="blt9yz"></div>
+<p class="bld9n">Geri dönüş anahtarı doğru kurulmuş mu? Yazabilmeli, okuyamamalı ve silememeli; okuma anahtarı da yazılanı okuyabilmeli.</p>
+<button class="btn bld9dz" type="button" data-blt9geri>Geri dönüş anahtarı denemesi</button>
+<div id="blt9gz"></div>
 <div class="bld9og">Masaüstü program</div>
 <p class="bld9n">${await esAl9() ? `Programla eşleştirilmiş: telefondaki değişiklikler programa, programın verisi bu telefona kendiliğinden gider (okuma ve yükleme anahtarlarıyla).${A.telT ? " Son gönderim: " + sa(A.telT) + "." : ""}${A.progT ? " Programdan son alma: " + sa(A.progT) + "." : ""}` : "Programla eşleştirilmemiş: Kullanıcılar → Programla eşleştir."}</p>
 <p class="bld9n" id="blt9d">Son gönderim: ${sa(A.son)}${A.hata ? ` · <span style="color:#b91c1c">Son hata (${sa(A.hataT)}): ${esc(A.hata)}</span>` : ""}</p>
@@ -21299,6 +21306,7 @@ async function bulutSayfa9(){
     B.u = String(F.get("u") || "").trim(); B.b = String(F.get("b") || "").trim(); B.r = String(F.get("r") || "").trim() || "tr-1";
     B.ya = String(F.get("ya") || "").trim(); B.oa = String(F.get("oa") || "").trim();
     const ys = String(F.get("ys") || "").trim(), os = String(F.get("os") || "").trim(); if(ys) B.ys = ys; if(os) B.os = os;
+    B.ga = String(F.get("ga") || "").trim(); { const gs = String(F.get("gs") || "").trim(); if(gs) B.gs = gs; if(!B.ga) delete B.gs; }   // v501: geri dönüş (yalnız yazma) anahtarı — şimdilik yalnız bu telefonda
     const sec = new Set(F.getAll("k").map(String)), eski = B.kisi || {}; B.kisi = {};
     sec.forEach(k => { B.kisi[k] = eski[k] || bulutRast9(); });
     const eks = [!/^https:\/\//.test(B.u) && "adres (https:// ile)", !B.b && "kova adı", !B.ya && "yükleme Access Key", !B.ys && "yükleme Secret Key", !B.oa && "okuma Access Key", !B.os && "okuma Secret Key"].filter(Boolean);
@@ -21306,6 +21314,11 @@ async function bulutSayfa9(){
     await idbYaz9("bulut9", B); return B;
   };
   f.addEventListener("submit", async ev => { ev.preventDefault(); const B = await kaydet(); if(!B) return; bulutPlanla9(3000); kapatAlt(); bildir("Kaydedildi"); });
+  f.querySelector("[data-blt9geri]").addEventListener("click", async ev => {
+    const b = ev.currentTarget, el = ov.querySelector("#blt9gz"); const B = await kaydet(); if(!B) return; b.disabled = true; b.textContent = "Deneniyor…"; el.innerHTML = "";
+    let R; try{ R = await bulutGeriDene9(B); }catch(e){ R = { sonuc: "bel", ozet: "Deneme yapılamadı", sat: [String(e && e.message || e)] }; }
+    b.disabled = false; b.textContent = "Geri dönüş anahtarı denemesi";
+    el.innerHTML = `<div class="bld9or ${R.sonuc}"><b>${esc(R.ozet)}</b>${R.sat.map(x => `<small>${esc(x)}</small>`).join("")}</div>`; el.scrollIntoView({ block: "center", behavior: "smooth" }); });
   f.querySelector("[data-blt9yaz]").addEventListener("click", async ev => {
     const b = ev.currentTarget, el = ov.querySelector("#blt9yz"); const B = await kaydet(); if(!B) return; b.disabled = true; b.textContent = "Deneniyor…"; el.innerHTML = "";
     let R; try{ R = await bulutYazDene9(B); }catch(e){ R = { sonuc: "bel", ozet: "Deneme yapılamadı", sat: [String(e && e.message || e)] }; }
@@ -21319,6 +21332,30 @@ async function bulutSayfa9(){
     const neden = A2.hata ? "Gönderilemedi: " + A2.hata : bulutCalis9 ? "Gönderim zaten sürüyor; birazdan biter" : "Gönderilecek bir şey yok: kişi seçili değil ve program eşleştirilmemiş";
     const el = ov.querySelector("#blt9d"); if(el) el.innerHTML = ok ? `Son gönderim: ${sa(A2.son)}` : `<span style="color:#b91c1c">${esc(neden)}</span>`;
   });
+}
+// v501: geri dönüş anahtarı (kontrollerin / onaylayanların veri göndermesi için üçüncü anahtar) doğru kurulmuş mu?
+// Beklenen: "gelen" klasörüne yazar; okuyamaz, silemez; okuma anahtarı yazılanı okur. Rastgele adlı boş dosyayla sınanır; anahtar / kova adı sonuca yazılmaz.
+const BULUT_GL9 = BULUT_KL9 + "gelen/";
+async function bulutGeriDene9(A){
+  if(!navigator.onLine) return { sonuc: "bel", ozet: "İnternet yok", sat: ["Bağlantı varken yeniden deneyin."] };
+  if(!A.ga || !A.gs) return { sonuc: "bel", ozet: "Geri dönüş anahtarı girilmemiş", sat: ["Yukarıdaki \"Geri dönüş anahtarı\" kutularına Access Key ve Secret Key'i yazıp yeniden deneyin."] };
+  const ad = A.b + BULUT_GL9 + "yd-" + bulutRast9(), govde = JSON.stringify({ deneme: 1, t: Date.now() });
+  const CG = { u: A.u, r: A.r, a: A.ga, s: A.gs }, CO = { u: A.u, r: A.r, a: A.oa, s: A.os }, CY = { u: A.u, r: A.r, a: A.ya, s: A.ys };
+  const istek = async (C, yontem, yol, g) => { const s = await bldImza9({ cfg: C, yontem, yol, govde: g || "" }); try{ const r = await fetch(s.url, { method: yontem, headers: s.basliklar, body: g || undefined, mode: "cors", cache: "no-store", credentials: "omit" }); let kod = "", metin = ""; try{ metin = await r.text(); kod = (/<Code>([^<]+)<\/Code>/.exec(metin) || [])[1] || ""; }catch(_){} return { d: r.status, kod, metin }; }catch(e){ return { d: 0, kod: "cevap okunamadı", metin: "" }; } };
+  const yaz = r => r.d ? "HTTP " + r.d + (r.kod ? " " + r.kod : "") : "cevap okunamadı", tamam = r => r.d >= 200 && r.d < 300, sat = [];
+  const p = await istek(CG, "PUT", ad, govde); sat.push("Geri dönüş anahtarıyla yazma: " + yaz(p));
+  const go = await istek(CO, "GET", ad); sat.push("Okuma anahtarıyla yazılanı okuma: " + yaz(go) + (go.d === 200 && go.metin === govde ? " · içerik aynı" : ""));
+  const yazdi = tamam(p) || go.d === 200;
+  if(!yazdi){ const ek = /InvalidAccessKeyId/.test(p.kod) ? "Access Key tanınmadı; yanlış yazılmış ya da anahtar silinmiş olabilir." : /SignatureDoesNotMatch/.test(p.kod) ? "Secret Key yanlış." : p.d === 403 ? "Anahtarın politikasında PutObject izni yok ya da kova seçili değil." : "Bağlantıyı ve kutuları kontrol edin.";
+    return { sonuc: "kotu", ozet: "YAZAMADI — geri dönüş anahtarı çalışmıyor", sat: sat.concat([ek, "Bu ekranın görüntüsünü gönderin."]) }; }
+  const gg = await istek(CG, "GET", ad); sat.push("Geri dönüş anahtarıyla okuma (reddedilmeli): " + yaz(gg));
+  const dg = await istek(CG, "DELETE", ad); sat.push("Geri dönüş anahtarıyla silme (reddedilmeli): " + yaz(dg));
+  let kaldi = !(tamam(dg) || dg.d === 404); if(kaldi){ const t = await istek(CY, "DELETE", ad); if(tamam(t) || t.d === 404) kaldi = false; }
+  if(kaldi) sat.push("Deneme dosyası kovada kaldı (silme izni yok): boş, rastgele adlı, küçük; zararı yok.");
+  if(go.d !== 200) return { sonuc: "kotu", ozet: "YAZDI ama okuma anahtarı okuyamıyor", sat: sat.concat(["Okuma anahtarının politikasına bu kova için GetObject izni gerekir. Bu ekranın görüntüsünü gönderin."]) };
+  const fazla = [gg.d === 200 && "okuyabiliyor", tamam(dg) && "silebiliyor"].filter(Boolean);
+  if(fazla.length) return { sonuc: "bel", ozet: "ÇALIŞIYOR ama izni fazla — " + fazla.join(", "), sat: sat.concat(["Politikada yalnız PutObject işaretli olmalı. Düzeltmek isterseniz politikayı güncelleyin; bu sonucu bildirin."]) };
+  return { sonuc: "iyi", ozet: "HAZIR — yazıyor, okuyamıyor, silemiyor; okuma anahtarı yazılanı okuyor", sat: sat.concat(["Geri dönüş yolu için bulut tarafı tamam. Bu sonucu bildirin."]) };
 }
 // v500: kişilere giden okuma anahtarı buluta yazabiliyor mu? (kontrollerin veri göndermesi için ön deneme) — rastgele adlı boş dosya; anahtar / kova adı sonuca yazılmaz
 async function bulutYazDene9(A){

@@ -9351,7 +9351,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v506";
+const SURUM9 = "v507";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -12950,7 +12950,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v506`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v507`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -13075,7 +13075,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v506 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v507 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -20660,6 +20660,8 @@ async function rolGir9(b, r, kisi){
   const y = { o: o0, i, kt: { b, r } };
   const v = suzVeri9(v0, y); v.maske9 = ktMaske9(v0, v, d, b);
   const e = JSON.parse(JSON.stringify(d.erisim || {})); e.yetki = { rol9: y }; if(e.kt9){ delete e.kt9.cz; delete e.kt9.czo; e.kt9 = { v: e.kt9.v, b: e.kt9.b && e.kt9.b[b] ? { [b]: e.kt9.b[b] } : {} }; } v.erisim = e;
+  try{ const Rb = JSON.parse(JSON.stringify(ktBirim9(d, b))), kk = (kisi && kisi.k) || "rol9x"; if(!(kisi && kisi.k)){ if(r === "bm"){ Rb.bm = Rb.bm || { ad: "Başmühendis" }; Rb.bm.k = kk; } else if(r === "kon"){ const o = Rb.kon[ktN9(kisi && kisi.ad)]; if(o) o.k = kk; } else { const L = r === "am" ? Rb.am : Rb.dk; const o = L.find(x => kisi && x.ad === kisi.ad) || (L.push({ id: "rolx", ad: KT_ROL9[r], k: null }), L[L.length - 1]); o.k = kk; } }
+    const Y = (await idbOku("kt9yl")) || {}, logs = {}; ktUyeK9(Rb).forEach(k => { if(Y[k] && Y[k].b === b) logs[k] = Y[k].L; }); ROL_B9 = { ro: 1, b, r, k: kk, Rb, logs, is: new Set(), W: {}, uk: "", pb: {} }; }catch(_){ ROL_B9 = null; }
   ROL9 = { b, r, ad: (kisi && kisi.ad) || "" };   // bundan sonra bu telefona hiçbir şey yazılmaz
   try{ document.getElementById("avm")?.remove(); document.querySelectorAll(".on9, #bsov").forEach(x => x.remove()); }catch(_){}
   CZ9 = null; KD9 = null; DUZ9 = false; kur(v); YON9 = false; KK9 = "rol9"; ISLER = D.isler; try{ yetkiUygula9(); }catch(_){}
@@ -20819,6 +20821,7 @@ function ktHesap9(B){ const logs = {}; if(KT_O9) Object.keys(KT_O9.d).forEach(k 
 // onaylanan ama veri dosyasına henüz işlenmemiş girişler bu telefonda verinin üstüne uygulanır (kayda yazılmaz)
 let KT_UYG9 = "", KT_UYGN9 = 0, KT_KUR9 = false;
 async function ktYerel9(B, S){
+  if(B.ro || B.dn) return false;   // deneme görünümlerinde veri yeniden kurulmaz
   const uy = S.kay.filter(r => (r.d === "onay" || r.d === "deg") && !B.is.has(r.id)).sort((a, b) => ((a.kar && a.kar.z) || 0) - ((b.kar && b.kar.z) || 0));
   const im = uy.map(r => r.id + r.d).join(",") + "|" + ((D && D.olusturma) || 0); if(im === KT_UYG9) return false;
   if(!uy.length && !KT_UYGN9){ KT_UYG9 = im; return false; }
@@ -21472,6 +21475,19 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 .mk9i{ image-rendering:auto; } .cz9ob{ margin:8px 0 2px; }
 .bk9{ position:absolute; border:2px dashed #7c3aed; background:rgba(124,58,237,.12); border-radius:3px; padding:0; display:flex; align-items:flex-start; justify-content:flex-start; overflow:hidden; } .bk9 span{ font:700 calc(10px * var(--kz, 1)) system-ui; color:#fff; background:#7c3aed; padding:1px 4px; border-radius:0 0 4px 0; white-space:nowrap; }
 </style>`);
+
+// =====================================================================
+// v507: "Deneme: rol değiştir"de o kişinin Kontrollük ekranları da görünür (kart, Kontrollük kayıtları, Yetki dağıtımı, Mesajlar) —
+// gerçek birimin, yöneticinin telefonundaki son hâliyle. Salt görünüm: herhangi bir kayıt düğmesi "denemede kayıt yapılmaz" der.
+// =====================================================================
+let ROL_B9 = null;
+{ const _b = ktBen9; ktBen9 = function(){ if(ROL9 && ROL_B9) return ROL_B9; return _b.apply(this, arguments); }; }
+{ const _h = ktHesap9; ktHesap9 = function(B){ if(B && B.ro){ KT_S9 = ktDurum9(B.Rb, B.logs); KT_S9.ben = B.k; return KT_S9; } return _h.apply(this, arguments); }; }
+{ const _e = ktEkle9; ktEkle9 = async function(B, giris){ if(B && B.ro) throw new Error("Deneme görünümünde kayıt yapılmaz. Denemek için: Kontrollük → Deneme birimi"); return _e.apply(this, arguments); }; }
+{ const _s = ktEsitle9; ktEsitle9 = async function(){ const B = ktBen9(); if(B && B.ro){ ktHesap9(B); try{ ktCizim9(); }catch(_){} return false; } return _s.apply(this, arguments); }; }
+{ const _g = ktGir9; ktGir9 = function(j, tur){ const B = ktBen9(); if(B && B.ro){ bildir("Deneme görünümünde giriş yapılmaz. Denemek için: Kontrollük → Deneme birimi"); return; } return _g.apply(this, arguments); }; }
+{ const _r = rolGir9; rolGir9 = async function(){ const r = await _r.apply(this, arguments); try{ if(ROL9 && ROL_B9){ ktHesap9(ROL_B9); ciz(); const s = document.querySelector("#rol9b small"); if(s) s.textContent = ROL9.b + " · yalnız görünüm, kayıt yapılmaz"; } }catch(_){} return r; }; }
+{ const _d = detaySayfa; detaySayfa = function(j, from){ let h = _d.apply(this, arguments); try{ if(ROL9 && ROL_B9 && j && !/class="kt9c"/.test(h)){ if(!KT_S9) ktHesap9(ROL_B9); const k = ktKart9(j); if(k) h = h.replace(/<\/div>\s*<div class="dalt">/, m => k + m); } }catch(_){} return h; }; }
 
 async function ghAyar9(ciz2){
   const p = kulForm9("GitHub anahtarı", `<p class="kfn">Engellediğiniz kişinin telefonundaki verilerin silinmesi için uygulamanın sitesine engel listesini bu telefon yazar. GitHub'da yalnız <b>istakipistakip.github.io</b> deposuna <b>Contents: Read and write</b> izni olan bir “fine-grained” anahtar oluşturup yapıştırın. Anahtar yalnız bu telefonda saklanır.</p><button type="button" class="ghy9" data-ghyeni>Anahtar oluştur</button><p class="kfn">Açılan GitHub sayfasında depo olarak <b>istakipistakip.github.io</b>'yu seçin, <b>Generate token</b>'a basın, çıkan anahtarı kopyalayıp buraya yapıştırın.</p><input data-a="gh" type="password" autocomplete="off" placeholder="github_pat_…"><div class="kfh hos-hata" hidden></div>`);

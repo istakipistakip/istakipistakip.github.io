@@ -9351,7 +9351,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v513";
+const SURUM9 = "v514";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -12950,7 +12950,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v513`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v514`, ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -13075,7 +13075,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v513 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v514 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -17186,6 +17186,20 @@ function kbCiz10(m, hedef, j, W, WB, o){
   if(iti9) try{ const FZ = ((bkModel9(j) || {}).kollar || []).filter(h => h.fazla9 && h.p && h.p.length > 1); if(FZ.length){
     const fz = x => { const P = x.p || []; if(P.length < 2) return false; const q = P[Math.floor(P.length / 2)]; return FZ.some(h => bkHatUzak9(q, h.p) < 12) && !YK9.some(y => bkHatUzak9(q, y.h.p) < 12); };
     for(let i = kalan.length - 1; i >= 0; i--) if(fz(kalan[i])){ const x = kalan.splice(i, 1)[0]; ekle(L.polyline(x.p, { yum9: 1, ...ortak, color: x.r, weight: Math.max(2, W * 0.4), lineCap: "round", lineJoin: "round" })); } } }catch(_){}
+  // v514: boyalı (km girilen) parçanın ucu ile boyasız KMZ parçasının ucu arasında küçük bir boşluk / yana kayma kalıyordu (gizleme payı ve
+  // yol modelinin çizgisi KMZ çizgisiyle birebir aynı olmadığı için). Aynı doğrultuda karşı karşıya duran iki uç arasında 30 m'den az boşluk ve
+  // 8 m'den az kayma varsa boyasız parça boyalının tam ucuna kadar uzatılır: renk, yol kopmadan değişir.
+  const UC9 = [], yon9 = (P, bas) => { const n = P.length, E = xy(bas ? P[0] : P[n - 1]); for(let k = 1; k < n; k++){ const Q = xy(bas ? P[k] : P[n - 1 - k]), dx = E[0] - Q[0], dy = E[1] - Q[1], d = Math.hypot(dx, dy); if(d >= 3 || k === n - 1) return d ? [dx / d, dy / d] : null; } return null; };
+  const uzat9 = P0 => { try{ if(!UC9.length || !P0 || P0.length < 2) return P0; let P = P0, deg = false;
+      [true, false].forEach(bas => { const d = yon9(P, bas); if(!d) return; const R = xy(bas ? P[0] : P[P.length - 1]); let en = null;
+        UC9.forEach(u => { const vx = u.E[0] - R[0], vy = u.E[1] - R[1], uz2 = Math.hypot(vx, vy); if(uz2 > 30) return;
+          if(-(u.d[0] * d[0] + u.d[1] * d[1]) < 0.7) return;                       /* uçlar karşı karşıya, aynı doğrultuda */
+          const ileri = vx * d[0] + vy * d[1], yana = Math.abs(vx * d[1] - vy * d[0]); if(ileri < -1 || yana > 8) return;
+          if(!en || uz2 < en.uz2) en = { uz2, q: u.q }; });
+        if(en && en.uz2 > 0.2){ if(!deg){ P = P.slice(); deg = true; } if(bas) P.unshift(en.q); else P.push(en.q); } });
+      return P; }catch(_){ return P0; } };
+  try{ if(!o.hafif){ parcalar.concat(dolgu).forEach(t => { const P = t.p; if(!P || P.length < 2) return; [true, false].forEach(bas => { const d = yon9(P, bas); if(d) UC9.push({ q: bas ? P[0] : P[P.length - 1], E: xy(bas ? P[0] : P[P.length - 1]), d }); }); });
+      kalan.forEach(x => { if(!x.w) x.p = uzat9(x.p); }); } }catch(_){}
   cizK(kalan, (pp, r, yan, x) => {
     const { uz, u0, u1 } = x; let ly;
     if(x.w){ ekle(L.polyline(pp, { yum9: 1, ...ortak, color: x.r, weight: Math.min(W, x.w), lineCap: "butt", lineJoin: "round" })); return; }   // v493: çizim dosyasının çizgisi dosyadaki kalınlıkla
@@ -17214,7 +17228,7 @@ function kbCiz10(m, hedef, j, W, WB, o){
     else [[-1, sol], [1, sag]].forEach(([y, r]) => { const ly = ekle(L.polyline(kbKaydir9(m, t.p, y * W / 4), { yum9: 1, ...ortak, color: r, weight: W / 2, lineCap: "butt", lineJoin: "round", uc3bHam: t.p, uc3bOfs: y * W / 4 })); yarim.push([ly, t.p, y]); });
   });
   // 5) KMZ'nin beyazı (koridor dışı) + boyalı yerlerde tam ortada kendi beyazımız
-  if(!iti9) beyaz.forEach(c => (ycKal9(c) || ayir(c)).forEach(p => ekle(L.polyline(p, { yum9: 1, ...ortak, color: c.r, weight: WB, lineCap: "butt", lineJoin: "round" }))));   // v269: itinereri olan işte beyaz yalnız itinererden (BY km'leri)
+  if(!iti9) beyaz.forEach(c => (ycKal9(c) || ayir(c)).forEach(p => ekle(L.polyline(uzat9(p), { yum9: 1, ...ortak, color: c.r, weight: WB, lineCap: "butt", lineJoin: "round" }))));   // v269: itinereri olan işte beyaz yalnız itinererden (BY km'leri)
   // v265: boyanmayan yerde beyaz orta çizgi yalnız itinererde BY olan km'lerde (TY olan yerde yok)
   if(bz9) itiBeyaz9(j, YY).forEach(p => beyazK.push(p));
   const BYZ9 = []; if(!o.hafif) try{ Object.defineProperty(j, "_byz9", { value: { h: j.hat, P: BYZ9 }, configurable: true, writable: true, enumerable: false }); }catch(_){}
@@ -20082,7 +20096,8 @@ async function kisiDosyasi9(k, sec){
   try{ if(v.erisim.kt9){ const BL = ktKisiBirim9(y), K0 = v.erisim.kt9, bb = {}; BL.forEach(b => { if(K0.b && K0.b[b]) bb[b] = K0.b[b]; }); v.erisim.kt9 = Object.keys(bb).length ? { v: K0.v, b: bb } : null; if(!v.erisim.kt9) delete v.erisim.kt9; } }catch(_){}   // v502: kişiye yalnız kendi biriminin kadrosu
   let v9 = v, oz9 = "";
   try{ v9 = await ortakUygula9(k, v0, v, y); }catch(_){ v9 = v; }
-  if(sec && sec.oz){ try{ const kt = v9.kmzTel9 ? { ...v9.kmzTel9, t: 0 } : null; oz9 = (await bldSha9(JSON.stringify([{ ...v9, kmzTel9: kt }, e, (d.tip || {})[k], (d.cp || {})[k], (d.cq || {})[k], (d.kek || {})[k], !!d.yeni9, KILIT.temel, c2 ? [c2.fp, c2.t] : 0]))).slice(0, 32); if(sec.atla && sec.atla(oz9)) return { atla: 1, oz: oz9 }; }catch(_){ oz9 = ""; } }
+  if(sec && sec.oz){ try{ const hv9 = { ...v9 }; delete hv9.telDuzen; if(hv9.kmzTel9) hv9.kmzTel9 = { ...hv9.kmzTel9, t: 0 }; if(hv9.ozet9 && typeof hv9.ozet9 === "object") hv9.ozet9 = { ...hv9.ozet9, t: 0 };   /* v514: yalnız sayaç / saat olan alanlar özete girmez — kişinin gördüğü veri değişmediyse dosyası yeniden yüklenmez */
+      oz9 = (await bldSha9(JSON.stringify([hv9, e, (d.tip || {})[k], (d.cp || {})[k], (d.cq || {})[k], (d.kek || {})[k], !!d.yeni9, KILIT.temel, c2 ? [c2.fp, c2.t] : 0]))).slice(0, 32); if(sec.atla && sec.atla(oz9)) return { atla: 1, oz: oz9 }; }catch(_){ oz9 = ""; } }
   let KD = r.K, kul = [e];
   if(c2){ const pk = await kulPaketC2_9(d, e, c2); KD = pk.K; kul = pk.kul; }
   else if(d.yeni9){ const pk = await kulPaket9(d, [e]); if(pk.disi.length) throw new Error("Bu kullanıcının anahtarı yok; önce Şifreleri yenile."); KD = pk.K; kul = pk.kul; }
@@ -20545,7 +20560,9 @@ ${kurulu ? `<button class="eb teh" data-kt9birimsil>Bu birimin kadrosunu kaldır
   try{ if(ktUygula9(d)) await erisimYaz9(d); }catch(_){}
   try{ await bharOku9(); }catch(_){}
   ciz2();
-  idbOku("bulut9").then(A => { const el = ov.querySelector("#kt9anh"); if(el && !(A && A.ga && A.gs)) el.textContent = "Geri dönüş anahtarı girilmemiş (Bulut Eşitleme). Girilene kadar kontroller giriş yapamaz."; else if(el && A && A.olc) el.textContent = "Son gönderim: " + A.olc.n + " kişinin dosyası" + (A.olc.at ? " (" + A.olc.at + " kişide değişiklik yok, atlandı)" : "") + " · " + A.olc.mb + " MB" + (A.olc.hr ? " (harita " + A.olc.hr + " MB)" : "") + " · " + A.olc.sn + " sn sürdü."; }).catch(() => {});
+  idbOku("bulut9").then(A => { const el = ov.querySelector("#kt9anh"); if(el && !(A && A.ga && A.gs)) el.textContent = "Geri dönüş anahtarı girilmemiş (Bulut Eşitleme). Girilene kadar kontroller giriş yapamaz."; else if(el && A && A.olc) { const sa = t => t ? new Date(t).toLocaleString("tr-TR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
+        el.textContent = "Son gönderim" + (A.olc.t ? " (" + sa(A.olc.t) + ")" : "") + ": " + A.olc.n + " kişinin dosyası" + (A.olc.at ? " (" + A.olc.at + " kişide değişiklik yok, atlandı)" : "") + " · " + A.olc.mb + " MB" + (A.olc.hr ? " (harita " + A.olc.hr + " MB)" : "") + " · " + A.olc.sn + " sn sürdü."
+          + (A.olcD && A.olcD.t && A.olcD.t !== A.olc.t ? " Son denetim (" + sa(A.olcD.t) + "): gönderilecek değişiklik yoktu." : ""); } }).catch(() => {});
   const kisiBul = (r, an) => { const B = ktBirim9(d, KT_SEC9); if(r === "bm") return B.bm; if(r === "kon"){ if(!B.kon[an]){ const c = ktKontroller9(KT_SEC9).find(c => c.n === an); if(c) B.kon[an] = { ad: c.ad, k: null }; } return B.kon[an]; } return (r === "am" ? B.am : B.dk).find(o => o.id === an); };
   ov.addEventListener("keydown", ev => { if(ev.key === "Enter" && ev.target.matches("[data-kt9i]")){ ev.preventDefault(); ov.querySelector(`[data-kt9ekle="${ev.target.dataset.kt9i}"]`).click(); } });
   ov.addEventListener("click", async ev => {
@@ -22350,7 +22367,9 @@ async function bulutGonder9(zorla){
       await bulutPut9(C, A.b + BULUT_KL9 + N.tel + "-s", JSON.stringify({ h, t: Date.now() }));
       A.telIm = telIm; A.telT = Date.now();
     }
-    A.son = Date.now(); A.hata = ""; A.olc = { n: olc9.n, at: olc9.at, hr: olc9.hr ? +(olc9.hr / 1048576).toFixed(1) : 0, mb: +(olc9.b / 1048576).toFixed(1), sn: Math.round((Date.now() - olc9.t0) / 1000) }; await idbYaz9("bulut9", A); return true;
+    A.son = Date.now(); A.hata = ""; { const O9 = { n: olc9.n, at: olc9.at, hr: olc9.hr ? +(olc9.hr / 1048576).toFixed(1) : 0, mb: +(olc9.b / 1048576).toFixed(1), sn: Math.round((Date.now() - olc9.t0) / 1000), t: Date.now() };
+      if(O9.n || O9.hr || !A.olc) A.olc = O9;   /* v514: boş denetim, son gerçek gönderimin ölçüsünü silmez */
+      A.olcD = { t: O9.t, n: O9.n, at: O9.at }; } await idbYaz9("bulut9", A); return true;
   }catch(e){ A.hata = String(e && e.message || e); A.hataT = Date.now(); try{ await idbYaz9("bulut9", A); }catch(_){} bulutPlanla9(60000); return false; }
   finally{ bulutCalis9 = false; if(bulutTekrar9){ bulutTekrar9 = false; bulutPlanla9(5000); } }
 }

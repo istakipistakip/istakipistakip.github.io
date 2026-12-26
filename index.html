@@ -5129,12 +5129,14 @@ async function pdfOnizle(){
     const ilk = (await belge.getPage(1)).getViewport({ scale: 1 }); if(no !== ciziliyor) return;
     const kap = document.createElement("div"); kap.className = "pon-sayfalar";
     for(let i = 1; i <= belge.numPages; i++){ const ph = document.createElement("div"); ph.className = "pon-sy"; ph.dataset.i = i; const sc = gen / ilk.width; ph.style.width = Math.round(ilk.width * sc) + "px"; ph.style.height = Math.round(ilk.height * sc) + "px"; kap.appendChild(ph); }
-    const eski = g.querySelector(".pon-sayfalar"); if(eski) eski.querySelectorAll(".pon-sy").forEach(p => { try{ p._t && p._t.cancel(); }catch(_){} const c = p.querySelector("canvas"); if(c){ c.width = 0; c.height = 0; } });
+    // v530: yakınlaştırınca ekran beyaza dönmesin — çizili sayfaların eski görüntüsü yeni çizim bitene kadar (gerilmiş hâliyle) yerinde kalır
+    const eski = g.querySelector(".pon-sayfalar"), tut = {}; if(eski) eski.querySelectorAll(".pon-sy").forEach(p => { try{ p._t && p._t.cancel(); }catch(_){} const C = [...p.querySelectorAll("canvas")], iyi = C.find(c => c.width > 0 && !c.classList.contains("pon-eski")) || C.find(c => c.width > 0); C.forEach(c => { if(c !== iyi){ c.width = 0; c.height = 0; } }); if(iyi) tut[p.dataset.i] = iyi; });
+    kap.querySelectorAll(".pon-sy").forEach(ph => { const c = tut[ph.dataset.i]; if(c){ c.classList.add("pon-eski"); c.style.width = "100%"; c.style.height = "100%"; ph.appendChild(c); } });
     g.innerHTML = ""; g.appendChild(kap);
     if(g._hedef){ g.scrollLeft = g._hedef.x; g.scrollTop = g._hedef.y; g._hedef = null; }
-    const birak = ph => { try{ ph._t && ph._t.cancel(); }catch(_){} ph._t = null; ph._is = 0; const c = ph.querySelector("canvas"); if(c){ c.width = 0; c.height = 0; c.remove(); } };
+    const birak = ph => { try{ ph._t && ph._t.cancel(); }catch(_){} ph._t = null; ph._is = 0; ph.querySelectorAll("canvas").forEach(c => { c.width = 0; c.height = 0; c.remove(); }); };
     const ciz1 = async ph => {
-      if(ph._is || ph.querySelector("canvas")) return; ph._is = 1;
+      if(ph._is || ph.querySelector("canvas:not(.pon-eski)")) return; ph._is = 1;
       try{
         const sy = await belge.getPage(+ph.dataset.i); if(no !== ciziliyor || !ph._is) return;
         const v1 = sy.getViewport({ scale: 1 }), sc = gen / v1.width, v = sy.getViewport({ scale: Math.min(sc * dpr, Math.sqrt(14e6 / (v1.width * v1.height))) });
@@ -5143,7 +5145,7 @@ async function pdfOnizle(){
         const t = sy.render({ canvasContext: c.getContext("2d"), viewport: v }); ph._t = t;
         await t.promise; ph._t = null;
         if(no !== ciziliyor || !ph._is){ c.width = 0; c.height = 0; return; }
-        ph.appendChild(c); ph._is = 0; try{ sy.cleanup(); }catch(_){}
+        ph.querySelectorAll("canvas.pon-eski").forEach(x => { x.width = 0; x.height = 0; x.remove(); }); ph.appendChild(c); ph._is = 0; try{ sy.cleanup(); }catch(_){}
       }catch(_){ ph._is = 0; }
     };
     const goz = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? ciz1(e.target) : birak(e.target)), { root: g, rootMargin: "120% 0px" });
@@ -9353,7 +9355,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v529";
+const SURUM9 = "v530";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -12957,7 +12959,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v529`, ...cizimOzet9(), ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v530`, ...cizimOzet9(), ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -13082,7 +13084,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v529 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v530 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -24498,7 +24500,7 @@ function bitenSil9(L){
 // yazanın kendi anahtarından türetilen anahtarla şifrelenir: birimdeki başka kimsenin telefonunda bu anahtar yoktur, uygulama da yöneticiye özel notu hiç göstermez (kişi anahtarları yöneticinin telefonunda üretildiği için bu, yöneticiye karşı mutlak bir kriptografik gizlilik değildir). Kütüphane evrakı telefonda küçültülür, parça parça şifrelenip yüklenir.
 // "Deneme: rol değiştir" görünümünde her şey eskisi gibi yalnız bellekte durur; hiçbir şey kaydedilmez, gönderilmez.
 const KOK_HZ0 = [["d0", "Haftalık veri girişini bekliyoruz, lütfen bugün giriniz."], ["d1", "Km girişi ve devam eden / biten bilgilerini güncelleyiniz."]];
-const KOK9 = { sek: "ana", g: "h", nt: "g", kt: "v", kut: "o", yil: "", sec: new Set(), acik: new Set(), hzL: [], hata: "" };
+const KOK9 = { sek: "ana", g: "h", nt: "g", kt: "v", kut: "g", yil: "", sec: new Set(), acik: new Set(), hzL: [], hata: "" };
 const KOK_OZ9 = new Map(), KOK_BLOB9 = new Map();
 const kokDuz9 = s => String(s || "").toLocaleLowerCase("tr-TR").replace(/ü/g, "u").replace(/ı/g, "i").replace(/[^a-z0-9]/g, "");
 // birimde yeni anasayfa açık mı: yönetici açıp kapatabilir (Rb.ka); hiç dokunulmamışsa yalnız pilot birimde açıktır
@@ -24667,17 +24669,17 @@ function kokYilSec9(L){ const Y = [...new Set(L.flatMap(k => k.E.map(kokEvYil9))
   return `<div class="kyils"><button data-kok9yil=""${KOK9.yil ? "" : ' class="on"'}>Tüm yıllar</button>${Y.map(y => `<button data-kok9yil="${y}"${+KOK9.yil === y ? ' class="on"' : ""}>${y}</button>`).join("")}</div>`; }
 const kokYilSuz9 = L => KOK9.yil ? L.map(k => ({ ...k, E: k.E.filter(e => kokEvYil9(e) === +KOK9.yil) })) : L;
 function kokKut9(){
-  const B = kokBen9(), eski = !B.yon && (kokS9(B).kbas || []).length > 0, oz = KOK9.kut !== "g" || !eski, sek = eski ? `<div class="kktab kkut"><button data-kok9kut="o"${oz ? ' class="on"' : ""}>Evraklarım</button><button data-kok9kut="g"${oz ? "" : ' class="on"'}>Eski ortak evraklar</button></div>` : "";
+  const B = kokBen9(), gnl = !B.yon, oz = KOK9.kut !== "g" || !gnl, sek = gnl ? `<div class="kktab kkut"><button data-kok9kut="g"${oz ? "" : ' class="on"'}>Genel</button><button data-kok9kut="o"${oz ? ' class="on"' : ""}>Özel</button></div>` : "";
   if(oz){ const d = kokOzS9(B), L = d ? kokOzL9(d) : [], kota = d ? kokOzKota9(d) : 0, lim = kokOzLim9(B), yz = kota / lim;
     return `<div class="kok9s"><div class="ksbas"><h1>Kütüphane<small>Yalnız sizin gördüğünüz evraklar</small></h1>${d ? '<button class="kdg tur" data-kok9="baslik">+ Başlık</button>' : ""}</div>${sek}
 ${d ? `<div class="kdol${yz >= 1 ? " k" : yz >= .9 ? " t" : ""}"><div class="kdols"><span>Kullanılan yer</span><b>${kokGb9(kota)} / ${kokGb9(lim)}</b></div><div class="kiki"><i style="width:${Math.min(100, yz * 100).toFixed(1)}%"></i></div>${yz >= 1 ? "<p>Yer doldu; yeni evrak eklenmez. Bir evrakı silince yer açılır.</p>" : yz >= .9 ? `<p>Yer dolmak üzere (%${Math.floor(yz * 100)}). Gereksiz evrakları silerek yer açabilirsiniz.</p>` : ""}</div>
 <div class="kuy">${B.yon ? `Bu kütüphaneyi yalnız siz görürsünüz. Evrak telefonda küçültülür, şifrelenip buluta yüklenir; birimler ve diğer kullanıcılar göremez, açamaz. Eklemek ve silmek için internet gerekir (evrak başına en çok ${kokMb9(KOK_MAX9)}).` : B.ro ? "Deneme görünümü: Özel bölüme eklediğin kaydedilmez; Çık deyince silinir. Kişinin kendi Özel bölümü onun telefonundadır, buradan görülmez." : `Bu bölümü yalnız siz görürsünüz. Evraklar <b>yalnız bu telefonda</b> durur, yedeği yoktur: telefon değişir, uygulama kaldırılır ya da tarayıcı verisi silinirse kaybolur. Yalnız işle ilgili evrak ekleyin (evrak başına en çok ${kokMb9(KOK_MAX9)}).`}</div>
 ${kokYilSec9(L)}${kokKutSat9(kokYilSuz9(L), true)}` : `<div class="kkart"><div class="kbos">${KOK_OZK9.hata ? "Özel bölüm okunamadı. Uygulamayı kapatıp yeniden açın." : "Yükleniyor…"}</div></div>`}</div>`; }
   const S = kokS9(B), bm = S.bmMi(B.k), L = kokKutL9(S), kota = S.kutKota(), yz = kota / KOK_TOP9;
-  return `<div class="kok9s"><div class="ksbas"><h1>Kütüphane<small>Eski ortak evraklar</small></h1></div>${sek}
+  return `<div class="kok9s"><div class="ksbas"><h1>Kütüphane<small>Birimin evrakları</small></h1>${bm ? '<button class="kdg tur" data-kok9="baslik">+ Başlık</button>' : ""}</div>${sek}
 <div class="kdol${yz >= 1 ? " k" : yz >= .9 ? " t" : ""}"><div class="kdols"><span>Kullanılan yer</span><b>${kokGb9(kota)} / ${kokGb9(KOK_TOP9)}</b></div><div class="kiki"><i style="width:${Math.min(100, yz * 100).toFixed(1)}%"></i></div>${bm && yz >= 1 ? "<p>Yer doldu; yeni evrak eklenmez. Bir evrakı silince yer açılır.</p>" : bm && yz >= .9 ? `<p>Yer dolmak üzere (%${Math.floor(yz * 100)}). Gereksiz evrakları silerek yer açabilirsiniz.</p>` : ""}</div>
-<div class="kuy">Ortak bölüm kaldırıldı; buraya yeni evrak eklenmez. Önceden konan evraklar kaybolmasın diye duruyor${bm ? "; gerekmeyeni silebilirsiniz. Hepsi silinince bu sekme kalkar." : "; silmeyi başmühendis yapar."} Kendi evrakınız için Evraklarım sekmesini kullanın.</div>
-${kokYilSec9(L)}${kokKutSat9(kokYilSuz9(L), bm, true)}
+<div class="kuy">${B.ro ? (bm ? "Deneme görünümü: açtığın başlık ve eklediğin evrak kaydedilmez, kimseye gönderilmez; Çık deyince silinir." : "Deneme görünümü.") : bm ? `Başlık açın, altına istediğiniz kadar evrak ekleyin (evrak başına en çok ${kokMb9(KOK_MAX9)}). Evrak telefonda küçültülür, şifrelenip yüklenir; birimdeki herkes görür.` : "Genel bölümdeki evrakları birimdeki herkes görür; eklemeyi başmühendis yapar. Kendi evrakınız için Özel bölümü kullanın."}</div>
+${kokYilSec9(L)}${kokKutSat9(kokYilSuz9(L), bm)}
 ${L.some(k => k.E.length) && !B.ro ? '<button class="kbsil" data-kok9temiz="1">İnen evrakları bu telefondan temizle</button>' : ""}</div>`;
 }
 // ---------- Kütüphane: küçültme ----------
@@ -24783,6 +24785,7 @@ async function kokEvrakEkle9(basId, F){
   for(const f0 of F){ const I = ilrAc9(f0.name);
     try{ const r = await kokYukle9(B, basId, f0, (m, y) => { ilr9(m, y); return !I.iptal; }); tamam++; kazanc += Math.max(0, r.b0 - r.b); }catch(e){ hata.push(dosAdTemiz9(f0.name, 60) + ": " + ((e && e.message) || "eklenemedi")); }
     ilrKapat9(); }
+  if(tamam && KOK9.yil && +KOK9.yil !== new Date().getFullYear()) KOK9.yil = "";
   KOK9.acik.add(basId); try{ ciz(); }catch(_){}
   const ek = (kazanc > 1048576 ? " · " + kokMb9(kazanc) + " küçültüldü" : "") + (B.ro ? " (deneme: kaydedilmedi)" : "");
   if(hata.length) await onay9(tamam ? tamam + " evrak eklendi, " + hata.length + " evrak eklenemedi" : "Eklenemedi", hata.map(h => esc(h)).join("<br>"), [{ t: "Tamam", v: 1, ana: 1 }]);
@@ -25109,7 +25112,7 @@ document.addEventListener("click", e => { if(!kokAktif9()) return; const q = s =
   if(b = q("[data-kok9ybs]")){ dur(); KOK_YON9.sek = b.dataset.kok9ybs || ""; const ov = document.getElementById("bsov"); if(ov && ov.dataset.kok9yt){ kokDetay9(ov.dataset.kok9yt, ov.dataset.kok9ye || undefined); try{ ov.querySelector(".bb").scrollTop = 0; }catch(_){} } return; }
   if(b = q("[data-kok9yil]")){ dur(); KOK9.yil = b.dataset.kok9yil || ""; const s0 = document.querySelector(".kok9s"), st = s0 ? s0.scrollTop : 0; ciz(); try{ document.querySelector(".kok9s").scrollTop = st; }catch(_){} return; }
   if(b = q("[data-kok9kut]")){ dur(); KOK9.kut = b.dataset.kok9kut === "g" ? "g" : "o"; ciz(); return; }
-  if(b = q("[data-kok9baskay]")){ dur(); const m = document.getElementById("kok9bas"), t = dosAdTemiz9((m && m.value) || "", 60), B = kokBen9(); if(!B) return; if(!t){ bildir("Başlık adı yaz"); return; } if(b.disabled) return; b.disabled = true;
+  if((KOK9.kut !== "g" || (kokBen9() || {}).yon) && (b = q("[data-kok9baskay]"))){ dur(); const m = document.getElementById("kok9bas"), t = dosAdTemiz9((m && m.value) || "", 60), B = kokBen9(); if(!B) return; if(!t){ bildir("Başlık adı yaz"); return; } if(b.disabled) return; b.disabled = true;
     kokOzBas9(B, t).then(id => { KOK9.acik.add(id); kapatAlt(); ciz(); bildir("Başlık açıldı; altına evrak ekleyebilirsin"); }).catch(er => { b.disabled = false; bildir((er && er.message) || "Açılamadı"); }); return; }
   if((b = q("[data-kok9evekle]")) && b.dataset.kok9evekle.startsWith("o_")){ dur(); const hedef = b.dataset.kok9evekle; document.getElementById("kok9dos")?.remove(); const i = document.createElement("input"); i.type = "file"; i.id = "kok9dos"; i.multiple = true; i.hidden = true; i.accept = ".pdf,.xls,.xlsx,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png"; document.body.appendChild(i);
     i.addEventListener("change", () => { const F = [...(i.files || [])]; i.remove(); if(!F.length){ bildir("Dosya seçilmedi"); return; } kokOzEkle9(hedef, F).catch(er => { try{ ilrKapat9(); }catch(_){} bildir((er && er.message) || "Eklenemedi"); }); }); i.click(); return; }

@@ -9388,7 +9388,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v532";
+const SURUM9 = "v533";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -12992,7 +12992,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v532`, ...cizimOzet9(), ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v533`, ...cizimOzet9(), ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -13117,7 +13117,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v532 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v533 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -24722,7 +24722,7 @@ function kokKut9(){
     return `<div class="kok9s"><div class="ksbas"><h1>Kütüphane<small>Yalnız sizin gördüğünüz evraklar</small></h1>${d ? '<button class="kdg tur" data-kok9="baslik">+ Başlık</button>' : ""}</div>${sek}
 ${d ? `<div class="kdol${yz >= 1 ? " k" : yz >= .9 ? " t" : ""}"><div class="kdols"><span>Kullanılan yer</span><b>${kokGb9(kota)} / ${kokGb9(lim)}</b></div><div class="kiki"><i style="width:${Math.min(100, yz * 100).toFixed(1)}%"></i></div>${yz >= 1 ? "<p>Yer doldu; yeni evrak eklenmez. Bir evrakı silince yer açılır.</p>" : yz >= .9 ? `<p>Yer dolmak üzere (%${Math.floor(yz * 100)}). Gereksiz evrakları silerek yer açabilirsiniz.</p>` : ""}</div>
 <div class="kuy">${B.yon ? `Bu kütüphaneyi yalnız siz görürsünüz. Evrak telefonda küçültülür, şifrelenip buluta yüklenir; birimler ve diğer kullanıcılar göremez, açamaz. Eklemek ve silmek için internet gerekir (evrak başına en çok ${kokMb9(KOK_MAX9)}).` : B.ro ? "Deneme görünümü: Özel bölüme eklediğin kaydedilmez; Çık deyince silinir. Kişinin kendi Özel bölümü onun telefonundadır, buradan görülmez." : `Bu bölümü yalnız siz görürsünüz. Evraklar <b>yalnız bu telefonda</b> durur, yedeği yoktur: telefon değişir, uygulama kaldırılır ya da tarayıcı verisi silinirse kaybolur. Yalnız işle ilgili evrak ekleyin (evrak başına en çok ${kokMb9(KOK_MAX9)}).`}</div>
-${kokYilSec9(L)}${kokKutSat9(kokYilSuz9(L), true)}` : `<div class="kkart"><div class="kbos">${KOK_OZK9.hata ? "Özel bölüm okunamadı. Uygulamayı kapatıp yeniden açın." : "Yükleniyor…"}</div></div>`}</div>`; }
+${kokYilSec9(L)}${kokKutSat9(kokYilSuz9(L), true)}${B.yon ? '<button class="kbsil" data-kok9="anahtar">Anahtar yedeği</button>' : ""}` : `<div class="kkart"><div class="kbos">${KOK_OZK9.hata ? "Özel bölüm okunamadı. Uygulamayı kapatıp yeniden açın." : "Yükleniyor…"}</div></div>`}</div>`; }
   const S = kokS9(B), bm = S.bmMi(B.k), L = kokKutL9(S), kota = S.kutKota(), yz = kota / KOK_TOP9;
   return `<div class="kok9s"><div class="ksbas"><h1>Kütüphane<small>Birimin evrakları</small></h1>${bm ? '<button class="kdg tur" data-kok9="baslik">+ Başlık</button>' : ""}</div>${sek}
 <div class="kdol${yz >= 1 ? " k" : yz >= .9 ? " t" : ""}"><div class="kdols"><span>Kullanılan yer</span><b>${kokGb9(kota)} / ${kokGb9(KOK_TOP9)}</b></div><div class="kiki"><i style="width:${Math.min(100, yz * 100).toFixed(1)}%"></i></div>${bm && yz >= 1 ? "<p>Yer doldu; yeni evrak eklenmez. Bir evrakı silince yer açılır.</p>" : bm && yz >= .9 ? `<p>Yer dolmak üzere (%${Math.floor(yz * 100)}). Gereksiz evrakları silerek yer açabilirsiniz.</p>` : ""}</div>
@@ -24957,6 +24957,14 @@ async function kokYdCek9(){ const Y = KOK_YON9, B = Y.B; if(!B || !B.C || !B.kov
 async function kokYdYaz9(degis){ const Y = KOK_YON9, B = Y.B; if(!B || !B.W || !B.C || !B.kova) throw new Error("Bulut ayarı yok; bulut bağlantısı kurulunca kaydedilir"); if(!navigator.onLine) throw new Error("İnternet yok; bağlantı gelince yeniden deneyin");
   await kokYdCek9(); const d = kokYdTemiz9(JSON.parse(JSON.stringify(Y.d || {}))); degis(d); d.n = (d.n || 0) + 1; const yk = await kokYdAnahtar9();
   await bulutPut9(B.W, await kokYdAd9(yk), JSON.stringify({ v: 1, d: await ktSifrele9(yk, JSON.stringify(d)) })); Y.d = d; Y.S = null; await idbYaz9("kokyd9", d); return d; }
+// kaydedilmiş anahtarın geri yüklenmesi: önce bulutta o anahtarla açılan bir kayıt olduğu doğrulanır; bu telefondaki (farklı) anahtarla eklenmiş evrak varsa ayrıca sorulur
+async function kokYdAnahtarGir9(yeni){ const Y = KOK_YON9, B = Y.B; if(!B || !B.C || !B.kova) throw new Error("Bulut ayarı yok"); if(!navigator.onLine) throw new Error("İnternet yok");
+  const d = await yonDepo9(), S = d.kt9k = d.kt9k || { u: {}, p: {} }; if(S.yk === yeni) return "Bu anahtar zaten bu telefonda";
+  const t = await bulutGet9(B.C, await kokYdAd9(yeni)); if(!t) throw new Error("Bu anahtarla bulutta kayıt bulunamadı; anahtarı kontrol edin");
+  let yd; try{ yd = kokYdTemiz9(JSON.parse(await ktCoz9(yeni, JSON.parse(t).d))); }catch(_){ throw new Error("Bu anahtar buluttaki kaydı açmıyor"); }
+  const simdi = Y.d && (Y.d.dos.length || Y.d.not.length || Y.d.bas.length);
+  if(simdi){ const ok = await onay9("Anahtar değişsin mi?", `Bu telefonda şu anki anahtarla <b>${Y.d.dos.length} evrak</b> ve <b>${Y.d.not.length} not</b> var. Anahtar değişince onlar bu telefonda görünmez olur (bulutta durur; eski anahtarı kaydettiyseniz yeniden yükleyip açabilirsiniz).<br><small>Yüklenecek kayıtta ${yd.dos.length} evrak, ${yd.not.length} not var.</small>`, [{ t: "Vazgeç", v: false }, { t: "Değiştir", v: true, ana: 1 }]); if(!ok) return ""; }
+  S.yk = yeni; await yonDepoYaz9(d); Y.d = yd; Y.S = null; Y.dt = Date.now(); await idbYaz9("kokyd9", yd); return "Anahtar yüklendi: " + yd.dos.length + " evrak, " + yd.not.length + " not geri geldi"; }
 async function kokYonYuk9(){ const Y = KOK_YON9; if(!YON9 || ROL9 || !Y.B) return; if(Y.yuk) return Y.yuk;
   Y.yuk = (async () => { const B = Y.B;
     try{ try{ const A = await idbOku("bulut9"); if(A && A.u && A.b){ B.kova = A.b; B.C = A.oa && A.os ? { u: A.u, r: A.r, a: A.oa, s: A.os } : null; B.W = A.ya && A.ys ? { u: A.u, r: A.r, a: A.ya, s: A.ys } : null; } }catch(_){}
@@ -25032,6 +25040,10 @@ function kokDetayIc9(tur, ek){
     altSayfa(null, d.et.replace("|", " ") + " " + D.yil, f2(d.km) + " km · " + d.L.length + " giriş", d.L.sort((a, c) => c.d - a.d).map(x => kokSat9(x.j, `<b>+${f2(x.km)} km</b><small>${esc(x.k.s || "")}</small>`, kokTar9(x.d) + " · " + (x.j.il || []).join(" · "))).join(""), null, "kok9a"); return; }
   if(tur === "hat"){ kokHat9(); return; }
   if(tur === "pdf"){ altSayfa(IK("pdf"), "PDF olarak paylaş", "İşler listesi", '<p class="kack b">Sayfa yönünü seç:</p><div class="ksira"><button class="kdg" data-kok9pdf="d">▯ Dikey</button><button class="kdg" data-kok9pdf="y">▭ Yatay</button></div><p class="kack">Liste sayfalara bölünür; her sayfada başlık satırı, son sayfada toplam olur. PDF telefonda üretilir, internete gitmez.</p><p class="kack" id="kok9ph" hidden></p>', null, "kok9a"); return; }
+  // v533: yöneticinin Kütüphane / not anahtarı — yalnız bu telefonda durur; yedeği alınmazsa telefon verisi silinince buluttaki evraklar açılamaz
+  if(tur === "anahtar"){ altSayfa(null, "Anahtar yedeği", "Kütüphaneniz ve notlarınız", `<p class="kack b">Kütüphanenizdeki evraklar ve notlarınız, yalnız bu telefonda duran bir anahtarla şifrelenir.</p><p class="kack">Telefon değişir ya da uygulamanın verisi silinirse bu anahtar olmadan buluttaki evraklar <b>açılamaz</b>. Anahtarı bir kez gösterip güvenli bir yere (kimsenin göremeyeceği) kaydedin. Anahtarı gören kişi evraklarınızı açabilir; kimseyle paylaşmayın.</p>
+<div class="ksira"><button class="kdg tur" data-kok9anh="goster">Anahtarı göster</button></div><div id="kok9anh" hidden><textarea class="kalan" id="kok9anhm" readonly rows="3" style="font-family:monospace;font-size:13px;word-break:break-all"></textarea><div class="ksira"><button class="kdg" data-kok9anh="kopya">Kopyala</button></div></div>
+<div style="height:14px"></div><p class="kack b">Yeni telefonda ya da veri silindikten sonra</p><p class="kack">Daha önce kaydettiğiniz anahtarı buraya yazın; Kütüphaneniz ve notlarınız geri gelir.</p><textarea class="kalan" id="kok9anhy" rows="3" placeholder="Kaydettiğiniz anahtar" autocomplete="off" autocapitalize="off" spellcheck="false" style="font-family:monospace;font-size:13px"></textarea><div class="ksira"><button class="kdg" data-kok9anh="gir">Anahtarı yükle</button></div>`, null, "kok9a"); return; }
   if(tur === "baslik"){ altSayfa(null, "Yeni başlık", "Altına sonra evrak eklersin", '<input class="kalan" id="kok9bas" placeholder="Başlık adı" autocomplete="off" maxlength="60"><div class="ksira"><button class="kdg tur" data-kok9baskay="1">Başlığı aç</button></div>', null, "kok9a"); setTimeout(() => { try{ document.getElementById("kok9bas").focus(); }catch(_){} }, 120); return; }
 }
 // Hatırlat: işleri işaretle (ya da tümünü seç) → hazır mesaj seç / yaz → aynı mesaj seçilen işlerin kontrollerine (ve o işte giriş yetkisi verilenlere)
@@ -25159,6 +25171,12 @@ document.addEventListener("click", e => { if(!kokAktif9()) return; const q = s =
   if(b = q("[data-kok9gonder]")){ dur(); const m = document.getElementById("kok9msj"), t = ((m && m.value) || "").trim().slice(0, 500); if(!t){ bildir("Mesaj boş"); return; } if(b.disabled) return; b.disabled = true;
     kokGonder9(t).then(ok => { if(ok){ kapatAlt(); KOK9.sec = new Set(); } }).catch(er => bildir((er && er.message) || "Gönderilemedi")).finally(() => { b.disabled = false; }); return; }
   if(b = q("[data-kok9pdf]")){ dur(); const h = document.getElementById("kok9ph"); bildir("PDF hazırlanıyor…"); kokPdf9(b.dataset.kok9pdf === "d").then(() => { kapatAlt(); pdfOnizle(); }).catch(er => { if(h){ h.textContent = (er && er.message) || "PDF hazırlanamadı"; h.hidden = false; } else bildir((er && er.message) || "PDF hazırlanamadı"); }); return; }
+  if(b = q("[data-kok9anh]")){ dur(); const B = kokBen9(), ne = b.dataset.kok9anh; if(!B || !B.yon) return;
+    if(ne === "goster"){ kokYdAnahtar9().then(yk => { const k = document.getElementById("kok9anh"), m = document.getElementById("kok9anhm"); if(k && m){ m.value = yk; k.hidden = false; } }).catch(() => bildir("Anahtar okunamadı")); return; }
+    if(ne === "kopya"){ const m = document.getElementById("kok9anhm"); if(!m || !m.value) return; (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(m.value) : Promise.reject()).then(() => bildir("Anahtar kopyalandı; güvenli bir yere kaydedin")).catch(() => { try{ m.select(); document.execCommand("copy"); bildir("Anahtar kopyalandı; güvenli bir yere kaydedin"); }catch(_){ bildir("Kopyalanamadı; elle seçip kopyalayın"); } }); return; }
+    if(ne === "gir"){ const m = document.getElementById("kok9anhy"), yeni = String((m && m.value) || "").replace(/\s+/g, "").toLowerCase(); if(!/^[0-9a-f]{64}$/.test(yeni)){ bildir("Anahtar 64 karakter olmalı (0-9, a-f)"); return; } if(b.disabled) return; b.disabled = true;
+      kokYdAnahtarGir9(yeni).then(r => { if(r){ kapatAlt(); ciz(); bildir(r); } }).catch(er => bildir((er && er.message) || "Anahtar yüklenemedi")).finally(() => { b.disabled = false; }); return; }
+    return; }
   if(b = q("[data-kok9ybs]")){ dur(); KOK_YON9.sek = b.dataset.kok9ybs || ""; const ov = document.getElementById("bsov"); if(ov && ov.dataset.kok9yt){ kokDetay9(ov.dataset.kok9yt, ov.dataset.kok9ye || undefined); try{ ov.querySelector(".bb").scrollTop = 0; }catch(_){} } return; }
   if(b = q("[data-kok9yil]")){ dur(); KOK9.yil = b.dataset.kok9yil || ""; const s0 = document.querySelector(".kok9s"), st = s0 ? s0.scrollTop : 0; ciz(); try{ document.querySelector(".kok9s").scrollTop = st; }catch(_){} return; }
   if(b = q("[data-kok9kut]")){ dur(); KOK9.kut = b.dataset.kok9kut === "g" ? "g" : "o"; ciz(); return; }

@@ -9351,7 +9351,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v520";
+const SURUM9 = "v521";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -12950,7 +12950,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v520`, ...cizimOzet9(), ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v521`, ...cizimOzet9(), ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -13075,7 +13075,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v520 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v521 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -24501,13 +24501,14 @@ function kokKt9(){ try{ const B = ktBen9(); if(!B) return null; const S = ktHesa
   }catch(_){ return null; } }
 // il satırları
 function kokIl9(AL){
-  const tum = ISLER, jobs = sayilan(), bolunen = j => j.il.length > 1 && ilbTamam9(j), sanal = (LL, il) => LL.filter(j => bolunen(j) && ilbIller9(j).includes(il)).map(j => ilbSanal9(j, il)).filter(Boolean);
+  // v521: il sınırı çizilmiş iş bölünmüş sayılır — yapılan km her zaman ilgili ilin satırına girer; il hedefi girilmemiş standardın hedefi il yüzdesine katılmaz (iş "il hedefi eksik" diye işaretlenir)
+  const tum = ISLER, jobs = sayilan(), bolunen = j => j.il.length > 1 && ilbSinirVar9(j), sanal = (LL, il) => LL.filter(j => bolunen(j) && ilbIller9(j).includes(il)).map(j => ilbSanal9(j, il)).filter(Boolean);
   const iller = IL_SIRA.concat([...new Set(tum.flatMap(j => bolunen(j) ? ilbIller9(j) : j.il))].filter(il => !IL_SIRA.includes(il)).sort((a, b) => a.localeCompare(b, "tr")));
   const say = (ad, key, JK, JP, ilP) => { const st = stdToplam(JK); let yap = 0, hed = 0, od = 0, on = 0, nv = false; Object.values(st).forEach(x => { yap += x.b; hed += x.h; });
     JP.forEach(j => { const v = kokIs9(j, AL, ilP && j.il.length > 1 ? ilP : null); if(v.odenek != null && v.odenek > 0){ od += v.odenek; on += v.odenen || 0; nv = true; } });
     return { ad, key, st, J: JP, yap, hed, od, on, nk: nv ? kokYz9(on, od) : null, km: hed > 0 ? kokYz9(yap, hed) : null }; };
   const R = iller.map(il => { const tek = j => j.il.length === 1 && j.il[0] === il; const r = say(il, "i:" + il, jobs.filter(tek).concat(sanal(jobs, il)), tum.filter(j => tek(j) || (j.il.length > 1 && (bolunen(j) ? ilbIller9(j).includes(il) : j.il.includes(il)))), il);
-    r.B = tum.filter(j => j.il.length > 1 && !bolunen(j) && j.il.includes(il)); return r; }).filter(r => r.J.length);   // v520: bölünmemiş çok illi işin (r.B) il bazlı parası (İhale Bilgileri'ndeki il rakamları) satıra girer; km'si bölünene kadar girmez
+    r.B = tum.filter(j => j.il.length > 1 && !bolunen(j) && j.il.includes(il)); r.E = tum.filter(j => bolunen(j) && ilbIller9(j).includes(il) && !ilbTamam9(j)); return r; }).filter(r => r.J.length);   // v520: bölünmemiş çok illi işin (r.B) il bazlı parası (İhale Bilgileri'ndeki il rakamları) satıra girer; km'si bölünene kadar girmez
   // sütunlar: birimde hedefi olan standartlar; dörtten fazlaysa hedefi en büyük üçü + "Diğer"
   const T = {}; R.forEach(r => Object.keys(r.st).forEach(k => { if(r.st[k].h > 0 || r.st[k].b > 0) T[k] = (T[k] || 0) + r.st[k].h; }));
   let S = stdSirala(Object.keys(T)), diger = false; if(S.length > 4){ const ilk3 = Object.keys(T).sort((a, b) => T[b] - T[a]).slice(0, 3); S = stdSirala(ilk3); diger = true; }
@@ -24607,7 +24608,8 @@ function kokDetay9(tur, ek){
       const uy = t.kapali ? "" : [t.asama >= 1 ? "Kontrole hatırlatma gitti" : "", t.asama >= 2 ? (t.am ? "arazi müh. bildirildi" : "başmühendise bildirildi") : "", t.uy ? "uyarıldı (" + kokTar9(new Date(t.uy.z)) + ")" : ""].filter(Boolean).join(" · ");
       return `<button class="ksat" ${K.mesaj && !t.kapali ? `data-kok9hat="${esc(t.is)}"` : `data-is="${esc(t.is)}"`}><div class="km"><b>${esc(t.j.ad)}</b><small>Kontrol: ${esc(t.j.sef || "–")} · ${gv ? "son giriş " + kokTar9(new Date(t.son)) : "henüz giriş yok" + (t.kapali ? "" : " · takip " + (t.gun <= 0 ? "bugün başladı" : t.gun + " gündür sürüyor"))}</small>${uy ? `<small class="tu">${esc(uy)}</small>` : ""}</div><div class="ks">${g}</div></button>`; }).join("") : '<p class="kack">Bu birimde takip edilen iş yok.</p>') + '<p class="kack">Yalnız kontrolün (ya da giriş yetkisi verilen kişinin) km, devam eden / biten girişi ve "değişiklik yok" bildirimi sayılır. Kapalı şantiyeler gecikmiş sayılmaz.</p>', null, "kok9a"); return; }
   if(tur === "il"){ const il = kokIl9(AL), r = il.R.find(x => x.key === ek); if(!r) return; const adlar = stdSirala(Object.keys(r.st).filter(a => r.st[a].h > 0 || r.st[a].b > 0)), ilP = r.key === "cok" ? null : r.ad;
-    altSayfa(null, r.ad, "Parasal " + kokY9(r.nk) + " · Km bazlı " + kokY9(r.km), kokOzk9([["Ödenek", kokPara9(r.nk == null ? null : r.od)], ["Ödenen", kokPara9(r.nk == null ? null : r.on)], ["Km", f2(r.yap) + " / " + f2(r.hed)]]) + adlar.map(ad => { const s = r.st[ad], y = s.h > 0 ? kokYz9(s.b, s.h) : null; return `<div class="kstd"><b>${esc(ad)}</b><span>${f2(s.b)} / ${s.h > 0 ? f2(s.h) : "–"} km</span><em>${kokY9(y)}</em></div><div class="kiki"><i style="width:${kokGen9(y)}%"></i></div>`; }).join("") + '<div style="height:8px"></div>' + r.J.map(j => { const v = kokIs9(j, AL, ilP && j.il.length > 1 ? ilP : null); return kokSat9(j, `<b>${kokY9(kokNk9(v))}</b><small>parasal</small>`, j.il.length > 1 ? "İller: " + j.il.join(" · ") + ((r.B || []).includes(j) ? " · km illere bölünmedi" : "") : (j.sef || "")); }).join("")
+    altSayfa(null, r.ad, "Parasal " + kokY9(r.nk) + " · Km bazlı " + kokY9(r.km), kokOzk9([["Ödenek", kokPara9(r.nk == null ? null : r.od)], ["Ödenen", kokPara9(r.nk == null ? null : r.on)], ["Km", f2(r.yap) + " / " + f2(r.hed)]]) + adlar.map(ad => { const s = r.st[ad], y = s.h > 0 ? kokYz9(s.b, s.h) : null; return `<div class="kstd"><b>${esc(ad)}</b><span>${f2(s.b)} / ${s.h > 0 ? f2(s.h) : "–"} km</span><em>${kokY9(y)}</em></div><div class="kiki"><i style="width:${kokGen9(y)}%"></i></div>`; }).join("") + '<div style="height:8px"></div>' + r.J.map(j => { const v = kokIs9(j, AL, ilP && j.il.length > 1 ? ilP : null); return kokSat9(j, `<b>${kokY9(kokNk9(v))}</b><small>parasal</small>`, j.il.length > 1 ? "İller: " + j.il.join(" · ") + ((r.B || []).includes(j) ? " · km illere bölünmedi" : (r.E || []).includes(j) ? " · il hedefi eksik" : "") : (j.sef || "")); }).join("")
+      + ((r.E || []).length ? '<p class="kack">"İl hedefi eksik" yazan işte yapılan km il satırına girer; il hedefi girilmemiş standardın hedefi Km %\'ye katılmaz.</p>' : "")
       + ((r.B || []).length ? '<p class="kack">Km\'si illere bölünmemiş işte parasal tutar İhale Bilgileri\'ndeki il rakamlarından alınır (il rakamı yoksa "–"); km\'si "İllere böl" yapılınca il satırına girer.</p>' : ""), null, "kok9a"); return; }
   if(tur === "don"){ const dn = kokDonem9(), d = dn.D.find(x => String(x.k) === String(ek)); if(!d) return;
     altSayfa(null, d.et.replace("|", " ") + " " + D.yil, f2(d.km) + " km · " + d.L.length + " giriş", d.L.sort((a, c) => c.d - a.d).map(x => kokSat9(x.j, `<b>+${f2(x.km)} km</b><small>${esc(x.k.s || "")}</small>`, kokTar9(x.d) + " · " + (x.j.il || []).join(" · "))).join(""), null, "kok9a"); return; }

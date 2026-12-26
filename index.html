@@ -9390,7 +9390,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v536";
+const SURUM9 = "v537";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -12994,7 +12994,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v536`, ...cizimOzet9(), ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v537`, ...cizimOzet9(), ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -13119,7 +13119,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v536 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v537 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -24712,13 +24712,14 @@ function kokIsler9(){
   const huc = n => { const k = islKisa9(n); return `<td><b class="k">${k[0]}</b><small class="k">${k[1]}</small><b class="t">${n == null ? "–" : Math.round(n).toLocaleString("tr-TR")}</b></td>`; };
   const fzH = y => `<td><span class="khap kc ${kokRenk9(y)}">${kokY9(y)}</span></td>`;
   // v527: iş adının altında "Yüklenici - İl"; satır başında şantiye şeridi (açık yeşil, kapalı kırmızı, takip bilgisi yoksa gri)
+  const srtYok = !!(kokBen9() || {}).dis;   // v537: birimlerde olmayan kullanıcı şantiye bilgisini görmediği için şerit çizilmez
   const snt = {}; try{ const K = kokKt9(); if(K) K.T.forEach(t => { snt[t.is] = t.kapali ? "k" : "a"; }); }catch(_){}
   const satir = L.map(o => { const v = kokIs9(o.j, AL), a = [v.ihale, v.proje, v.kum, v.borc]; a.forEach((n, q) => { if(n != null){ top[q] += n; var9[q] = true; } });
     const yuk = String(o.j.firma || "").trim(), il = String(o.il || "").trim(), d = snt[String(o.j.id)] || "";
-    return `<tr data-is="${esc(o.j.id)}"><td class="kis1"><i class="ksrt ${d}" aria-label="${d === "a" ? "Şantiye açık" : d === "k" ? "Şantiye kapalı" : "Şantiye bilgisi yok"}"></i><b>${esc(o.j.ad)}</b><small class="kyi">${yuk ? `<span class="kyk">${esc(yuk)}</span>` : ""}${il ? `<span class="kil">${yuk ? "- " : ""}${esc(il)}</span>` : ""}</small></td>${a.map(huc).join("")}${fzH(kokFzJ9(o.j, v))}</tr>`; }).join("");
+    return `<tr data-is="${esc(o.j.id)}"><td class="kis1${srtYok ? " srt0" : ""}">${srtYok ? "" : `<i class="ksrt ${d}" aria-label="${d === "a" ? "Şantiye açık" : d === "k" ? "Şantiye kapalı" : "Şantiye bilgisi yok"}"></i>`}<b>${esc(o.j.ad)}</b><small class="kyi">${yuk ? `<span class="kyk">${esc(yuk)}</span>` : ""}${il ? `<span class="kil">${yuk ? "- " : ""}${esc(il)}</span>` : ""}</small></td>${a.map(huc).join("")}${fzH(kokFzJ9(o.j, v))}</tr>`; }).join("");
   return `<div class="kok9s" id="kok9isl"><div class="ksbas"><h1>İşler<small>${esc(String(D.yil))} · ${L.length} iş · tutarlar TL</small></h1><button class="kdg tur" data-kok9="pdf">${IK("pdf")}PDF</button></div>
 ${AL.eksik.length ? `<div class="kuy">İhale Bilgileri'nde bulunamayan sütun: ${esc(AL.eksik.join(", "))}</div>` : ""}
-<div class="kkart">${L.length ? `<table class="kist"><thead><tr><th>İş</th><th>İhale Bedeli</th><th>Proje Bedeli</th><th>Küm. Harcama</th><th>${esc(AL.borcAd || "Borç")}</th><th>Fiziki Gerç.</th></tr></thead><tbody>${satir}</tbody><tfoot><tr><td>Toplam</td>${top.map((n, q) => huc(var9[q] ? n : null)).join("")}${fzH(O.fz)}</tr></tfoot></table>` : '<div class="kbos">İş yok.</div>'}</div></div>`;
+<div class="kkart">${L.length ? `<table class="kist${srtYok ? " srt0" : ""}"><thead><tr><th>İş</th><th>İhale Bedeli</th><th>Proje Bedeli</th><th>Küm. Harcama</th><th>${esc(AL.borcAd || "Borç")}</th><th>Fiziki Gerç.</th></tr></thead><tbody>${satir}</tbody><tfoot><tr><td>Toplam</td>${top.map((n, q) => huc(var9[q] ? n : null)).join("")}${fzH(O.fz)}</tr></tfoot></table>` : '<div class="kbos">İş yok.</div>'}</div></div>`;
 }
 const KOK_TUR9 = { pdf: ["PDF", "#dc2626"], xlsx: ["XLS", "#15803d"], xls: ["XLS", "#15803d"], docx: ["DOC", "#1d4ed8"], doc: ["DOC", "#1d4ed8"], pptx: ["PPT", "#c2410c"], ppt: ["PPT", "#c2410c"], jpg: ["JPG", "#7c3aed"], jpeg: ["JPG", "#7c3aed"], png: ["PNG", "#0e7490"] };
 const KOK_MIME9 = { pdf: "application/pdf", xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", xls: "application/vnd.ms-excel", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", doc: "application/msword", pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation", ppt: "application/vnd.ms-powerpoint", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png" };
@@ -25303,7 +25304,7 @@ html.dark .kgun{ background:rgba(239,68,68,.18); color:#fca5a5; } html.dark .kgu
 .kok9fz{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:11px 14px; margin-bottom:10px; border-radius:14px; background:rgba(148,163,184,.14); font-size:14.5px; } .kok9fz .khap{ min-width:0; padding:3px 10px; }
 .kok9nk{ padding:10px 14px 4px; margin-bottom:10px; border-radius:14px; background:rgba(148,163,184,.14); } .kok9nk h3{ margin:0 0 2px; font-size:15px; } .kok9nk .knot:first-of-type{ border-top:0; }
 /* v527 */
-.kok9 .kist td.kis1{ position:relative; padding-left:11px !important; overflow:hidden; } .kist th:first-child{ padding-left:11px !important; }
+.kok9 .kist td.kis1{ position:relative; padding-left:11px !important; overflow:hidden; } .kist th:first-child{ padding-left:11px !important; } .kok9 .kist td.kis1.srt0, .kok9 .kist.srt0 th:first-child{ padding-left:0 !important; }
 .kist .ksrt{ position:absolute; left:0; top:8px; bottom:8px; width:4px; border-radius:2px; background:#64748b; } .kist .ksrt.a{ background:#22c55e; } .kist .ksrt.k{ background:#dc2626; }
 /* v535: "Yüklenici - İl" hep tek satır — yüklenici "…" ile kısalır, il tam kalır (il tek başına sığmayacak kadar uzunsa o da kısalır) */
 .kist td.kis1 small.kyi{ display:flex !important; flex-wrap:nowrap; column-gap:4px; min-width:0; max-width:100%; white-space:nowrap !important; overflow:hidden; } .kist .kyk{ display:block; flex:0 1 auto; min-width:2.2em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .kist .kil{ display:block; flex:0 0 auto; max-width:calc(100% - 2.6em); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .kist .kyi > .kil:only-child{ max-width:100%; flex:0 1 auto; }

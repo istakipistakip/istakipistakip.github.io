@@ -9388,7 +9388,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v531";
+const SURUM9 = "v532";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -12992,7 +12992,7 @@ function bkTeshis9(j, ek){
   let BZ = []; try{ BZ = beyazEksik9(j, jj, PAR9); }catch(e){ BZ = ["HATA: " + (e.message || e)]; }
   let CZ = []; try{ CZ = cizilmeyen9(jj); }catch(e){ CZ = ["HATA: " + (e.message || e)]; }
   let BD9 = null; try{ if(typeof hatHarita !== "undefined" && hatHarita && hatIs && (hatIs === j || hatIs.id === j.id) && !hatTum){ const Ls = []; hatHarita.eachLayer(l => Ls.push(l)); BD9 = "Beyaz orta çizgi (haritadaki çizim): " + byzYaz9(beyazDenet9(Ls)); } }catch(_){ BD9 = null; }
-  return [`İşTakip boykesit teşhisi · v531`, ...cizimOzet9(), ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
+  return [`İşTakip boykesit teşhisi · v532`, ...cizimOzet9(), ...(ek ? ["— dokunulan parça —", ek] : []), ...L, "— KMZ boyama yolları —", ...Y, "— boyama kaynakları —", ...B, "— beyaz çizilmeyen yerler (itinererde BY) —", ...BZ, ...(BD9 ? [BD9] : []), "— KMZ çizgisinde hiç çizilmeyen yerler —", ...CZ, ...itpRapor9(j), ...ZM9.rapor()].join("\n");
 }
 // v365 teşhis: KMZ çizgisinin haritada hiç boyanmadan kalan yerleri (km aralığı, uzunluk) ve "kırmızının yanında" diye gizlenen mavi parçalar
 function cizilmeyen9(j){
@@ -13117,7 +13117,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v531 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v532 · ${isler.length} iş · ${new Date().toISOString().slice(0, 10)}`, ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -23837,8 +23837,17 @@ function ozetPaket9(gorunen){
 function isFoto9(j){
   const km = j.ekleme ? [] : (j.kmler || []).filter(k => k.gz !== 0 && k.g).map(k => [k.s, k.a, k.e, k.t, k.y ? 1 : 0].join("|"));
   const kp = (j.yap9 || []).filter(x => (x.s || []).length && x.s.every(s => s.d === "bitti")).map(x => String(x.id));
-  return { ad: j.ad, km, kp, sef: String(j.sef || "").trim(), ih: hsh9(JSON.stringify([j.par || null, j.ek || null])) };
+  // v532: başlık başlık iz (ihk) — programa yeni eklenen bir başlığın ilk kez dolması "İhale Bilgileri değişti" sayılmasın diye
+  const ihk = { p: String(hsh9(JSON.stringify(j.par || null))).slice(0, 10), k: {} }; (j.ek || []).forEach(([b, v]) => { ihk.k[nb9(b)] = String(hsh9(String(v))).slice(0, 8); });
+  return { ad: j.ad, km, kp, sef: String(j.sef || "").trim(), ih: hsh9(JSON.stringify([j.par || null, j.ek || null])), ihk };
 }
+// İhale Bilgileri gerçekten değişti mi: var olan bir başlığın karşılığı değiştiyse / silindiyse ya da başka işlerde zaten bulunan bir başlık bu işte ilk kez dolduysa evet;
+// hiçbir işte bulunmayan (programa yeni eklenen) başlığın ilk kez dolması hayır. Önceki kayıtta başlık izi yoksa (eski sürüm) eski kural geçerlidir.
+function ihDegisti9(a, b, oncekiJ){ if(a.ih === b.ih) return false; if(!a.ihk || !b.ihk || !a.ihk.k || !b.ihk.k) return true; if(a.ihk.p !== b.ihk.p) return true; const A = a.ihk.k, B = b.ihk.k;
+  for(const n in A) if(!(n in B) || A[n] !== B[n]) return true;
+  const yeni = Object.keys(B).filter(n => !(n in A)); if(!yeni.length) return false;
+  const tum = new Set(); Object.values(oncekiJ || {}).forEach(x => { if(x && x.ihk && x.ihk.k) Object.keys(x.ihk.k).forEach(n => tum.add(n)); });
+  return yeni.some(n => tum.has(n)); }
 function ozetFotoYenile9(){ if(!YON9 || !D) return; const F = { yil: D.yil, j: {} }; ISLER.forEach(j => { if(!j._harici9) F.j[String(j.id)] = isFoto9(j); }); lsY61(FOTO9_ANAH, F); }
 let ozetFZ9 = null;
 function ozetFarkPlanla9(){ clearTimeout(ozetFZ9); ozetFZ9 = setTimeout(() => { try{ ozetFark9(); }catch(_){} }, 1200); }
@@ -23860,7 +23869,7 @@ function ozetFark9(){
     const eskiKp = new Set(a.kp);
     b.kp.forEach(kid => { if(eskiKp.has(kid)) return; const x = (j.yap9 || []).find(q => String(q.id) === kid); if(x) ozetEkle9({ tur: "kopru", is: id, ad: b.ad, yapi: yapOzetAd9(x) }); });
     if(a.sef !== b.sef) ozetEkle9({ tur: "kontrol", is: id, ad: b.ad, eski: a.sef, yeni: b.sef });
-    if(a.ih !== b.ih) ih.push({ is: id, ad: b.ad });
+    if(ihDegisti9(a, b, F.j)) ih.push({ is: id, ad: b.ad });
   });
   onceIds.forEach(id => { if(!simdi[id] && !S[id]) ozetEkle9({ tur: "sil", is: id, ad: F.j[id].ad, neden: "Programda silindi" }); });
   if(ih.length) ozetEkle9({ tur: "ihale", isler: ih });
@@ -24339,7 +24348,7 @@ ozetFark9 = function(){
     const eskiKp = new Set(a.kp);
     b.kp.forEach(kid => { if(eskiKp.has(kid)) return; const x = (j.yap9 || []).find(q => String(q.id) === kid); if(x && OZ_KOPRU9) L.push({ tur: "kopru", is: id, ad: b.ad, yid: kid, yapi: yapOzetAd9(x) }); });
     if(a.sef !== b.sef) L.push({ tur: "kontrol", is: id, ad: b.ad, eski: a.sef, yeni: b.sef });
-    if(a.ih !== b.ih) ih.push({ is: id, ad: b.ad });
+    if(ihDegisti9(a, b, T.j)) ih.push({ is: id, ad: b.ad });
   });
   Object.keys(T.j).forEach(id => { if(!simdi[id]) L.push({ tur: "sil", is: id, ad: T.j[id].ad, neden: S[id] ? (S[id].n || "–") : "Programda silindi" }); });
   if(ih.length) L.push({ tur: "ihale", isler: ih });
@@ -24579,7 +24588,7 @@ const kokFz9 = v => v.sbf != null && v.ihale != null && v.ihale > 0 ? kokYz9(v.s
 const kokNk9 = v => v.odenek != null && v.odenek > 0 ? kokYz9(v.odenen || 0, v.odenek) : null;
 // v531: Excel'deki "Fiziki gerçekleşme (borç dahil)" sütunu. Birimlerde gösterilmez (yerine SBF ÷ ihale bedeli yazar); yöneticide ikisi birlikte;
 // birimlerde olmayan kullanıcılarda Excel'deki değer olduğu gibi kalır. Genel borç dahil yüzdesi: işlerin yüzdesi ihale bedeliyle ağırlıklı ortalanır, bir iş en çok %100 sayılır.
-const kokBdAd9 = b => { const f = fold(b); return /fizik/.test(f) && /gercekles/.test(f); };
+const kokBdAd9 = b => { const f = fold(b); return /fizik/.test(f) && /gerc/.test(f); };   // "Fiziki Gerçekleşme (Borç Dahil)", "FİZİKİ GERÇ. (BORÇ DAHİL)" …
 function kokBdY9(v){ let x = String(v == null ? "" : v).trim(); if(!x) return null; const yz = /%/.test(x); x = x.replace(/%/g, "").replace(/\s/g, ""); if(x.indexOf(",") >= 0) x = x.replace(/\./g, "").replace(",", "."); const n = Number(x); if(x === "" || !Number.isFinite(n)) return null; return Math.round(!yz && Math.abs(n) <= 1.5 ? n * 100 : n); }
 function kokBd9(j){ const r = (j.ek || []).find(([b]) => kokBdAd9(b)); return r ? kokBdY9(r[1]) : null; }
 const kokKitle9 = () => { try{ return (YON9 && !ROL9) ? "yon" : kokBen9() ? "birim" : "diger"; }catch(_){ return "diger"; } };

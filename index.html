@@ -9433,7 +9433,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v547";
+const SURUM9 = "v548";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -13314,7 +13314,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v547 · ${isler.length} iş · ${bugun9()}`, yilTeshis9(), ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v548 · ${isler.length} iş · ${bugun9()}`, yilTeshis9(), ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -25600,6 +25600,7 @@ main > .kok9{ flex:1; min-height:0; display:flex; flex-direction:column; padding
 .kist td b.k{ display:block; font-size:13px; } .kist td small.k{ display:block; font-size:9.5px; color:#94a3b8; } .kist td b.t{ display:none; font-size:13.5px; white-space:nowrap; }
 .kist tfoot td{ border-top:2px solid rgba(255,255,255,.25); font-weight:800; } .kist tbody tr:active td{ background:rgba(255,255,255,.05); }
 .khap{ display:inline-block; min-width:54px; text-align:center; padding:5px 9px; border-radius:9px; font-weight:800; font-size:14px; color:#fff !important; font-style:normal; } .khap.kc{ min-width:0; width:100%; padding:4px 2px; font-size:12.5px; border-radius:8px; }
+.kok9 .kist thead th:last-child{ text-align:center; }   /* v548: Fiziki Gerç. başlığı altındaki renkli kutunun üstüne ortalı */
 .kist td small.kfs{ display:block; margin:3px -5px 0 -5px; font-size:9px; font-weight:600; color:#94a3b8; text-align:center; white-space:nowrap; letter-spacing:-.02em; } @media (max-width:359px){ .kist td small.kfs{ font-size:8px; } } .kist tfoot td small.kfs{ font-weight:700; }
 .khap.g{ background:#15803d; } .khap.t{ background:#c2410c; } .khap.k{ background:#b91c1c; } .khap.y{ background:#64748b; }
 .kok9.yat .kist th{ font-size:11.5px; } .kok9.yat .kist td:first-child b{ font-size:14.5px; } .kok9.yat .kist td b.k, .kok9.yat .kist td small.k{ display:none; } .kok9.yat .kist td b.t{ display:block; } .kok9.yat .kist th:first-child, .kok9.yat .kist td:first-child{ width:25%; } .kok9.yat .kist th:last-child, .kok9.yat .kist td:last-child{ width:9%; } .kok9.yat .kist tfoot td b.t{ font-size:12px; letter-spacing:-.02em; } .kok9.yat .kkart.kgk{ min-height:170px; } .kok9.yat .kok9rol{ display:none; }

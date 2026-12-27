@@ -2496,8 +2496,12 @@ let D = null, ISLER = [];
 const AY = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
 const AYK = ["Oca","Şub","Mar","Nis","May","Haz","Tem","Ağu","Eyl","Eki","Kas","Ara"];
 const esc = v => String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-const f2 = n => Number(n || 0).toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2});
-const fold = s => String(s || "").toLocaleLowerCase("tr-TR").replace(/ç/g,"c").replace(/ğ/g,"g").replace(/ı/g,"i").replace(/i̇/g,"i").replace(/ö/g,"o").replace(/ş/g,"s").replace(/ü/g,"u");
+const F2_NF = (() => { try{ return new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }catch(_){ return null; } })();   // v549: biçimleyici bir kez kurulur (her sayıda yeniden kurulmaz); çıktı aynı
+const f2 = n => F2_NF ? F2_NF.format(Number(n || 0)) : Number(n || 0).toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2});
+// v549: sonuç saklanır — aynı yazı (İhale Bilgileri başlıkları anasayfada binlerce kez soruluyor) ikinci kez işlenmez. Hesap aynı; yalnız tekrar yok.
+const fold0 = s => String(s || "").toLocaleLowerCase("tr-TR").replace(/ç/g,"c").replace(/ğ/g,"g").replace(/ı/g,"i").replace(/i̇/g,"i").replace(/ö/g,"o").replace(/ş/g,"s").replace(/ü/g,"u");
+const FOLD_S = new Map();
+const fold = s => { if(typeof s !== "string" || s.length > 160) return fold0(s); let r = FOLD_S.get(s); if(r === undefined){ if(FOLD_S.size > 6000) FOLD_S.clear(); r = fold0(s); FOLD_S.set(s, r); } return r; };
 const p2 = n => String(n).padStart(2,"0");
 const tarih = iso => { const m = String(iso||"").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[3]}.${m[2]}.${m[1]}` : ""; };
 const ayYil = iso => { const m = String(iso||"").match(/^(\d{4})-(\d{2})/); return m ? `${AY[+m[2]-1]} ${m[1]}` : ""; };
@@ -9433,7 +9437,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v548";
+const SURUM9 = "v549";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -11598,7 +11602,9 @@ exCiz9 = function(){ _exCiz9k.apply(this, arguments); if(EX9 && EX9.kmp && EX9.m
 // ---------- v406: Rapor (parasal) — İhale Bilgileri'nden seçilen alanlar, seçilen işler için tek tabloda PDF (şimdilik yalnız yönetici) ----------
 // Veri yalnız telefonda işlenir; hiçbir yere yüklenmez. Çok illi işte tutarlar il il (j.eki / j.par.iller) ve iş toplamı (j.ek / j.par) ayrı tutulur.
 const PRR9K = "istakip-prapor9";
-const prr9Anahtar = b => fold(b).replace(/\(.*?\)/g, " ").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+const prr9Anahtar0 = b => fold(b).replace(/\(.*?\)/g, " ").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+const PRR9_AS = new Map();   // v549: başlık anahtarı saklanır
+const prr9Anahtar = b => { if(typeof b !== "string" || b.length > 160) return prr9Anahtar0(b); let r = PRR9_AS.get(b); if(r === undefined){ if(PRR9_AS.size > 6000) PRR9_AS.clear(); r = prr9Anahtar0(b); PRR9_AS.set(b, r); } return r; };
 const prr9Ihale = k => /^ihale (bedeli?|tutari)$/.test(k), prr9Proje = k => /^proje bedeli?$/.test(k);
 const prr9Para = b => { const f = fold(b); return (PARA_B9.test(f) && !PARA_D9.test(f)); };
 // işlerdeki bütün başlıklar (Excel sırasıyla; İhale / Proje Bedeli programdaki bedelle her zaman var)
@@ -13314,7 +13320,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v548 · ${isler.length} iş · ${bugun9()}`, yilTeshis9(), ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v549 · ${isler.length} iş · ${bugun9()}`, yilTeshis9(), ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();

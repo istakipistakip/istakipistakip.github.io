@@ -9433,7 +9433,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v544";
+const SURUM9 = "v545";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -13314,7 +13314,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v544 · ${isler.length} iş · ${bugun9()}`, yilTeshis9(), ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v545 · ${isler.length} iş · ${bugun9()}`, yilTeshis9(), ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -24925,7 +24925,7 @@ function kokAna9(){
   const kutu = `<button class="kku" data-kok9="ima"><div class="kb">${KOK_IK9.ima}Toplam İmalat<em>›</em></div><div class="kd">${kokY9(ky)}</div><div class="ka">${hed > 0 ? `${f2(yap)} / ${f2(hed)} Km` : yap > 0 ? `${f2(yap)} Km · Hedef Yok` : "Hedef Girilmedi"}</div>${cub(ky)}</button>
 <button class="kku" data-kok9="nak"><div class="kb">${IK("tl")}Parasal<em>›</em></div><div class="kd">${kokY9(O.nk)}</div><div class="ka uz">${O.nv ? `${kokKis9(O.on)} / ${kokPara9(O.od)} Ödenek` : AL.bekle ? `${esc(String(D.yil))} Excel'i Bekleniyor` : ""}</div>${cub(O.nk)}</button>
 <button class="kku" data-kok9="ilr"><div class="kb">${KOK_IK9.fiz}İlerleme<em>›</em></div><div class="kd">${kokY9(O.ilr)}</div><div class="ka uz">${O.nv ? "(Ödenen + Borç) ÷ Ödenek" : ""}</div>${cub(O.ilr)}</button>
-<button class="kku kkbr" data-kok9="brc"><div class="kb">${KOK_IK9.brc}Ödenek Durumu<em>›</em></div><div class="kd">${brK ? `<span>${brK[0]} <small>${brB}</small></span><small class="kod">(Ödenecek)</small>` : "–"}</div>${AL.borcY || AL.bekle || !(AL.oden || AL.rev || AL.sb || AL.sbf) ? "" : `<div class="ka">${esc(String(D.yil))} Borç Sütunu Yok</div>`}</button>`;
+<button class="kku kkbr" data-kok9="brc"><div class="kb">${KOK_IK9.brc}Kalan Ödeme<em>›</em></div><div class="kd">${brK ? `<span>${brK[0]} <small>${brB}</small></span><small class="kod">(Ödenecek)</small>` : "–"}</div>${AL.borcY || AL.bekle || !(AL.oden || AL.rev || AL.sb || AL.sbf) ? "" : `<div class="ka">${esc(String(D.yil))} Borç Sütunu Yok</div>`}</button>`;
   const kol = il.S.concat(il.diger ? ["*"] : []), ilG = kol.length > 5 ? 19 : 25, gen = ((100 - ilG) / (kol.length + 2)).toFixed(2);
   const kmY = v => (kol.length > 5 && v >= 100) ? Math.round(v).toLocaleString("tr-TR") : v.toLocaleString("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });   // çok sütunda 100 km ve üstü küsuratsız (sığsın diye)
   const stH = k => r => { if(k === "*"){ let y = 0, h = 0; Object.keys(r.st).forEach(a => { if(!il.S.includes(a)){ y += r.st[a].b; h += r.st[a].h; } }); return h > 0 || y > 0 ? `<td>${kmY(y)}</td>` : '<td class="bos">–</td>'; }
@@ -25304,7 +25304,7 @@ function kokDetayIc9(tur, ek){
       + L.map(x => kokSat9(x.j, `<span class="khap ${kokRenk9(x.y)}">${kokY9(x.y)}</span>`, `${kokPara9(x.v.odenen)}${x.v.borcY != null ? " + " + kokPara9(x.v.borcY) : ""} / ${kokPara9(x.v.odenek)}` + (x.y != null && x.y > 100 ? " · ödenek aşıldı" : ""))).join("")
       + `<p class="kack">İşin altındaki satır: ödenen + borç / ödenek.<br>Ödenen + borç ödeneği aşan işte yüzde olduğu gibi yazılır; genel yüzdede borcun ödeneği aşan kısmı sayılmaz.<br>Ödenek: revize harcama hedefi, yoksa sene başı harcama hedefi.${AL.borcY ? "<br>Borç: İhale Bilgileri'ndeki “" + esc(AL.borcY.ad) + "” sütunu." : ""}<br>Yeşil: %70'e kadar · Turuncu: %71–90 · Kırmızı: %91 ve üstü.</p>`, null, "kok9a"); return; }
   if(tur === "brc"){ const O = kokOzet9(ISLER, AL), sr = x => x.v.borcY == null ? -Infinity : x.v.borcY, L = O.V.slice().sort((a, b) => sr(b) - sr(a) || String(a.j.ad).localeCompare(String(b.j.ad), "tr"));
-    altSayfa(KOK_IK9.brc, "Ödenek Durumu", D.yil + " yılı toplam borç (ödenecek)", kokOzk9([["Toplam borç", kokPara9(O.brV ? O.brT : null)], ["Borcu olan iş", String(O.brN)], ["İş", String(L.length)]]) + (AL.borcY ? "" : `<p class="kack b">${esc(String(D.yil))} yılı toplam borç sütunu İhale Bilgileri'nde bulunamadı.</p><p class="kack">Sütun başlığında yıl ve “toplam borç” geçmelidir (örnek: “${esc(String(D.yil))} Yılı Toplam Borç Tutarı”). Başka yılın sütunu kullanılmaz.</p>`)
+    altSayfa(KOK_IK9.brc, "Kalan Ödeme", D.yil + " yılı toplam borç (ödenecek)", kokOzk9([["Toplam borç", kokPara9(O.brV ? O.brT : null)], ["Borcu olan iş", String(O.brN)], ["İş", String(L.length)]]) + (AL.borcY ? "" : `<p class="kack b">${esc(String(D.yil))} yılı toplam borç sütunu İhale Bilgileri'nde bulunamadı.</p><p class="kack">Sütun başlığında yıl ve “toplam borç” geçmelidir (örnek: “${esc(String(D.yil))} Yılı Toplam Borç Tutarı”). Başka yılın sütunu kullanılmaz.</p>`)
       + L.map(x => kokSat9(x.j, `<b>${kokPara9(x.v.borcY)}</b>`, (x.j.il || []).join(" · "))).join("")
       + (AL.borcY ? `<p class="kack">Borç: İhale Bilgileri'ndeki “${esc(AL.borcY.ad)}” sütunu. Çok borçlu iş üstte.</p>` : ""), null, "kok9a"); return; }
   if(tur === "nak"){ const O = kokOzet9(ISLER, AL), L = O.V.map(x => ({ ...x, y: kokNk9(x.v) })).sort((a, b) => (b.y == null ? -1 : b.y) - (a.y == null ? -1 : a.y));
@@ -25581,11 +25581,11 @@ main > .kok9{ flex:1; min-height:0; display:flex; flex-direction:column; padding
 /* v542: "Yıl" düğmesi eklenince dar telefonda toplam nokta nokta kesilmesin — önce biraz küçülür, yine sığmazsa başlığın altına iner (iki) */
 @media (max-width:419px){ .kkart.kgk h2{ gap:6px; } .kgsec button{ padding:6px 9px; } } @media (max-width:359px){ .kgsec button{ padding:5px 7px; font-size:11.5px !important; } }
 .kgtop{ text-overflow:clip; } .kkart.kgk h2.iki{ display:grid; grid-template-columns:1fr auto; align-items:center; column-gap:8px; row-gap:1px; } .kgk h2.iki > span:first-child{ grid-column:1; grid-row:1; } .kgk h2.iki .kgtop{ grid-column:1; grid-row:2; } .kgk h2.iki .kgsec{ grid-column:2; grid-row:1 / span 2; }
-.kgsec{ display:flex; background:#0f172a; border-radius:10px; padding:2px; flex:none; } .kgsec button{ border:0; background:none; padding:6px 12px; border-radius:8px; font-size:12.5px !important; font-weight:700 !important; color:#94a3b8 !important; } .kgsec button.on{ background:#1e293b; color:#fff !important; }
+.kgsec{ display:flex; background:#0f172a; border-radius:10px; padding:2px; flex:none; } .kgsec button{ border:0; background:none; padding:6px 12px; border-radius:8px; font-size:12.5px !important; font-weight:700 !important; color:#94a3b8 !important; } .kgsec button.on{ background:linear-gradient(#fb923c,#ea580c); color:#fff !important; }
 .kgkay{ flex:1; min-height:0; display:flex; align-items:stretch; gap:10px; overflow-x:auto; padding:2px 2px 0; scrollbar-width:none; } .kgkay::-webkit-scrollbar{ display:none; }
-.ksut{ flex:none; width:56px; border:0; background:none; padding:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:3px; } .ksut b{ font-size:12px; font-weight:700; color:#fff; }
-.ksut .kcbk{ flex:1; min-height:0; width:100%; display:flex; align-items:flex-end; justify-content:center; } .ksut i{ display:block; width:32px; border-radius:8px 8px 3px 3px; background:linear-gradient(#475569,#334155); min-height:4px; } .ksut.son i{ background:linear-gradient(#fb923c,#ea580c); }
-.ksut small{ font-size:10px; color:#94a3b8; text-align:center; line-height:1.2; white-space:nowrap; }
+.ksut{ flex:none; width:56px; border:0; background:none; padding:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:3px; } .ksut b{ font-size:13px; font-weight:800; color:#fff; }
+.ksut .kcbk{ flex:1; min-height:0; width:100%; display:flex; align-items:flex-end; justify-content:center; } .ksut i{ display:block; width:38px; border-radius:9px 9px 3px 3px; background:linear-gradient(#8494ad,#56657e); min-height:5px; } .ksut.son i{ background:linear-gradient(#fdba74,#ea580c); } .ksut.son b{ color:#fdba74; }
+.ksut small{ font-size:10.5px; color:#cbd5e1; text-align:center; line-height:1.2; white-space:nowrap; }
 .kbos{ color:#94a3b8; font-size:13px; padding:8px 0; } .kuy{ font-size:12px; color:#cbd5e1; margin:0 2px 10px; line-height:1.4; }
 .ksbas{ display:flex; align-items:center; gap:10px; margin:2px 2px 10px; } .ksbas h1{ flex:1; margin:0; font-size:21px; color:#fff; } .ksbas small{ display:block; font-size:12.5px; font-weight:500; color:#cbd5e1; }
 .kdg{ height:40px; padding:0 13px; border-radius:11px; background:rgba(148,163,184,.18); border:1px solid rgba(148,163,184,.35); font-size:13.5px !important; font-weight:700 !important; display:flex; align-items:center; justify-content:center; gap:6px; color:inherit; } .kdg .ik{ width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; }

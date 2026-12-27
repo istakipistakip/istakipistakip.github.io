@@ -9433,7 +9433,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v543";
+const SURUM9 = "v544";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -13314,7 +13314,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v543 · ${isler.length} iş · ${bugun9()}`, yilTeshis9(), ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v544 · ${isler.length} iş · ${bugun9()}`, yilTeshis9(), ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -24915,7 +24915,7 @@ function kokAna9(){
   const il = kokIl9(AL), dn = kokDonem9(), mx = Math.max(0.01, ...dn.D.map(d => d.km)), ky = hed > 0 ? kokYz9(yap, hed) : null, BT = kokBitL9(K && K.S);
   // v539: yıl satırında üç yuvarlak (soldan sağa Kontrol Paneli, Rapor, Hatırlat) — hepsi Hatırlat yuvarlağının boyunda. Kontrol Paneli'nde uyarı sayısı köşede; birimlerde olmayan kullanıcıda yok
   const kn = K ? K.gec.length + BT.Y.length + K.onay.length : 0;
-  const kon = kokBen9().dis ? "" : `<button class="kok9yu kok9kon${kn ? " uy" : ""}${kn > 9 ? " iki" : ""}" data-kok9="kon" aria-label="Kontrol Paneli${kn ? ", " + kn + " uyarı" : ""}">${KOK_IK9.kon}${kn ? `<em>${kn > 99 ? "99+" : kn}</em>` : ""}</button>`;
+  const kon = kokBen9().dis ? "" : `<button class="kok9yu kok9kon${kn ? " uy" : ""}${kn > 99 ? " uc" : ""}" data-kok9="kon" aria-label="Kontrol Paneli${kn ? ", " + kn + " uyarı" : ""}">${KOK_IK9.kon}${kn ? `<em>${kn > 99 ? "99+" : kn}</em>` : ""}</button>`;
   const rap = rapor9Dugme() ? `<button class="kok9yu kok9rap" data-rapor9 aria-label="Raporlar"><span>Rapor</span></button>` : "";
   const hat = K && K.mesaj ? `<button class="kok9yuv" data-kok9="hat" aria-label="Hatırlat">${KOK_IK9.hat}</button>` : "";
   const cub = v => `<div class="kcb"><i style="width:${kokGen9(v)}%"></i></div>`;
@@ -25664,8 +25664,8 @@ html.dark .kgun{ background:rgba(239,68,68,.18); color:#fca5a5; } html.dark .kgu
 .kok9yu{ position:relative; overflow:visible; width:38px; height:38px; flex:none; border-radius:50%; padding:0; line-height:0; display:grid; place-items:center; box-sizing:border-box; background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.18); } .kok9yu:active{ background:rgba(255,255,255,.18); }
 .kok9yu.kok9rap{ gap:0; font-size:9px !important; } .kok9yu.kok9rap span{ font-size:9px; font-weight:700; letter-spacing:-.01em; line-height:1; color:#e6ebf3; }
 .kok9yu.kok9kon svg{ width:20px; height:20px; display:block; transform:translateY(-1px); color:#cbd5e1; } .kok9yu.kok9kon.uy{ border-color:rgba(251,191,36,.55); } .kok9yu.kok9kon.uy svg{ color:#fbbf24; }
-.kok9yu.kok9kon.iki{ margin-right:5px; }
-.kok9yu.kok9kon em{ position:absolute; left:calc(100% - 11px); top:-7px; min-width:19px; height:19px; padding:0 4px; box-sizing:border-box; border-radius:10px; background:#dc2626; color:#fff; border:2px solid #0b1426; font-style:normal; font-size:10.5px; font-weight:800; line-height:15px; text-align:center; white-space:nowrap; }
+
+.kok9yu.kok9kon em{ position:absolute; left:calc(100% - 12px); top:-6px; min-width:17px; height:17px; padding:0 2px; box-sizing:border-box; border-radius:9px; background:#dc2626; color:#fff; border:2px solid #0b1426; font-style:normal; font-size:9.5px; font-weight:800; line-height:13px; text-align:center; white-space:nowrap; } .kok9yu.kok9kon.uc em{ left:calc(100% - 14px); padding:0 2px; font-size:8px; letter-spacing:-.03em; } .kysat .kok9yu + .kok9yu, .kysat .kok9yu + .kok9yuv{ margin-left:-1px; }   /* v544: sayı hep aynı küçük boyda; daire itilmez, üstteki arama dairesiyle hizalı kalır */
 .kku.kkbr .kd{ margin:auto 0; display:flex; flex-wrap:wrap; align-items:baseline; column-gap:6px; row-gap:2px; } .kku.kkbr .kd > span{ white-space:nowrap; } .kku.kkbr .kd .kod{ white-space:nowrap; } .kku.kkbr .ka{ margin-top:0; }
 /* v540: İşler — "Yüklenici - İl" satırın tamamına yayılan ikinci satır; şerit iki satırda kesintisiz */
 .kok9 .kist tr.kya > td{ padding-bottom:2px; } .kok9 .kist tr.kyr > td.kyt{ position:relative; border-top:0 !important; padding:0 0 9px 11px !important; text-align:left; width:auto; } .kok9 .kist tr.kyr > td.kyt.srt0{ padding-left:0 !important; }

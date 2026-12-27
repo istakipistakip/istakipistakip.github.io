@@ -9433,7 +9433,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v545";
+const SURUM9 = "v546";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -13314,7 +13314,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v545 · ${isler.length} iş · ${bugun9()}`, yilTeshis9(), ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v546 · ${isler.length} iş · ${bugun9()}`, yilTeshis9(), ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -24925,7 +24925,7 @@ function kokAna9(){
   const kutu = `<button class="kku" data-kok9="ima"><div class="kb">${KOK_IK9.ima}Toplam İmalat<em>›</em></div><div class="kd">${kokY9(ky)}</div><div class="ka">${hed > 0 ? `${f2(yap)} / ${f2(hed)} Km` : yap > 0 ? `${f2(yap)} Km · Hedef Yok` : "Hedef Girilmedi"}</div>${cub(ky)}</button>
 <button class="kku" data-kok9="nak"><div class="kb">${IK("tl")}Parasal<em>›</em></div><div class="kd">${kokY9(O.nk)}</div><div class="ka uz">${O.nv ? `${kokKis9(O.on)} / ${kokPara9(O.od)} Ödenek` : AL.bekle ? `${esc(String(D.yil))} Excel'i Bekleniyor` : ""}</div>${cub(O.nk)}</button>
 <button class="kku" data-kok9="ilr"><div class="kb">${KOK_IK9.fiz}İlerleme<em>›</em></div><div class="kd">${kokY9(O.ilr)}</div><div class="ka uz">${O.nv ? "(Ödenen + Borç) ÷ Ödenek" : ""}</div>${cub(O.ilr)}</button>
-<button class="kku kkbr" data-kok9="brc"><div class="kb">${KOK_IK9.brc}Kalan Ödeme<em>›</em></div><div class="kd">${brK ? `<span>${brK[0]} <small>${brB}</small></span><small class="kod">(Ödenecek)</small>` : "–"}</div>${AL.borcY || AL.bekle || !(AL.oden || AL.rev || AL.sb || AL.sbf) ? "" : `<div class="ka">${esc(String(D.yil))} Borç Sütunu Yok</div>`}</button>`;
+<button class="kku kkbr" data-kok9="brc"><div class="kb">${KOK_IK9.brc}Kalan Ödeme<em>›</em></div><div class="kd">${brK ? `<span>${brK[0]} <small>${brB}</small></span>` : "–"}</div>${AL.borcY || AL.bekle || !(AL.oden || AL.rev || AL.sb || AL.sbf) ? "" : `<div class="ka">${esc(String(D.yil))} Borç Sütunu Yok</div>`}</button>`;
   const kol = il.S.concat(il.diger ? ["*"] : []), ilG = kol.length > 5 ? 19 : 25, gen = ((100 - ilG) / (kol.length + 2)).toFixed(2);
   const kmY = v => (kol.length > 5 && v >= 100) ? Math.round(v).toLocaleString("tr-TR") : v.toLocaleString("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });   // çok sütunda 100 km ve üstü küsuratsız (sığsın diye)
   const stH = k => r => { if(k === "*"){ let y = 0, h = 0; Object.keys(r.st).forEach(a => { if(!il.S.includes(a)){ y += r.st[a].b; h += r.st[a].h; } }); return h > 0 || y > 0 ? `<td>${kmY(y)}</td>` : '<td class="bos">–</td>'; }

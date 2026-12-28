@@ -9437,7 +9437,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v558";
+const SURUM9 = "v559";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -13331,7 +13331,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v558 · ${isler.length} iş · ${bugun9()}`, yilTeshis9(), ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v559 · ${isler.length} iş · ${bugun9()}`, yilTeshis9(), ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -24202,7 +24202,7 @@ const silTarih9 = t => { try{ const d = new Date(t); return `${d.getDate()} ${AY
   if(j && j._sil9){
     const x = j._sil9;
     h = h.replace(/<button class="(hbt|eb)" data-haritada="[^"]*"[^>]*>[\s\S]*?<\/button>/g, "");   // v464: silinen iş haritadan açılmaz
-    h = h.replace('<div class="pad dpad">', `<div class="pad dpad"><div class="sil9b">${IK("cop")}<div><b>Bu iş silindi · ${esc(silTarih9(x.t))}</b><small>Neden: ${esc(x.n || "–")}</small></div>${YON9 ? `<button data-silgeri9="${esc(j.id)}">Geri al</button>` : ""}</div>`);
+    h = h.replace('<div class="pad dpad">', `<div class="pad dpad"><div class="sil9b">${IK("cop")}<div><b>Bu iş silindi · ${esc(silTarih9(x.t))}</b><small>Neden: ${esc(x.n || "–")}</small></div>${YON9 ? `<button data-silgeri9="${esc(j.id)}">Geri al</button>` : ""}</div>${YON9 && j.gt9 ? `<div class="card sil9k"><button data-silkal9="${esc(j.id)}">${IK("cop")}Kalıcı olarak sil</button><small>GT'den eklediğiniz bu iş bütün kayıtlarıyla silinir, "Silinen İşler"den de kalkar. Geri alınamaz.</small></div>` : ""}`);
   } else if(j && YON9 && DUZ9 && !j._harici9){
     h = h.replace(/<\/div>\s*<div class="dalt">/, m => `<div class="card sil9k"><button data-silis9="${esc(j.id)}">${IK("cop")}İşi sil</button><small>İş listeden kalkar, herkeste "Silinen İşler"de görünür. Programdaki iş silinmez.</small></div>` + m);
   }
@@ -24233,6 +24233,32 @@ function isGeriAl9(id){
   kapatAlt(); detay = null; silUygula9(D); ISLER = D.isler; ozetFotoYenile9(); try{ ciz(); }catch(_){}
   try{ bulutPlanla9(); }catch(_){}
   bildir("İş geri alındı");
+}
+// v559: GT'den eklenen (haritasız) silinmiş işi kalıcı olarak silme — yalnız yönetici, "evet" yazarak. Değişiklik listesine "iskal" olarak yazılır;
+// veri her yüklendiğinde yeniden uygulanır (programda iş durmaya devam etse de telefonda geri gelmez). Programın kendi işleri kalıcı silinmez.
+{ const _u = uygula9; uygula9 = function(R, e, ters){ if(e && e.tip === "iskal"){ if(!R || !Array.isArray(R.isler)) return false;
+      const var9 = A => (A || []).findIndex(j => j && String(j.id) === String(e.is));
+      if(ters){ if(!e.is9 || var9(R.isler) >= 0 || var9(R.silinen9) >= 0) return false; const j = JSON.parse(JSON.stringify(e.is9)); j.gt9 = 1; delete j._sil9; R.isler.push(j); try{ YYG9.delete(R); yilYapi9(R); }catch(_){} return true; }
+      let ok = false; [R.isler, R.silinen9].forEach(A => { const i = var9(A); if(i >= 0 && A[i].gt9){ A.splice(i, 1); ok = true; } }); if(ok) try{ YYG9.delete(R); }catch(_){} return ok; }
+    return _u.apply(this, arguments); }; }
+{ const _t = tekrar9; tekrar9 = function(R, e){ if(e && e.tip === "iskal") return uygula9(R, e, false); return _t.apply(this, arguments); }; }
+{ const _n = tanim9; tanim9 = function(e){ if(e && e.tip === "iskal") return ["İş kalıcı silindi (GT)", e.ad || ""]; return _n.apply(this, arguments); }; }
+async function isKalici9(id){
+  if(!YON9) return; const j = silinenler9().find(x => String(x.id) === String(id)); if(!j || !j.gt9){ bildir("Yalnız GT'den eklenen, silinmiş iş kalıcı silinebilir"); return; }
+  const v = await kulForm9("Kalıcı olarak sil", `<p class="kfn"><b>${esc(j.ad)}</b><br>Bu iş bütün kayıtlarıyla silinecek ve "Silinen İşler"den de kalkacak. Geri alınamaz.</p><label>Onaylamak için <b>evet</b> yazın</label><input data-a="onay" type="text" autocomplete="off" autocapitalize="off" maxlength="10"><div class="kfh hos-hata" hidden></div>`); if(!v) return;
+  if(fold(String(v.onay || "").trim()) !== "evet"){ bildir("Silinmedi — kutuya \"evet\" yazmadınız"); return; }
+  try{
+    await hazir9; await hamAl9(); const hj = [HAM9.isler, HAM9.silinen9 || []].map(A => A.find(q => q && String(q.id) === String(id))).find(Boolean); if(!hj || !hj.gt9){ bildir("İş veride bulunamadı"); return; }
+    const is9 = JSON.parse(JSON.stringify(hj)); delete is9._sil9;
+    const e = { id: "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now(), tip: "iskal", is: hj.id, ad: hj.ad, is9 };
+    if(!uygula9(HAM9, e, false)){ bildir("Silinemedi"); return; }
+    GUN9.push(e); HAM9.telDuzen = { t: Date.now(), n: GUN9.length }; await hamKaydet9(); await gunKaydet9(); guncelYaz9();
+    const S = silOku9(); delete S[String(id)]; lsY61(SIL9_ANAH, S);
+    try{ const bag = lsOku9(IH_BAG9, {}); let d = 0; Object.keys(bag).forEach(k => { if(String(bag[k]) === String(id)){ delete bag[k]; d++; } }); if(d) lsYaz9(IH_BAG9, bag); }catch(_){}
+    try{ const G = lsO61(OZET9_ANAH, { g: {} }); Object.keys(G.g || {}).forEach(k => { G.g[k] = (G.g[k] || []).filter(x => String(x.is) !== String(id)); if(!G.g[k].length) delete G.g[k]; }); lsY61(OZET9_ANAH, G); }catch(_){}
+    kapatAlt(); detay = null; yenidenKur9(); try{ ciz(); }catch(_){} try{ bulutPlanla9(); }catch(_){}
+    bildir("İş kalıcı olarak silindi");
+  }catch(er){ bildir((er && er.message) || "Silinemedi"); }
 }
 // =====================================================================
 // v550: işe telefondan kontrol atama + ikinci kontrol (yalnız yönetici, düzenleme modunda iş kartından)
@@ -24684,6 +24710,7 @@ document.addEventListener("click", e => {
   if((b = t.closest("[data-ozis9]"))){ const j = byId(b.dataset.ozis9) || ISLER.find(x => String(x.id) === b.dataset.ozis9); if(j){ kapatAlt(); detay = { id: j.id, from: "home" }; ciz(); } return; }
   if((b = t.closest("[data-silis9]"))){ isSilSor9(b.dataset.silis9); return; }
   if((b = t.closest("[data-silgeri9]"))){ isGeriAl9(b.dataset.silgeri9); return; }
+  if((b = t.closest("[data-silkal9]"))){ isKalici9(b.dataset.silkal9); return; }
 }, true);
 document.head.insertAdjacentHTML("beforeend", `<style>
 html.masa9 .oz9b, html.masa9 .bil9kart{ display:none !important; }

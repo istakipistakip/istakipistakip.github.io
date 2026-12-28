@@ -9437,7 +9437,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v561";
+const SURUM9 = "v562";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -13334,7 +13334,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v561 · ${isler.length} iş · ${bugun9()}`, yilTeshis9(), ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v562 · ${isler.length} iş · ${bugun9()}`, yilTeshis9(), ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -20722,6 +20722,7 @@ async function yetkiSayfa9(d, e, ciz2){
   const iller = [...new Set(ISLER.flatMap(j => j.il || []))].sort((a, b) => a.localeCompare(b, "tr")), birimler = [...new Set(ISLER.map(j => j.birim).filter(Boolean))].sort((a, b) => a.localeCompare(b, "tr"));
   const ov = altSayfa(IK("kisi"), "Yetkiler", d.ad[e.k] || "", `<div class="yt9">
 <div class="kb9">Özellikler</div>${OZ9.map(([k, ad]) => `<label class="ys9"><span>${esc(ad)}</span><input type="checkbox" data-yo="${k}"${y.o[k] === false ? "" : " checked"}><i></i></label>`).join("")}<label class="ys9"><span>Proje dosyaları ve kübaj (DXF, DWG, LandXML, arşiv)</span><input type="checkbox" data-yocad${y.o.cad === true ? " checked" : ""}><i></i></label>
+${y.kt ? "" : `<div class="kb9">Kontrol Paneli</div><label class="ys9"><span>İş Bitiş Tarihi</span><input type="checkbox" data-yokpb${y.o.kpb === true ? " checked" : ""}><i></i></label><p class="bld9n">Açılırsa bu kişi anasayfasında Kontrol Paneli'ni görür; içinde yalnız seçtiğiniz bölüm ve yalnız görebildiği işler olur. Veri Girişi takibi birim kayıtlarından geldiği için yalnız birim kadrosunda açılır.</p>`}
 <div class="kb9">İşler</div>${y.kt ? `<p class="bld9n">Kontrollük kadrosundan: ${(Array.isArray(y.kt.c) && y.kt.c.length > 1 ? y.kt.c : [y.kt]).map(c => `<b>${esc(c.b)}</b> · ${esc(KT_ROL9[c.r] || "")} — ${c.r === "kon" ? "yalnız kontrolü olduğu işler" : "birimin bütün işleri"}`).join("; ")}. Değiştirmek için GH menüsü → Kontrollük.</p>` : ""}<div class="yc9"${y.kt ? " hidden" : ""}><button data-y13t="tum" class="${y.i.t !== "sec" ? "on" : ""}">Tüm işler</button><button data-y13t="sec" class="${y.i.t === "sec" ? "on" : ""}">Seçilenler</button></div>
 <div id="yt9sec"${y.i.t === "sec" && !y.kt ? "" : " hidden"}><div class="kb9 k">İller</div><div class="yh9">${iller.map(x => `<button data-y13il="${esc(x)}" class="${(y.i.il || []).includes(x) ? "on" : ""}">${esc(x)}</button>`).join("")}</div>
 ${birimler.length ? `<div class="kb9 k">Birimler</div><div class="yh9">${birimler.map(x => `<button data-y13bi="${esc(x)}" class="${(y.i.birim || []).includes(x) ? "on" : ""}">${esc(x)}</button>`).join("")}</div>` : ""}
@@ -20734,7 +20735,8 @@ ${birimler.length ? `<div class="kb9 k">Birimler</div><div class="yh9">${birimle
     if(b.dataset.y13bi){ b.classList.toggle("on"); return; }
     if(b.hasAttribute("data-ykay")){
       ov.querySelectorAll("[data-yo]").forEach(i => { if(i.checked) delete y.o[i.dataset.yo]; else y.o[i.dataset.yo] = false; });
-      { const c = ov.querySelector("[data-yocad]"); if(c && c.checked) y.o.cad = true; else delete y.o.cad; }   // varsayılan kapalı: yalnız açıkken kaydedilir
+      { const c = ov.querySelector("[data-yocad]"); if(c && c.checked) y.o.cad = true; else delete y.o.cad; }
+      { const c = ov.querySelector("[data-yokpb]"); if(c && c.checked && !y.kt) y.o.kpb = true; else delete y.o.kpb; }   // v562: Kontrol Paneli · İş Bitiş Tarihi (varsayılan kapalı)   // varsayılan kapalı: yalnız açıkken kaydedilir
       if(!y.kt){ y.i.il = [...ov.querySelectorAll("[data-y13il].on")].map(x => x.dataset.y13il); y.i.birim = [...ov.querySelectorAll("[data-y13bi].on")].map(x => x.dataset.y13bi); y.i.is = [...ov.querySelectorAll("[data-yis]:checked")].map(x => x.dataset.yis); }
       if(!y.kt && y.i.t === "sec" && !y.i.il.length && !y.i.birim.length && !y.i.is.length){ bildir("En az bir il, birim ya da iş seçin"); return; }
       if(!Object.keys(y.o).length && y.i.t !== "sec") delete d.erisim.yetki[e.k]; else d.erisim.yetki[e.k] = y;
@@ -25183,7 +25185,10 @@ function kokOzet9(L, AL){
   return { V, sbf, sbfS, ih, bd: bdT, fz: dig ? bdT : fv ? kokYz9(sbfS, ih) : null, od, on, kalan, nk: nv ? kokYz9(on, od) : null, fv, nv, ilr: nv ? kokYz9(ilS, od) : null, ilS, brT, brV, brN };
 }
 // Kontrollük durumu (denemede: yöneticinin telefonundaki son hâl)
-function kokKt9(){ try{ const B = kokBen9(); if(!B || B.dis) return null; if(B.yon) return kokYonKt9(B); const S = kokS9(B), gor = new Set(ISLER.map(j => String(j.id)));
+// v562: Kontrol Paneli, yöneticinin Yetkiler'de izin verdiği birim dışı kişiye de açılır — yalnız seçilen bölüm ("İş Bitiş Tarihi"; iş verisinden hesaplanır,
+// telefona birim anahtarı ya da kontrollük kaydı gitmez). "Veri Girişi" bölümü birim kayıtlarından geldiği için birim dışına açılamaz.
+function kokKpIzin9(){ try{ const y = yetkiBul9(); return !!(y && y.o && y.o.kpb === true); }catch(_){ return false; } }
+function kokKt9(){ try{ const B = kokBen9(); if(B && B.dis && kokKpIzin9()) return { B, S: kokDisS9(B), T: [], bm: false, am: false, es: 9, hatT: [], gec: [], acik: 0, onay: [], mesaj: false, yb: 1 }; if(!B || B.dis) return null; if(B.yon) return kokYonKt9(B); const S = kokS9(B), gor = new Set(ISLER.map(j => String(j.id)));
     const T = ktTakip9(B.b, B.Rb, S, Date.now()).filter(t => gor.has(t.is)), bm = S.bmMi(B.k), am = !bm && S.amMi(B.k), es = bm ? 3 : (B.r === "kon" ? 1 : 2);
     // Hatırlat: başmühendis birimin bütün işlerinde; arazi mühendisi (ya da işleri devralan / vekil) yalnız kendisine atanmış işlerde
     const hatT = T.filter(t => !t.kapali && (B.k === S.bm || S.amE(t.is) === B.k));
@@ -25270,7 +25275,7 @@ function kokAna9(){
   const il = kokIl9(AL), dn = kokDonem9(), mx = Math.max(0.01, ...dn.D.map(d => d.km)), ky = hed > 0 ? kokYz9(yap, hed) : null, BT = kokBitL9(K && K.S);
   // v539: yıl satırında üç yuvarlak (soldan sağa Kontrol Paneli, Rapor, Hatırlat) — hepsi Hatırlat yuvarlağının boyunda. Kontrol Paneli'nde uyarı sayısı köşede; birimlerde olmayan kullanıcıda yok
   const kn = K ? K.gec.length + BT.Y.length + K.onay.length : 0;
-  const kon = kokBen9().dis ? "" : `<button class="kok9yu kok9kon${kn ? " uy" : ""}${kn > 99 ? " uc" : ""}" data-kok9="kon" aria-label="Kontrol Paneli${kn ? ", " + kn + " uyarı" : ""}">${KOK_IK9.kon}${kn ? `<em>${kn > 99 ? "99+" : kn}</em>` : ""}</button>`;
+  const kon = kokBen9().dis && !(K && K.yb) ? "" : `<button class="kok9yu kok9kon${kn ? " uy" : ""}${kn > 99 ? " uc" : ""}" data-kok9="kon" aria-label="Kontrol Paneli${kn ? ", " + kn + " uyarı" : ""}">${KOK_IK9.kon}${kn ? `<em>${kn > 99 ? "99+" : kn}</em>` : ""}</button>`;
   const rap = rapor9Dugme() ? `<button class="kok9yu kok9rap" data-rapor9 aria-label="Raporlar"><span>Rapor</span></button>` : "";
   const hat = K && K.mesaj ? `<button class="kok9yuv" data-kok9="hat" aria-label="Hatırlat">${KOK_IK9.hat}</button>` : "";
   const cub = v => `<div class="kcb"><i style="width:${kokGen9(v)}%"></i></div>`;
@@ -25721,8 +25726,8 @@ function kokDetayIc9(tur, ek){
     const IS = jobs.filter(j => !j.silindi).map(j => { const C = j.cats.filter(c => c.h > 0 || c.b > 0).map(c => ({ ad: c.ad, b: +c.b || 0, h: +c.h || 0 })).sort((a, c) => c.b - a.b || c.h - a.h); return { j, C, mx: C.length ? C[0].b : -1 }; }).filter(x => x.C.length).sort((a, c) => c.mx - a.mx || String(a.j.ad).localeCompare(String(c.j.ad), "tr"));
     altSayfa(KOK_IK9.ima, "Toplam İmalat", "Standartlara göre · km", (adlar.map(ad => { const s = st[ad], y = s.h > 0 ? kokYz9(s.b, s.h) : null; return `<div class="kstd"><b>${esc(ad)}</b><span>${f2(s.b)} / ${s.h > 0 ? f2(s.h) : "–"}</span><em>${kokY9(y)}</em></div><div class="kiki"><i style="width:${kokGen9(y)}%"></i></div>`; }).join("") || '<p class="kack">Standart verisi yok.</p>')
       + (IS.length ? '<h4 class="kbas">İşler · çok yapılandan aza</h4>' : "") + IS.map(x => `<button class="ksat kis" data-ara="${esc(kokAraM9(x.j))}" data-is="${esc(x.j.id)}"><div class="km"><b>${esc(x.j.ad)}</b><small>${esc((x.j.il || []).join(" · "))}</small>${x.C.map((c, i) => `<div class="kisr${i ? " iki" : ""}"><span>${esc(c.ad)}</span><b>${f2(c.b)} km</b><small>hedef ${c.h > 0 ? f2(c.h) : "–"}</small></div>`).join("")}</div></button>`).join(""), null, "kok9a"); return; }
-  if(tur === "kon"){ const K = kokKt9(); if(!K){ bildir("Kontrollük verisi yok"); return; } if(ek === "v" || ek === "b") KOK9.kt = ek;
-    const BT = kokBitL9(K.S), sek = KOK9.kt === "b" ? "b" : "v", tabs = `<div class="kktab"><button data-kok9kt="v" class="${sek === "v" ? "on" : ""}">Veri Girişi${K.gec.length ? ` <em>${K.gec.length}</em>` : ""}</button><button data-kok9kt="b" class="${sek === "b" ? "on" : ""}">İş Bitiş Tarihi${BT.Y.length ? ` <em>${BT.Y.length}</em>` : ""}</button></div>`;
+  if(tur === "kon"){ const K = kokKt9(); if(!K){ bildir("Kontrollük verisi yok"); return; } if(ek === "v" || ek === "b") KOK9.kt = ek; if(K.yb) KOK9.kt = "b";
+    const BT = kokBitL9(K.S), sek = KOK9.kt === "b" ? "b" : "v", tabs = K.yb ? `<div class="kktab"><button data-kok9kt="b" class="on">İş Bitiş Tarihi${BT.Y.length ? ` <em>${BT.Y.length}</em>` : ""}</button></div>` : `<div class="kktab"><button data-kok9kt="v" class="${sek === "v" ? "on" : ""}">Veri Girişi${K.gec.length ? ` <em>${K.gec.length}</em>` : ""}</button><button data-kok9kt="b" class="${sek === "b" ? "on" : ""}">İş Bitiş Tarihi${BT.Y.length ? ` <em>${BT.Y.length}</em>` : ""}</button></div>`;
     if(sek === "b"){ const satir = x => { const b = x.bt, uy = b.yak && !x.tik; return `<div class="kbts${uy ? " yak" : ""}"><button class="ksat" data-is="${esc(x.j.id)}"><div class="km"><b>${esc(x.j.ad)}</b><small>İhaleye göre bitiş: <i>${b.i ? kokTarihY9(b.i) : "–"}</i></small>${b.u ? `<small>Süre uzatımına göre bitiş: <i>${kokTarihY9(b.u)}</i></small>` : ""}${b.kalan < 0 ? `<small class="tu">Bitiş tarihi ${-b.kalan} gün önce geçti</small>` : ""}</div><div class="ks"><span class="kgun ${!b.yak ? "y" : x.tik ? "s" : ""}">${kokSure9(b.kalan)}</span></div></button>${b.yak && K.bm ? `<button class="khbr${x.tik ? " on" : ""}" data-kok9bitok="${esc(x.j.id)}"><span class="ktik${x.tik ? " on" : ""}"></span>Süre yeterli</button>` : ""}</div>`; };
       kokAlt9("kon", KOK_IK9.kon, "Kontrol Paneli", "En az süresi kalan iş üstte", tabs + (BT.V.length ? BT.V.map(satir).join("") : `<p class="kack b">Bitiş tarihi bilgisi henüz yok.</p><p class="kack">Tarihler İhale Bilgileri Excel'indeki "İhaleye göre bitiş tarihi" ve "Süre uzatımına göre bitiş tarihi" sütunlarından alınır. Yönetici İhale Bilgileri Excel'ini yeniden yükleyince gelir.</p>`)
         + (BT.V.length && BT.yok.length ? `<h4 class="kbas">Bitiş tarihi olmayan işler (${BT.yok.length})</h4>` + BT.yok.map(x => kokSat9(x.j, '<span class="kgun s">Tarih yok</span>', (x.j.il || []).join(" · "))).join("") : "")

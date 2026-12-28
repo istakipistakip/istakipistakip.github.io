@@ -9437,7 +9437,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v560";
+const SURUM9 = "v561";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -13334,7 +13334,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v560 · ${isler.length} iş · ${bugun9()}`, yilTeshis9(), ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v561 · ${isler.length} iş · ${bugun9()}`, yilTeshis9(), ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -25588,19 +25588,25 @@ const kokYonBirimler9 = () => { const BL = kokBirHam9(), G = kokBirGrup9(BL); re
 const KOK_COK9 = "\u0002", KOK_BASL9 = ["Yapım", "Müşavirlik", "Bakım Onarım", "Proje"];
 const kokBasJ9 = j => { const a = String((j && j.alt9) || "").replace(/\s+/g, " ").trim(); return !a || fold(a) === "yapim" ? "" : a; };
 const kokBsL9 = v => String(v || "").split(KOK_COK9).filter(Boolean);
-const kokTekUy9 = (j, k) => { const b = String(j.birim || "").trim(), a = kokBasJ9(j); if(k === KOK_YAP9) return !a && KOK_YL9.has(b); const i = k.indexOf(KOK_AYR9); return i < 0 ? (b === k && !a) : (b === k.slice(0, i) && a === k.slice(i + KOK_AYR9.length)); };
+const kokTekUy9 = (j, k) => { const b = String(j.birim || "").trim(), a = kokBasJ9(j); if(k === KOK_YAP9) return !a && KOK_YL9.has(b) && (j.gt9 ? KOK9.hd === true : KOK9.hi !== false); const i = k.indexOf(KOK_AYR9); return i < 0 ? (b === k && !a) : (b === k.slice(0, i) && a === k.slice(i + KOK_AYR9.length)); };
 const kokBirUy9 = (j, v) => { const L = kokBsL9(v); return !L.length || L.some(k => kokTekUy9(j, k)); };
 const kokBsDegis9 = (v, k) => { if(!k) return ""; const L = kokBsL9(v), i = L.indexOf(k); if(i >= 0) L.splice(i, 1); else L.push(k); return L.join(KOK_COK9); };
 const kokBsVar9 = (v, k) => k ? kokBsL9(v).includes(k) : !kokBsL9(v).length;
 const kokBsAd9 = (k, uzun) => { if(!k) return "Tümü"; if(k === KOK_YAP9) return KOK_YAPAD9; const i = k.indexOf(KOK_AYR9); return i < 0 ? (uzun ? k : kokBirKisa9(k)) : kokBirKisa9(k.slice(0, i)) + " – " + k.slice(i + KOK_AYR9.length); };
-const kokBirEt9 = v => { const L = kokBsL9(v); if(!L.length) return ""; if(L.length > 1) return L.length + " seçim"; if(L[0] === KOK_YAP9) return innerWidth < 360 ? "Yap. Bir." : kokBsAd9(L[0]);
+// v561: Yapım Birimleri'nin altında iki kutucuk — Harita içi (programın işleri; varsayılan) ve Harita dışı (GT'den eklenen, haritasız yapım işleri).
+// Yalnız "Yapım Birimleri" seçimini süzer; birimler tek tek seçilince ve diğer başlıklarda bir şey değişmez. En az biri açık kalır. Kalıcı değildir: uygulama açılınca yine Harita içi.
+const kokHdEk9 = kis => KOK9.hd === true ? (KOK9.hi !== false ? (kis ? " – İç + Dış" : " – İçi + Dışı") : (kis ? " – H. Dışı" : " – Harita Dışı")) : "";
+function kokHdDegis9(k){ let ic = KOK9.hi !== false, dis = KOK9.hd === true; if(!kokBsVar9(KOK9.bir, KOK_YAP9)){ const v = kokBsL9(KOK9.bir).concat([KOK_YAP9]).join(KOK_COK9); KOK9.birEl = 1; KOK9.bir = KOK9.isek = v; try{ KOK_YON9.sek = v; }catch(_){} ic = k === "ic"; dis = k === "dis"; }
+  else { if(k === "ic") ic = !ic; else dis = !dis; if(!ic && !dis){ if(k === "ic") dis = true; else ic = true; } }
+  KOK9.hi = ic; KOK9.hd = dis; }
+const kokBirEt9 = v => { const L = kokBsL9(v); if(!L.length) return ""; if(L.length > 1) return L.length + " seçim"; if(L[0] === KOK_YAP9) return (innerWidth < 360 ? "Yap. Bir." : kokBsAd9(L[0])) + kokHdEk9();
   // v557: anasayfadaki düğmede yapım birimleri (Yol Yapım, Üstyapı, Sanat Yapıları) dışındaki birimin yalnız ilk kelimesi yazar; açılan listede tam ad durur
   const i = L[0].indexOf(KOK_AYR9), b = i < 0 ? L[0] : L[0].slice(0, i); if(kokYapMi9(b)) return kokBsAd9(L[0]);
   const ilk = kokBirKisa9(b).split(/\s+/)[0] || kokBirKisa9(b); return i < 0 ? ilk : ilk + " – " + L[0].slice(i + KOK_AYR9.length); };
 // v560: birim düğmesinin yazısı satıra sığmazsa kendiliğinden kısalır — önce başlık ("Müş."), sonra birim ("Sanat Yap."), en son yazı küçülür; üç nokta ile kesilmez.
 // Adaylar uzundan kısaya; çizimden sonra sığan ilk aday seçilir (kokBirSig9). Açılan listede adlar tam yazar.
 const kbKis9 = (t, ilkTam) => String(t || "").split(/\s+/).filter(Boolean).map((w, i) => (ilkTam && i === 0) || w.length <= 4 || /^(ve|ile)$/i.test(w) ? w : w.slice(0, 3) + ".").join(" ");
-function kokBirAday9(v){ const tam = kokBirEt9(v); if(!tam) return []; const L = kokBsL9(v); if(L.length !== 1) return [tam]; if(L[0] === KOK_YAP9) return [...new Set([tam, "Yap. Bir."])];
+function kokBirAday9(v){ const tam = kokBirEt9(v); if(!tam) return []; const L = kokBsL9(v); if(L.length !== 1) return [tam]; if(L[0] === KOK_YAP9) return [...new Set([tam, "Yap. Bir." + kokHdEk9(), "Yap. Bir." + kokHdEk9(1), KOK9.hd === true ? (KOK9.hi !== false ? "Y.B. İç+Dış" : "Y.B. Dışı") : "Yap. Bir."])];
   const i = tam.indexOf(" – "), b = i < 0 ? tam : tam.slice(0, i), a = i < 0 ? "" : tam.slice(i + 3), ek = x => a ? " – " + x : "";
   return [...new Set([tam, b + ek(kbKis9(a)), kbKis9(b, true) + ek(kbKis9(a)), kbKis9(b) + ek(kbKis9(a))])]; }
 function kokBirSig9(){ try{ const d = document.querySelector("[data-kok9bir][data-kad]"); if(!d) return; const A = JSON.parse(d.dataset.kad || "[]"), row = d.closest(".kysat"); if(A.length < 1 || !row) return;
@@ -25847,20 +25853,25 @@ const kokBirKisa9 = b => String(b || "").replace(/\s*Başmühendisliği\s*$/i, "
     let BL = []; try{ BL = kokSekli9(kokBen9()) ? kokYonBirimler9() : []; }catch(_){}
     KOK_BL9 = BL.length > 1 ? BL : []; if(KOK_BL9.length) kokBirHaz9(KOK_BL9); else KOK9.bir = "";
     if(!KOK9.bir) return _a542.apply(this, arguments);
-    const e = ISLER, sl = D.silinen; ISLER = e.filter(j => kokBirUy9(j, KOK9.bir)); if(!kokBsVar9(KOK9.bir, KOK_YAP9)) D.silinen = null;   // yılı içinde programda silinen işlerin birimi kayıtlı değil: yalnız Tümü ve Yapım Birimleri'nde sayılır
+    const e = ISLER, sl = D.silinen; ISLER = e.filter(j => kokBirUy9(j, KOK9.bir)); if(!kokBsVar9(KOK9.bir, KOK_YAP9) || KOK9.hi === false) D.silinen = null;   // yılı içinde programda silinen işlerin birimi kayıtlı değil: yalnız Tümü ve Yapım Birimleri'nde sayılır
     try{ return _a542.apply(this, arguments); } finally { ISLER = e; D.silinen = sl; } }; }
 function kokBirSec9(){ if(!KOK_BL9.length) return; kokBirHaz9(KOK_BL9);
-  const I = ISLER.filter(j => !j._harici9), sat = (k, ad, alt, ic) => `<button class="ksat${ic ? " kbsic" : ""}" data-kok9birsec="${esc(k)}"><span class="ktik${kokBsVar9(KOK9.bir, k) ? " on" : ""}"></span><div class="km"><b>${esc(ad)}</b>${alt ? `<small>${esc(alt)}</small>` : ""}</div><div class="ks"><small>${I.filter(j => kokBirUy9(j, k)).length} iş</small></div></button>`;
-  altSayfa(null, "Birim", "Birden fazlasını seçebilirsiniz", sat("", "Tümü", "Bütün birimler, bütün başlıklar") + (KOK_DV9 ? sat(KOK_YAP9, KOK_YAPAD9, [...KOK_YL9].map(kokBirKisa9).join(" · ") + " · yalnız yapım işleri") : "") + (() => { // v558: birim adı üstte; başlıkları (Proje, Müşavirlik…) altında girintili. Yapım işi olmayan birimin adı yalnız başlık satırıdır (tiklenmez)
+  const I = ISLER.filter(j => !j._harici9), sat = (k, ad, alt, ic) => `<button class="ksat${ic ? " kbsic" : ""}" data-kok9birsec="${esc(k)}"><span class="ktik${kokBsVar9(KOK9.bir, k) ? " on" : ""}"></span><div class="km"><b>${esc(ad)}</b>${alt ? `<small>${esc(alt)}</small>` : ""}</div><div class="ks"><small data-kbsay="${esc(k)}">${I.filter(j => kokBirUy9(j, k)).length} iş</small></div></button>`;
+  const yapJ = j => !kokBasJ9(j) && KOK_YL9.has(String(j.birim || "").trim()), hdS = (k, ad, alt) => `<button class="ksat kbsic kbshd" data-kok9hd="${k}"><span class="ktik${kokBsVar9(KOK9.bir, KOK_YAP9) && (k === "ic" ? KOK9.hi !== false : KOK9.hd === true) ? " on" : ""}"></span><div class="km"><b>${ad}</b><small>${alt}</small></div><div class="ks"><small>${I.filter(j => yapJ(j) && (k === "ic" ? !j.gt9 : !!j.gt9)).length} iş</small></div></button>`;
+  altSayfa(null, "Birim", "Birden fazlasını seçebilirsiniz", sat("", "Tümü", "Bütün birimler, bütün başlıklar") + (KOK_DV9 ? sat(KOK_YAP9, KOK_YAPAD9, [...KOK_YL9].map(kokBirKisa9).join(" · ") + " · yalnız yapım işleri") + hdS("ic", "Harita içi", "Haritası olan işler") + hdS("dis", "Harita dışı", "GT'den eklenen, haritasız işler") : "") + (() => { // v558: birim adı üstte; başlıkları (Proje, Müşavirlik…) altında girintili. Yapım işi olmayan birimin adı yalnız başlık satırıdır (tiklenmez)
     const ve = b => String(b || "").replace(/ Ve /g, " ve "); let h = "", son = null;
     KOK_SIRA9.forEach(x => { if(x.a && x.b && x.b !== son && !KOK_BY9.includes(x.b)) h += `<div class="ksat kbsbas"><div class="km"><b>${esc(ve(x.b))}</b></div></div>`; son = x.b;
       h += x.a ? sat(x.k, x.a, "", true) : sat(x.k, ve(x.b), KOK_ALT9.some(a => a.b === x.b) ? "Yapım işleri" : ""); }); return h; })() + `<button class="btn kbstm" type="button" data-kok9birtamam>Tamam</button>`, null, "kok9a"); }
 document.addEventListener("click", e => { const t = e.target; if(!t || !t.closest) return; let b;
   if(t.closest("[data-kok9bir]")){ e.stopPropagation(); e.preventDefault(); kokBirSec9(); return; }
   if(t.closest("[data-kok9birtamam]")){ e.stopPropagation(); e.preventDefault(); kapatAlt(); return; }
+  const tik9 = () => { try{ const I = ISLER.filter(j => !j._harici9), ya = kokBsVar9(KOK9.bir, KOK_YAP9); document.querySelectorAll("#bsov [data-kok9birsec]").forEach(x => { const q = x.querySelector(".ktik"); if(q) q.classList.toggle("on", kokBsVar9(KOK9.bir, x.dataset.kok9birsec || "")); });
+      document.querySelectorAll("#bsov [data-kok9hd]").forEach(x => { const q = x.querySelector(".ktik"); if(q) q.classList.toggle("on", ya && (x.dataset.kok9hd === "ic" ? KOK9.hi !== false : KOK9.hd === true)); });
+      document.querySelectorAll("#bsov [data-kbsay]").forEach(x => { const k = x.dataset.kbsay || ""; x.textContent = I.filter(j => kokBirUy9(j, k)).length + " iş"; }); }catch(_){} };
+  if(b = t.closest("[data-kok9hd]")){ e.stopPropagation(); e.preventDefault(); kokHdDegis9(b.dataset.kok9hd); ciz(); tik9(); return; }
   if(b = t.closest("[data-kok9birsec]")){ e.stopPropagation(); e.preventDefault(); const k = b.dataset.kok9birsec || "", v = kokBsDegis9(KOK9.bir, k); KOK9.birEl = 1; KOK9.bir = v; KOK9.isek = v; try{ KOK_YON9.sek = v; }catch(_){}
     if(!k){ kapatAlt(); ciz(); return; }
-    ciz(); try{ document.querySelectorAll("#bsov [data-kok9birsec]").forEach(x => { const q = x.querySelector(".ktik"); if(q) q.classList.toggle("on", kokBsVar9(KOK9.bir, x.dataset.kok9birsec || "")); }); }catch(_){} } }, true);
+    ciz(); tik9(); } }, true);
 function kokSon9(){ try{
     const on = kokAktif9(), ana = on && tab === "home" && !detay && !aramaAcik && !KOK9.hata; document.documentElement.classList.toggle("kok9on", !!ana); document.documentElement.classList.toggle("kok9m", !!on);
     if(!on) return; const tb = document.getElementById("tabs"); if(tb){ const sec = detay ? (detay.from === "map" ? "map" : KOK9.sek) : tab === "map" ? "map" : KOK9.sek;

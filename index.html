@@ -9437,7 +9437,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v555";
+const SURUM9 = "v556";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -13327,7 +13327,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v555 · ${isler.length} iş · ${bugun9()}`, yilTeshis9(), ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v556 · ${isler.length} iş · ${bugun9()}`, yilTeshis9(), ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -21171,7 +21171,10 @@ function ktGir9(j, tur){
   const B = ktBen9(); if(!B || !ktGirer9(B, j)) return;
   if(ktGpMi9(B, j)){ ktGpGir9(B, j, tur); return; }   // v555: onaya giden giriş tek paket (KM + Devam Eden + Biten)
   if(tur === "km") kmForm9(j.id); else yaziForm9(j.id, tur);
-  ktYakala9(async e => { await ktEkle9(B, { t: "gir", is: String(j.id), e: ktTemizE9(e) }); }, KT_S9 && KT_S9.onaylar(B.k, String(j.id)) ? "Kaydedildi" : "Onaya gönderildi");
+  const el9 = document.getElementById("bsov");
+  ktYakala9(async e => { const g = await ktEkle9(B, { t: "gir", is: String(j.id), e: ktTemizE9(e) });
+    // v556: onaylayanın kendi km girişinde de Biten önerisi (kabul ederse aynı girişin parçası sayılır, ayrı bildirim gitmez)
+    try{ if(e && e.tip === "ekle" && e.km && !B.dn && !B.ro) btSor9(j.id, e.km, el9, async yeni => { const b2 = ktBen9(B.b), j2 = ISLER.find(x => String(x.id) === String(j.id)); if(!b2 || !j2) return; await ktEkle9(b2, { t: "gir", is: String(j.id), e: { tip: "yazi", is: j2.id, ad: j2.ad, alan: "biten", yil: D.yil, onceki: ktGpTaban9(b2, j2, "biten"), sonraki: yeni }, p: "o" + String((g && g.id) || "").slice(0, 20) }); }, jj => ktGpTaban9(ktBen9(B.b) || B, jj, "biten")); }catch(_){} }, KT_S9 && KT_S9.onaylar(B.k, String(j.id)) ? "Kaydedildi" : "Onaya gönderildi");
 }
 async function ktKarar9(id, k){
   const B = ktBen9(), S = KT_S9, r = S && S.kay.find(x => x.id === id); if(!B || !r || !ktBana9(B, S, r)) return; const j = S.isJ(r.is); if(!j) return; if(B.dn && k === "deg"){ bildir("Denemede Değiştir yok; Onayla ya da Reddet'i deneyin"); return; }
@@ -21274,8 +21277,12 @@ function ktGpGir9(B, j, tur){
     ktYakala9(async e => { const P = ktGpAl9(B, j), c = ktTemizE9(e); if(c.tip === "ekle" && c.km && !P.km.some(x => kmEsit9(x.km, c.km))) P.km.push(c); P.t = Date.now(); ktGpYaz9(); ktGpSonra9(el, () => ktGpSayfa9(j.id)); }, "Girişe eklendi"); }
   else ktGpYazi9(B, j, tur);
 }
-// yazının bugünkü hâli: kişinin aynı alanda onay bekleyen girişi varsa o (yeni giriş öncekinin üstüne kurulur, onaylanınca öncekini silmesin), yoksa verideki
-function ktGpTaban9(B, j, alan){ try{ const S = ktCxB9(B).S, L = !S ? [] : S.kay.filter(r => r.is === String(j.id) && r.kim === B.k && r.d === "bek" && r.e && r.e.tip === "yazi" && r.e.alan === alan && (alan === "devam" || String(r.e.yil) === String(D.yil))).sort((a, b) => a.z - b.z); if(L.length) return String(L[L.length - 1].e.sonraki || ""); }catch(_){} return String(j[alan] || ""); }
+// yazının bugünkü hâli: bu telefonun verisindeki yazının üstüne, deftere düşmüş ama veri dosyasına henüz işlenmemiş kayıtlar da sayılır —
+// başkasının onaylanmış yazısı (ekran henüz yeniden kurulmamış olabilir) ve kişinin kendi onay bekleyen girişi; en yenisi geçerlidir.
+// Böylece yeni yazı / öneri öncekinin üstüne kurulur; onaylanınca önceki cümleleri silmez.
+function ktGpTaban9(B, j, alan){ try{ const S = B && ktCxB9(B).S; if(S){ const uy = r => { const e = r && r.e && ktSonE9(r); return !!e && r.is === String(j.id) && e.tip === "yazi" && e.alan === alan && (alan === "devam" || String(e.yil) === String(D.yil)); };
+    const L = S.kay.filter(r => uy(r) && ((r.d === "bek" && r.kim === B.k) || ((r.d === "onay" || r.d === "deg") && !(B.is && B.is.has(r.id))))).map(r => ({ z: r.d === "bek" ? r.z : ((r.kar && r.kar.z) || r.z), t: String(ktSonE9(r).sonraki || "") })).sort((a, b) => a.z - b.z);
+    if(L.length) return L[L.length - 1].t; } }catch(_){} return String(j[alan] || ""); }
 function ktGpYazi9(B, j, alan, hazir){
   const P0 = ktGpOku9(B, j), mevcut = ktGpTaban9(B, j, alan), bas = hazir != null ? hazir : (P0 && P0[alan] ? P0[alan].sonraki : mevcut);
   const ov = altSayfa(IK("kalem"), alan === "devam" ? "Devam Eden" : D.yil + " Biten", j.ad, `<form class="kf9" id="gp9yf"><textarea id="gp9yt" rows="10">${esc(bas)}</textarea><button class="btn" type="submit">Girişe ekle</button></form>`, null, "kf9s");
@@ -21367,6 +21374,23 @@ document.addEventListener("click", async e => {
     if(t.hasAttribute("data-gp9vaz")){ const ok = await onay9("Girişten vazgeç", "Bu girişte yazdıklarınız silinsin mi? Hiçbir şey gönderilmez.", [{ t: "Geri dön", v: false }, { t: "Sil", v: true, ana: 1, tehlike: 1 }]); if(!ok) return; KT_GP9 = null; ktGpYaz9(); kapatAlt(); bildir("Giriş silindi"); ktCizim9(); return; }
   }catch(er){ bildir((er && er.message) || "Yapılamadı"); }
 }, true);
+// v556: paket dışındaki km girişinde (onaylayanın kendi girişi, yöneticinin düzenlemesi) Biten önerisi — km formu kapanınca sorulur; "Geç" denirse yazıya dokunulmaz
+function btSor9(isId, km, el, yaz, taban){
+  ktGpSonra9(el, async () => { try{
+    const j = ISLER.find(x => String(x.id) === String(isId)); if(!j || !km || String(km.t || "").slice(0, 4) !== String(D.yil)) return;
+    const tb = jj => String(taban ? taban(jj) : (jj.biten || "")), o = bitenOner9(tb(j), km); if(!o || (o.tur !== "ekle" && o.tur !== "birles")) return;
+    for(let i = 0; i < 100 && (document.getElementById("on9") || document.getElementById("kf13")); i++) await new Promise(r => setTimeout(r, 100));   // açık başka bir soru varsa o bitsin
+    if(document.getElementById("on9") || document.getElementById("kf13")) return;
+    const ok = await onay9(D.yil + " Biten yazısı için öneri", `${o.tur === "birles" ? `<s>${esc(o.eski)}</s><br>` : ""}<b>${esc(o.cumle)}</b>`, [{ t: "Geç", v: false }, { t: "Ekle", v: true, ana: 1 }]); if(!ok) return;
+    const j2 = ISLER.find(x => String(x.id) === String(isId)); if(!j2) return; const o2 = bitenOner9(tb(j2), km); if(!o2 || (o2.tur !== "ekle" && o2.tur !== "birles")) return;   // soru açıkken yazı değiştiyse güncel hâle göre
+    await yaz(o2.yeni); bildir("Biten yazısı güncellendi");
+  }catch(er){ bildir((er && er.message) || "Yazılamadı"); } });
+}
+// yönetici: km formundan eklenen km (düzenleme) — Excel önerisi gibi toplu eklemelerde sorulmaz
+{ const _d = degistir9; degistir9 = async function(e){ let el = null; try{ if(YON9 && !ROL9 && e && e.tip === "ekle" && e.km && document.getElementById("kf9") && !(KT_YAKALA9 && KT_YAKALA9.el === document.getElementById("bsov"))) el = document.getElementById("bsov"); }catch(_){}
+    const r = await _d.apply(this, arguments);
+    try{ if(el) btSor9(e.is, e.km, el, async yeni => { const j = ISLER.find(x => String(x.id) === String(e.is)); if(!j) return; await degistir9({ tip: "yazi", is: j.id, ad: j.ad, alan: "biten", yil: D.yil, onceki: String(j.biten || ""), sonraki: yeni }); }); }catch(_){}
+    return r; }; }
 // defter gönderimi sıraya girer: arka arkaya yazılan kayıtlarda eski hâl yenisinin üstüne yazılamaz
 { const _g = ktGonder9, Z = {}; ktGonder9 = function(B){ const a = (B && B.b) + "\u0001" + (B && B.k), p = (Z[a] || Promise.resolve()).catch(() => {}).then(() => _g(B)); Z[a] = p; return p; }; }
 // ---------- yönetici: onaylanan girişler (bildirime dokununca) ----------

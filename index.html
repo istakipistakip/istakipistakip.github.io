@@ -9437,7 +9437,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v556";
+const SURUM9 = "v557";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -13327,7 +13327,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v556 · ${isler.length} iş · ${bugun9()}`, yilTeshis9(), ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v557 · ${isler.length} iş · ${bugun9()}`, yilTeshis9(), ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -25548,7 +25548,10 @@ const kokBirUy9 = (j, v) => { const L = kokBsL9(v); return !L.length || L.some(k
 const kokBsDegis9 = (v, k) => { if(!k) return ""; const L = kokBsL9(v), i = L.indexOf(k); if(i >= 0) L.splice(i, 1); else L.push(k); return L.join(KOK_COK9); };
 const kokBsVar9 = (v, k) => k ? kokBsL9(v).includes(k) : !kokBsL9(v).length;
 const kokBsAd9 = (k, uzun) => { if(!k) return "Tümü"; if(k === KOK_YAP9) return KOK_YAPAD9; const i = k.indexOf(KOK_AYR9); return i < 0 ? (uzun ? k : kokBirKisa9(k)) : kokBirKisa9(k.slice(0, i)) + " – " + k.slice(i + KOK_AYR9.length); };
-const kokBirEt9 = v => { const L = kokBsL9(v); if(!L.length) return ""; if(L.length > 1) return L.length + " seçim"; return L[0] === KOK_YAP9 && innerWidth < 360 ? "Yap. Bir." : kokBsAd9(L[0]); };
+const kokBirEt9 = v => { const L = kokBsL9(v); if(!L.length) return ""; if(L.length > 1) return L.length + " seçim"; if(L[0] === KOK_YAP9) return innerWidth < 360 ? "Yap. Bir." : kokBsAd9(L[0]);
+  // v557: anasayfadaki düğmede yapım birimleri (Yol Yapım, Üstyapı, Sanat Yapıları) dışındaki birimin yalnız ilk kelimesi yazar; açılan listede tam ad durur
+  const i = L[0].indexOf(KOK_AYR9), b = i < 0 ? L[0] : L[0].slice(0, i); if(kokYapMi9(b)) return kokBsAd9(L[0]);
+  const ilk = kokBirKisa9(b).split(/\s+/)[0] || kokBirKisa9(b); return i < 0 ? ilk : ilk + " – " + L[0].slice(i + KOK_AYR9.length); };
 let KOK_YL9 = new Set(), KOK_DV9 = false, KOK_BY9 = [], KOK_ALT9 = [], KOK_IZ9 = new Set(), KOK_SIRA9 = [];
 // birim listesinden seçim düzenini kurar: yapım işi olan birimler (çıplak satır), birimlerin diğer başlıkları, izinli anahtarlar; ilk kez "başka bir şey" görülünce varsayılan Yapım Birimleri olur
 function kokBirHaz9(BL){ BL = BL || []; const G = kokBirGrup9(BL), I = (ISLER || []).filter(j => !j._harici9); KOK_YL9 = new Set(G.Y); KOK_ALT9 = kokAltL9();

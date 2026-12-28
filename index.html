@@ -9437,7 +9437,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v550";
+const SURUM9 = "v551";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -9952,6 +9952,8 @@ function dnTekrar9(R, e){
   kaplar9(R, j, yilOf9(R, km.t), false).forEach(o => o.kmler.forEach(k => { if(kmEsit9(k, km) && String(k.dn || "") !== String(km.dn || "")){ if(km.dn) k.dn = km.dn; else delete k.dn; var_ = true; } }));
   // v422: telefonda seçilen taraf (tf) gelen dosyada yoksa yeniden yazılır (program henüz taşımıyorsa kaybolmasın)
   kaplar9(R, j, yilOf9(R, km.t), false).forEach(o => o.kmler.forEach(k => { if(kmEsit9(k, km) && String(k.tf || "") !== String(km.tf || "")){ if(km.tf) k.tf = km.tf; else delete k.tf; var_ = true; } }));
+  // v551: telefonda seçilen il (ki) gelen dosyada yoksa yeniden yazılır
+  kaplar9(R, j, yilOf9(R, km.t), false).forEach(o => o.kmler.forEach(k => { if(kmEsit9(k, km) && String(k.ki || "") !== String(km.ki || "")){ if(km.ki) k.ki = km.ki; else delete k.ki; var_ = true; } }));
   return var_;
 }
 function tekrar9(R, e){
@@ -10080,12 +10082,15 @@ function kmForm9(id, idx, on, ops){
   const ilkTaraf = yarim ? (kTf || "") : "HER";
   const tyEskiYarim = !!(k && k.y && tyMi(k.s));   // eski TY girişinde "yarısı" varsa korunur
   const t = k && /^\d{4}-\d{2}-\d{2}/.test(k.t || "") ? k.t.slice(0, 10) : (on && on.t) || bugun9();
+  // v551: çok illi ve illere bölünmemiş işte km'nin ili sorulur (seçilmeden kaydedilmez); bölünmüş işte il sınır km'sinden çıkar, sorulmaz
+  const ilL9 = (j.il || []).filter(Boolean), ilSor = ilL9.length > 1 && !ilbSinirVar9(j) && !j._harici9; let ilSec = ilSor ? String((k && k.ki) || (on && on.ki) || "") : ""; if(!ilL9.includes(ilSec)) ilSec = "";
   const govde = `<form class="kf9" id="kf9" autocomplete="off">
 <label>Standart</label><div class="ch" id="kf9s">${stdler.map(s => `<button type="button" class="${s === sec ? "on" : ""}${j.cats.some(c => c.ad === s) ? " is" : ""}" data-s="${esc(s)}">${esc(s)}</button>`).join("")}</div>
 <div class="ik2"><div><label for="kf9a">Başlangıç KM</label><input id="kf9a" inputmode="numeric" pattern="[0-9+]*" placeholder="12500 → 12+500" value="${esc(k ? k.a : on ? on.a : "")}"></div><div><label for="kf9e">Bitiş KM</label><input id="kf9e" inputmode="numeric" pattern="[0-9+]*" placeholder="14000 → 14+000" value="${esc(k ? k.e : on ? on.e : "")}"></div></div>
 <div class="uz" id="kf9u"></div>
 <div id="kf9tw"${tyMi(sec) ? " hidden" : ""}><label>Taraf</label><div class="seg" id="kf9o"><button type="button" class="${ilkTaraf === "SOL" ? "on" : ""}" data-o="SOL">Sol</button><button type="button" class="${ilkTaraf === "SAG" ? "on" : ""}" data-o="SAG">Sağ</button><button type="button" class="${ilkTaraf === "HER" ? "on" : ""}" data-o="HER">Her iki taraf</button></div><small class="kk9 tf9n">Sol ya da sağ tek taraf yarım sayılır.</small></div>
 ${tyEskiYarim ? '<small class="kk9 tf9n" id="kf9tye">Bu eski girişte "yarısı" kayıtlı; olduğu gibi korunur.</small>' : ""}
+${ilSor ? `<div id="kf9ilw"><label>İl <small class="kk9">(bu iş illere bölünmedi: km'nin hangi ilde olduğunu seçin)</small></label><div class="ch kf9il" id="kf9il">${ilL9.map(il => `<button type="button" class="${ilSec === il ? "on" : ""}" data-kil="${esc(il)}">${esc(il)}</button>`).join("")}</div></div>` : ""}
 <div id="kf9yw" hidden><label>KMZ'de hangi yol? <small class="kk9">(çok yollu KMZ'de boyama için)</small></label><button type="button" class="ycs9b" data-kf9yc><span id="kf9yt"></span><i>Seç ›</i></button></div>
 <label for="kf9t">Tarih</label><input id="kf9t" type="date" value="${esc(t)}">
 <label for="kf9c">Açıklama</label><textarea id="kf9c" rows="3" placeholder="İsteğe bağlı">${esc(k ? k.ac || "" : on && on.ac || "")}</textarea>
@@ -10129,6 +10134,7 @@ ${k && !(ops && ops.silYok) ? `<button type="button" class="sil" data-kf9sil>${I
   ["#kf9a", "#kf9e"].forEach(s => $(s).addEventListener("input", () => { kmBicim($(s)); uzGoster(); })); uzGoster();
   const dnSay = () => { const n = $("#kf9dn").value.length; $("#kf9dns").textContent = n + " / 80"; };
   $("#kf9dn").addEventListener("input", dnSay); dnSay();
+  if(ilSor && $("#kf9il")) $("#kf9il").addEventListener("click", ev => { const b = ev.target.closest("[data-kil]"); if(!b) return; ev.preventDefault(); ev.stopPropagation(); ilSec = b.dataset.kil; $("#kf9il").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); $("#kf9h").hidden = true; });
   $("#kf9").addEventListener("submit", async ev => {
     ev.preventDefault();
     const a = $("#kf9a").value.trim(), e = $("#kf9e").value.trim(), tt = $("#kf9t").value, h = $("#kf9h");
@@ -10137,12 +10143,13 @@ ${k && !(ops && ops.silYok) ? `<button type="button" class="sil" data-kf9sil>${I
     if(!/^\d{4}-\d{2}-\d{2}$/.test(tt)) return hata("Tarihi seçin.");
     if(kmSayi(a) === kmSayi(e)) return hata("Başlangıç ve bitiş aynı olamaz.");
     if(!tyMi(std) && !taraf) return hata("Tarafı seçin: Sol, Sağ ya da Her iki taraf.");
+    if(ilSor && !ilSec){ try{ $("#kf9ilw").scrollIntoView({ block: "center" }); }catch(_){} return hata("Bu iş illere bölünmedi: km'nin ilini seçin."); }
     const oran = oranAl(), tf = !tyMi(std) && (taraf === "SOL" || taraf === "SAG") ? taraf : "";
-    const yeni = { s: std, a, e, t: tt, y: oran, ...(tf ? { tf } : {}), ac: $("#kf9c").value.trim(), g: k ? (Number(k.g) || 0) : Date.now(), ...($("#kf9g").checked ? {} : { gz: 0 }), ...($("#kf9k").value.trim() ? { kk: $("#kf9k").value.trim() } : {}), ...($("#kf9dn").value.replace(/\s+/g, " ").trim() ? { dn: $("#kf9dn").value.replace(/\s+/g, " ").trim().slice(0, 80) } : {}) };
+    const yeni = { s: std, a, e, t: tt, y: oran, ...(tf ? { tf } : {}), ...(ilSor && ilSec ? { ki: ilSec } : {}), ac: $("#kf9c").value.trim(), g: k ? (Number(k.g) || 0) : Date.now(), ...($("#kf9g").checked ? {} : { gz: 0 }), ...($("#kf9k").value.trim() ? { kk: $("#kf9k").value.trim() } : {}), ...($("#kf9dn").value.replace(/\s+/g, " ").trim() ? { dn: $("#kf9dn").value.replace(/\s+/g, " ").trim().slice(0, 80) } : {}) };
     if(!ycSecili){ const yl = await yolSor9(j, yeni, k); if(yl === false) return; if(yl) yeni.yl = yl; } else if(k && k.yl) yeni.yl = k.yl;   // v496: çizgisi seçilmiş girişe "hangi yol" ayrıca sorulmaz
     { const zc = await esitSor9(j, yeni, k); if(zc === false) return; if(zc) yeni.zc = zc; }
     try{
-      if(k){ const eski = { ...k }; if(kmEsit9(eski, yeni) && (eski.gz === 0) === (yeni.gz === 0) && String(eski.kk || "") === String(yeni.kk || "") && String(eski.dn || "") === String(yeni.dn || "") && String(eski.zc || "") === String(yeni.zc || "") && String(eski.yl || "") === String(yeni.yl || "") && String(eski.tf || "") === String(yeni.tf || "")){ if(ycDeg){ await ycYaz9(j, yeni, ycSecili); try{ yenidenKur9(); exYenile9(); }catch(_){} bildir(ycSecili ? "Çizgi seçildi — KMZ bu çizgide boyanır" : "Çizgi seçimi kaldırıldı"); } kapatAlt(); return; }
+      if(k){ const eski = { ...k }; if(kmEsit9(eski, yeni) && (eski.gz === 0) === (yeni.gz === 0) && String(eski.kk || "") === String(yeni.kk || "") && String(eski.dn || "") === String(yeni.dn || "") && String(eski.zc || "") === String(yeni.zc || "") && String(eski.yl || "") === String(yeni.yl || "") && String(eski.tf || "") === String(yeni.tf || "") && String(eski.ki || "") === String(yeni.ki || "")){ if(ycDeg){ await ycYaz9(j, yeni, ycSecili); try{ yenidenKur9(); exYenile9(); }catch(_){} bildir(ycSecili ? "Çizgi seçildi — KMZ bu çizgide boyanır" : "Çizgi seçimi kaldırıldı"); } kapatAlt(); return; }
         if(ycAnah9(eski) !== ycAnah9(yeni) && j.yc9 && j.yc9[ycAnah9(eski)]) await ycYaz9(j, eski, null);
         if(ycSecili && (ycDeg || ycAnah9(eski) !== ycAnah9(yeni))) await ycYaz9(j, yeni, ycSecili); else if(ycDeg && !ycSecili) await ycYaz9(j, yeni, null);   // km değişince seçim yeni girişe taşınır
         await degistir9({ tip: "duz", is: id, ad: j.ad, eski, yeni }); kapatAlt(); bildir("KM aralığı güncellendi"); }
@@ -13320,7 +13327,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v550 · ${isler.length} iş · ${bugun9()}`, yilTeshis9(), ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v551 · ${isler.length} iş · ${bugun9()}`, yilTeshis9(), ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -21170,7 +21177,7 @@ async function ktKarar9(id, k){
   if(k === "onay"){ await ktEkle9(B, { t: "kar", h: id, k: "onay" }); bildir("Onaylandı"); return; }
   if(k === "red"){ const v = await kulForm9("Reddet", `<p class="kfn">${esc(ktYazi9(r.e))}</p><label>Neden (girene gösterilir)</label><input data-a="not" type="text" autocomplete="off" maxlength="120"><div class="kfh hos-hata" hidden></div>`); if(!v) return; await ktEkle9(B, { t: "kar", h: id, k: "red", not: String(v.not || "").trim().slice(0, 120) }); bildir("Reddedildi"); return; }
   if(k === "deg"){ const e0 = r.e; document.getElementById("kt9l") && kapatAlt();
-    if(e0.tip === "ekle" && e0.km){ const km = e0.km; kmForm9(j.id, null, { a: km.a, e: km.e, s: km.s, y: km.y, tf: km.tf, ac: km.ac, t: String(km.t || "").slice(0, 10) }); ktYakala9(async e => { await ktEkle9(B, { t: "kar", h: id, k: "deg", e2: ktTemizE9(e) }); }, "Düzeltilerek onaylandı"); }
+    if(e0.tip === "ekle" && e0.km){ const km = e0.km; kmForm9(j.id, null, { a: km.a, e: km.e, s: km.s, y: km.y, tf: km.tf, ki: km.ki, ac: km.ac, t: String(km.t || "").slice(0, 10) }); ktYakala9(async e => { await ktEkle9(B, { t: "kar", h: id, k: "deg", e2: ktTemizE9(e) }); }, "Düzeltilerek onaylandı"); }
     else if(e0.tip === "yazi"){ const ov = altSayfa(IK("kalem"), e0.alan === "devam" ? "Devam Eden" : (e0.yil || "") + " Biten", j.ad, `<form class="kf9" id="kt9yf"><textarea id="kt9yt" rows="10">${esc(e0.sonraki || "")}</textarea><button class="btn" type="submit">Düzelterek onayla</button></form>`, null, "kf9s");
       ov.querySelector("#kt9yf").addEventListener("submit", async ev => { ev.preventDefault(); const yeni = ov.querySelector("#kt9yt").value.replace(/\s+$/, ""); try{ await ktEkle9(B, { t: "kar", h: id, k: "deg", e2: { ...ktTemizE9(e0), sonraki: yeni } }); kapatAlt(); bildir("Düzeltilerek onaylandı"); }catch(er){ bildir(er.message || "Kaydedilemedi"); } }); }
   }
@@ -22054,8 +22061,16 @@ function ilbKm9(j, k){
   const m = new Map(); P.forEach(p => m.set(p.il, (m.get(p.il) || 0) + (p.b - p.a) / 1000 / (k.y ? 2 : 1)));
   return [...m].map(([il, km]) => ({ il, km }));
 }
+// v551: illere bölünmemiş çok illi işte km girişinde seçilen il (geçerliyse); iş sonradan bölünürse sınır km'si geçerli olur, bu seçim dikkate alınmaz
+const kmIlSec9 = (j, k) => { try{ const L = (j && j.il || []).filter(Boolean); return L.length > 1 && !ilbSinirVar9(j) && k && k.ki && L.includes(k.ki) ? k.ki : ""; }catch(_){ return ""; } };
+const kmIlVar9 = j => !!(j && (j.kmler || []).some(k => kmIlSec9(j, k)));
+const kmIlTam9 = j => { const K = (j && j.kmler || []).filter(k => kmUz9(k) > 0); return K.length > 0 && K.every(k => kmIlSec9(j, k)); };
+// bir ilin payı: işin sanal kopyası (yapılan = o il seçilerek girilen km; il hedefi yok)
+function kmIlSanal9(j, il){ const m = new Map(); (j.kmler || []).forEach(k => { if(kmIlSec9(j, k) === il) m.set(k.s, (m.get(k.s) || 0) + kmUz9(k)); }); if(!m.size) return null;
+  const adlar = [...new Set((j.cats || []).map(c => c.ad).concat([...m.keys()]))]; return Object.assign(Object.create(j), { cats: adlar.map(ad => ({ ad, h: 0, b: m.get(ad) || 0 })), il: [il], _ilPay9: il, _kmIl9: 1 }); }
 const ilbSinirVar9 = j => !!(j && j.ilb && Array.isArray(j.ilb.g) && j.ilb.g.length && j.ilb.g.every(g => g.b && g.b[0] && g.b[0].il));
 function ilbIller9(j){ const s = new Set(); ((j.ilb && j.ilb.g) || []).forEach(g => (g.b || []).forEach(x => x && x.il && s.add(x.il))); return (j.il || []).filter(il => s.has(il)).concat([...s].filter(il => !(j.il || []).includes(il))); }
+{ const _ik551 = ilbKm9; ilbKm9 = function(j, k){ const r = _ik551.apply(this, arguments); if(r) return r; const il = kmIlSec9(j, k); if(!il) return null; const km = kmUz9(k); return km > 0 ? [{ il, km }] : null; }; }
 // bu yılın il il standart değerleri: { <il>: { <std>: { h, b, o } } }
 function ilbPay9(j){
   if(!ilbSinirVar9(j)) return null;
@@ -24465,6 +24480,7 @@ html.koyu .oz9i{ border-top-color:#1e293b; } html.koyu .oz9i b{ color:#f1f5f9; }
 div.sil9s.prg{ cursor:default; opacity:.85; }
 .gt9bs{ display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 6px; } .gt9bs button{ font:inherit; font-size:12.5px; font-weight:700; padding:6px 11px; border-radius:999px; border:1.5px solid #cbd5e1; background:#fff; color:#334155; } .gt9bs button.on{ background:#ea580c; border-color:#ea580c; color:#fff; }
 .kok9a .ksat.kbsic{ padding-left:22px; } .kok9a .ksat.kbsic .km b{ font-weight:600; } .kbstm{ margin:12px 0 4px; width:100%; } button.kyil.kbir.uz2{ font-size:min(11.5px, 3vw); }
+.kf9 .kf9il{ flex-wrap:wrap; } #kf9ilw label small{ color:#c2410c; font-weight:700; }
 .sef9 input{ width:100%; box-sizing:border-box; font-size:16px; padding:10px 12px; border:1.5px solid #cbd5e1; border-radius:10px; background:#fff; color:#0f172a; } .sef9 label small{ font-weight:600; color:#64748b; } .sef9h{ min-height:16px; margin:0; font-size:12.5px; font-weight:700; color:#b91c1c; } .sil9s{ text-align:left; display:flex; flex-direction:column; gap:2px; padding:10px 2px; border:0; border-top:1px solid #eef2f7; background:none; font:inherit; color:inherit; } .sil9s b{ font-size:14px; } .sil9s small{ font-size:12px; color:#64748b; } .sil9s small.n{ color:#b91c1c; }
 .ima9p{ font-size:14px; color:#334155; } .ima9l{ display:flex; flex-direction:column; gap:8px; margin-top:8px; } .ima9l button{ border:1px solid #cbd5e1; border-radius:12px; background:#fff; padding:11px 12px; font:inherit; font-size:14px; font-weight:700; text-align:left; } .ima9l button.on{ border-color:#2563eb; background:#eff6ff; color:#1d4ed8; }
 .bil9ust{ display:flex; align-items:center; gap:8px; margin:6px 0; } .bil9ust span{ flex:1; font-size:13px; font-weight:700; color:#334155; } .bil9ust button{ border:1px solid #cbd5e1; background:#fff; border-radius:9px; padding:5px 9px; font:inherit; font-size:12px; }
@@ -24918,7 +24934,7 @@ function kokIl9(AL){
   const say = (ad, key, JK, JP, ilP) => { const st = stdToplam(JK); let yap = 0, hed = 0, od = 0, on = 0, nv = false; Object.values(st).forEach(x => { yap += x.b; hed += x.h; });
     JP.forEach(j => { const v = kokIs9(j, AL, ilP && j.il.length > 1 ? ilP : null); if(v.odenek != null && v.odenek > 0){ od += v.odenek; on += v.odenen || 0; nv = true; } });
     return { ad, key, st, J: JP, yap, hed, od, on, nk: nv ? kokYz9(on, od) : null, km: hed > 0 ? kokYz9(yap, hed) : null }; };
-  const R = iller.map(il => { const tek = j => j.il.length === 1 && j.il[0] === il; const r = say(il, "i:" + il, jobs.filter(tek).concat(sanal(jobs, il)), tum.filter(j => tek(j) || (j.il.length > 1 && (bolunen(j) ? ilbIller9(j).includes(il) : j.il.includes(il)))), il);
+  const R = iller.map(il => { const tek = j => j.il.length === 1 && j.il[0] === il; const r = say(il, "i:" + il, jobs.filter(tek).concat(sanal(jobs, il)).concat(jobs.filter(j => j.il.length > 1 && !bolunen(j) && j.il.includes(il) && !j.silindi).map(j => kmIlSanal9(j, il)).filter(Boolean)), tum.filter(j => tek(j) || (j.il.length > 1 && (bolunen(j) ? ilbIller9(j).includes(il) : j.il.includes(il)))), il);
     r.B = tum.filter(j => j.il.length > 1 && !bolunen(j) && j.il.includes(il)); r.E = tum.filter(j => bolunen(j) && ilbIller9(j).includes(il) && !ilbTamam9(j)); return r; }).filter(r => r.J.length || IL_SIRA.includes(r.ad)).sort((a, b) => (a.J.length ? 0 : 1) - (b.J.length ? 0 : 1));   // v524: işi olmayan il de görünür (rakamları –), işi olanların altında   // v520: bölünmemiş çok illi işin (r.B) il bazlı parası (İhale Bilgileri'ndeki il rakamları) satıra girer; km'si bölünene kadar girmez
   // sütunlar: birimde hedefi olan standartlar; dörtten fazlaysa hedefi en büyük üçü + "Diğer"
   const T = {}; R.forEach(r => Object.keys(r.st).forEach(k => { if(r.st[k].h > 0 || r.st[k].b > 0) T[k] = (T[k] || 0) + r.st[k].h; }));
@@ -25418,9 +25434,9 @@ function kokDetayIc9(tur, ek){
       const uy = t.kapali ? "" : [t.asama >= 1 ? "Kontrole hatırlatma gitti" : "", t.asama >= 2 ? (t.am ? "arazi müh. bildirildi" : "başmühendise bildirildi") : "", t.uy ? "uyarıldı (" + kokTar9(new Date(t.uy.z)) + ")" : ""].filter(Boolean).join(" · ");
       return `<button class="ksat" ${K.hatT.includes(t) ? `data-kok9hat="${esc(t.is)}"` : `data-is="${esc(t.is)}"`}><div class="km"><b>${esc(t.j.ad)}</b><small>Kontrol: ${esc(t.j.sef || "–")} · ${gv ? "son giriş " + kokTar9(new Date(t.son)) : "henüz giriş yok" + (t.kapali ? "" : " · takip " + (t.gun <= 0 ? "bugün başladı" : t.gun + " gündür sürüyor"))}</small>${uy ? `<small class="tu">${esc(uy)}</small>` : ""}</div><div class="ks">${g}</div></button>`; }).join("") : '<p class="kack">Bu birimde takip edilen iş yok.</p>') + '<p class="kack">Yalnız kontrolün (ya da giriş yetkisi verilen kişinin) km, devam eden / biten girişi ve "değişiklik yok" bildirimi sayılır. Kapalı şantiyeler gecikmiş sayılmaz.</p>', null, "kok9a"); return; }
   if(tur === "il"){ const il = kokIl9(AL), r = il.R.find(x => x.key === ek); if(!r) return; if(!r.J.length){ bildir(r.ad + ": bu ilde iş yok"); return; } const adlar = stdSirala(Object.keys(r.st).filter(a => r.st[a].h > 0 || r.st[a].b > 0)), ilP = r.key === "cok" ? null : r.ad;
-    altSayfa(null, r.ad, "Parasal " + kokY9(r.nk) + " · Km bazlı " + kokY9(r.km), kokOzk9([["Ödenek", kokPara9(r.nk == null ? null : r.od)], ["Ödenen", kokPara9(r.nk == null ? null : r.on)], ["Km", f2(r.yap) + " / " + f2(r.hed)]]) + adlar.map(ad => { const s = r.st[ad], y = s.h > 0 ? kokYz9(s.b, s.h) : null; return `<div class="kstd"><b>${esc(ad)}</b><span>${f2(s.b)} / ${s.h > 0 ? f2(s.h) : "–"} km</span><em>${kokY9(y)}</em></div><div class="kiki"><i style="width:${kokGen9(y)}%"></i></div>`; }).join("") + '<div style="height:8px"></div>' + r.J.map(j => { const v = kokIs9(j, AL, ilP && j.il.length > 1 ? ilP : null); return kokSat9(j, `<b>${kokY9(kokNk9(v))}</b><small>parasal</small>`, j.il.length > 1 ? "İller: " + j.il.join(" · ") + ((r.B || []).includes(j) ? " · km illere bölünmedi" : (r.E || []).includes(j) ? " · il hedefi eksik" : "") : (j.sef || "")); }).join("")
+    altSayfa(null, r.ad, "Parasal " + kokY9(r.nk) + " · Km bazlı " + kokY9(r.km), kokOzk9([["Ödenek", kokPara9(r.nk == null ? null : r.od)], ["Ödenen", kokPara9(r.nk == null ? null : r.on)], ["Km", f2(r.yap) + " / " + f2(r.hed)]]) + adlar.map(ad => { const s = r.st[ad], y = s.h > 0 ? kokYz9(s.b, s.h) : null; return `<div class="kstd"><b>${esc(ad)}</b><span>${f2(s.b)} / ${s.h > 0 ? f2(s.h) : "–"} km</span><em>${kokY9(y)}</em></div><div class="kiki"><i style="width:${kokGen9(y)}%"></i></div>`; }).join("") + '<div style="height:8px"></div>' + r.J.map(j => { const v = kokIs9(j, AL, ilP && j.il.length > 1 ? ilP : null); return kokSat9(j, `<b>${kokY9(kokNk9(v))}</b><small>parasal</small>`, j.il.length > 1 ? "İller: " + j.il.join(" · ") + ((r.B || []).includes(j) ? (kmIlTam9(j) ? " · km il seçilerek girildi" : kmIlVar9(j) ? " · km'nin bir kısmında il seçili değil" : " · km illere bölünmedi") : (r.E || []).includes(j) ? " · il hedefi eksik" : "") : (j.sef || "")); }).join("")
       + ((r.E || []).length ? '<p class="kack">"İl hedefi eksik" yazan işte yapılan km il satırına girer; il hedefi girilmemiş standardın hedefi Km %\'ye katılmaz.</p>' : "")
-      + ((r.B || []).length ? '<p class="kack">Km\'si illere bölünmemiş işte parasal tutar İhale Bilgileri\'ndeki il rakamlarından alınır (il rakamı yoksa "–"); km\'si "İllere böl" yapılınca il satırına girer.</p>' : ""), null, "kok9a"); return; }
+      + ((r.B || []).length ? '<p class="kack">Km\'si illere bölünmemiş işte parasal tutar İhale Bilgileri\'ndeki il rakamlarından alınır (il rakamı yoksa "–"); km\'si "İllere böl" yapılınca ya da km girerken il seçilince il satırına girer.</p>' : ""), null, "kok9a"); return; }
   if(tur === "don"){ const dn = kokDonem9(), d = dn.D.find(x => String(x.k) === String(ek)); if(!d) return;
     altSayfa(null, KOK9.g === "y" ? d.et + " Yılı" : d.et.replace("|", " ") + " " + D.yil, f2(d.km) + " km · " + d.L.length + " giriş", d.L.sort((a, c) => c.d - a.d).map(x => kokSat9(x.j, `<b>+${f2(x.km)} km</b><small>${esc(x.k.s || "")}</small>`, kokTar9(x.d) + " · " + (x.j.il || []).join(" · "))).join(""), null, "kok9a"); return; }
   if(tur === "hat"){ kokHat9(); return; }

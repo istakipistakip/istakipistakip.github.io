@@ -2743,7 +2743,7 @@ function detaySayfa(j, from){
 <div class="hrow">${yilCipi()}${yb("devam", "Devam Eden")}${yb("biten", "Biten")}</div><div class="hrow" id="havaSatir">${havaCipi(j)}</div></div>
 <div class="pad dpad">
 ${j.cats.length ? `<div class="card">${std2}</div>` : ""}
-<div class="card"><div class="kv"><span>Yüklenici</span><b>${esc(j.firma) || "–"}</b></div><div class="kv"><span>Kontrol Şefi</span><b>${esc(j.sef) || "–"}</b></div>${parHtml}${kmBilgi}</div>
+<div class="card"><div class="kv"><span>Yüklenici</span><b>${esc(j.firma) || "–"}</b></div><div class="kv"><span>Kontrol Şefi</span><b>${esc([j.sef, j.sef2].map(a => String(a || "").trim()).filter(Boolean).join(" · ")) || "–"}</b></div>${parHtml}${kmBilgi}</div>
 </div>
 <div class="dalt">${daDugmeler(j)}</div>`;
 }
@@ -7657,7 +7657,7 @@ function detaySayfa(j, from){
 <div class="hrow">${yilCipi()}${yb("devam", "Devam Eden")}${yb("biten", "Biten")}</div><div class="hrow" id="havaSatir">${havaCipi(j)}</div></div>
 <div class="pad dpad">
 ${j.cats.length ? `<div class="card">${std2}</div>` : ""}
-<div class="card"><div class="kv"><span>Yüklenici</span><b>${esc(j.firma) || "–"}</b></div><div class="kv"><span>Kontrol Şefi</span><b>${esc(j.sef) || "–"}</b></div>${kmBilgi}</div>
+<div class="card"><div class="kv"><span>Yüklenici</span><b>${esc(j.firma) || "–"}</b></div><div class="kv"><span>Kontrol Şefi</span><b>${esc([j.sef, j.sef2].map(a => String(a || "").trim()).filter(Boolean).join(" · ")) || "–"}</b></div>${kmBilgi}</div>
 </div>
 <div class="dalt">${daDugmeler(j)}</div>`;
 }
@@ -8271,7 +8271,7 @@ function komutAyir(){
 }
 aramaSonuc = function(){
   const { kalan } = komutAyir();
-  return ISLER.filter(j => { const t = fold([j.ad, j.firma, j.sef, j.il.join(" ")].join(" ")); return kalan.every(w => t.includes(w)); });
+  return ISLER.filter(j => { const t = fold([j.ad, j.firma, j.sef, j.sef2 || "", j.il.join(" ")].join(" ")); return kalan.every(w => t.includes(w)); });
 };
 function komutSatir(){
   if(!isAra.trim()) return "";
@@ -9437,7 +9437,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v549";
+const SURUM9 = "v550";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -13320,7 +13320,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v549 · ${isler.length} iş · ${bugun9()}`, yilTeshis9(), ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v550 · ${isler.length} iş · ${bugun9()}`, yilTeshis9(), ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -20744,7 +20744,7 @@ var KT_ESKI9 = ["cz", "czo", "kz", "deniz", "bk"];   // v508: kaldırılan harit
 function ktAl9(d){ const e = d.erisim = d.erisim || { gecisSon: 0, yetki: {} }; if(!e.kt9 || typeof e.kt9 !== "object") e.kt9 = { v: 1, sekme: "", b: {} }; e.kt9.b = e.kt9.b || {}; KT_ESKI9.forEach(a => { delete e.kt9[a]; }); return e.kt9; }
 function ktBirim9(d, b){ const K = ktAl9(d); if(!K.b[b]) K.b[b] = { bm: null, am: [], dk: [], kon: {}, t0: Date.now() }; if(!K.b[b].t0) K.b[b].t0 = Date.now();   /* t0: haftalık takibin başladığı an */ const B = K.b[b]; B.am = B.am || []; B.dk = B.dk || []; B.kon = B.kon || {}; return B; }
 // birimin kontrolleri: o birimin işlerindeki Kontrol Şefi adları
-function ktKontroller9(b){ const M = new Map(); (ISLER || []).forEach(j => { if(j._harici9 || String(j.birim || "").trim() !== b) return; const ad = String(j.sef || "").trim(); if(!ad) return; const n = ktN9(ad); if(!n) return; if(!M.has(n)) M.set(n, { n, ad, is: [] }); M.get(n).is.push(j.id); }); return [...M.values()].sort((x, y) => x.ad.localeCompare(y.ad, "tr")); }
+function ktKontroller9(b){ const M = new Map(); (ISLER || []).forEach(j => { if(j._harici9 || String(j.birim || "").trim() !== b) return; [j.sef, j.sef2].forEach(a => { const ad = String(a || "").trim(); if(!ad) return; const n = ktN9(ad); if(!n) return; if(!M.has(n)) M.set(n, { n, ad, is: [] }); if(!M.get(n).is.includes(j.id)) M.get(n).is.push(j.id); }); });   /* v550: ikinci kontrol de kadroya girer */ return [...M.values()].sort((x, y) => x.ad.localeCompare(y.ad, "tr")); }
 function ktKisiler9(d){ const K = ktAl9(d), L = []; Object.keys(K.b).forEach(b => { const B = ktBirim9(d, b); if(B.bm) L.push({ b, r: "bm", o: B.bm }); B.am.forEach(o => L.push({ b, r: "am", o })); B.dk.forEach(o => L.push({ b, r: "dk", o })); Object.keys(B.kon).forEach(n => L.push({ b, r: "kon", o: B.kon[n], n })); }); return L; }
 // kadroyu kullanıcılara bağlar ve bağlı kullanıcıların iş yetkisini kadrodan yazar; bir şey değiştiyse true
 function ktUygula9(d){
@@ -20875,7 +20875,7 @@ async function rolGir9(b, r, kisi){
   if(!YON9 || ROL9) return;
   const d = await yonDepo9(), v0 = await tamOku9(); if(!v0){ bildir("Veri bulunamadı"); return; }
   const o0 = kisi && kisi.k && (d.erisim.yetki || {})[kisi.k] ? JSON.parse(JSON.stringify((d.erisim.yetki[kisi.k].o) || {})) : {};
-  const i = r === "kon" ? { t: "sec", il: [], birim: [], is: (v0.isler || []).filter(j => String(j.birim || "").trim() === b && ktN9(j.sef) === ktN9(kisi && kisi.ad)).map(j => j.id) } : { t: "sec", il: [], birim: [b], is: [] };
+  const i = r === "kon" ? { t: "sec", il: [], birim: [], is: (v0.isler || []).filter(j => String(j.birim || "").trim() === b && (ktN9(j.sef) === ktN9(kisi && kisi.ad) || (!!j.sef2 && ktN9(j.sef2) === ktN9(kisi && kisi.ad)))).map(j => j.id) } : { t: "sec", il: [], birim: [b], is: [] };
   const y = { o: o0, i, kt: { b, r } };
   let v = suzVeri9(v0, y); delete v.maske9; try{ const bh = await bharOku9(); if(bh[b] && bh[b].d) v = { ...v, harita: bh[b].d }; }catch(_){}
   const e = JSON.parse(JSON.stringify(d.erisim || {})); e.yetki = { rol9: y }; if(e.kt9){ e.kt9 = { v: e.kt9.v, b: e.kt9.b && e.kt9.b[b] ? { [b]: e.kt9.b[b] } : {} }; } v.erisim = e;
@@ -20972,6 +20972,8 @@ function ktDurum9(Rb, logs, isler){
   const bm = (Rb && Rb.bm && Rb.bm.k) || null, uye = new Set(ktUyeK9(Rb)), amS = new Set((Rb && Rb.am || []).map(o => o.k).filter(Boolean));
   const IS = isler || ISLER || [], isJ = id => IS.find(j => String(j.id) === String(id));
   const konK = j => { const o = j && Rb && Rb.kon && Rb.kon[ktN9(j.sef)]; return (o && o.k) || null; };
+  const konK2 = j => { const o = j && j.sef2 && Rb && Rb.kon && Rb.kon[ktN9(j.sef2)]; return (o && o.k) || null; };   // v550: ikinci kontrol
+  const konL = j => [konK(j), konK2(j)].filter((k, i, a) => k && a.indexOf(k) === i), konMi = (j, k) => !!j && !!k && konL(j).includes(k);
   const tum = []; Object.keys(logs || {}).forEach(k => { if(uye.has(k)) (logs[k] || []).forEach(x => { if(x && x.id) tum.push({ ...x, kim: k }); }); }); tum.sort((a, b) => (a.z || 0) - (b.z || 0));
   let bmVekil = null; const amDevir = {}, amDevirZ = {}, ata = {}, izin = {}, san = {}, yok = [], uyar = [], olay = [], msj = [];
   const dizin = {}, dos = new Map(), dosSil = [];   // v513: iş dosyaları
@@ -20980,12 +20982,12 @@ function ktDurum9(Rb, logs, isler){
   const amE = is => { const a = ata[is]; if(!a || !uye.has(a)) return null; const d = amDevir[a]; return d && uye.has(d) ? d : a; };
   const amMi = k => amS.has(k) || Object.keys(amDevir).some(a => amDevir[a] === k);
   const onaylar = (k, is) => bmMi(k) || (!!k && amE(is) === k);
-  const girebilir = (k, is) => { const j = isJ(is); return !!j && !!k && (konK(j) === k || !!(izin[is] && izin[is][k])); };
+  const girebilir = (k, is) => { const j = isJ(is); return !!j && !!k && (konMi(j, k) || !!(izin[is] && izin[is][k])); };
   // v513: dosya ekleyebilenler — başmühendis / vekili (birimin bütün işleri), işin arazi mühendisi, işin kontrolü, başmühendisin o iş için izin verdiği kişi
-  const dosyaYukler = (k, is) => { const j = isJ(is); return !!j && !!k && uye.has(k) && (bmMi(k) || amE(is) === k || konK(j) === k || !!(dizin[is] && dizin[is][k])); };
+  const dosyaYukler = (k, is) => { const j = isJ(is); return !!j && !!k && uye.has(k) && (bmMi(k) || amE(is) === k || konMi(j, k) || !!(dizin[is] && dizin[is][k])); };
   const dosKota = is => { let t = 0; dos.forEach(f => { if(f.is === is) t += f.bs; }); return t; };
   // v513: vekilin mesajı yalnız sorumlu olduğu kişilere — kendisine atanmış (ya da devredilmiş) işlerin kontrolleri ve o işlerde giriş yetkisi verilenler
-  const sorumlu = k => { const L = new Set(); Object.keys(ata).forEach(is => { if(amE(is) !== k) return; const j = isJ(is), c = j && konK(j); if(c) L.add(c); Object.keys(izin[is] || {}).forEach(q => L.add(q)); }); L.delete(k); return L; };
+  const sorumlu = k => { const L = new Set(); Object.keys(ata).forEach(is => { if(amE(is) !== k) return; const j = isJ(is); (j ? konL(j) : []).forEach(c => L.add(c)); Object.keys(izin[is] || {}).forEach(q => L.add(q)); }); L.delete(k); return L; };
   const kay = new Map(), girSonra = [];
   tum.forEach(x => {
     const is = x.is != null ? String(x.is) : null;
@@ -21003,14 +21005,14 @@ function ktDurum9(Rb, logs, isler){
       return; }
     if(x.t === "kdsil"){ const f = kdos.get(x.h); if(f && bmMi(x.kim)){ kdos.delete(x.h); kdosSil.push({ fid: f.fid, n: f.n, kim: x.kim, z: x.z }); } return; }
     if(x.t === "hat"){ const met = String(x.met || "").trim().slice(0, 500), L = [...new Set((Array.isArray(x.isl) ? x.isl : []).map(String))].slice(0, 300).filter(i => isJ(i) && (x.kim === bm || amE(i) === x.kim)), kime = new Set();
-      L.forEach(i => { const c = konK(isJ(i)); if(c) kime.add(c); Object.keys(izin[i] || {}).forEach(q => kime.add(q)); }); kime.delete(x.kim);
+      L.forEach(i => { konL(isJ(i)).forEach(c => kime.add(c)); Object.keys(izin[i] || {}).forEach(q => kime.add(q)); }); kime.delete(x.kim);
       if(met && kime.size) msj.push({ id: x.id, kim: x.kim, z: x.z, kime: [...kime], bas: "Hatırlatma", met, isl: L, hat: 1 }); return; }
     if(x.t === "dizin"){ if(is && x.k && uye.has(x.k) && bmMi(x.kim)){ dizin[is] = dizin[is] || {}; if(x.v) dizin[is][x.k] = 1; else delete dizin[is][x.k]; olay.push(x); } return; }
     if(x.t === "dos"){ const bs = +x.bs, b = +x.b, n = +x.n;
       if(is && dosyaYukler(x.kim, is) && /^[0-9a-f]{32}$/.test(x.fid || "") && /^[0-9a-f]{64}$/.test(x.fk || "") && !dos.has(x.fid) && DOS_UZ9.test(x.ad || "") && Number.isInteger(n) && n >= 1 && n <= DOS_PARCA_MAX9 && b > 0 && bs > 0 && bs <= DOS_MAX9 && b <= 4 * DOS_MAX9 && dosKota(is) + bs <= DOS_IS9)
         dos.set(x.fid, { fid: x.fid, fk: x.fk, is, kl: dosAdTemiz9(x.kl, 40) || "Dosyalar", ad: dosAdTemiz9(x.ad, 120), b, bs, n, kim: x.kim, z: x.z, ...(x.dv ? { dv: String(x.dv).slice(0, 40) } : {}) });
       return; }
-    if(x.t === "dsil"){ const f = dos.get(x.h); if(f && (f.kim === x.kim || bmMi(x.kim) || konK(isJ(f.is)) === x.kim)){   /* v542: işin kontrolü de silebilir */ dos.delete(x.h); dosSil.push({ fid: f.fid, n: f.n, kim: x.kim, z: x.z }); } return; }
+    if(x.t === "dsil"){ const f = dos.get(x.h); if(f && (f.kim === x.kim || bmMi(x.kim) || konMi(isJ(f.is), x.kim))){   /* v542: işin kontrolü de silebilir */ dos.delete(x.h); dosSil.push({ fid: f.fid, n: f.n, kim: x.kim, z: x.z }); } return; }
     if(x.t === "devir"){ if(x.kimin){ if(bmMi(x.kim) && amS.has(x.kimin)){ if(x.k && uye.has(x.k) && x.k !== x.kimin) amDevir[x.kimin] = x.k; else delete amDevir[x.kimin]; amDevirZ[x.kimin] = x.z; olay.push(x); } }   /* başmühendis bir arazi mühendisinin devrini değiştirir / geri alır */
       else if(x.kim === bm){ bmVekil = x.k && uye.has(x.k) && x.k !== bm ? x.k : null; olay.push(x); } else if(amS.has(x.kim)){ if(x.k && uye.has(x.k) && x.k !== x.kim) amDevir[x.kim] = x.k; else delete amDevir[x.kim]; amDevirZ[x.kim] = x.z; olay.push(x); } }
     else if(x.t === "msj"){ if(bmMi(x.kim) && (x.bas || x.met)){ let kime = x.kime === "hepsi" ? "hepsi" : (Array.isArray(x.kime) ? x.kime : []);
@@ -21031,7 +21033,7 @@ function ktDurum9(Rb, logs, isler){
   girSonra.forEach(x => { const is = String(x.is); if(!girebilir(x.kim, is) || kay.has(x.id)) return; kay.set(x.id, { id: x.id, is, e: x.e, kim: x.kim, z: x.z, d: "bek", kar: null }); });
   tum.forEach(x => { if(x.t !== "kar" && x.t !== "geri") return; const r = kay.get(x.h); if(!r || r.d !== "bek") return; if(x.t === "geri"){ if(r.kim === x.kim){ r.d = "geri"; r.kar = { kim: x.kim, z: x.z }; } return; } if(!onaylar(x.kim, r.is) || !["onay", "red", "deg"].includes(x.k) || (x.k === "deg" && !x.e2)) return; r.d = x.k; r.kar = { kim: x.kim, z: x.z, not: x.not || "", e2: x.e2 || null }; });
   const onayci = is => amE(is) || bm, sanYetki = (k, is) => !!k && (bmMi(k) || amE(is) === k);
-  return { kay: [...kay.values()], onayci, sanYetki, onaylar, girebilir, bm, bmVekil, bmMi, amE, amMi, amS, amDevir, amDevirZ, msj, uye, ata, izin, san, yok, uyar, olay, konK, isJ, dizin, dos: [...dos.values()], dosSil, dosyaYukler, dosKota, sorumlu, hazir, notlar: [...notlar.values()], kbas: [...kbas.values()], kdos: [...kdos.values()], kdosSil, kutKota, bitok };
+  return { kay: [...kay.values()], onayci, sanYetki, onaylar, girebilir, bm, bmVekil, bmMi, amE, amMi, amS, amDevir, amDevirZ, msj, uye, ata, izin, san, yok, uyar, olay, konK, konK2, konL, konMi, isJ, dizin, dos: [...dos.values()], dosSil, dosyaYukler, dosKota, sorumlu, hazir, notlar: [...notlar.values()], kbas: [...kbas.values()], kdos: [...kdos.values()], kdosSil, kutKota, bitok };
 }
 const ktSonE9 = r => (r.d === "deg" && r.kar && r.kar.e2) ? r.kar.e2 : r.e;
 function ktYazi9(e){ try{ if(!e) return ""; if(e.tip === "ekle" && e.km){ const k = e.km; return `KM · ${k.s} ${k.a} – ${k.e}${k.y ? " (" + yYaz9(k) + ")" : ""} · ${tarih(k.t)}${k.ac ? " · " + k.ac : ""}`; } if(e.tip === "yazi") return (e.alan === "devam" ? "Devam Eden" : (e.yil || "") + " Biten") + " · " + ((e.sonraki || "").replace(/\s+/g, " ").slice(0, 140) || "(boş)"); const t = tanim9(e); return t[0] + (t[1] ? " · " + t[1] : ""); }catch(_){ return "Değişiklik"; } }
@@ -21285,7 +21287,7 @@ function ktTakip9(b, Rb, S, simdi, isler){
     const E = ktGunA9(son), d6 = ktKay9(ktGunEkle9(E, 6)), d7 = ktKay9(ktGunEkle9(E, 7)), d8 = ktKay9(ktGunEkle9(E, 8));
     const gun = Math.round((Date.parse(bugun) - Date.parse(E)) / KT_GUN9), asama = kapali ? 0 : bugun >= d8 ? 3 : bugun >= d7 ? 2 : bugun >= d6 ? 1 : 0;
     const uy = S.uyar.filter(u => u.is === is && u.z > son).sort((a, c) => c.z - a.z)[0] || null;
-    out.push({ j, is, son, E, gun, kapali, d6, d7, d8, asama, kon: S.konK(j), am: S.amE(is), uy }); });
+    out.push({ j, is, son, E, gun, kapali, d6, d7, d8, asama, kon: S.konK(j), kon2: S.konK2 ? S.konK2(j) : null, am: S.amE(is), uy }); });
   return out.sort((a, c) => (c.kapali ? -1 : c.gun) - (a.kapali ? -1 : a.gun));
 }
 // hatırlatma planı (kişi kodlarıyla): { iş: [[kişi, gün, tür]] }
@@ -21293,7 +21295,7 @@ function ktPlanHam9(S, T, bugun, gunSay){
   const P = {};
   T.forEach(t => { const L = []; P[t.is] = L; if(t.kapali) return;
     const bmL = [S.bm, S.bmVekil].filter(Boolean), ekle = (k, g, tur) => { if(k && g >= bugun && !L.some(x => x[0] === k && x[1] === g)) L.push([k, g, tur]); };
-    ekle(t.kon, t.d6, 1); Object.keys(S.izin[t.is] || {}).forEach(k => ekle(k, t.d6, 1));
+    ekle(t.kon, t.d6, 1); ekle(t.kon2, t.d6, 1); Object.keys(S.izin[t.is] || {}).forEach(k => ekle(k, t.d6, 1));
     if(t.am) ekle(t.am, t.d7, 2); else bmL.forEach(k => ekle(k, t.d7, 3));
     let g = t.d8 > bugun ? t.d8 : ktKay9(bugun); for(let i = 0; i < (gunSay || 10); i++){ bmL.forEach(k => ekle(k, g, 3)); g = ktKay9(ktGunEkle9(g, 1)); } });
   return P;
@@ -21308,7 +21310,7 @@ async function ktPlanGonder9(B, S){
   }catch(_){}
 }
 async function ktIlet9(B, kisiler, tur){ try{ const L = [...new Set((kisiler || []).filter(k => k && k !== B.k))]; if(!L.length || !navigator.onLine) return; await bilIstek9("/kt/ilet", { ut: await ktUt9(B.uk), alici: await Promise.all(L.map(k => bilKimlik9(k))), tur }); }catch(_){} }
-async function ktOzetIlet9(B, S, is){ try{ if(!navigator.onLine) return; const j = S.isJ(is), L = [S.bm, S.bmVekil, ...S.amS, ...(B.Rb.dk || []).map(o => o.k), j && S.konK(j), ...Object.keys(S.izin[is] || {})].filter(Boolean), ids = await Promise.all([...new Set(L)].map(k => bilKimlik9(k))); ids.push(await bilKimlik9("yonetici")); await bilIstek9("/kt/ozet", { ut: await ktUt9(B.uk), alici: ids }); }catch(_){} }
+async function ktOzetIlet9(B, S, is){ try{ if(!navigator.onLine) return; const j = S.isJ(is), L = [S.bm, S.bmVekil, ...S.amS, ...(B.Rb.dk || []).map(o => o.k), ...(j && S.konL ? S.konL(j) : [j && S.konK(j)]), ...Object.keys(S.izin[is] || {})].filter(Boolean), ids = await Promise.all([...new Set(L)].map(k => bilKimlik9(k))); ids.push(await bilKimlik9("yonetici")); await bilIstek9("/kt/ozet", { ut: await ktUt9(B.uk), alici: ids }); }catch(_){} }
 // kayıt eklenince: ilgili kişilere anlık bildirim (yalnız tür numarası gider)
 { const _e = ktEkle9; ktEkle9 = async function(B, giris){
     let once = null; try{ if(ktCxB9(B).S && giris.is != null) once = ktTakip9(B.b, B.Rb, ktCxB9(B).S, Date.now()).find(t => t.is === String(giris.is)) || null; }catch(_){}
@@ -21317,7 +21319,7 @@ async function ktOzetIlet9(B, S, is){ try{ if(!navigator.onLine) return; const j
       if(giris.t === "gir" && S){ const rec = S.kay.find(x => x.id === r.id); if(rec && rec.d === "bek") ktIlet9(B, S.amE(is) ? [S.amE(is)] : [S.bm, S.bmVekil], 4); else if(rec && rec.d === "onay" && rec.e && rec.e.tip === "ekle") ktOzetIlet9(B, S, is); }
       if((giris.t === "gir" || giris.t === "yok") && once && once.asama >= 2) ktIlet9(B, [once.am || S.bm, once.uy && once.uy.kim], 7);
       if(giris.t === "kar" && S){ const rec = S.kay.find(x => x.id === giris.h); if(rec){ ktIlet9(B, [rec.kim], 5); if((giris.k === "onay" || giris.k === "deg") && ktSonE9(rec).tip === "ekle") ktOzetIlet9(B, S, rec.is); } }
-      if(giris.t === "uyar" && S){ const j = S.isJ(is); ktIlet9(B, [j && S.konK(j), ...Object.keys(S.izin[is] || {})], 6); }
+      if(giris.t === "uyar" && S){ const j = S.isJ(is); ktIlet9(B, [...(j && S.konL ? S.konL(j) : [j && S.konK(j)]), ...Object.keys(S.izin[is] || {})], 6); }
       if(giris.t === "ata") ktIlet9(B, [giris.am], 8); if(giris.t === "izin" || giris.t === "devir") ktIlet9(B, [giris.k], 8);
       if(S) ktPlanGonder9(B, S);
     }catch(_){}
@@ -21488,12 +21490,12 @@ function ktDagitimHtml9(B, S){
   const dev = Object.keys(S.amDevir).map(a => `<p class="kt9dv"><b>${esc(ktAdK9(B.Rb, a))}</b> işlerini <b>${esc(ktAdK9(B.Rb, S.amDevir[a]))}</b>'e devretti${S.amDevirZ[a] ? " (" + esc(tarih(ktGunA9(S.amDevirZ[a]))) + ")" : ""}.${bmY ? ` <button class="eb" data-kt9dvgeri="${esc(a)}">Geri al</button>` : ""}</p>`).join("");
   return `${bmY ? `<p class="bld9n">Her işin arazi mühendisini seçin; onay ve 7. gün uyarısı ona gider. Seçilmezse ikisi de size gelir. İşe dokununca giriş yetkisi ve şantiye durumu açılır.</p>` : `<p class="bld9n">Size atanmış işlerde giriş yetkisi verebilir ve şantiyeyi açık / kapalı işaretleyebilirsiniz. Arazi mühendisi atamasını başmühendis yapar.</p>`}${dev}
 ${T.map(t => { const benim = S.onaylar(B.k, t.is), kon = S.konK(t.j), izinli = Object.keys(S.izin[t.is] || {});
-    return `<details class="kt9dr${t.kapali ? " kp" : ""}"><summary><span><b>${esc(t.j.ad)}</b><small>Kontrol: ${esc(String(t.j.sef || "").trim())}${kon ? "" : " (telefonu yok)"}${izinli.length ? " · giriş yetkisi: " + izinli.map(k => esc(ktAdK9(B.Rb, k))).join(", ") : ""}${t.kapali ? " · şantiye kapalı" : ""}</small></span>${bmY ? `<select data-kt9data="${esc(t.is)}" aria-label="Arazi mühendisi"><option value="">Arazi müh. yok</option>${amL.map(o => `<option value="${esc(o.k)}"${S.ata[t.is] === o.k ? " selected" : ""}>${esc(o.ad)}</option>`).join("")}</select>` : `<i>${S.ata[t.is] ? esc(ktAdK9(B.Rb, S.ata[t.is])) : "atanmadı"}</i>`}</summary>
+    return `<details class="kt9dr${t.kapali ? " kp" : ""}"><summary><span><b>${esc(t.j.ad)}</b><small>Kontrol: ${esc(String(t.j.sef || "").trim())}${kon ? "" : " (telefonu yok)"}${t.j.sef2 ? " · 2. kontrol: " + esc(String(t.j.sef2).trim()) + (S.konK2 && S.konK2(t.j) ? "" : " (telefonu yok)") : ""}${izinli.length ? " · giriş yetkisi: " + izinli.map(k => esc(ktAdK9(B.Rb, k))).join(", ") : ""}${t.kapali ? " · şantiye kapalı" : ""}</small></span>${bmY ? `<select data-kt9data="${esc(t.is)}" aria-label="Arazi mühendisi"><option value="">Arazi müh. yok</option>${amL.map(o => `<option value="${esc(o.k)}"${S.ata[t.is] === o.k ? " selected" : ""}>${esc(o.ad)}</option>`).join("")}</select>` : `<i>${S.ata[t.is] ? esc(ktAdK9(B.Rb, S.ata[t.is])) : "atanmadı"}</i>`}</summary>
 <div class="kt9di">${benim ? `<div class="yc9"><button data-kt9san2="${esc(t.is)}|0" class="${t.kapali ? "" : "on"}">Şantiye açık</button><button data-kt9san2="${esc(t.is)}|1" class="${t.kapali ? "on" : ""}">Kapalı</button></div>` : `<p class="bld9n">Şantiye ${t.kapali ? "kapalı" : "açık"}; bu işte başmühendis ya da işin arazi mühendisi değiştirir.</p>`}
 ${benim ? `<small class="kt9da">KM ve haftalık ilerleme girişi (kontrol izinliyse ya da girişi başkası yapacaksa)</small>${kisiler.map(o => `<label class="kt9iz"><input type="checkbox" data-kt9dizin="${esc(t.is)}|${esc(o.k)}"${S.izin[t.is] && S.izin[t.is][o.k] ? " checked" : ""}${o.k === kon ? " disabled checked" : ""}><span>${esc(o.ad)}${o.k === kon ? " (kontrol)" : ""}</span></label>`).join("") || `<p class="bld9n">Yetki verilecek kişi yok.</p>`}` : `<p class="bld9n">Bu işte giriş yetkisini başmühendis ya da işin arazi mühendisi verir.</p>`}${ktDosIzinHtml9(B, S, t)}</div></details>`; }).join("") || `<p class="bld9n">Birimde iş yok.</p>`}`;
 }
-function ktDosIzinHtml9(B, S, t){ try{ if(!S.bmMi(B.k)) return ""; const kon = S.konK(t.j), am = S.amE(t.is), L = (B.Rb.am || []).concat(B.Rb.dk || []).filter(o => o.k && o.k !== S.bm);
-    return `<small class="kt9da">Dosya ekleme yetkisi (başmühendis, işin arazi mühendisi ve kontrolü zaten ekleyebilir)</small>${L.map(o => { const zaten = o.k === kon || o.k === am || S.bmMi(o.k); return `<label class="kt9iz"><input type="checkbox" data-kt9ddos="${esc(t.is)}|${esc(o.k)}"${zaten || (S.dizin[t.is] && S.dizin[t.is][o.k]) ? " checked" : ""}${zaten ? " disabled" : ""}><span>${esc(o.ad)}${o.k === am ? " (arazi müh.)" : o.k === kon ? " (kontrol)" : S.bmMi(o.k) ? " (vekil)" : ""}</span></label>`; }).join("") || `<p class="bld9n">Yetki verilecek kişi yok.</p>`}`; }catch(_){ return ""; } }
+function ktDosIzinHtml9(B, S, t){ try{ if(!S.bmMi(B.k)) return ""; const kon = S.konK(t.j), kon2 = S.konK2 ? S.konK2(t.j) : null, am = S.amE(t.is), L = (B.Rb.am || []).concat(B.Rb.dk || []).filter(o => o.k && o.k !== S.bm);
+    return `<small class="kt9da">Dosya ekleme yetkisi (başmühendis, işin arazi mühendisi ve kontrolü zaten ekleyebilir)</small>${L.map(o => { const zaten = o.k === kon || o.k === kon2 || o.k === am || S.bmMi(o.k); return `<label class="kt9iz"><input type="checkbox" data-kt9ddos="${esc(t.is)}|${esc(o.k)}"${zaten || (S.dizin[t.is] && S.dizin[t.is][o.k]) ? " checked" : ""}${zaten ? " disabled" : ""}><span>${esc(o.ad)}${o.k === am ? " (arazi müh.)" : (o.k === kon || o.k === kon2) ? " (kontrol)" : S.bmMi(o.k) ? " (vekil)" : ""}</span></label>`; }).join("") || `<p class="bld9n">Yetki verilecek kişi yok.</p>`}`; }catch(_){ return ""; } }
 function ktDagitimCiz9(){ const el = document.getElementById("kt9dg"), B = ktBen9(), S = KT_S9; if(!el || !B || !S) return; const acik = [...el.querySelectorAll("details[open] select, details[open] [data-kt9san2]")].map(x => (x.dataset.kt9data || x.dataset.kt9san2 || "").split("|")[0]); el.innerHTML = ktDagitimHtml9(B, S) + (B.dn ? `<button class="eb" data-kt9dndon>‹ Denemeye dön</button>` : ""); el.querySelectorAll("details").forEach(dt => { const x = dt.querySelector("[data-kt9san2]"); if(x && acik.includes(x.dataset.kt9san2.split("|")[0])) dt.open = true; }); }
 function ktDagitim9(){ const B = ktBen9(); if(!B || !KT_S9 || !(KT_S9.bmMi(B.k) || KT_S9.amMi(B.k))) return; KT_DNGEC9 = true; try{ altSayfa(IK("kisi"), "Yetki dağıtımı", B.b, `<div class="kt9" id="kt9dg"></div>`, null, "kf9s"); }finally{ KT_DNGEC9 = false; } ktDagitimCiz9(); }
 // ---------- mesaj: yalnız başmühendis yazar; metin buluttaki şifreli defterle gider, bildirimde yalnız "yeni mesaj" yazar ----------
@@ -21831,7 +21833,7 @@ async function dosIndir9(X, f, ilerle){
   try{ await idbYaz9(dosSaklaAd9(f.fid), { blob, ad: f.ad, t: Date.now(), b: f.b }); }catch(_){}
   return blob;
 }
-const dosSiler9 = (X, f) => !!(X && !X.yon && f && (f.kim === X.k || X.S.bmMi(X.k) || (X.S.konK && X.S.isJ && X.S.konK(X.S.isJ(f.is)) === X.k)));
+const dosSiler9 = (X, f) => !!(X && !X.yon && f && (f.kim === X.k || X.S.bmMi(X.k) || (X.S.konMi ? (X.S.isJ && X.S.konMi(X.S.isJ(f.is), X.k)) : (X.S.konK && X.S.isJ && X.S.konK(X.S.isJ(f.is)) === X.k))));
 async function dosSil9(X, f){ if(ROL9 || X.rol) throw new Error("Deneme görünümü: dosya silinmez"); if(X.yon || !dosSiler9(X, f)) throw new Error("Bu dosyayı yükleyen, işin kontrolü ya da başmühendis silebilir");
   await ktEkle9(X, { t: "dsil", h: f.fid });
   for(let i = 0; i < f.n; i++){ try{ await dosPut9(X.W, X.kova + BULUT_GL9 + await dosParcaAd9(f.fid, i), new Uint8Array(0)); }catch(_){} }   // buluttaki yeri boşaltılır
@@ -24005,10 +24007,56 @@ function isGeriAl9(id){
   try{ bulutPlanla9(); }catch(_){}
   bildir("İş geri alındı");
 }
+// =====================================================================
+// v550: işe telefondan kontrol atama + ikinci kontrol (yalnız yönetici, düzenleme modunda iş kartından)
+// · İşin kontrolü "sef", ikinci kontrolü "sef2" alanında durur (ad olarak; kadroya adı aynı yazılan kullanıcı kendiliğinden bağlanır).
+// · İkisi de işi görür ve veri girebilir; hatırlatmalar ikisine de gider; haftalık veriyi biri girince iş "girildi" sayılır (takip iş bazlıdır).
+// · Değişiklik listesine "sef9" olarak yazılır; program 1.3.30'dan itibaren alır. Eski program almazsa telefon her yüklemede yeniden uygular.
+// =====================================================================
+const sefTemiz9 = s => String(s == null ? "" : s).replace(/\s+/g, " ").trim().slice(0, 80);
+const sefCift9 = j => [sefTemiz9(j && j.sef), sefTemiz9(j && j.sef2)];
+function sefYaz9(R, id, v){ const j = isBul9(R, id); if(!j) return false; const a = sefTemiz9(v && v[0]), b = sefTemiz9(v && v[1]); j.sef = a; if(b) j.sef2 = b; else delete j.sef2; return true; }
+{ const _u550 = uygula9, _t550 = tekrar9, _n550 = tanim9;
+  uygula9 = function(R, e, ters){ if(e && e.tip === "sef9") return sefYaz9(R, e.is, ters ? e.onceki : e.sonraki); return _u550.apply(this, arguments); };
+  tekrar9 = function(R, e){ if(e && e.tip === "sef9"){ const j = isBul9(R, e.is); if(!j || JSON.stringify(sefCift9(j)) === JSON.stringify([sefTemiz9((e.sonraki || [])[0]), sefTemiz9((e.sonraki || [])[1])])) return false; return sefYaz9(R, e.is, e.sonraki); } return _t550.apply(this, arguments); };
+  tanim9 = function(e){ if(e && e.tip === "sef9"){ const y = v => (v || []).map(sefTemiz9).filter(Boolean).join(" + ") || "yok"; return ["Kontrol ataması", `${e.ad || ""}: ${y(e.onceki)} → ${y(e.sonraki)}`]; } return _n550.apply(this, arguments); }; }
+{ const _k550 = kart9; kart9 = function(j){ let h = _k550.apply(this, arguments); try{ if(j && YON9 && !j._harici9 && !j._sil9){ const c = sefCift9(j).filter(Boolean); h = h.replace(/(<button class="dz9e" data-dz9ekle>)/, `<button class="dz9e ilb9d sef9d" data-sef9ac="${esc(j.id)}">${IK("kisi")}Kontrol ata${c.length ? " · " + esc(c.join(" + ")) : ""}</button>$1`); } }catch(_){} return h; }; }
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-sef9ac]"); if(b && YON9 && DUZ9){ e.stopPropagation(); sefSayfa9(b.dataset.sef9ac); } }, true);
+function sefAdlar9(){ const M = new Map(); (ISLER || []).forEach(j => sefCift9(j).forEach(a => { if(a && !M.has(ktN9(a))) M.set(ktN9(a), a); })); return [...M.values()].sort((a, b) => a.localeCompare(b, "tr")); }
+function sefSayfa9(id){
+  const j = byId(id); if(!j || !YON9) return; const [a0, b0] = sefCift9(j);
+  const ov = altSayfa(IK("kisi"), "Kontrol ata", j.ad, `<div class="ilb9 sef9">
+<div class="card"><label for="sef9a">Kontrol</label><input id="sef9a" type="text" list="sef9dl" autocomplete="off" maxlength="80" value="${esc(a0)}" placeholder="Adı soyadı">
+<label for="sef9b">İkinci kontrol <small>(isteğe bağlı)</small></label><input id="sef9b" type="text" list="sef9dl" autocomplete="off" maxlength="80" value="${esc(b0)}" placeholder="Adı soyadı">
+<datalist id="sef9dl">${sefAdlar9().map(a => `<option value="${esc(a)}">`).join("")}</datalist></div>
+<p class="bld9n">Adı, Kullanıcılar'daki adıyla aynı yazın; kişi birimin kadrosuna kontrol olarak kendiliğinden bağlanır. İki kontrol de işi görür ve veri girebilir, hatırlatmalar ikisine de gider; haftalık veriyi biri girince iş girilmiş sayılır.</p>
+<p class="sef9h" id="sef9h" aria-live="polite"></p>
+<button class="btn" type="button" data-sef9kaydet>Kaydet</button></div>`, null, "kf9s");
+  if(!ov) return;
+  ov.addEventListener("input", () => { const h = ov.querySelector("#sef9h"); if(h) h.textContent = ""; });
+  ov.addEventListener("click", async ev => { if(!ev.target.closest("[data-sef9kaydet]")) return;
+    let a = sefTemiz9(ov.querySelector("#sef9a").value), b = sefTemiz9(ov.querySelector("#sef9b").value); const h = ov.querySelector("#sef9h");
+    if(!a && b){ a = b; b = ""; }
+    if(a && b && ktN9(a) === ktN9(b)){ if(h) h.textContent = "İki kontrol aynı kişi olamaz."; return; }
+    // aynı kişi başka işte farklı yazılmışsa oradaki yazım kullanılır (kadroda iki ayrı ad oluşmasın)
+    const L = sefAdlar9(), es = x => x ? (L.find(y => ktN9(y) === ktN9(x)) || x) : ""; a = es(a); b = es(b);
+    if(a === a0 && b === b0){ kapatAlt(); return; }
+    try{ await degistir9({ tip: "sef9", is: j.id, ad: j.ad, onceki: [a0, b0], sonraki: [a, b] }); kapatAlt(); try{ bulutPlanla9(); }catch(_){} bildir(a ? "Kontrol atandı: " + [a, b].filter(Boolean).join(" + ") : "Kontrol kaldırıldı"); }
+    catch(err){ if(h) h.textContent = (err && err.message) || "Kaydedilemedi"; } });
+}
+// ---------- Silinen İşler: bütün yıllar, birim adının altında, silinme tarihiyle ----------
 function silinenSayfa9(){
-  const L = silinenler9();
-  const satir = j => { const x = j._sil9 || {}; return `<button class="sil9s" data-silac9="${esc(j.id)}"><b>${esc(j.ad)}</b><small>${esc([(j.il || []).join(", "), j.firma].filter(Boolean).join(" · "))}</small><small class="n">Silindi: ${esc(silTarih9(x.t))} · Neden: ${esc(x.n || "–")}</small></button>`; };
-  altSayfa(IK("cop"), "Silinen İşler", L.length ? L.length + " iş" : "Silinen iş yok", L.length ? `<div class="sil9l">${L.map(satir).join("")}</div>` : `<p class="oz9bos">Silinen iş yok.</p>`, null, "kf9s");
+  const L = [];
+  silinenler9().forEach(j => { const x = j._sil9 || {}; L.push({ j, b: String(j.birim || "").trim(), t: +x.t || 0, tar: x.t ? silTarih9(x.t) : "", n: x.n || "" }); });
+  // programda yılı içinde silinen işler (günü kayıtlı değil: yalnız yılı yazılır)
+  try{ Object.keys((D && D.silinen) || {}).forEach(y => ((D.silinen[y]) || []).forEach(x => { if(!x || !x.ad) return; L.push({ x, b: String(x.birim || "").trim(), t: Date.UTC(+y, 11, 31), tar: String(y), prg: 1 }); })); }catch(_){}
+  const G = new Map(); L.forEach(o => { const k = o.b || ""; if(!G.has(k)) G.set(k, []); G.get(k).push(o); });
+  const sira = [...G.keys()].sort((a, b) => !a ? 1 : !b ? -1 : a.localeCompare(b, "tr"));
+  const satir = o => o.j
+    ? `<button class="sil9s" data-silac9="${esc(o.j.id)}"><b>${esc(o.j.ad)}</b><small>${esc([(o.j.il || []).join(", "), o.j.firma].filter(Boolean).join(" · "))}</small><small class="n">Silindi: ${esc(o.tar || "–")} · Neden: ${esc(o.n || "–")}</small></button>`
+    : `<div class="sil9s prg"><b>${esc(o.x.ad)}</b><small>${esc([(o.x.il || []).join(", "), o.x.firma].filter(Boolean).join(" · "))}</small><small class="n">Silindi: ${esc(o.tar)} · programda silindi</small></div>`;
+  const h = sira.map(b => { const A = G.get(b).sort((p, q) => q.t - p.t); return `<div class="sil9g"><div class="sil9bas"><b>${esc(b || "Diğer")}</b><i>${A.length} iş</i></div>${A.map(satir).join("")}</div>`; }).join("");
+  altSayfa(IK("cop"), "Silinen İşler", L.length ? L.length + " iş · bütün yıllar" : "Silinen iş yok", L.length ? `<div class="sil9l">${h}</div>` : `<p class="oz9bos">Silinen iş yok.</p>`, null, "kf9s");
 }
 
 // ---------- günün özeti: kayıt (yalnız yönetici), dağıtım, sayfa ----------
@@ -24412,7 +24460,12 @@ html.koyu .oz9i{ border-top-color:#1e293b; } html.koyu .oz9i b{ color:#f1f5f9; }
 .sil9b{ display:flex; align-items:center; gap:10px; background:#fef2f2; border:1px solid #fecaca; color:#7f1d1d; border-radius:14px; padding:10px 12px; margin-bottom:12px; } .sil9b .ik{ width:20px; height:20px; flex:none; } .sil9b div{ flex:1; display:flex; flex-direction:column; gap:2px; } .sil9b b{ font-size:13.5px; } .sil9b small{ font-size:12.5px; }
 .sil9b button{ flex:none; border:1px solid #b91c1c; color:#b91c1c; background:#fff; border-radius:10px; padding:6px 10px; font:inherit; font-size:12.5px; font-weight:700; }
 .sil9btn{ background:#b91c1c !important; } .sil9vz{ margin-top:8px; background:#f1f5f9 !important; color:#334155 !important; } .sil9h{ color:#b91c1c; font-size:13px; min-height:0; margin:4px 0; }
-.sil9l{ display:flex; flex-direction:column; } .sil9s{ text-align:left; display:flex; flex-direction:column; gap:2px; padding:10px 2px; border:0; border-top:1px solid #eef2f7; background:none; font:inherit; color:inherit; } .sil9s b{ font-size:14px; } .sil9s small{ font-size:12px; color:#64748b; } .sil9s small.n{ color:#b91c1c; }
+.sil9l{ display:flex; flex-direction:column; }
+.sil9g{ display:flex; flex-direction:column; } .sil9bas{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin:12px 2px 4px; padding-bottom:4px; border-bottom:1.5px solid #fed7aa; } .sil9g:first-child .sil9bas{ margin-top:2px; } .sil9bas b{ font-size:13px; font-weight:800; color:#c2410c; } .sil9bas i{ font-style:normal; font-size:11px; color:#64748b; }
+div.sil9s.prg{ cursor:default; opacity:.85; }
+.gt9bs{ display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 6px; } .gt9bs button{ font:inherit; font-size:12.5px; font-weight:700; padding:6px 11px; border-radius:999px; border:1.5px solid #cbd5e1; background:#fff; color:#334155; } .gt9bs button.on{ background:#ea580c; border-color:#ea580c; color:#fff; }
+.kok9a .ksat.kbsic{ padding-left:22px; } .kok9a .ksat.kbsic .km b{ font-weight:600; } .kbstm{ margin:12px 0 4px; width:100%; } button.kyil.kbir.uz2{ font-size:min(11.5px, 3vw); }
+.sef9 input{ width:100%; box-sizing:border-box; font-size:16px; padding:10px 12px; border:1.5px solid #cbd5e1; border-radius:10px; background:#fff; color:#0f172a; } .sef9 label small{ font-weight:600; color:#64748b; } .sef9h{ min-height:16px; margin:0; font-size:12.5px; font-weight:700; color:#b91c1c; } .sil9s{ text-align:left; display:flex; flex-direction:column; gap:2px; padding:10px 2px; border:0; border-top:1px solid #eef2f7; background:none; font:inherit; color:inherit; } .sil9s b{ font-size:14px; } .sil9s small{ font-size:12px; color:#64748b; } .sil9s small.n{ color:#b91c1c; }
 .ima9p{ font-size:14px; color:#334155; } .ima9l{ display:flex; flex-direction:column; gap:8px; margin-top:8px; } .ima9l button{ border:1px solid #cbd5e1; border-radius:12px; background:#fff; padding:11px 12px; font:inherit; font-size:14px; font-weight:700; text-align:left; } .ima9l button.on{ border-color:#2563eb; background:#eff6ff; color:#1d4ed8; }
 .bil9ust{ display:flex; align-items:center; gap:8px; margin:6px 0; } .bil9ust span{ flex:1; font-size:13px; font-weight:700; color:#334155; } .bil9ust button{ border:1px solid #cbd5e1; background:#fff; border-radius:9px; padding:5px 9px; font:inherit; font-size:12px; }
 .bil9l{ display:flex; flex-direction:column; } .bil9r{ display:flex; align-items:center; gap:10px; padding:9px 0; border-top:1px solid #eef2f7; font-size:14px; } .bil9r input{ width:19px; height:19px; flex:none; } .bil9r .ad{ flex:1; min-width:0; }
@@ -24767,7 +24820,7 @@ function kokBirim9(){ try{ if(ROL9 && ROL_B9) return ROL_B9.b; if(YON9 || !D || 
     if(L.length > 1 && KK9 && KOK_BGERI9 !== KK9){ KOK_BGERI9 = KK9; try{ const s = (JSON.parse(localStorage.getItem(KOK_BLS9) || "{}") || {})[KK9]; if(s && L.includes(s)) KT_AB9 = s; }catch(_){} }
     return !L.length ? "" : L.includes(KT_AB9) ? KT_AB9 : L[0]; }catch(_){ return ""; } }
 function kokBirimDeg9(){ const L = kokBirimL9(); if(L.length < 2) return ""; const simdi = kokBirim9(), sonra = L[(L.indexOf(simdi) + 1) % L.length]; if(!sonra || sonra === simdi) return ""; KT_AB9 = sonra;
-  try{ const o = JSON.parse(localStorage.getItem(KOK_BLS9) || "{}") || {}; o[KK9] = sonra; localStorage.setItem(KOK_BLS9, JSON.stringify(o)); }catch(_){} KOK9.sec = new Set(); KOK9.acik = new Set(); KOK9.yil = ""; KOK9.kt = "v"; KOK9.isek = ""; KOK9.iara = ""; KOK9.dara = ""; return sonra; }
+  try{ const o = JSON.parse(localStorage.getItem(KOK_BLS9) || "{}") || {}; o[KK9] = sonra; localStorage.setItem(KOK_BLS9, JSON.stringify(o)); }catch(_){} KOK9.sec = new Set(); KOK9.acik = new Set(); KOK9.yil = ""; KOK9.kt = "v"; KOK9.isek = ""; KOK9.birEl = 0; KOK9.iara = ""; KOK9.dara = ""; return sonra; }
 function kokBen9(){ try{ if(ROL9 && ROL_B9) return ROL_B9; if(YON9 && !ROL9) return D ? kokYonB9() : null; const b = kokBirim9(); if(!b) return kokDisB9(); const B = ktBen9(b); return B && B.b === b && !B.dn ? B : null; }catch(_){ return null; } }
 // v536: hiçbir birimin kadrosunda olmayan kullanıcı (birim düzeninden önce kaydedilenler) — yeni anasayfayı yetkisi kadar görür; birim kaydı, Hatırlat, Not ve
 // Kontrol Paneli yoktur; Kütüphane'de yalnız kendi telefonundaki Özel bölüm vardır. "Sadece KMZ" kullanıcısı ve kadroda olup birimi yeni anasayfaya açılmamış kişi eski sayfasında kalır.
@@ -24941,7 +24994,7 @@ function kokAna9(){
   const bol = k => { const e = esc(k); if(!bolG || k.indexOf("-") < 0) return e; const i = e.indexOf("-"); return e.slice(0, i + 1) + "<br>" + e.slice(i + 1); };
   const tablo = il.R.length ? `<table class="kilt${kol.length > 3 ? " dar" : ""}${kol.length > 5 ? " sik" : ""}${il.R.length > 4 ? " cok" : ""}"${kol.length > 8 ? ` style="min-width:${Math.round(84 + (kol.length + 2) * 44)}px"` : ""}><colgroup><col style="width:${ilG}%">${kol.concat(["", ""]).map(() => `<col style="width:${gen}%">`).join("")}</colgroup><thead><tr><th>İl</th>${kol.map(k => `<th>${k === "*" ? "Diğer" : bol(k)}</th>`).join("")}<th>${kol.length > 5 ? "Para" : "Parasal"}</th><th>Km %</th></tr></thead><tbody>${il.R.map(r => `<tr data-kok9il="${esc(r.key)}"${r.J.length ? "" : ' class="bosil"'}><td>${esc(r.ad)}</td>${kol.map(k => stH(k)(r)).join("")}<td class="yz">${kokY9(r.nk)}</td><td class="yz">${kokY9(r.km)}</td></tr>`).join("")}</tbody></table>` : '<div class="kbos">İş yok.</div>';
   const graf = dn.D.length ? dn.D.map((d, i) => `<button class="ksut${(dn.simdi != null ? d.k === dn.simdi : i === dn.D.length - 1) ? " son" : ""}" data-kok9don="${d.k}"><b>${f2(d.km)}</b><span class="kcbk"><i style="height:${Math.round(8 + d.km / mx * 92)}%"></i></span><small>${esc(d.et).replace("|", "<br>")}</small></button>`).join("") : '<div class="kbos">Bu yıl henüz km girilmedi.</div>';
-  return `<div class="kok9g">${YON9 && !ROL9 && DUZ9 ? serit9() : ""}<div class="kysat">${yillar().length > 1 ? `<button class="kyil" data-yilsec>${esc(String(D.yil))} ▾</button>` : `<span class="kyil">${esc(String(D.yil))}</span>`}${KOK_BL9.length ? `<button class="kyil kbir${kokBirKisa9(KOK9.bir).length > 13 ? " uz" : ""}" data-kok9bir aria-label="Birim seç">${esc(kokBirKisa9(KOK9.bir) || "Tümü")} ▾</button>` : ""}<i></i>${kon}${rap}${hat}</div>
+  return `<div class="kok9g">${YON9 && !ROL9 && DUZ9 ? serit9() : ""}<div class="kysat">${yillar().length > 1 ? `<button class="kyil" data-yilsec>${esc(String(D.yil))} ▾</button>` : `<span class="kyil">${esc(String(D.yil))}</span>`}${KOK_BL9.length ? `<button class="kyil kbir${kokBirEt9(KOK9.bir).length > 13 ? " uz" : ""}${kokBirEt9(KOK9.bir).length > 18 ? " uz2" : ""}" data-kok9bir aria-label="Birim seç">${esc(kokBirEt9(KOK9.bir) || "Tümü")} ▾</button>` : ""}<i></i>${kon}${rap}${hat}</div>
 <div class="kkutular">${kutu}</div>
 <div class="kkart kilk"><h2>İl Bazlı Durum</h2>${tablo}</div>
 <div class="kkart kgk"><h2><span>Km İlerlemesi</span><span class="kgtop"><b>${f2(yap)}</b> / ${f2(hed)}</span><div class="kgsec"><button data-kok9g="h"${KOK9.g === "h" ? ' class="on"' : ""}>Hafta</button><button data-kok9g="a"${KOK9.g === "a" ? ' class="on"' : ""}>Ay</button><button data-kok9g="y"${KOK9.g === "y" ? ' class="on"' : ""}>Yıl</button></div></h2><div class="kgkay" id="kok9gk">${graf}</div></div></div>`;
@@ -24956,8 +25009,8 @@ function kokSira9(AL){ const iki = kokFzIki9(); return krSira9(ISLER).map((o, i)
 const kokSekli9 = B => !!(B && (B.yon || B.dis));
 const kokAraM9 = (j, il) => fold(String(j.ad || "") + " " + String(j.firma || "") + " " + (il != null ? il : (j.il || []).join(" ")));
 const kokAraT9 = q => fold(q).split(/\s+/).filter(Boolean);
-function kokIslL9(AL){ const BL0 = kokSekli9(kokBen9()) ? kokYonBirimler9() : [], BL = BL0.length > 1 ? BL0 : []; if(KOK9.isek && !BL.includes(KOK9.isek)) KOK9.isek = "";
-  const T = kokSira9(AL).filter(o => !KOK9.isek || String(o.j.birim || "").trim() === KOK9.isek), A = kokAraT9(KOK9.iara), L = A.length ? T.filter(o => { const m = kokAraM9(o.j, o.il); return A.every(t => m.includes(t)); }) : T;
+function kokIslL9(AL){ const BL0 = kokSekli9(kokBen9()) ? kokYonBirimler9() : [], BL = BL0.length > 1 ? BL0 : []; if(BL.length) kokBirHaz9(BL); else KOK9.isek = "";
+  const T = kokSira9(AL).filter(o => kokBirUy9(o.j, KOK9.isek)), A = kokAraT9(KOK9.iara), L = A.length ? T.filter(o => { const m = kokAraM9(o.j, o.il); return A.every(t => m.includes(t)); }) : T;
   return { BL, T, L, ara: A.length > 0 }; }
 const kokIslSay9 = X => `${esc(String(D.yil))} · ${X.L.length}${X.L.length !== X.T.length ? " / " + X.T.length : ""} iş · tutarlar TL`;
 function kokIslTablo9(AL, X){
@@ -24979,7 +25032,7 @@ const kokAraKutu9 = (id, deger) => `<div class="kara9"><input id="${id}" type="s
 function kokIsler9(){
   const AL = kokAlan9(), X = kokIslL9(AL);
   return `<div class="kok9s" id="kok9isl"><div class="ksbas"><h1>İşler<small id="kok9isay">${kokIslSay9(X)}</small></h1><button class="kdg tur" data-kok9="pdf">${IK("pdf")}PDF</button></div>
-${X.BL.length ? `<div class="kybs kyis"><button data-kok9isek=""${KOK9.isek ? "" : ' class="on"'}>Tümü</button>${X.BL.map(b => `<button data-kok9isek="${esc(b)}"${KOK9.isek === b ? ' class="on"' : ""}>${esc(b)}</button>`).join("")}</div>` : ""}${kokAraKutu9("kok9iara", KOK9.iara)}
+${X.BL.length ? `<div class="kybs kyis">${kokBsCip9("data-kok9isek", KOK9.isek)}</div>` : ""}${kokAraKutu9("kok9iara", KOK9.iara)}
 ${AL.eksik.length ? `<div class="kuy">İhale Bilgileri'nde bulunamayan sütun: ${esc(AL.eksik.join(", "))}</div>` : ""}
 <div class="kkart" id="kok9islt">${kokIslTablo9(AL, X)}</div></div>`;
 }
@@ -25227,7 +25280,36 @@ async function kokOzBasSil9(id){
 // =====================================================================
 const KOK_YT9 = 20 * 1024 * 1048576, KOK_YON9 = { B: null, U: {}, S: null, yuk: null, ist: false, sek: "", d: null, dHazir: false, dt: 0 };
 function kokYonB9(){ const Y = KOK_YON9; if(!Y.B) Y.B = { yon: 1, b: "", r: "yon", k: "\u0002yon", Rb: { bm: null, am: [], dk: [], kon: {} }, is: new Set(), W: null, C: null, kova: "" }; if(!Y.ist){ Y.ist = true; kokYonYuk9(); } return Y.B; }
-const kokYonBirimler9 = () => [...new Set((ISLER || []).filter(j => !j._harici9).map(j => String(j.birim || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "tr"));
+// v550: "Yapım Birimleri" — Yol Yapım, Üstyapı, Sanat Yapıları birlikte. GT'den başka birimlerin işi eklenince birim seçimi şöyle olur:
+// Tümü · Yapım Birimleri (varsayılan) · üç birim tek tek · diğer birimler tek tek. Başka birim yokken her şey eskisi gibidir (Tümü + birimler).
+const KOK_YAP9 = "\u0001yapim", KOK_YAPAD9 = "Yapım Birimleri";
+const kokYapMi9 = b => /yol ?yapim|ust ?yapi|sanat/.test(fold(String(b || "")));
+const kokBirHam9 = () => [...new Set((ISLER || []).filter(j => !j._harici9).map(j => String(j.birim || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "tr"));
+function kokBirGrup9(BL){ let Y = BL.filter(kokYapMi9); if(!Y.length){ const P = new Set((ISLER || []).filter(j => !j._harici9 && !j.gt9).map(j => String(j.birim || "").trim())); Y = BL.filter(b => P.has(b)); } const DG = BL.filter(b => !Y.includes(b)); return { Y, DG, var: Y.length > 0 && DG.length > 0 }; }
+const kokYonBirimler9 = () => { const BL = kokBirHam9(), G = kokBirGrup9(BL); return G.var ? G.Y.concat(G.DG) : BL; };
+// v550: iş başlıkları. Programdaki işler "Yapım" sayılır; GT'den eklenen işe başlık seçilir (Yapım, Müşavirlik, Bakım Onarım, Proje ya da elle).
+// Seçim anahtarları: Yapım Birimleri · birim adı (o birimin YAPIM işleri) · birim¦¦başlık (o birimin o başlıktaki işleri). Birden fazlası birlikte seçilebilir.
+const KOK_COK9 = "\u0002", KOK_BASL9 = ["Yapım", "Müşavirlik", "Bakım Onarım", "Proje"];
+const kokBasJ9 = j => { const a = String((j && j.alt9) || "").replace(/\s+/g, " ").trim(); return !a || fold(a) === "yapim" ? "" : a; };
+const kokBsL9 = v => String(v || "").split(KOK_COK9).filter(Boolean);
+const kokTekUy9 = (j, k) => { const b = String(j.birim || "").trim(), a = kokBasJ9(j); if(k === KOK_YAP9) return !a && KOK_YL9.has(b); const i = k.indexOf(KOK_AYR9); return i < 0 ? (b === k && !a) : (b === k.slice(0, i) && a === k.slice(i + KOK_AYR9.length)); };
+const kokBirUy9 = (j, v) => { const L = kokBsL9(v); return !L.length || L.some(k => kokTekUy9(j, k)); };
+const kokBsDegis9 = (v, k) => { if(!k) return ""; const L = kokBsL9(v), i = L.indexOf(k); if(i >= 0) L.splice(i, 1); else L.push(k); return L.join(KOK_COK9); };
+const kokBsVar9 = (v, k) => k ? kokBsL9(v).includes(k) : !kokBsL9(v).length;
+const kokBsAd9 = (k, uzun) => { if(!k) return "Tümü"; if(k === KOK_YAP9) return KOK_YAPAD9; const i = k.indexOf(KOK_AYR9); return i < 0 ? (uzun ? k : kokBirKisa9(k)) : kokBirKisa9(k.slice(0, i)) + " – " + k.slice(i + KOK_AYR9.length); };
+const kokBirEt9 = v => { const L = kokBsL9(v); if(!L.length) return ""; if(L.length > 1) return L.length + " seçim"; return L[0] === KOK_YAP9 && innerWidth < 360 ? "Yap. Bir." : kokBsAd9(L[0]); };
+let KOK_YL9 = new Set(), KOK_DV9 = false, KOK_BY9 = [], KOK_ALT9 = [], KOK_IZ9 = new Set(), KOK_SIRA9 = [];
+// birim listesinden seçim düzenini kurar: yapım işi olan birimler (çıplak satır), birimlerin diğer başlıkları, izinli anahtarlar; ilk kez "başka bir şey" görülünce varsayılan Yapım Birimleri olur
+function kokBirHaz9(BL){ BL = BL || []; const G = kokBirGrup9(BL), I = (ISLER || []).filter(j => !j._harici9); KOK_YL9 = new Set(G.Y); KOK_ALT9 = kokAltL9();
+  KOK_BY9 = BL.filter(b => I.some(j => String(j.birim || "").trim() === b && !kokBasJ9(j)));
+  KOK_DV9 = BL.length > 1 && G.Y.length > 0 && (G.DG.length > 0 || KOK_ALT9.length > 0);
+  KOK_SIRA9 = []; BL.forEach(b => { if(KOK_BY9.includes(b)) KOK_SIRA9.push({ k: b, b }); KOK_ALT9.filter(a => a.b === b).forEach(a => KOK_SIRA9.push({ k: a.k, b, a: a.a })); }); KOK_ALT9.filter(a => !BL.includes(a.b)).forEach(a => KOK_SIRA9.push({ k: a.k, b: a.b, a: a.a, tek: !BL.length }));
+  KOK_IZ9 = new Set(KOK_SIRA9.map(x => x.k).concat(KOK_DV9 ? [KOK_YAP9] : []));
+  if(KOK_DV9 && !KOK9.birEl){ KOK9.birEl = 1; KOK9.bir = KOK9.isek = KOK_YAP9; try{ KOK_YON9.sek = KOK_YAP9; }catch(_){} }
+  const tz = v => kokBsL9(v).filter(k => KOK_IZ9.has(k)).join(KOK_COK9); KOK9.bir = tz(KOK9.bir); KOK9.isek = tz(KOK9.isek); try{ KOK_YON9.sek = tz(KOK_YON9.sek); }catch(_){} }
+// sekme şeridi (İşler ve açılan sayfalar): Tümü · Yapım Birimleri · birimler ve başlıkları; dokununca eklenir / çıkar
+function kokBsCip9(attr, v){ if(!KOK_SIRA9.length) return ""; const d = (k, t) => `<button ${attr}="${esc(k)}"${kokBsVar9(v, k) ? ' class="on"' : ""}>${esc(t)}</button>`;
+  return d("", "Tümü") + (KOK_DV9 ? d(KOK_YAP9, KOK_YAPAD9) : "") + KOK_SIRA9.map(x => d(x.k, x.a ? (x.tek ? x.a : kokBirKisa9(x.b) + " – " + x.a) : x.b)).join(""); }
 const kokYdTemiz9 = d => ({ n: +(d && d.n) || 0, bas: ((d && d.bas) || []).filter(k => k && typeof k.id === "string" && typeof k.ad === "string"), dos: ((d && d.dos) || []).filter(f => f && typeof f.fid === "string" && typeof f.ad === "string" && typeof f.fk === "string" && f.b > 0 && f.n >= 1), not: ((d && d.not) || []).filter(n => n && typeof n.id === "string" && n.is != null && typeof n.m === "string") });
 async function kokYdAnahtar9(){ const d = await yonDepo9(), S = d.kt9k = d.kt9k || { u: {}, p: {} }; if(!/^[0-9a-f]{64}$/.test(S.yk || "")){ S.yk = bulutRast9() + bulutRast9(); await yonDepoYaz9(d); } return S.yk; }
 const kokYdAd9 = async yk => KOK_YON9.B.kova + BULUT_GL9 + await ktDosyaAd9(yk, "yonetici-defteri");
@@ -25292,14 +25374,13 @@ function kokDetay9(tur, ek){ const B = kokBen9(), sekli = kokSekli9(B);
   if(!sekli && !KOK_IC9){ KOK_IC9 = 1; try{ return kokIc9(() => kokDetay9(tur, ek)); } finally { KOK_IC9 = 0; } }
   // v529: yöneticide açılan sayfanın üstünde birim sekmeleri (Tümü + birimler); sekme değişince sayfa kapanıp açılmaz, içi değişir
   // v539: aynı sekmeler birden fazla birimin işini gören birim dışı kullanıcıda da (yalnız gördüğü işlerin birimleri)
-  const Y = KOK_YON9, BL0 = sekli ? kokYonBirimler9() : [], BL = BL0.length > 1 ? BL0 : [], ALT = kokAltL9(), izinli = new Set(BL.concat(ALT.map(a => a.k))); if(Y.sek && !izinli.has(Y.sek)) Y.sek = "";
+  const Y = KOK_YON9, BL0 = sekli ? kokYonBirimler9() : [], BL = BL0.length > 1 ? BL0 : [], ALT = kokAltL9(); kokBirHaz9(BL);
   const ov0 = document.getElementById("bsov"), ayni = !!(ov0 && ov0.dataset.kok9yt === tur), _alt = altSayfa, tum = ISLER;
   if(ayni) altSayfa = function(ikon, bas, alt, govde){ const sm = ov0.querySelector(".bh3 small"); if(sm) sm.textContent = alt || ""; ov0.querySelector(".bb").innerHTML = govde; return ov0; };
-  if(Y.sek) ISLER = tum.filter(j => kokSekUyar9(j, Y.sek));
+  if(Y.sek) ISLER = tum.filter(j => kokBirUy9(j, Y.sek));
   try{ kokDetayIc9(tur, ek); } finally { ISLER = tum; altSayfa = _alt; }
   const ov = document.getElementById("bsov"); if(!ov) return; ov.dataset.kok9yt = tur; ov.dataset.kok9ye = ek || ""; const bb = ov.querySelector(".bb"); if(!bb) return; bb.querySelector(".kybs")?.remove();
-  { const altD = a => `<button data-kok9ybs="${esc(a.k)}"${Y.sek === a.k ? ' class="on"' : ""}>${esc(BL.length ? kokBirKisa9(a.b) + " – " + a.a : a.a)}</button>`;
-    if(BL.length || ALT.length) bb.insertAdjacentHTML("afterbegin", `<div class="kybs"><button data-kok9ybs=""${Y.sek ? "" : ' class="on"'}>Tümü</button>${BL.map(b => `<button data-kok9ybs="${esc(b)}"${Y.sek === b ? ' class="on"' : ""}>${esc(b)}</button>` + ALT.filter(a => a.b === b).map(altD).join("")).join("")}${ALT.filter(a => !BL.includes(a.b)).map(altD).join("")}</div>`); }
+  if(BL.length || ALT.length) bb.insertAdjacentHTML("afterbegin", `<div class="kybs">${kokBsCip9("data-kok9ybs", Y.sek)}</div>`);
   try{ const on = bb.querySelector(".kybs .on"); if(on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "center" }); }catch(_){}
   kokDetaySon9(tur, !ayni);
 }
@@ -25409,7 +25490,7 @@ async function kokPdf9(dikey){
   const fzW = 15, sayW = dikey ? 27 : 37, adW = X1 - X0 - 4 * sayW - fzW, sag = q => X0 + adW + (q + 1) * sayW - 1.5, fzX = X1 - fzW / 2;
   const para = n => n == null ? "–" : Math.round(n).toLocaleString("tr-TR"), RNK = { g: [21, 128, 61], t: [194, 65, 12], k: [185, 28, 28], y: [100, 116, 139] };
   const bugun = trG9(bugun9()); let y = 0, sayfaNo = 0;
-  const bas = () => { if(sayfaNo) doc.addPage("a4", dikey ? "portrait" : "landscape"); sayfaNo++; yaz("İşler", X0, 15, { k: 1, f: 14 }); yaz(KOK9.isek || kokBirim9(), X0 + 20, 15, { f: 9, c: GRI }); yaz(bugun, X1, 15, { k: 1, f: 9, r: 1 }); yaz(D.yil + " · " + L.length + " iş · tutarlar TL" + (KOK9.iara.trim() ? " · arama: " + KOK9.iara.trim() : ""), X1, 19.5, { f: 7, c: GRI, r: 1 });
+  const bas = () => { if(sayfaNo) doc.addPage("a4", dikey ? "portrait" : "landscape"); sayfaNo++; yaz("İşler", X0, 15, { k: 1, f: 14 }); yaz(kokBsL9(KOK9.isek).length ? kokBsL9(KOK9.isek).map(k => kokBsAd9(k)).join(" + ").slice(0, 90) : kokBirim9(), X0 + 20, 15, { f: 9, c: GRI }); yaz(bugun, X1, 15, { k: 1, f: 9, r: 1 }); yaz(D.yil + " · " + L.length + " iş · tutarlar TL" + (KOK9.iara.trim() ? " · arama: " + KOK9.iara.trim() : ""), X1, 19.5, { f: 7, c: GRI, r: 1 });
     doc.setDrawColor(...TUR); doc.setLineWidth(0.7); doc.line(X0, 22, X1, 22); y = 24.5; doc.setFillColor(241, 245, 249); doc.rect(X0, y, X1 - X0, 6.4, "F");
     yaz("İŞ", X0 + 2, y + 4.2, { k: 1, f: 6.3, c: GRI }); ["İHALE BEDELİ", "PROJE BEDELİ", "KÜM. HARCAMA", String(AL.borcAd || "Borç").toLocaleUpperCase("tr-TR")].forEach((t, q) => yaz(t, sag(q), y + 4.2, { k: 1, f: 6.3, c: GRI, r: 1 })); yaz("FİZİKİ %", fzX, y + 4.2, { k: 1, f: 6.3, c: GRI, m: 1 }); y += 6.4; };
   bas(); const top = [0, 0, 0, 0], var9 = [false, false, false, false], iki = kokFzIki9();
@@ -25453,15 +25534,19 @@ let KOK_BL9 = [];
 const kokBirKisa9 = b => String(b || "").replace(/\s*Başmühendisliği\s*$/i, "").trim();
 { const _a542 = kokAna9; kokAna9 = function(){
     let BL = []; try{ BL = kokSekli9(kokBen9()) ? kokYonBirimler9() : []; }catch(_){}
-    KOK_BL9 = BL.length > 1 ? BL : []; if(KOK9.bir && !KOK_BL9.includes(KOK9.bir)) KOK9.bir = "";
+    KOK_BL9 = BL.length > 1 ? BL : []; if(KOK_BL9.length) kokBirHaz9(KOK_BL9); else KOK9.bir = "";
     if(!KOK9.bir) return _a542.apply(this, arguments);
-    const e = ISLER, sl = D.silinen; ISLER = e.filter(j => String(j.birim || "").trim() === KOK9.bir); D.silinen = null;   // yılı içinde silinen işlerin birimi kayıtlı değil: birim seçiliyken sayılmaz
+    const e = ISLER, sl = D.silinen; ISLER = e.filter(j => kokBirUy9(j, KOK9.bir)); if(!kokBsVar9(KOK9.bir, KOK_YAP9)) D.silinen = null;   // yılı içinde programda silinen işlerin birimi kayıtlı değil: yalnız Tümü ve Yapım Birimleri'nde sayılır
     try{ return _a542.apply(this, arguments); } finally { ISLER = e; D.silinen = sl; } }; }
-function kokBirSec9(){ if(!KOK_BL9.length) return;
-  altSayfa(null, "Birim", "Anasayfa seçilen birime göre gösterilir", [""].concat(KOK_BL9).map(b => `<button class="ksat" data-kok9birsec="${esc(b)}"><span class="ktik${(KOK9.bir || "") === b ? " on" : ""}"></span><div class="km"><b>${esc(b || "Tümü")}</b></div><div class="ks"><small>${b ? ISLER.filter(j => String(j.birim || "").trim() === b).length : ISLER.filter(j => !j._harici9).length} iş</small></div></button>`).join(""), null, "kok9a"); }
+function kokBirSec9(){ if(!KOK_BL9.length) return; kokBirHaz9(KOK_BL9);
+  const I = ISLER.filter(j => !j._harici9), sat = (k, ad, alt, ic) => `<button class="ksat${ic ? " kbsic" : ""}" data-kok9birsec="${esc(k)}"><span class="ktik${kokBsVar9(KOK9.bir, k) ? " on" : ""}"></span><div class="km"><b>${esc(ad)}</b>${alt ? `<small>${esc(alt)}</small>` : ""}</div><div class="ks"><small>${I.filter(j => kokBirUy9(j, k)).length} iş</small></div></button>`;
+  altSayfa(null, "Birim", "Birden fazlasını seçebilirsiniz", sat("", "Tümü", "Bütün birimler, bütün başlıklar") + (KOK_DV9 ? sat(KOK_YAP9, KOK_YAPAD9, [...KOK_YL9].map(kokBirKisa9).join(" · ") + " · yalnız yapım işleri") : "") + KOK_SIRA9.map(x => x.a ? sat(x.k, x.a, kokBirKisa9(x.b), KOK_BY9.includes(x.b)) : sat(x.k, x.b, KOK_ALT9.some(a => a.b === x.b) ? "Yapım işleri" : "")).join("") + `<button class="btn kbstm" type="button" data-kok9birtamam>Tamam</button>`, null, "kok9a"); }
 document.addEventListener("click", e => { const t = e.target; if(!t || !t.closest) return; let b;
   if(t.closest("[data-kok9bir]")){ e.stopPropagation(); e.preventDefault(); kokBirSec9(); return; }
-  if(b = t.closest("[data-kok9birsec]")){ e.stopPropagation(); e.preventDefault(); const v = b.dataset.kok9birsec || ""; KOK9.bir = v; KOK9.isek = v; try{ KOK_YON9.sek = v; }catch(_){} kapatAlt(); ciz(); } }, true);
+  if(t.closest("[data-kok9birtamam]")){ e.stopPropagation(); e.preventDefault(); kapatAlt(); return; }
+  if(b = t.closest("[data-kok9birsec]")){ e.stopPropagation(); e.preventDefault(); const k = b.dataset.kok9birsec || "", v = kokBsDegis9(KOK9.bir, k); KOK9.birEl = 1; KOK9.bir = v; KOK9.isek = v; try{ KOK_YON9.sek = v; }catch(_){}
+    if(!k){ kapatAlt(); ciz(); return; }
+    ciz(); try{ document.querySelectorAll("#bsov [data-kok9birsec]").forEach(x => { const q = x.querySelector(".ktik"); if(q) q.classList.toggle("on", kokBsVar9(KOK9.bir, x.dataset.kok9birsec || "")); }); }catch(_){} } }, true);
 function kokSon9(){ try{
     const on = kokAktif9(), ana = on && tab === "home" && !detay && !aramaAcik && !KOK9.hata; document.documentElement.classList.toggle("kok9on", !!ana); document.documentElement.classList.toggle("kok9m", !!on);
     if(!on) return; const tb = document.getElementById("tabs"); if(tb){ const sec = detay ? (detay.from === "map" ? "map" : KOK9.sek) : tab === "map" ? "map" : KOK9.sek;
@@ -25532,8 +25617,8 @@ document.addEventListener("click", e => { if(!kokAktif9()) return; const q = s =
     if(ne === "gir"){ const m = document.getElementById("kok9anhy"), yeni = String((m && m.value) || "").replace(/\s+/g, "").toLowerCase(); if(!/^[0-9a-f]{64}$/.test(yeni)){ bildir("Anahtar 64 karakter olmalı (0-9, a-f)"); return; } if(b.disabled) return; b.disabled = true;
       kokYdAnahtarGir9(yeni).then(r => { if(r){ kapatAlt(); ciz(); bildir(r); } }).catch(er => bildir((er && er.message) || "Anahtar yüklenemedi")).finally(() => { b.disabled = false; }); return; }
     return; }
-  if(b = q("[data-kok9isek]")){ dur(); KOK9.isek = b.dataset.kok9isek || ""; ciz(); try{ const on = document.querySelector(".kyis .on"); if(on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "center" }); }catch(_){} return; }
-  if(b = q("[data-kok9ybs]")){ dur(); KOK_YON9.sek = b.dataset.kok9ybs || ""; const ov = document.getElementById("bsov"); if(ov && ov.dataset.kok9yt){ kokDetay9(ov.dataset.kok9yt, ov.dataset.kok9ye || undefined); try{ ov.querySelector(".bb").scrollTop = 0; }catch(_){} } return; }
+  if(b = q("[data-kok9isek]")){ dur(); KOK9.isek = kokBsDegis9(KOK9.isek, b.dataset.kok9isek || ""); ciz(); try{ const on = document.querySelector(".kyis .on"); if(on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "center" }); }catch(_){} return; }
+  if(b = q("[data-kok9ybs]")){ dur(); KOK_YON9.sek = kokBsDegis9(KOK_YON9.sek, b.dataset.kok9ybs || ""); const ov = document.getElementById("bsov"); if(ov && ov.dataset.kok9yt){ kokDetay9(ov.dataset.kok9yt, ov.dataset.kok9ye || undefined); try{ ov.querySelector(".bb").scrollTop = 0; }catch(_){} } return; }
   if(b = q("[data-kok9yil]")){ dur(); KOK9.yil = b.dataset.kok9yil || ""; const s0 = document.querySelector(".kok9s"), st = s0 ? s0.scrollTop : 0; ciz(); try{ document.querySelector(".kok9s").scrollTop = st; }catch(_){} return; }
   if(b = q("[data-kok9kut]")){ dur(); KOK9.kut = b.dataset.kok9kut === "g" ? "g" : "o"; ciz(); return; }
   if((KOK9.kut !== "g" || (kokBen9() || {}).yon || (kokBen9() || {}).dis) && (b = q("[data-kok9baskay]"))){ dur(); const m = document.getElementById("kok9bas"), t = dosAdTemiz9((m && m.value) || "", 60), B = kokBen9(); if(!B) return; if(!t){ bildir("Başlık adı yaz"); return; } if(b.disabled) return; b.disabled = true;
@@ -25790,7 +25875,8 @@ function gtKutu9(S){ try{
     const il = g => (S.il >= 0 ? String(g.r[S.il] ?? "").trim() : "");
     const bir = L.yok.length ? `<details class="ihu9 gt9k" data-gt9ac="yok"${ac("yok")}><summary><b>GT'de devam edip programda olmayan ${L.yok.length} iş</b><small>Eklemek istediklerinizi işaretleyin, bir başlık yazın. Eklenen iş parasal listelerde ve anasayfadaki kutularda görünür; haritada kutucuğa bağlanabilir.</small></summary>
 ${BL.map(b => { const R = L.yok.filter(o => o.birim === b); return `<details class="gt9b" data-gt9ac="b:${esc(b)}"${ac("b:" + b)}><summary>${esc(b)} <em>${R.length}</em></summary>${R.map(o => `<label class="ihys9"><input type="checkbox" data-gt9t="${o.i}"${S.gtSec.has(o.i) ? " checked" : ""}><span>${esc(o.g.ad)}${il(o.g) ? ` <i>· ${esc(il(o.g))}</i>` : ""}</span></label>`).join("")}</details>`; }).join("")}
-<div class="gt9e"><input type="text" id="gt9bas" maxlength="40" placeholder="Başlık (örn. Yeni İşler)" value="${esc(S.gtBas || "")}" autocomplete="off" enterkeyhint="done"><button type="button" class="ana" data-gt9ekle${n ? "" : " disabled"}>Ekle (${n})</button></div></details>` : "";
+<div class="gt9bs">${[...new Set(KOK_BASL9.concat((ISLER || []).map(j => String(j.alt9 || "").replace(/\s+/g, " ").trim()).filter(a => a && !KOK_BASL9.some(p => fold(p) === fold(a)))))].map(a => `<button type="button" data-gt9bs="${esc(a)}"${fold(String(S.gtBas || "").trim()) === fold(a) ? ' class="on"' : ""}>${esc(a)}</button>`).join("")}</div>
+<div class="gt9e"><input type="text" id="gt9bas" maxlength="40" placeholder="Başlık seç ya da yaz" value="${esc(S.gtBas || "")}" autocomplete="off" enterkeyhint="done"><button type="button" class="ana" data-gt9ekle${n ? "" : " disabled"}>Ekle (${n})</button></div></details>` : "";
     const iki = L.diger.length ? `<details class="ihu9 gt9k" data-gt9ac="dig"${ac("dig")}><summary><b>Programda olup GT'de devam etmeyen ${L.diger.length} iş</b><small>Yalnız bilgi: bir şey değişmez.</small></summary>${L.diger.map(o => `<div class="ihyx9"><span>${esc(jAd(o.id))}</span><em>${o.dur === "GT'de yok" ? "GT'de yok" : "GT: " + esc(o.dur)}</em></div>`).join("")}</details>` : "";
     return bir + iki;
   }catch(_){ return ""; } }
@@ -25798,7 +25884,7 @@ function gtIller9(S, g){ const L = []; const ekle = v => String(v || "").split(/
   if(S.il >= 0){ ekle(g.r[S.il]); (g.iller || []).forEach(x => ekle(x.ilYazi)); } return L; }
 async function gtEkle9(){
   const S = IH9; if(!S || !YON9 || !S.gtSec || !S.gtSec.size) return;
-  const bas = String(S.gtBas || "").replace(/[<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 40); if(!bas){ bildir("Önce bir başlık yazın"); try{ document.getElementById("gt9bas").focus(); }catch(_){} return; }
+  const bas = String(S.gtBas || "").replace(/[<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 40).replace(/^(.*)$/, m => KOK_BASL9.find(p => fold(p) === fold(m)) || m); if(!bas){ bildir("Önce bir başlık seçin ya da yazın"); try{ document.getElementById("gt9bas").focus(); }catch(_){} return; }
   const C = gtSut9(S), L = [...S.gtSec].map(i => S.G[i]).filter(g => g && !(g.sec && g.sec !== "-" && ISLER.some(j => j.id === g.sec))); if(!L.length) return;
   const ok = await onay9("İşler eklensin mi?", `<b>${L.length}</b> iş "<b>${esc(bas)}</b>" başlığıyla eklenecek.<br><small>İhale Bilgileri GT'den dolar, sonraki GT'lerde güncellenir. Km, KMZ ve itinererleri olmaz. Değişiklik listesinden geri alınabilir.</small>`, [{ t: "Vazgeç", v: false }, { t: "Ekle", v: true, ana: 1 }]); if(!ok) return;
   await hazir9; await hamAl9(); const bag = lsOku9(IH_BAG9, {}); let n = 0;
@@ -25826,13 +25912,14 @@ async function gtEkle9(){
 { const _n543 = tanim9; tanim9 = function(e){ if(e && e.tip === "isekle") return ["İş eklendi (GT)", [e.ad, e.is9 && e.is9.alt9 ? "başlık: " + e.is9.alt9 : ""].filter(Boolean).join(" · ")]; return _n543.apply(this, arguments); }; }
 document.addEventListener("change", e => { const S = typeof IH9 !== "undefined" ? IH9 : null, t = e.target; if(!S || !t || !t.matches) return;
   if(t.matches("[data-gt9t]")){ S.gtSec = S.gtSec || new Set(); const i = +t.dataset.gt9t; if(t.checked) S.gtSec.add(i); else S.gtSec.delete(i); const b = document.querySelector("#ihr9 [data-gt9ekle]"); if(b){ b.disabled = !S.gtSec.size; b.textContent = `Ekle (${S.gtSec.size})`; } } });
-document.addEventListener("input", e => { const S = typeof IH9 !== "undefined" ? IH9 : null, t = e.target; if(S && t && t.id === "gt9bas") S.gtBas = t.value; });
+document.addEventListener("input", e => { const S = typeof IH9 !== "undefined" ? IH9 : null, t = e.target; if(S && t && t.id === "gt9bas"){ S.gtBas = t.value; document.querySelectorAll("[data-gt9bs]").forEach(x => x.classList.toggle("on", fold(String(t.value).trim()) === fold(x.dataset.gt9bs))); } });
+document.addEventListener("click", e => { const S = typeof IH9 !== "undefined" ? IH9 : null, b = e.target && e.target.closest && e.target.closest("[data-gt9bs]"); if(!S || !b) return; e.preventDefault(); S.gtBas = b.dataset.gt9bs; const i = document.getElementById("gt9bas"); if(i) i.value = S.gtBas; document.querySelectorAll("[data-gt9bs]").forEach(x => x.classList.toggle("on", x === b)); });
 document.addEventListener("toggle", e => { const S = typeof IH9 !== "undefined" ? IH9 : null, t = e.target; if(!S || !t || !t.dataset || !t.dataset.gt9ac) return; S.gtAc = S.gtAc || new Set(); if(t.open) S.gtAc.add(t.dataset.gt9ac); else S.gtAc.delete(t.dataset.gt9ac); }, true);
 document.addEventListener("click", e => { const t = e.target; if(t && t.closest && t.closest("#ihr9 [data-gt9ekle]")){ e.preventDefault(); e.stopPropagation(); gtEkle9().catch(er => bildir((er && er.message) || "Eklenemedi")); } });
 // açılan sayfalarda alt başlık sekmeleri: [birim, başlık] çiftleri (görünen işlerden)
 const KOK_AYR9 = "\u00a6\u00a6";
-function kokAltL9(){ const M = new Map(); (ISLER || []).forEach(j => { if(j._harici9 || !j.alt9) return; const b = String(j.birim || "").trim(), k = b + KOK_AYR9 + j.alt9; if(!M.has(k)) M.set(k, { k, b, a: String(j.alt9) }); }); return [...M.values()].sort((x, y) => x.b.localeCompare(y.b, "tr") || x.a.localeCompare(y.a, "tr")); }
-const kokSekUyar9 = (j, sek) => { if(!sek) return true; const b = String(j.birim || "").trim(), i = sek.indexOf(KOK_AYR9); return i < 0 ? b === sek : (b === sek.slice(0, i) && String(j.alt9 || "") === sek.slice(i + KOK_AYR9.length)); };
+function kokAltL9(){ const M = new Map(); (ISLER || []).forEach(j => { const a = kokBasJ9(j); if(j._harici9 || !a) return; const b = String(j.birim || "").trim(), k = b + KOK_AYR9 + a; if(!M.has(k)) M.set(k, { k, b, a }); }); return [...M.values()].sort((x, y) => x.b.localeCompare(y.b, "tr") || x.a.localeCompare(y.a, "tr")); }
+const kokSekUyar9 = (j, sek) => kokBirUy9(j, sek);
 // ---------- v542: iş dosyalarının ("+" ile eklenenler) bakımı ve Depolama ekranı ----------
 // · Dosyayı yükleyen kadrodan ayrılır ya da o işteki görevi değişirse dosya işte kalır: başmühendisin (vekilinin) telefonu kaydı kendi defterine alır.
 // · Silinen işin dosyaları 30 gün saklanır (iş geri alınırsa dosyalar da döner), sonra buluttaki parçaları boşaltılır. İşin başka hiçbir verisine dokunulmaz.

@@ -9437,7 +9437,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v552";
+const SURUM9 = "v553";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -13327,7 +13327,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v552 · ${isler.length} iş · ${bugun9()}`, yilTeshis9(), ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v553 · ${isler.length} iş · ${bugun9()}`, yilTeshis9(), ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -24081,11 +24081,14 @@ const OZET9_ANAH = "istakip-ozet9", FOTO9_ANAH = "istakip-ozet9foto";
 // v486: köprü / tüneller ŞİMDİLİK Günün Özeti'ne girmez (sayfa, PDF, bildirim, diğer telefonlara giden özet). Öneriden "bitti" durumuyla eklenen yapı
 // "bugün biten köprü" diye görünüyordu. Sonra: yalnız listede dururken durumu o gün "bitti" yapılan yapı girecek — o zaman OZ_KOPRU9 = true.
 const OZ_KOPRU9 = false;
+// v553: Excel'den alınan İhale Bilgileri değişiklikleri de özete girmez (sayfa, PDF, 16:30 bildirimi, diğer telefonlara giden özet) — yönetici istedi.
+const OZ_IHALE9 = false;
+const ozGirmez9 = x => !!x && ((!OZ_KOPRU9 && x.tur === "kopru") || (!OZ_IHALE9 && x.tur === "ihale"));
 function ozetOku9(){ const G = lsO61(OZET9_ANAH, { g: {} }); if(!G.g || typeof G.g !== "object") G.g = {};
-  if(!OZ_KOPRU9) Object.keys(G.g).forEach(k => { if(Array.isArray(G.g[k]) && G.g[k].some(x => x && x.tur === "kopru")){ G.g[k] = G.g[k].filter(x => !(x && x.tur === "kopru")); if(!G.g[k].length) delete G.g[k]; } });
+  Object.keys(G.g).forEach(k => { if(Array.isArray(G.g[k]) && G.g[k].some(ozGirmez9)){ G.g[k] = G.g[k].filter(x => !ozGirmez9(x)); if(!G.g[k].length) delete G.g[k]; } });
   return G; }
 function ozetEkle9(m, gunk){
-  if(!YON9) return; if(!OZ_KOPRU9 && m && m.tur === "kopru") return;
+  if(!YON9) return; if(ozGirmez9(m)) return;
   const G = ozetOku9(), k = gunk || gunAnah9(), L = G.g[k] = G.g[k] || [];
   m.zt = Date.now();
   if(m.tur === "ihale"){ const e = L.find(x => x.tur === "ihale"); if(e){ m.isler.forEach(y => { if(!e.isler.some(z => z.is === y.is)) e.isler.push(y); }); } else L.push(m); }
@@ -24220,14 +24223,26 @@ function ozetBolum9(L){
 const birimAd9 = b => { b = String(b || "").trim(); return /birim|şube|şefli|müdürlü/i.test(b) ? b : b + " Birimi"; };
 function ozetSayfa9(){
   const O = ozetGoster9();
+  // v553: 16:30'dan önce o günün kayıtları (bekleyen) herkese, kendi gördüğü işlerle, basar basmaz görünür; bildirim yine 16:30'da gider
+  if(O.bekleyen.length){
+    const bk = gunAnah9(), bugun = grupSon9(bk) === bk, tekGun = bugun && grupBas9(bk) === bk;
+    const govde = `<div class="oz9sim"><b>${tekGun ? "Bugün şimdiye kadar" : "Henüz bildirimi gitmeyenler"}</b><small>Bildirimi ${bugun ? "16:30'da" : gunYaz9(grupSon9(bk)) + " 16:30'da"} gidecek</small></div><div class="oz9">${ozetBolum9(O.bekleyen)}</div>`
+      + (YON9 ? `<button class="btn oz9on" data-ozon9>${IK("pdf")}PDF önizle</button>` : "")
+      + (O.k ? `<button class="btn oz9onc" data-ozonceki9>${IK("ozet")}${esc(ozetBaslik9(O.k, O.bas))}</button>` : "")
+      + (bilDestek9() && typeof Notification !== "undefined" && Notification.permission === "default" ? `<button class="btn oz9ac" data-bilac9>${IK("zil")}Bildirimleri aç</button>` : "");
+    lsY61("istakip-ozet9gorb", bk + "|" + O.bekleyen.length);
+    altSayfa(IK("ozet"), "Günün Özeti", O.bekleyen.length + " madde", govde, null, "kf9s oz9s");
+    try{ ozDugmeTazele9(); }catch(_){}
+    return;
+  }
   if(O.k) lsY61("istakip-ozet9gor", O.k + "|" + O.L.length);
   let govde = O.k ? `<div class="oz9">${ozetBolum9(O.L)}</div>` : `<p class="oz9bos">Henüz özet yok. Değişiklik olan günlerde her akşam 16:30'da hazırlanır.</p>`;
-  if(YON9 && O.bekleyen.length) govde += `<details class="oz9bk"><summary>${grupSon9(gunAnah9()) === gunAnah9() && grupBas9(gunAnah9()) === gunAnah9() ? "Bugün şimdiye kadar" : "Bekleyen"} (${O.bekleyen.length}) · ${grupSon9(gunAnah9()) === gunAnah9() ? "16:30'da" : gunYaz9(grupSon9(gunAnah9())) + " 16:30'da"} gidecek</summary><div class="oz9">${ozetBolum9(O.bekleyen)}</div></details><button class="btn oz9on" data-ozon9>${IK("pdf")}PDF önizle</button>`;
   if(bilDestek9() && typeof Notification !== "undefined" && Notification.permission === "default") govde += `<button class="btn oz9ac" data-bilac9>${IK("zil")}Bildirimleri aç</button>`;
   altSayfa(IK("ozet"), O.k ? ozetBaslik9(O.k, O.bas) : "Günün Özeti", O.k ? O.L.length + " madde" : "", govde, null, "kf9s oz9s");
   try{ ozDugmeTazele9(); }catch(_){}
 }
-function ozYeni9(){ const O = ozetGoster9(); return !!(O.k && lsO61("istakip-ozet9gor", "") !== O.k + "|" + O.L.length); }
+function ozYeni9(){ const O = ozetGoster9(); if(O.bekleyen.length) return lsO61("istakip-ozet9gorb", "") !== gunAnah9() + "|" + O.bekleyen.length;   /* v553: bugün girilenler de "yeni" sayılır */
+  return !!(O.k && lsO61("istakip-ozet9gor", "") !== O.k + "|" + O.L.length); }
 // v462: yöneticide Harici KMZ menüye taşındı, Özet onun yerinde; diğerlerinde Harici KMZ'nin sağında.
 // Bildirim izni verilmemişse Özet düğmesi izin verilene kadar yanıp söner.
 const bilIzinsiz9 = () => { try{ if(BULUT_MASA9() || location.hash.startsWith("#masaustu")) return false; }catch(_){} return !bilDestek9() || Notification.permission !== "granted"; };
@@ -24471,6 +24486,9 @@ html.masa9 .oz9b, html.masa9 .bil9kart{ display:none !important; }
 .oz9h{ display:flex; align-items:center; gap:6px; font-size:12px; font-weight:800; color:#64748b; margin-bottom:4px; } .oz9h .ik{ width:15px; height:15px; }
 .oz9i{ display:flex; flex-direction:column; gap:1px; padding:7px 0; border-top:1px solid #eef2f7; font-size:13.5px; cursor:pointer; } .oz9i b{ font-weight:700; color:#0f172a; } .oz9i span{ color:#334155; } .oz9i small{ color:#64748b; font-size:12px; }
 html.koyu .oz9i{ border-top-color:#1e293b; } html.koyu .oz9i b{ color:#f1f5f9; } html.koyu .oz9i span{ color:#cbd5e1; }
+.oz9sim{ display:flex; flex-direction:column; gap:2px; margin:0 0 10px; padding:9px 11px; border-radius:12px; background:rgba(234,88,12,.09); border:1px solid rgba(234,88,12,.28); } .oz9sim b{ font-size:14.5px; color:#c2410c; } .oz9sim small{ font-size:12.5px; color:#64748b; }
+.oz9onc{ width:100%; margin-top:8px; justify-content:center; gap:8px; background:transparent !important; color:#ea580c !important; border:1.5px solid #ea580c !important; box-shadow:none !important; }
+html.dark .oz9i{ border-top-color:#263247; } html.dark .oz9i b{ color:#f1f5f9; } html.dark .oz9i span{ color:#cbd5e1; } html.dark .oz9i small, html.dark .oz9h, html.dark .oz9sim small{ color:#94a3b8; } html.dark .oz9sim b{ color:#fb923c; } html.dark .oz9onc{ color:#fb923c !important; border-color:#fb923c !important; }
 .oz9bos{ color:#64748b; font-size:14px; } .oz9bk{ margin-top:14px; border:1px dashed #cbd5e1; border-radius:12px; padding:8px 10px; } .oz9bk summary{ font-size:13px; font-weight:700; color:#475569; cursor:pointer; } .oz9bk .oz9{ margin-top:8px; }
 .oz9ac{ margin-top:14px; } .oz9say{ font-style:normal; font-size:11px; font-weight:800; background:#e2e8f0; color:#334155; border-radius:8px; padding:1px 6px; margin-left:6px; }
 .sil9k{ display:flex; flex-direction:column; gap:6px; } .sil9k button{ align-self:flex-start; display:flex; align-items:center; gap:6px; border:1px solid #fca5a5; color:#b91c1c; background:#fff; border-radius:10px; padding:7px 12px; font:inherit; font-size:13px; font-weight:700; } .sil9k button .ik{ width:16px; height:16px; } .sil9k small{ font-size:12px; color:#64748b; }
@@ -24703,7 +24721,7 @@ const ozetSayfaEski9 = ozetSayfa9;
 let ozetPdfMesgul9 = false;
 ozetSayfa9 = async function(){
   const O = ozetGoster9();
-  if(!O.k){ ozetSayfaEski9(); return; }   // yayında özet yoksa eski sayfa (boş yazısı, yöneticide bekleyen)
+  if(!O.k || (O.bekleyen.length && arguments[0] !== true)){ ozetSayfaEski9(); return; }   // yayında özet yoksa ya da bugünün kayıtları varsa liste sayfası (v553); arguments[0]: önceki özetin PDF'i istendi
   if(ozetPdfMesgul9) return; ozetPdfMesgul9 = true;
   try{ bildir("Özet hazırlanıyor…"); await ozetPdf9(O); lsY61("istakip-ozet9gor", O.k + "|" + O.L.length); try{ ozDugmeTazele9(); }catch(_){} await pdfOnizle(); }
   catch(err){ bildir(err && err.message || "PDF hazırlanamadı"); ozetSayfaEski9(); }
@@ -24741,6 +24759,7 @@ async function ozetOnizle9(){
   finally{ ozetPdfMesgul9 = false; }
 }
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-ozon9]"); if(!b) return; e.stopPropagation(); setTimeout(ozetOnizle9, 0); }, true);
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-ozonceki9]"); if(!b) return; e.stopPropagation(); setTimeout(() => ozetSayfa9(true), 0); }, true);
 // v467: "Veri girişi" — hâlâ duran kayıtların en yenisi. Ekleyip silinen, değiştirip eskisine döndürülen sayılmaz;
 // düzeltme sayılır, silme sayılmaz. Taban: programın hazırlandığı an.
 function veriAn9(F){

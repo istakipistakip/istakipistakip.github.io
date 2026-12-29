@@ -7084,7 +7084,7 @@ function hosgeldin(mesaj){
 <button class="btn" data-yukle style="margin-top:26px">${IK("yukle")}Veri Dosyasını Yükle</button>
 <button class="hos-tan9" data-tanit9>${IK("kisi")}Bu telefonu tanıt</button>
 ${mesaj ? `<div class="hos-hata">${esc(mesaj)}</div>` : ""}
-<div class="hos-not"><b>Nasıl kullanılır?</b><br>Yeni kullanıcıysanız önce <b>Bu telefonu tanıt</b> ile çıkan kodu yöneticinize gösterin; o size veri dosyasını gönderecek.<br>1. <b>Veri Dosyasını Yükle</b> ile gelen <b>.istakip</b> dosyasını seçin.<br>2. Safari'de <b>Paylaş → Ana Ekrana Ekle</b> derseniz uygulama gibi açılır.<br><br>Veriler yalnızca bu telefonda saklanır, internete gönderilmez. Yeni dosya yüklenince eskisinin yerine geçer.</div>
+<div class="hos-not"><b>Nasıl kullanılır?</b><br>Yeni kullanıcıysanız önce <b>Bu telefonu tanıt</b> ile çıkan kodu yöneticinize gösterin, sonra onun ekranındaki karekodu aynı yerden okutun; veriniz kendiliğinden iner.<br>1. Dosya gönderildiyse <b>Veri Dosyasını Yükle</b> ile gelen <b>.istakip</b> dosyasını seçin.<br>2. Safari'de <b>Paylaş → Ana Ekrana Ekle</b> derseniz uygulama gibi açılır.<br><br>Veriler yalnızca bu telefonda saklanır, internete gönderilmez. Yeni dosya yüklenince eskisinin yerine geçer.</div>
 </div>`;
 }
 function dosyaSec(){
@@ -9446,7 +9446,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v568";
+const SURUM9 = "v569";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -13375,7 +13375,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v568 · ${isler.length} iş · ${bugun9()}`, yilTeshis9(), sayimTeshis9(), ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v569 · ${isler.length} iş · ${bugun9()}`, yilTeshis9(), sayimTeshis9(), ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -20470,7 +20470,7 @@ async function erisimDenetle9(){
 document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible") erisimDenetle9(); });
 function tanitZorunlu9(){
   const t = document.getElementById("tabs"); if(t) t.style.display = "none";
-  document.getElementById("main").innerHTML = `<div class="hos"><h1 style="margin-top:20vh">İşTakip</h1><div class="hos-alt" style="margin-top:14px">Bu telefon henüz tanıtılmadı. Devam etmek için telefonunuzu tanıtın; yöneticiniz kodu okutup size yeni veri dosyası gönderecek.</div><button class="btn" data-tanit9 style="margin-top:24px">Bu telefonu tanıt</button><button class="gbaska" data-yukle style="margin-top:16px;color:#64748b;background:none;border:none;font-weight:600">Veri dosyası yükle</button></div>`;
+  document.getElementById("main").innerHTML = `<div class="hos"><h1 style="margin-top:20vh">İşTakip</h1><div class="hos-alt" style="margin-top:14px">Bu telefon henüz tanıtılmadı. Devam etmek için telefonunuzu tanıtın; yöneticiniz kodu okutacak, sonra onun ekranındaki karekodu siz okutacaksınız.</div><button class="btn" data-tanit9 style="margin-top:24px">Bu telefonu tanıt</button><button class="gbaska" data-yukle style="margin-top:16px;color:#64748b;background:none;border:none;font-weight:600">Veri dosyası yükle</button></div>`;
 }
 
 // ---------- "Bu telefonu tanıt": QR ----------
@@ -20486,9 +20486,10 @@ async function qrSvg9(metin){
 }
 async function tanitSayfa9(){
   const ov = altSayfa(IK("kisi"), "Bu telefonu tanıt", "Kod 24 saat geçerli", `<div class="tq9"><div class="qr" id="tq9qr"><div class="dr9i">Hazırlanıyor…</div></div>
-<p>Bu kodu yöneticinize gösterin; o kendi telefonunda okutacak. Uzaktaysanız ekran görüntüsünü ya da aşağıdaki yazıyı gönderebilirsiniz. Kodda şifre ya da veri yoktur; kodu yalnız yöneticinize gönderin.</p>
+<p><b>1.</b> Bu kodu yöneticinize gösterin; o kendi telefonunda okutacak. Uzaktaysanız ekran görüntüsünü ya da aşağıdaki yazıyı gönderebilirsiniz. Kodda şifre ya da veri yoktur; kodu yalnız yöneticinize gönderin.</p>
 <div class="kod" id="tq9kod"></div><div class="dg"><button class="eb" data-tq9kop>Kodu kopyala</button><button class="eb" data-tq9yen>Yenile</button></div>
-<p class="alt">Telefon: ${esc(modelAd9())}</p></div>`);
+<p><b>2.</b> Yöneticinizin ekranında çıkan karekodu buradan okutun; veriniz kendiliğinden iner.</p><button class="btn" data-kk9oku>Yöneticinin karekodunu okut</button>
+<p class="alt">Telefon: ${esc(modelAd9())}</p><button class="gbaska" data-yy9kur type="button">Yönetimi kurtarma koduyla geri al</button></div>`);
   const o = oturumBilgi(), gk = document.getElementById("gkadi");
   const kadi = o && o.k || (gk && gk.value.trim()) || "", ad = o && o.k ? o.ad : "";
   const yap = async () => { try{ const k = await tanitKod9(kadi, ad); ov.querySelector("#tq9qr").innerHTML = await qrSvg9(k); ov.querySelector("#tq9kod").textContent = k; }catch(err){ ov.querySelector("#tq9qr").innerHTML = `<div class="dr9h">${esc(err.message || "Kod hazırlanamadı")}</div>`; } };
@@ -20501,14 +20502,15 @@ async function tanitSayfa9(){
 document.addEventListener("click", e => { if(e.target.closest && e.target.closest("[data-tanit9]")){ e.preventDefault(); e.stopPropagation(); document.getElementById("avm")?.remove(); tanitSayfa9(); } }, true);
 
 // ---------- yönetici: QR okut (kamera / fotoğraf / yapıştır) ----------
-function qrOkut9(){
+function qrOkut9(sec){
+  const re9 = sec && sec.re || /^IT(9|10)\./;   // v569: yöneticinin karekodu (IK1.) ve kurtarma karekodu (IK9.) da aynı ekranla okunur
   return new Promise(cozum => {
     let bitti = false, akis = null, dongu = 0;
     const kapat = v => { if(bitti) return; bitti = true; try{ akis && akis.getTracks().forEach(t => t.stop()); }catch(_){} clearTimeout(dongu); cancelAnimationFrame(dongu); document.getElementById("qo9")?.remove(); cozum(v); };
     const ov = document.createElement("div"); ov.className = "qo9"; ov.id = "qo9";
-    ov.innerHTML = `<div class="kut"><b>Telefon kodunu okut</b><div class="kam" id="qo9kam"><video playsinline muted></video><i></i><span id="qo9d">Kamera açılıyor…</span></div>
+    ov.innerHTML = `<div class="kut"><b>${esc(sec && sec.bas || "Telefon kodunu okut")}</b><div class="kam" id="qo9kam"><video playsinline muted></video><i></i><span id="qo9d">Kamera açılıyor…</span></div>
 <div class="dg"><button class="eb" data-qo9foto>Fotoğraftan seç</button><button class="eb" data-qo9yaz>Kodu yapıştır</button></div>
-<textarea id="qo9t" placeholder="IT10.… ya da IT9.… ile başlayan kodu yapıştırın" hidden></textarea><button class="eb ana" data-qo9tamam hidden>Tamam</button>
+<textarea id="qo9t" placeholder="${esc(sec && sec.ph || "IT10.… ya da IT9.… ile başlayan kodu yapıştırın")}" hidden></textarea><button class="eb ana" data-qo9tamam hidden>Tamam</button>
 <button class="eb" data-qo9kapat>Vazgeç</button></div>`;
     document.body.appendChild(ov);
     const v = ov.querySelector("video"), d = ov.querySelector("#qo9d"), cv = document.createElement("canvas"), cx = cv.getContext("2d", { willReadFrequently: true });
@@ -20518,7 +20520,7 @@ function qrOkut9(){
     const tara = async () => { if(bitti) return; try{ if(v.readyState >= 2 && v.videoWidth){ const vw = v.videoWidth, vh = v.videoHeight, kenar = Math.min(vw, vh), orta = (tek++ % 3) !== 2;
         const sx = orta ? (vw - kenar * .8) / 2 : 0, sy = orta ? (vh - kenar * .8) / 2 : 0, sw = orta ? kenar * .8 : vw, sh = orta ? kenar * .8 : vh, s = Math.min(1, 1000 / Math.max(sw, sh));
         cv.width = Math.round(sw * s); cv.height = Math.round(sh * s); cx.drawImage(v, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
-        const q = (await jsqr9())(cx.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height, { inversionAttempts: "dontInvert" }); if(q && q.data && /^IT(9|10)\./.test(q.data)) return kapat(q.data); } }catch(_){} dongu = setTimeout(() => requestAnimationFrame(tara), 60); };
+        const q = (await jsqr9())(cx.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height, { inversionAttempts: "dontInvert" }); if(q && q.data && re9.test(q.data)) return kapat(q.data); } }catch(_){} dongu = setTimeout(() => requestAnimationFrame(tara), 60); };
     (async () => { try{ await jsqr9(); akis = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }); if(bitti){ akis.getTracks().forEach(t => t.stop()); return; } v.srcObject = akis; await v.play(); d.textContent = "Kodu çerçeveye tutun"; tara(); }catch(_){ d.textContent = "Kamera açılamadı. Fotoğraftan seçin ya da kodu yapıştırın."; } })();
     ov.addEventListener("click", async e => {
       if(e.target.closest("[data-qo9kapat]")) return kapat(null);
@@ -20562,13 +20564,14 @@ async function kullanicilar9(){
     ov.querySelector(".bh3 small") && (ov.querySelector(".bh3 small").textContent = `${L.length} kullanıcı`);
     ov.querySelector("#ku9").innerHTML = `<button class="btn" data-ku9ekle>${IK("arti")}Kullanıcı ekle</button>
 <div class="gc9"><b>Şifreleri yenile</b><span>${d.yeni9 ? "Son yenileme " + saat9(d.yeni9) + " · veri her dosyada yeni anahtarla kilitlenir" : "Veriyi yeni anahtarla kilitler; tanıtılmamış kullanıcılara ve size güçlü yeni şifre üretir"}</span><button class="eb${d.yeni9 ? "" : " ana"}" data-ku9yen>Yenile</button>${d.yeni9 && d.sifre9 && Object.keys(d.sifre9).length ? `<button class="eb" data-ku9sl>Şifre listesi</button>` : ""}</div>
+${yyKart9()}
 <div class="gc9"><b>Programla eşleştir</b><span>${d.es9 && d.es9.k ? "Kod hazır · kimlik " + esc(d.es9.kimlik) + " · programın dosyaları yalnız bu telefonda açılır" : "Masaüstü programın veri dosyası ve aktarım dosyası için bir kez yapılır"}</span><button class="eb${d.es9 && d.es9.k ? "" : " ana"}" data-ku9es>${d.es9 && d.es9.k ? "Kodu göster" : "Eşleştir"}</button></div>
 <div class="gc9">${gs ? `<b>Geçiş süresi</b><span>${kalan > 0 ? `Tanıtılmamış kullanıcılar <b>${kalan} gün</b> daha girebilir` : "Bitti · tanıtılmamış kullanıcılar giremez"}</span><button class="eb" data-ku9gecis>Değiştir</button>` : `<b>Telefon tanıtma</b><span>Geçiş süresi başlamadı; mevcut kullanıcılar şimdilik her telefondan girebilir.</span><button class="eb ana" data-ku9gecis>Başlat</button>`}</div>
 ${ktB.length ? `<div class="ku9t"><button data-ku9sek="" class="${ktSek ? "" : "on"}">${esc(KT.sekme || "Diğer kullanıcılar")}</button><button class="kalem" data-ku9sekad aria-label="Sekme adını değiştir">✎</button>${ktB.map(b => `<button data-ku9sek="${esc(b)}" class="${ktSek === b ? "on" : ""}">${esc(b)}</button>`).join("")}</div>` : ""}
-<div class="kl13">${L.map(e => `<button class="kr9" data-ku9="${esc(e.k)}"><span class="av">${esc((d.ad[e.k] || "?").split(/\s+/).map(x => x[0] || "").slice(0, 2).join("").toLocaleUpperCase("tr-TR") || "?")}</span><span class="tx"><b>${esc(d.ad[e.k] || "Adı girilmemiş")}</b><small>${ktBagB(e.k, ktSek) ? `<i>${KT_ROL9[ktBagB(e.k, ktSek).r]}${ktKis.filter(x => x.o.k === e.k).map(x => x.b).filter((b, i, a) => a.indexOf(b) === i).length > 1 ? " · birden fazla birimde" : ""}</i>` : ""}${kulDurum9(e, d)}</small></span><span class="ok9">›</span></button>`).join("") + ktBos.map(x => `<button class="kr9 bos" data-ku9kt="1"><span class="av">${esc(String(x.o.ad || "?").split(/\s+/).map(c => c[0] || "").slice(0, 2).join("").toLocaleUpperCase("tr-TR") || "?")}</span><span class="tx"><b>${esc(x.o.ad)}</b><small><i>${KT_ROL9[x.r]}</i><i class="bek">Telefonu tanıtılmadı</i></small></span></button>`).join("") || `<div class="dr9i">Kullanıcı yok.</div>`}</div>
+<div class="kl13">${L.map(e => `<button class="kr9" data-ku9="${esc(e.k)}"><span class="av">${esc((d.ad[e.k] || "?").split(/\s+/).map(x => x[0] || "").slice(0, 2).join("").toLocaleUpperCase("tr-TR") || "?")}</span><span class="tx"><b>${esc(d.ad[e.k] || "Adı girilmemiş")}</b><small>${ktBagB(e.k, ktSek) ? `<i>${KT_ROL9[ktBagB(e.k, ktSek).r]}${ktKis.filter(x => x.o.k === e.k).map(x => x.b).filter((b, i, a) => a.indexOf(b) === i).length > 1 ? " · birden fazla birimde" : ""}</i>` : ""}${kulDurum9(e, d)}</small></span><span class="ok9">›</span></button>`).join("") + ktBos.map(x => `<button class="kr9 bos" data-ku9kt="${esc(ktN9(x.o.ad))}"><span class="av">${esc(String(x.o.ad || "?").split(/\s+/).map(c => c[0] || "").slice(0, 2).join("").toLocaleUpperCase("tr-TR") || "?")}</span><span class="tx"><b>${esc(x.o.ad)}</b><small><i>${KT_ROL9[x.r]}</i><i class="bek">Telefonu tanıtılmadı</i></small></span></button>`).join("") || `<div class="dr9i">Kullanıcı yok.</div>`}</div>
 ${silinen.length ? `<div class="kb9">Engellenen / çıkarılan</div><div class="kl13">${silinen.map(e => `<button class="kr9 sil" data-ku9s="${esc(e.k)}"><span class="av">✕</span><span class="tx"><b>${esc(d.ad[e.k] || "Adı girilmemiş")}</b><small>${(d.engel || []).includes(e.k) ? "Engelli" : "Listeden çıkarıldı"}</small></span><span class="ok9">›</span></button>`).join("")}</div>` : ""}
 <div class="gc9 gx13"><b>Engel için GitHub anahtarı</b><span>${localStorage.getItem("istakip-gh9") ? "Kayıtlı · engellenen kişinin telefonu internete bağlanınca veriler silinir" : "Kayıtlı değil · engellenen kişi yalnız yeni veri dosyalarını açamaz"}</span><button class="eb" data-ku9gh>${localStorage.getItem("istakip-gh9") ? "Değiştir" : "Ekle"}</button></div>
-<p class="not" style="font-size:12.5px;color:#64748b;margin:12px 2px 0">Değişiklikler diğer telefonlara <b>Veri Aktar → Diğer telefonlar için</b> dosyasıyla geçer. Yeni kullanıcılara <b>tam dosya</b> gönderin.</p>`;
+<p class="not" style="font-size:12.5px;color:#64748b;margin:12px 2px 0">Değişiklikler diğer telefonlara <b>Veri Aktar → Diğer telefonlar için</b> dosyasıyla geçer. Yeni kullanıcıya karekod okutmak yeterlidir; dosya göndermek yedek yoldur.</p>`;
     lara9(ov, { yer: ".kl13", sat: ".kl13 .kr9", ph: "Kullanıcı ara" });
   };
   await ciz2();
@@ -20576,7 +20579,8 @@ ${silinen.length ? `<div class="kb9">Engellenen / çıkarılan</div><div class="
     const b = ev.target.closest("button"); if(!b) return;
     if(b.dataset.ku9sek != null && b.hasAttribute("data-ku9sek")){ ktSek = b.dataset.ku9sek; return ciz2(); }
     if(b.hasAttribute("data-ku9sekad")){ const v = await kulForm9("Sekme adı", `<p class="kfn">Kadroda olmayan kullanıcıların sekmesi.</p><label>Ad</label><input data-a="ad" type="text" autocomplete="off" value="${esc(ktAl9(d).sekme || "Diğer kullanıcılar")}"><div class="kfh hos-hata" hidden></div>`); if(!v) return; ktAl9(d).sekme = String(v.ad || "").trim().slice(0, 40); await erisimYaz9(d); return ciz2(); }
-    if(b.hasAttribute("data-ku9kt")){ bildir("Bu kişinin telefonu tanıtılmadı: Kullanıcı ekle ile tanıtın"); return; }
+    if(b.hasAttribute("data-ku9kt")){ const x = ktKisiler9(d).find(x => x.b === ktSek && ktN9(x.o.ad) === b.dataset.ku9kt && !x.o.k); if(x) await kadroTanit9(d, x.b, x.r, x.o, ciz2); return; }
+    if(b.dataset.yy9){ if(b.dataset.yy9 === "ac") yyTelAc9(); else if(b.dataset.yy9 === "kod") yyKurtarma9(); else { bildir("Yedekleniyor…"); const t = await yyYedek9(true); bildir(t ? "Yönetim yedeği alındı" : "Yedek alınamadı (internet / Bulut Eşitleme)"); ciz2(); } return; }
     if(b.hasAttribute("data-ku9ekle")) return kulEkle9(d, ciz2);
     if(b.hasAttribute("data-ku9yen")) return sifreYenile9(d, ciz2);
     if(b.hasAttribute("data-ku9sl")) return sifreListe9(d, false);
@@ -20609,7 +20613,7 @@ function sifreAlaniBagla9(ov){
   guncelle();
 }
 const sifreHtml9 = `<label>Şifre</label><div class="sf9"><input data-a="sifre" type="text" autocomplete="new-password" autocapitalize="none" spellcheck="false"><button type="button" data-sifreuret>Üret</button></div><div class="sb9"><i></i></div><div class="sn9"></div>`;
-async function kulEkle9(d, ciz2){
+async function kulEkle9(d, ciz2, hz){   // v569: hz = Kontrollük listesinden seçilen kişi { ad, bagla(k) } — ad hazır gelir, kişi kadroya doğrudan bağlanır
   const okunan = await qrOkut9(); if(!okunan) return;
   let kod; try{ kod = await tanitCoz9(okunan); }catch(err){ bildir(err.message); return; }
   const L = kulBirlestir9(KILIT.kul, d);
@@ -20617,7 +20621,8 @@ async function kulEkle9(d, ciz2){
     const kk = await GIRIS.kulKod(kod.kadi), e = L.find(x => x.k === kk);
     if(e){
       const ad = kod.ad || d.ad[kk] || kod.kadi;
-      if(e.c === kod.fp && !(kod.q && (d.cq || {})[kk] !== kod.q)){ if(kod.ad && d.ad[kk] !== kod.ad){ d.ad[kk] = kod.ad; await yonDepoYaz9(d); await ciz2(); } bildir(`${ad} bu telefonda zaten tanıtılmış`); return; }
+      if(hz && !(await hz.bagla(kk))) return;
+      if(e.c === kod.fp && !(kod.q && (d.cq || {})[kk] !== kod.q)){ if(kod.ad && d.ad[kk] !== kod.ad){ d.ad[kk] = kod.ad; await yonDepoYaz9(d); await ciz2(); } bildir(`${ad} bu telefonda zaten tanıtılmış`); await karekodAc9(d, kk); return kk; }
       if(e.c === kod.fp){ if(kod.ad) d.ad[kk] = kod.ad; return kulTanit9(d, e, ciz2, kod); }   /* v421: aynı telefon, yeni tür koda geçiş */
       const ok = await onay9("Telefonu tanıt", `<b>${esc(ad)}</b> (${esc(kod.kadi)})${e.x ? " başka bir telefona tanıtılmış. Bu telefonla değiştirilsin mi?" : " bu telefona tanıtılsın mı?"}<br><small>Telefon: ${esc(kod.m || "")}</small>`, [{ t: "Vazgeç", v: false }, { t: "Tanıt", v: true, ana: 1 }]);
       if(!ok) return;
@@ -20625,14 +20630,14 @@ async function kulEkle9(d, ciz2){
       return kulTanit9(d, e, ciz2, kod);
     }
   }
-  if(L.some(e => e.c === kod.fp)){ const e = L.find(x => x.c === kod.fp); if(kod.q && (d.cq || {})[e.k] !== kod.q) return kulTanit9(d, e, ciz2, kod); await onay9("Bu telefon zaten tanıtılmış", `Bu telefon <b>${esc(d.ad[e.k] || "bir kullanıcıya")}</b> bağlı. Bir telefona yalnız bir kullanıcı bağlanabilir.`, [{ t: "Tamam", v: true, ana: 1 }]); return; }
+  if(L.some(e => e.c === kod.fp)){ const e = L.find(x => x.c === kod.fp); if(hz){ if(!(await hz.bagla(e.k))) return; if(!(kod.q && (d.cq || {})[e.k] !== kod.q)) return karekodAc9(d, e.k); } if(kod.q && (d.cq || {})[e.k] !== kod.q) return kulTanit9(d, e, ciz2, kod); await onay9("Bu telefon zaten tanıtılmış", `Bu telefon <b>${esc(d.ad[e.k] || "bir kullanıcıya")}</b> bağlı. Bir telefona yalnız bir kullanıcı bağlanabilir.`, [{ t: "Tamam", v: true, ana: 1 }]); return; }
   const p = kulForm9("Yeni kullanıcı", `<p class="kfn">Telefon: ${esc(kod.m || "")} · kod ${esc(kod.fp.slice(0, 6))}</p>
-<label>Ad soyad</label><input data-a="ad" type="text" autocomplete="off" value="${esc(kod.ad || "")}">
-<label>Kullanıcı adı</label><input data-a="kadi" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" value="${esc(kod.kadi || "")}">
+<label>Ad soyad</label><input data-a="ad" type="text" autocomplete="off" value="${esc(hz ? hz.ad : kod.ad || "")}"${hz ? " readonly" : ""}>
+<label>Kullanıcı adı</label><input data-a="kadi" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" value="${esc(kod.kadi || (hz ? kadiOner9(hz.ad) : ""))}">
 ${sifreHtml9}
-<label class="kfc"><input data-a="kmz" type="checkbox"> Sadece KMZ (iş listesi ve KMZ ekranı)</label>
+${hz ? "" : `<label class="kfc"><input data-a="kmz" type="checkbox"> Sadece KMZ (iş listesi ve KMZ ekranı)</label>`}
 <div class="kfh hos-hata" hidden></div>`);
-  const ov = kulForm9.son;
+  const ov = kulForm9.son; if(hz) try{ ov.querySelector("[data-sifreuret]").click(); }catch(_){}
   ov.__kontrol = v => { if(!v.ad.trim()) return "Ad soyad girin"; const k = GIRIS.norm(v.kadi); if(k.length < 3) return "Kullanıcı adı en az 3 harf olmalı"; const r = sifreBak9(v.sifre, v.kadi); if(!r.tamam) return r.eksik[0]; return null; };
   const v = await p; if(!v) return;
   try{
@@ -20644,8 +20649,9 @@ ${sifreHtml9}
     d.ekle[k] = e; d.w[k] = w; d.ad[k] = v.ad.trim(); (d.cp = d.cp || {})[k] = kod.p; cqYaz9(d, k, kod.q); delete d.sil[k];
     if(d.yeni9){ (d.tip = d.tip || {})[k] = "d"; (d.cm = d.cm || {})[k] = kod.m; }
     if(v.kmz){ d.erisim.yetki[k] = { o: { km: false, ihale: false, pdf: false, iti: false, rapor: false, kmz: true } }; }
-    await kulYaz9(d); await erisimYaz9(d); await ciz2();
-    await onay9("Kullanıcı eklendi", `<b>${esc(v.ad.trim())}</b> · kullanıcı adı <b>${esc(kadi)}</b><br>Şifre: <b>${esc(v.sifre)}</b><br><br>Şifreyi kişiye iletin, sonra <b>Veri Aktar → Diğer telefonlar için → Tam dosya</b> gönderin. Dosya yalnız tanıttığınız telefonda açılır.`, [{ t: "Tamam", v: true, ana: 1 }]);
+    await kulYaz9(d); if(hz) await hz.bagla(k); await erisimYaz9(d); await ciz2();
+    const kk9 = await onay9("Kullanıcı eklendi", `<b>${esc(v.ad.trim())}</b> · kullanıcı adı <b>${esc(kadi)}</b><br>Şifre: <b>${esc(v.sifre)}</b><br><br>Şifreyi kişiye iletin, sonra çıkacak <b>karekodu</b> kendi telefonundan okutsun; verisi kendiliğinden iner ve yalnız o telefonda açılır.`, [{ t: "Sonra", v: false }, { t: "Karekodu hazırla", v: true, ana: 1 }]);
+    if(kk9) await karekodAc9(d, k); return k;
   }catch(err){ bildir(err.message || "Eklenemedi"); }
 }
 function cqYaz9(d, k, q){ d.cq = d.cq || {}; if(q) d.cq[k] = q; else delete d.cq[k]; }
@@ -20656,6 +20662,7 @@ async function kulDetay9(d, k, ciz2){
   ov.innerHTML = `<div class="kut kdt9"><b>${esc(ad || "Adı girilmemiş kullanıcı")}</b><p>${kulDurum9(e, d)}</p>
 <button class="eb" data-k="ad">${ad ? "Adı / kullanıcı adını düzelt" : "Kullanıcı adını gir"}</button>
 <button class="eb" data-k="tanit">${e.x ? "Yeni telefona tanıt" : "Telefonunu tanıt"}</button>
+${(d.cq || {})[e.k] ? `<button class="eb" data-k="kk9">Karekodu göster</button>` : ""}
 ${typeof kulC2Html9 === "function" ? kulC2Html9(d, e) : ""}<button class="eb" data-k="yetki">Yetkiler</button>
 <button class="eb" data-k="sifre">Yeni şifre ver</button>
 <button class="eb teh" data-k="engel">Engelle</button>
@@ -20666,6 +20673,7 @@ ${typeof kulC2Html9 === "function" ? kulC2Html9(d, e) : ""}<button class="eb" da
     const a = b.dataset.k; ov.remove();
     if(a === "ad") return kulAdGir9(d, e, ciz2);
     if(a === "tanit") return kulTanit9(d, e, ciz2);
+    if(a === "kk9") return karekodAc9(d, e.k);
     if(a === "c2ekle") return kulC2Ekle9(d, e, ciz2);
     if(a === "c2dosya") return kulC2Dosya9(d, e);
     if(a === "c2sil") return kulC2Sil9(d, e, ciz2);
@@ -20697,7 +20705,8 @@ async function kulTanit9(d, e, ciz2, hazirKod){
     if(d.yeni9){ n = await kayitYap9("d", { k: e.k, v: e.v, K: await yonK9(), ad: d.ad[e.k] || "", p: kod.p, fp: kod.fp, q: kod.q || "" }); (d.tip = d.tip || {})[e.k] = "d"; (d.cm = d.cm || {})[e.k] = kod.m; if(d.sifre9) delete d.sifre9[e.k]; }
     else { n = await bagla9(e, w, kod); d.w[e.k] = w; }
     d.ekle[e.k] = n; (d.cp = d.cp || {})[e.k] = kod.p; cqYaz9(d, e.k, kod.q); await kulYaz9(d); await ciz2();
-    bildir((d.ad[e.k] ? d.ad[e.k] + " · " : "") + (kod.q ? "telefon yeni türde tanıtıldı" : "telefon tanıtıldı") + " · dosyayı gönderdiğinizde geçerli olur");
+    bildir((d.ad[e.k] ? d.ad[e.k] + " · " : "") + (kod.q ? "telefon yeni türde tanıtıldı" : "telefon tanıtıldı") + "");
+    await karekodAc9(d, e.k); return e.k;
   }catch(err){ bildir(err.message || "Tanıtılamadı"); }
 }
 async function kulSifre9(d, e, ciz2){
@@ -20813,7 +20822,7 @@ function ktUygula9(d){
   const var9 = new Set(L.map(e => e.k));
   Object.keys(K.b).forEach(b => { const B = ktBirim9(d, b), C = ktKontroller9(b), cn = new Set(C.map(c => c.n));
     C.forEach(c => { const o = B.kon[c.n] || (B.kon[c.n] = { ad: c.ad, k: null }); o.ad = c.ad; });
-    Object.keys(B.kon).forEach(n => { if(!cn.has(n) && !B.kon[n].k) delete B.kon[n]; }); });   // artık hiçbir işin kontrolü olmayan ve bağlı olmayan ad düşer
+    Object.keys(B.kon).forEach(n => { if(!cn.has(n) && !B.kon[n].k && !B.kon[n].elle) delete B.kon[n]; }); });   // artık hiçbir işin kontrolü olmayan ve bağlı olmayan ad düşer
   if(L.length) ktKisiler9(d).forEach(x => { if(x.o.k && !var9.has(x.o.k)) x.o.k = null; });
   // v511: aynı kullanıcı başka bir birimde de kadroda olabilir. Bir birimin içinde bir kullanıcı en çok bir kadro yerine (başmühendis / arazi müh. / diğer)
   // ve ayrıca o birimdeki kontrollüğüne bağlanır.
@@ -20841,7 +20850,7 @@ async function kontrolluk9(){
   const ov = altSayfa(IK("kisi"), "Kontrollük", "birim kadrosu · yalnız sizde", `<div class="kt9" id="kt9"></div>`, null, "kf9s");
   const kulAd = k => d.ad[k] || "adı girilmemiş kullanıcı";
   const durum = o => o && o.k ? `<i class="ok">Bağlı · ${esc(kulAd(o.k))}</i>` : `<i class="bek">Telefonu tanıtılmadı</i>`;
-  const satir = (o, r, an, ek) => `<button class="kr9 kt9r" data-kt9k="${r}|${esc(an)}"><span class="av">${esc(String(o.ad || "?").split(/\s+/).map(x => x[0] || "").slice(0, 2).join("").toLocaleUpperCase("tr-TR") || "?")}</span><span class="tx"><b>${esc(o.ad)}</b><small>${durum(o)}${ek || ""}</small></span><span class="ok9">›</span></button>`;
+  const satir = (o, r, an, ek) => `<button class="kr9 kt9r" data-kt9k="${r}|${esc(an)}"><span class="av">${esc(String(o.ad || "?").split(/\s+/).map(x => x[0] || "").slice(0, 2).join("").toLocaleUpperCase("tr-TR") || "?")}</span><span class="tx"><b>${esc(o.ad)}</b><small>${durum(o)}${ek || ""}</small></span>${o.k ? `<span class="ok9">›</span>` : `<span class="tnt9" data-kt9tan>Tanıt</span>`}</button>`;
   const ekle = (r, ph) => `<div class="kt9e"><input data-kt9i="${r}" placeholder="${ph}" autocomplete="off" autocapitalize="words" spellcheck="false"><button class="eb ana" data-kt9ekle="${r}">Ekle</button></div>`;
   const ciz2 = () => {
     const BL = birimler9(), K = ktAl9(d); if(KT_SEC9 && !BL.includes(KT_SEC9) && !K.b[KT_SEC9]) KT_SEC9 = null;
@@ -20852,8 +20861,9 @@ async function kontrolluk9(){
 <div class="kb9">Başmühendis</div>${B.bm ? satir(B.bm, "bm", "bm") : ekle("bm", "Başmühendisin adı soyadı")}
 <div class="kb9">Arazi mühendisleri</div><div class="kl13">${B.am.map(o => satir(o, "am", o.id)).join("")}</div>${ekle("am", "Arazi mühendisinin adı soyadı")}
 <div class="kb9">Diğer kişiler</div><div class="kl13">${B.dk.map(o => satir(o, "dk", o.id)).join("")}</div>${ekle("dk", "Adı soyadı")}
-<div class="kb9">Kontroller <small>(işlerden kendiliğinden)</small></div><div class="kl13">${C.map(c => satir(B.kon[c.n] || { ad: c.ad, k: null }, "kon", c.n, ` <i>${c.is.length} iş</i>`)).join("") || `<p class="bld9n">Bu birimin işlerinde Kontrol Şefi yazılı değil.</p>`}</div>
-<p class="bld9n">Başmühendis, arazi mühendisleri ve diğer kişiler birimin bütün işlerini; kontrol yalnız kendi işlerini görür. Kişinin telefonunu <b>Kullanıcılar → Kullanıcı ekle</b> ile tanıtın; adı buradakiyle aynı yazılırsa kendiliğinden bağlanır, değilse kişiye dokunup kullanıcıyı seçin.</p>
+<div class="kb9">Kontroller <small>(işlerden kendiliğinden)</small></div><div class="kl13">${C.map(c => satir(B.kon[c.n] || { ad: c.ad, k: null }, "kon", c.n, ` <i>${c.is.length} iş</i>`)).join("") + Object.keys(B.kon).filter(n => !C.some(c => c.n === n)).map(n => satir(B.kon[n], "kon", n, " <i>işi yok</i>")).join("") || `<p class="bld9n">Bu birimin işlerinde Kontrol Şefi yazılı değil.</p>`}</div>${ekle("kon", "Listede olmayan kontrol (elle)")}
+<p class="bld9n">Başmühendis, arazi mühendisleri ve diğer kişiler birimin bütün işlerini; kontrol yalnız kendi işlerini görür. Kişinin yanındaki <b>Tanıt</b>'a basıp telefonundaki kodu okutun. Zaten kullanıcıysa kişiye dokunup kullanıcıyı da seçebilirsiniz. Elle eklenen kontrol, bir işin kontrolü olana kadar iş görmez.</p>
+${kurulu ? tkKutu9(b, B) : ""}
 ${typeof bharKutu9 === "function" ? bharKutu9(b) : ""}
 ${kurulu ? `<div class="kb9">Birim anasayfası</div><p class="bld9n">Yeni anasayfa (Anasayfa · İşler · Harita · Kütüphane; Hatırlat, not, evrak) bu birimin kadrosunda <b>${kokAcikRb9(b, B) ? "açık" : "kapalı"}</b>. Kapalıyken kadro eski anasayfayı görür.</p><div class="yc9"><button data-kt9ka="1" class="${kokAcikRb9(b, B) ? "on" : ""}">Açık</button><button data-kt9ka="0" class="${kokAcikRb9(b, B) ? "" : "on"}">Kapalı</button></div>` : ""}
 ${kurulu ? `<button class="eb teh" data-kt9birimsil>Bu birimin kadrosunu kaldır</button>` : ""}`; }
@@ -20876,9 +20886,11 @@ ${kurulu ? `<button class="eb teh" data-kt9birimsil>Bu birimin kadrosunu kaldır
     if(b.hasAttribute("data-bh9ekle")){ try{ const r = await bharSec9(KT_SEC9); if(r){ ciz2(); bildir("Birim haritası eklendi; kişilere kendiliğinden gider"); } }catch(er){ bildir(er.message || "Eklenemedi"); } return; }
     if(b.hasAttribute("data-bh9sil")){ const ok = await onay9("Birim haritasını kaldır", `<b>${esc(KT_SEC9)}</b> birim haritası kaldırılsın mı?<br><small>Bu birimdeki kişiler yeniden genel haritayı görür.</small>`, [{ t: "Vazgeç", v: false }, { t: "Kaldır", v: true, ana: 1 }]); if(!ok) return; await bharSil9(KT_SEC9); ciz2(); bildir("Birim haritası kaldırıldı"); return; }
     if(b.hasAttribute("data-kt9yonal")){ b.disabled = true; const ok = await ktYonEsitle9(true); b.disabled = false; bildir(ok ? "Kayıtlar alındı" : "Alınamadı (internet / Bulut Eşitleme)"); ciz2(); return; }
+    if(b.dataset.tk9b != null || b.dataset.tk9j != null){ await tkDegis9(d, KT_SEC9, b.dataset.tk9j || null, b.dataset.tk9b != null ? b.dataset.tk9b === "1" : null); ciz2(); return; }
+    if(b.dataset.kt9k && ev.target.closest("[data-kt9tan]")){ const i = b.dataset.kt9k.indexOf("|"), r = b.dataset.kt9k.slice(0, i), o = kisiBul(r, b.dataset.kt9k.slice(i + 1)); if(o) await kadroTanit9(d, KT_SEC9, r, o, async () => ciz2()); return; }
     if(b.dataset.kt9ekle){ const r = b.dataset.kt9ekle, i = ov.querySelector(`[data-kt9i="${r}"]`), ad = String(i.value || "").replace(/\s+/g, " ").trim(); if(ad.length < 3){ bildir("Adı soyadı yazın"); i.focus(); return; }
       if(ktKisiler9(d).some(x => x.b === KT_SEC9 && ktN9(x.o.ad) === ktN9(ad) && x.r !== "kon")){ bildir("Bu ad bu birimin kadrosunda zaten var"); return; }
-      const B = ktBirim9(d, KT_SEC9); if(r === "bm") B.bm = { ad, k: null }; else (r === "am" ? B.am : B.dk).push({ id: ktId9(), ad, k: null });
+      const B = ktBirim9(d, KT_SEC9); if(r === "kon"){ const n = ktN9(ad); if(B.kon[n] || ktKontroller9(KT_SEC9).some(c => c.n === n)){ bildir("Bu ad kontroller listesinde zaten var"); return; } B.kon[n] = { ad, k: null, elle: 1 }; } else if(r === "bm") B.bm = { ad, k: null }; else (r === "am" ? B.am : B.dk).push({ id: ktId9(), ad, k: null });
       await ktKaydet9(d); ciz2(); bildir(KT_ROL9[r] + " eklendi"); return; }
     if(b.hasAttribute("data-kt9ka")){ const B = ktBirim9(d, KT_SEC9), v = b.dataset.kt9ka === "1" ? 1 : 0; if(kokAcikRb9(KT_SEC9, B) === !!v) return; B.ka = v; await ktKaydet9(d); ciz2(); bildir(v ? "Birim anasayfası açıldı; kadroya kendiliğinden gider" : "Birim anasayfası kapatıldı; kadro eski anasayfayı görür"); return; }
     if(b.hasAttribute("data-kt9birimsil")){ const ok = await onay9("Kadroyu kaldır", `<b>${esc(KT_SEC9)}</b> kadrosu silinsin mi?<br><small>Kullanıcılar silinmez; iş yetkileri kadrodan önceki hâline döner.</small>`, [{ t: "Vazgeç", v: false }, { t: "Kaldır", v: true, ana: 1 }]); if(!ok) return; delete ktAl9(d).b[KT_SEC9]; await ktKaydet9(d); ciz2(); bildir("Kadro kaldırıldı"); return; }
@@ -20886,15 +20898,16 @@ ${kurulu ? `<button class="eb teh" data-kt9birimsil>Bu birimin kadrosunu kaldır
       const L = kulBirlestir9(KILIT.kul, d), benK = KK9 || "", bos = L.filter(e => e.k !== benK && !ktKisiler9(d).some(y => y.o.k === e.k && y.b === KT_SEC9 && (r === "kon" ? y.r === "kon" : y.r !== "kon"))).sort((x, y) => String(kulAd(x.k)).localeCompare(String(kulAd(y.k)), "tr"));
       const dg = document.createElement("div"); dg.className = "on9"; dg.id = "kt9o";
       dg.innerHTML = `<div class="kut kdt9"><b>${esc(o.ad)}</b><p>${KT_ROL9[r]} · ${durum(o)}</p>
-${o.k ? `<button class="eb" data-a="coz">Kullanıcı bağını kaldır</button>` : (bos.length ? `<div class="kt9s"><small>Kullanıcıya bağla</small>${bos.map(e => `<button class="eb" data-a="bag" data-k="${esc(e.k)}">${esc(kulAd(e.k))}</button>`).join("")}</div>` : `<p class="bld9n">Bağlanacak boş kullanıcı yok. Önce Kullanıcılar → Kullanıcı ekle ile telefonunu tanıtın.</p>`)}
-${r !== "kon" ? `<button class="eb" data-a="ad">Adını düzelt</button><button class="eb teh" data-a="sil">Kadrodan çıkar</button>` : `<p class="bld9n">Kontrolün adı işlerdeki Kontrol Şefi alanından gelir; programdan değişir.</p>`}
+${o.k ? `${(d.cq || {})[o.k] ? `<button class="eb" data-a="kk9">Karekodu göster</button>` : ""}<button class="eb" data-a="coz">Kullanıcı bağını kaldır</button>` : `<button class="eb ana" data-a="tani9">Telefonunu tanıt</button>` + (bos.length ? `<div class="kt9s"><small>Kullanıcıya bağla</small>${bos.map(e => `<button class="eb" data-a="bag" data-k="${esc(e.k)}">${esc(kulAd(e.k))}</button>`).join("")}</div>` : "")}
+${r !== "kon" ? `<button class="eb" data-a="ad">Adını düzelt</button><button class="eb teh" data-a="sil">Kadrodan çıkar</button>` : o.elle && !ktKontroller9(KT_SEC9).some(c => c.n === an) ? `<button class="eb teh" data-a="sil">Listeden çıkar</button>` : `<p class="bld9n">Kontrolün adı işlerdeki Kontrol Şefi alanından gelir; programdan değişir.</p>`}
 <button class="eb" data-a="kapat">Kapat</button></div>`;
       document.body.appendChild(dg);
       dg.addEventListener("click", async e2 => { const t = e2.target.closest("[data-a]"); if(!t){ if(e2.target === dg) dg.remove(); return; } const a = t.dataset.a; dg.remove();
         if(a === "kapat") return;
+        if(a === "tani9"){ await kadroTanit9(d, KT_SEC9, r, o, async () => ciz2()); return; } if(a === "kk9"){ await karekodAc9(d, o.k); return; }
         if(a === "bag"){ o.k = t.dataset.k; delete o.ayri; }
         else if(a === "coz"){ o.k = null; o.ayri = 1; }
-        else if(a === "sil"){ const B = ktBirim9(d, KT_SEC9); if(r === "bm") B.bm = null; else if(r === "am") B.am = B.am.filter(x => x !== o); else B.dk = B.dk.filter(x => x !== o); }
+        else if(a === "sil"){ const B = ktBirim9(d, KT_SEC9); if(r === "kon") delete B.kon[an]; else if(r === "bm") B.bm = null; else if(r === "am") B.am = B.am.filter(x => x !== o); else B.dk = B.dk.filter(x => x !== o); }
         else if(a === "ad"){ const v = await kulForm9("Adını düzelt", `<label>Ad soyad</label><input data-a="ad" type="text" autocomplete="off" value="${esc(o.ad)}"><div class="kfh hos-hata" hidden></div>`); if(!v) return; const ad = String(v.ad || "").replace(/\s+/g, " ").trim(); if(ad.length < 3){ bildir("Adı soyadı yazın"); return; } o.ad = ad; }
         await ktKaydet9(d); ciz2(); });
       return; }
@@ -21555,7 +21568,7 @@ function ktTakip9(b, Rb, S, simdi, isler){
 // hatırlatma planı (kişi kodlarıyla): { iş: [[kişi, gün, tür]] }
 function ktPlanHam9(S, T, bugun, gunSay){
   const P = {};
-  T.forEach(t => { const L = []; P[t.is] = L; if(t.kapali) return;
+  T.forEach(t => { const L = []; P[t.is] = L; if(t.kapali || t.tk0) return;
     const bmL = [S.bm, S.bmVekil].filter(Boolean), ekle = (k, g, tur) => { if(k && g >= bugun && !L.some(x => x[0] === k && x[1] === g)) L.push([k, g, tur]); };
     ekle(t.kon, t.d6, 1); ekle(t.kon2, t.d6, 1); Object.keys(S.izin[t.is] || {}).forEach(k => ekle(k, t.d6, 1));
     if(t.am) ekle(t.am, t.d7, 2); else bmL.forEach(k => ekle(k, t.d7, 3));
@@ -21589,7 +21602,7 @@ async function ktOzetIlet9(B, S, is){ try{ if(!navigator.onLine) return; const j
     }catch(_){}
     return r; }; }
 { const _s = ktEsitle9; ktEsitle9 = async function(){ const r = await _s.apply(this, arguments); try{ if(r) ktHerBirim9().forEach(x => ktPlanGonder9(x.B, x.S)); }catch(_){} return r; }; }
-const ktKacGun9 = t => t.kapali ? "Şantiye Kapalı" : (t.gun <= 0 ? "Bugün Veri Girildi" : "Son Giriş " + t.gun + " Gün Önce") + (t.asama === 0 && !t.kapali ? " · " + Math.max(0, 7 - t.gun) + " Gün Kaldı" : "");
+const ktKacGun9 = t => t.kapali ? "Şantiye Kapalı" : t.tk0 ? "Haftalık Veri Takibi Kapalı" : (t.gun <= 0 ? "Bugün Veri Girildi" : "Son Giriş " + t.gun + " Gün Önce") + (t.asama === 0 && !t.kapali ? " · " + Math.max(0, 7 - t.gun) + " Gün Kaldı" : "");
 const KT_ASAMA9 = ["", "Yarın Süre Doluyor", "Haftalık Veri Girilmedi", "Haftalık Veri Gecikti"];
 function ktKartEk9(B, S, j){
   const t = ktTakip9(B.b, B.Rb, S, Date.now()).find(x => x.is === String(j.id)); if(!t) return "";
@@ -25242,7 +25255,7 @@ function kokKt9(){ try{ const B = kokBen9(); if(B && B.dis && kokKpIzin9()) retu
     const T = ktTakip9(B.b, B.Rb, S, Date.now()).filter(t => gor.has(t.is)), bm = S.bmMi(B.k), am = !bm && S.amMi(B.k), es = bm ? 3 : (B.r === "kon" ? 1 : 2);
     // Hatırlat: başmühendis birimin bütün işlerinde; arazi mühendisi (ya da işleri devralan / vekil) yalnız kendisine atanmış işlerde
     const hatT = T.filter(t => !t.kapali && (B.k === S.bm || S.amE(t.is) === B.k));
-    return { B, S, T, bm, am, es, hatT, gec: T.filter(t => !t.kapali && t.asama >= es), acik: T.filter(t => !t.kapali).length, onay: S.kay.filter(r => r.d === "bek" && S.onaylar(B.k, r.is) && gor.has(String(r.is))), mesaj: B.k === S.bm || hatT.length > 0 };
+    return { B, S, T, bm, am, es, hatT, gec: T.filter(t => !t.kapali && t.asama >= es), acik: T.filter(t => !t.kapali && !t.tk0).length, onay: S.kay.filter(r => r.d === "bek" && S.onaylar(B.k, r.is) && gor.has(String(r.is))), mesaj: B.k === S.bm || hatT.length > 0 };
   }catch(_){ return null; } }
 // v525: iş bitiş tarihleri (İhale Bilgileri'nden). Kalan süre: süre uzatımı varsa ona, yoksa ihaleye göre bitişe göre. 2 aydan az kalan (ya da süresi dolmuş) iş "yaklaştı";
 // başmühendis o tarih için "Süre yeterli" derse uyarı vermez (tarih değişirse tik geçersiz olur).
@@ -25754,7 +25767,7 @@ function kokYonS9(){ const Y = KOK_YON9; if(Y.S) return Y.S; const B = Y.B, bito
   return Y.S = { yon: 1, ben: B.k, bitok, san, kay, yok, notlar, isJ: id => (ISLER || []).find(j => String(j.id) === String(id)), bm: null, bmVekil: null, bmMi: k => k === B.k, amMi: () => false, amE: () => null, amS: new Set(), onaylar: () => false, girebilir: () => false, konK: () => null, msj: [], hazir: {}, kbas: [], kdos: [], kdosSil: [], kutKota: () => 0, uye: new Set(), izin: {}, ata: {}, uyar: [], olay: [], dos: [] }; }
 function kokYonKt9(B){ const S = kokS9(B), U = KOK_YON9.U, gor = new Set(ISLER.map(j => String(j.id))); let T = [];
   Object.keys(U).forEach(b => { try{ T = T.concat(ktTakip9(b, U[b].Rb, U[b].S, Date.now())); }catch(_){} }); T = T.filter(t => gor.has(t.is));
-  return { B, S, T, bm: false, am: false, es: 3, hatT: [], gec: T.filter(t => !t.kapali && t.asama >= 3), acik: T.filter(t => !t.kapali).length, onay: [], mesaj: false }; }
+  return { B, S, T, bm: false, am: false, es: 3, hatT: [], gec: T.filter(t => !t.kapali && t.asama >= 3), acik: T.filter(t => !t.kapali && !t.tk0).length, onay: [], mesaj: false }; }
 async function kokYonEkle9(g){
   if(g.t === "not"){ const id = "n" + bulutRast9(), m = String(g.m || "").trim().slice(0, 1000); if(!m) throw new Error("Not boş"); await kokYdYaz9(d => { d.not = d.not.concat([{ id, is: String(g.is), m, z: Date.now() }]).slice(-3000); }); return { ...g, id }; }
   if(g.t === "nsil"){ await kokYdYaz9(d => { d.not = d.not.filter(n => n.id !== g.h); }); return g; }
@@ -25817,13 +25830,13 @@ function kokDetayIc9(tur, ek){
       kokAlt9("kon", KOK_IK9.kon, "Kontrol Paneli", "En az süresi kalan iş üstte", tabs + (BT.V.length ? BT.V.map(satir).join("") : `<p class="kack b">Bitiş tarihi bilgisi henüz yok.</p><p class="kack">Tarihler İhale Bilgileri Excel'indeki "İhaleye göre bitiş tarihi" ve "Süre uzatımına göre bitiş tarihi" sütunlarından alınır. Yönetici İhale Bilgileri Excel'ini yeniden yükleyince gelir.</p>`)
         + (BT.V.length && BT.yok.length ? `<h4 class="kbas">Bitiş tarihi olmayan işler (${BT.yok.length})</h4>` + BT.yok.map(x => kokSat9(x.j, '<span class="kgun s">Tarih yok</span>', (x.j.il || []).join(" · "))).join("") : "")
         + (BT.V.length ? `<p class="kack">Kalan süre, süre uzatımı varsa ona, yoksa ihaleye göre bitiş tarihine göre hesaplanır. 2 aydan az kalan işler anasayfada uyarı verir${K.bm ? '; "Süre yeterli" işaretlenen iş uyarı vermez (bitiş tarihi değişirse işaret kalkar).' : "."}</p>` : ""), null, "kok9a"); return; }
-    const T = K.T.slice().sort((a, c) => (a.kapali - c.kapali) || c.gun - a.gun), adK = k => ktAdK9(K.B.Rb, k);
+    const T = K.T.filter(t => !t.tk0).sort((a, c) => (a.kapali - c.kapali) || c.gun - a.gun), adK = k => ktAdK9(K.B.Rb, k);
     // v520: "son giriş" yalnız kontrolün (ya da yetki verilenin) girişidir; hiç girişi olmayan işte takibin başladığı gün "son giriş" diye yazılmaz
     const girdi = is => K.S.kay.some(r => r.is === is && r.d !== "red" && r.d !== "geri") || K.S.yok.some(y => y.is === is);
     const onay = K.onay.map(r => { const j = K.S.isJ(r.is); return j ? kokSat9(j, '<span class="kgun s">Onay bekliyor</span>', "Giren: " + (adK(r.kim) || "–") + " · " + kokTar9(new Date(r.z))) : ""; }).join("");
     kokAlt9("kon", KOK_IK9.kon, "Kontrol Paneli", "Son veri girişine göre" + (K.hatT.length ? " · işe dokun: Hatırlat" : ""), tabs + onay + (T.length ? T.map(t => { const gv = girdi(t.is), g = t.kapali ? '<span class="kgun s">Şantiye kapalı</span>' : t.asama >= K.es ? `<span class="kgun">${t.gun} gündür</span>` : !gv ? '<span class="kgun s">Giriş yok</span>' : `<span class="kgun y">${t.gun <= 0 ? "Bugün" : t.gun + " gün önce"}</span>`;
       const uy = t.kapali ? "" : [t.asama >= 1 ? "Kontrole hatırlatma gitti" : "", t.asama >= 2 ? (t.am ? "arazi müh. bildirildi" : "başmühendise bildirildi") : "", t.uy ? "uyarıldı (" + kokTar9(new Date(t.uy.z)) + ")" : ""].filter(Boolean).join(" · ");
-      return `<button class="ksat" data-ara="${esc(kokAraM9(t.j))}" ${K.hatT.includes(t) ? `data-kok9hat="${esc(t.is)}"` : `data-is="${esc(t.is)}"`}><div class="km"><b>${esc(t.j.ad)}</b><small>Kontrol: ${esc(t.j.sef || "–")} · ${gv ? "son giriş " + kokTar9(new Date(t.son)) : "henüz giriş yok" + (t.kapali ? "" : " · takip " + (t.gun <= 0 ? "bugün başladı" : t.gun + " gündür sürüyor"))}</small>${uy ? `<small class="tu">${esc(uy)}</small>` : ""}</div><div class="ks">${g}</div></button>`; }).join("") : '<p class="kack">Bu birimde takip edilen iş yok.</p>') + '<p class="kack">Yalnız kontrolün (ya da giriş yetkisi verilen kişinin) km, devam eden / biten girişi ve "değişiklik yok" bildirimi sayılır. Kapalı şantiyeler gecikmiş sayılmaz.</p>', null, "kok9a"); return; }
+      return `<button class="ksat" data-ara="${esc(kokAraM9(t.j))}" ${K.hatT.includes(t) ? `data-kok9hat="${esc(t.is)}"` : `data-is="${esc(t.is)}"`}><div class="km"><b>${esc(t.j.ad)}</b><small>Kontrol: ${esc(t.j.sef || "–")} · ${gv ? "son giriş " + kokTar9(new Date(t.son)) : "henüz giriş yok" + (t.kapali ? "" : " · takip " + (t.gun <= 0 ? "bugün başladı" : t.gun + " gündür sürüyor"))}</small>${uy ? `<small class="tu">${esc(uy)}</small>` : ""}</div><div class="ks">${g}</div></button>`; }).join("") : '<p class="kack">Veri girişi takibi açık iş yok.</p>') + '<p class="kack">Yalnız kontrolün (ya da giriş yetkisi verilen kişinin) km, devam eden / biten girişi ve "değişiklik yok" bildirimi sayılır. Kapalı şantiyeler gecikmiş sayılmaz.</p>', null, "kok9a"); return; }
   if(tur === "il"){ const il = kokIl9(AL), r = il.R.find(x => x.key === ek); if(!r) return; if(!r.J.length){ bildir(r.ad + ": bu ilde iş yok"); return; } const adlar = stdSirala(Object.keys(r.st).filter(a => r.st[a].h > 0 || r.st[a].b > 0)), ilP = r.key === "cok" ? null : r.ad;
     altSayfa(null, r.ad, "Parasal " + kokY9(r.nk) + " · Km bazlı " + kokY9(r.km), kokOzk9([["Ödenek", kokPara9(r.nk == null ? null : r.od)], ["Ödenen", kokPara9(r.nk == null ? null : r.on)], ["Km", f2(r.yap) + " / " + f2(r.hed)]]) + adlar.map(ad => { const s = r.st[ad], y = s.h > 0 ? kokYz9(s.b, s.h) : null; return `<div class="kstd"><b>${esc(ad)}</b><span>${f2(s.b)} / ${s.h > 0 ? f2(s.h) : "–"} km</span><em>${kokY9(y)}</em></div><div class="kiki"><i style="width:${kokGen9(y)}%"></i></div>`; }).join("") + '<div style="height:8px"></div>' + r.J.map(j => { const v = kokIs9(j, AL, ilP && j.il.length > 1 ? ilP : null); return kokSat9(j, `<b>${kokY9(kokNk9(v))}</b><small>parasal</small>`, j.il.length > 1 ? "İller: " + j.il.join(" · ") + ((r.B || []).includes(j) ? (kmIlTam9(j) ? " · km il seçilerek girildi" : kmIlVar9(j) ? " · km'nin bir kısmında il seçili değil" : " · km illere bölünmedi") : (r.E || []).includes(j) ? " · il hedefi eksik" : "") : (j.sef || "")); }).join("")
       + ((r.E || []).length ? '<p class="kack">"İl hedefi eksik" yazan işte yapılan km il satırına girer; il hedefi girilmemiş standardın hedefi Km %\'ye katılmaz.</p>' : "")
@@ -26442,6 +26455,217 @@ function yilTeshis9(){ try{
     const tam = ISLER.filter(j => !j._harici9).every(j => j.yillik), ih = ISLER.filter(j => j.yillik && Object.values(j.yillik).some(v => v && v.ih)).length;
     return `— yıl: ${yillar().join(", ")} · seçili ${D.yil} · bugün ${buYil9()} · yıl yapısı ${tam ? "var" : "eksik"} · İhale verisi ${ihVeriYil9(ISLER, true) || "yılsız"}${ih ? " · dondurulmuş İhale kaydı " + ih + " işte" : ""}${g ? " · son geçiş " + g.y + " (" + saat9(g.t) + ")" : ""}${h ? " · GEÇİŞ HATASI " + h.y + " (" + h.s + ")" : ""} —`;
   }catch(_){ return "— yıl: okunamadı —"; } }
+// =====================================================================
+// v569 · 1) Karekodla veri: yönetici telefonu tanıttıktan sonra kişinin dosyası (bugünkü şifreli kişi dosyası) buluta konur, ekranda karekod çıkar.
+// Karekodun içi yalnız o telefonun açabileceği biçimde (tanıtma kodundaki gizli parçayla, AES-256) kilitlidir: başkası okutsa bir şey göremez.
+// İçinde yalnız o tek dosyayı 1 saat indirmeye yarayan süreli bağlantı vardır; şifre, iş bilgisi, gizli anahtar yoktur. Dosya gönderme yolu yedek durur.
+// =====================================================================
+const KK9_SURE = 3600;
+const kadiOner9 = ad => { const p = GIRIS.norm(String(ad || "").replace(/\s+/g, ".")).replace(/[^a-z0-9.]/g, ""); return p.replace(/^\.+|\.+$/g, ""); };
+async function kkAnah9(q){ return new Uint8Array(await crypto.subtle.digest("SHA-256", enc9.encode("istakip-karekod:" + q))); }
+async function kkKilit9(K, o){ return b64u9(await GIRIS.sifrele(K, enc9.encode(JSON.stringify(o)))); }
+async function kkAc9(K, m){ return JSON.parse(dec9.decode(await GIRIS.coz(K, ub64u9(m)))); }
+// süreli indirme bağlantısı: karekod küçük kalsın diye parçaları gider, telefon yeniden kurar
+async function kkSureli9(A, adlar){ const t = new Date(), i = []; let z = "";
+  for(const ad of adlar){ const s = await bldImza9({ cfg: { u: A.u, r: A.r, a: A.oa, s: A.os }, yontem: "GET", yol: A.b + BULUT_KL9 + ad, sure: KK9_SURE, t }), q = new URL(s.url).searchParams; z = q.get("X-Amz-Date"); i.push(q.get("X-Amz-Signature")); }
+  return { o: new URL(A.u).origin, b: A.b, a: A.oa, r: A.r, z, i }; }
+function kkAdres9(S, ad, i){ const Q = { "X-Amz-Algorithm": "AWS4-HMAC-SHA256", "X-Amz-Credential": `${S.a}/${S.z.slice(0, 8)}/${S.r}/s3/aws4_request`, "X-Amz-Date": S.z, "X-Amz-Expires": String(KK9_SURE), "X-Amz-SignedHeaders": "host" };
+  return S.o + "/" + (S.b + BULUT_KL9 + ad).split("/").map(bldEnc9).join("/") + "?" + Object.keys(Q).sort().map(k => bldEnc9(k) + "=" + bldEnc9(Q[k])).join("&") + "&X-Amz-Signature=" + S.i[i]; }
+async function kkIndir9(url){ let r; try{ r = await fetch(url, { mode: "cors", cache: "no-store", credentials: "omit" }); }catch(_){ throw new Error("Buluta ulaşılamadı. Kurum ağındaysanız Wi-Fi'ı kapatıp mobil veriyle deneyin."); }
+  if(r.status === 403) throw new Error("Karekodun süresi dolmuş. Yöneticinizden yeni karekod isteyin."); if(!r.ok) throw new Error("Veri bulunamadı (" + r.status + "). Yöneticinizden yeni karekod isteyin."); return r.text(); }
+const kkBulutVar9 = A => !!(A && A.u && A.b && A.ya && A.ys && A.oa && A.os);
+// kişinin göreceği işler (kadrodan / yetkiden)
+function kkGorur9(d, k){ const y = (d.erisim.yetki || {})[k], I = (ISLER || []).filter(j => !j._harici9); if(!y || !y.i || y.i.t !== "sec") return { tum: 1, L: I };
+  const il = new Set(y.i.il || []), bi = new Set(y.i.birim || []), is = new Set(y.i.is || []); return { tum: 0, L: I.filter(j => is.has(j.id) || (j.il || []).some(x => il.has(x)) || (j.birim && bi.has(j.birim))) }; }
+const kkBirimler9 = d => [...new Set(birimler9().filter(kokYapMi9).concat(Object.keys(ktAl9(d).b)))];
+// kadroda telefonu olmayanlar (kurulmamış yapım birimlerinin kontrolleri de)
+function kkBos9(d){ const L = []; kkBirimler9(d).forEach(b => { const B = ktAl9(d).b[b] || { am: [], dk: [], kon: {} }; if(B.bm && !B.bm.k) L.push({ b, r: "bm", ad: B.bm.ad }); (B.am || []).forEach(o => o.k || L.push({ b, r: "am", ad: o.ad })); (B.dk || []).forEach(o => o.k || L.push({ b, r: "dk", ad: o.ad }));
+    const n9 = new Set(); ktKontroller9(b).forEach(c => { n9.add(c.n); if(!(B.kon[c.n] && B.kon[c.n].k)) L.push({ b, r: "kon", ad: c.ad, n: c.n, is: c.is.length }); }); Object.keys(B.kon || {}).forEach(n => { if(!n9.has(n) && !B.kon[n].k) L.push({ b, r: "kon", ad: B.kon[n].ad, n, is: 0 }); }); }); return L; }
+function kadroBul9(d, x){ const B = ktBirim9(d, x.b), n = ktN9(x.ad); if(x.r === "bm") return B.bm; if(x.r === "kon") return B.kon[x.n || n] || (B.kon[x.n || n] = { ad: x.ad, k: null }); return (x.r === "am" ? B.am : B.dk).find(o => ktN9(o.ad) === n && !o.k); }
+async function kadroBagla9(d, b, r, o, k){ if(ktKisiler9(d).some(y => y.o !== o && y.b === b && y.o.k === k && (r === "kon" ? y.r === "kon" : y.r !== "kon"))){ bildir("Bu kullanıcı bu birimde başka bir ada bağlı"); return false; } o.k = k; delete o.ayri; await ktKaydet9(d); return true; }
+// Kontrollük / Kullanıcılar listesindeki kişiye basıp tanıtma
+async function kadroTanit9(d, b, r, o, ciz2){ if(yyPasifSor9()) return; ktBirim9(d, b); return kulEkle9(d, ciz2, { ad: o.ad, bagla: async k => { const B = ktBirim9(d, b); if(r === "kon"){ const n = ktN9(o.ad); if(!B.kon[n]) B.kon[n] = o; else if(B.kon[n] !== o) o = B.kon[n]; } return kadroBagla9(d, b, r, o, k); } }); }
+function kkEslesmedi9(d, k){ return new Promise(ok => { const L = kkBos9(d), ov = document.createElement("div"); ov.className = "on9"; ov.id = "kk9es";
+    ov.innerHTML = `<div class="kut kdt9"><b>${esc(d.ad[k] || "Bu kullanıcı")} hiçbir işle eşleşmedi</b><p>Bu ad hiçbir işin kontrolü ya da birim kadrosu değil. Kim olduğunu seçin; seçmezseniz <b>bütün işleri</b> görür.</p>${L.length ? `<input class="kk9ara" type="search" placeholder="Ad ya da birim ara" autocomplete="off">` : ""}<div class="kk9l">${L.map((x, i) => `<button class="eb" data-kk9s="${i}" data-m="${esc(fold(x.ad + " " + x.b))}"><b>${esc(x.ad)}</b><small>${esc(KT_ROL9[x.r])} · ${esc(kokBirKisa9(x.b))}${x.r === "kon" ? " · " + x.is + " iş" : ""}</small></button>`).join("")}</div><button class="eb teh" data-kk9s="tum">Bütün işleri görsün</button><button class="eb" data-kk9s="yok">Vazgeç</button></div>`;
+    document.body.appendChild(ov); const bit = v => { ov.remove(); ok(v); };
+    ov.addEventListener("input", e => { const A = fold(e.target.value).split(/\s+/).filter(Boolean); ov.querySelectorAll("[data-m]").forEach(b => { b.hidden = !A.every(t => b.dataset.m.includes(t)); }); });
+    ov.addEventListener("click", e => { const b = e.target.closest("[data-kk9s]"); if(!b) return; const v = b.dataset.kk9s; bit(v === "yok" ? null : v === "tum" ? { tum: 1 } : L[+v]); }); }); }
+async function karekodAc9(d, k){
+  if(!YON9 || yyPasifSor9()) return; const tm = [{ t: "Tamam", v: true, ana: 1 }], ad = d.ad[k] || "Bu kullanıcı";
+  const q = (d.cq || {})[k], A = await idbOku("bulut9");
+  if(!q){ await onay9("Karekod hazırlanamadı", `<b>${esc(ad)}</b> eski tür kodla tanıtılmış. Kişi uygulamayı güncelleyip kodunu yeniden göstersin ya da <b>Veri Aktar</b> ile dosya gönderin.`, tm); return; }
+  if(!kkBulutVar9(A)){ await onay9("Karekod hazırlanamadı", "Bulut Eşitleme ayarları eksik. Şimdilik <b>Veri Aktar → Diğer telefonlar için → Tam dosya</b> gönderin.", tm); return; }
+  if(!navigator.onLine){ await onay9("İnternet yok", "Karekod için internet gerekir. Bağlanınca <b>Kullanıcılar → kişi → Karekodu göster</b> ile devam edin.", tm); return; }
+  try{ if(ktUygula9(d)) await erisimYaz9(d); }catch(_){}
+  const yt = (d.erisim.yetki || {})[k], kmz = !!(yt && yt.o && yt.o.kmz === true && yt.o.km === false && yt.o.ihale === false);
+  let G = kkGorur9(d, k);
+  if(G.tum && !kmz){ const x = await kkEslesmedi9(d, k); if(!x) return; if(!x.tum){ const o = kadroBul9(d, x); if(!o || !(await kadroBagla9(d, x.b, x.r, o, k))) return; G = kkGorur9(d, k); if(G.tum){ bildir("Kişi kadroya bağlanamadı"); return; } } }
+  const K = ktKisiler9(d).filter(x => x.o.k === k), rol = K.length ? [...new Set(K.map(x => KT_ROL9[x.r] + " · " + kokBirKisa9(x.b)))].join(", ") : kmz ? "Sadece KMZ" : G.tum ? "Bütün işler" : "Kısıtlı yetki";
+  const ok = await onay9(ad, `${esc(rol)}<br><b>${G.L.length} iş</b> görecek${!G.tum && G.L.length ? `:<br><small>${G.L.slice(0, 6).map(j => esc(j.ad)).join("<br>")}${G.L.length > 6 ? `<br>… ${G.L.length - 6} iş daha` : ""}</small>` : "."}`, [{ t: "Vazgeç", v: false }, { t: "Karekodu göster", v: true, ana: 1 }]); if(!ok) return;
+  const ov = altSayfa(IK("kisi"), "Karekod", ad, `<div class="tq9"><div class="qr" id="kk9qr"><div class="dr9i">Hazırlanıyor…</div></div><p>${esc(ad)} kendi telefonunda <b>Bu telefonu tanıt → Yöneticinin karekodunu okut</b>'a basıp bunu okutsun. iPhone'un kendi kamerasıyla okutmasın.</p><p>Uzaktaysa aşağıdaki kodu gönderin; aynı ekranda <b>Kodu yapıştır</b> ile girer. Kod yalnız onun telefonunda açılır, 1 saat geçerlidir.</p><div class="kod" id="kk9kod"></div><div class="dg"><button class="eb" data-kk9kop hidden>Kodu kopyala</button><button class="eb" data-kk9yen hidden>Yeni karekod</button></div></div>`);
+  const yap = async () => { const el = ov.querySelector("#kk9qr"); el.innerHTML = `<div class="dr9i">Hazırlanıyor…</div>`; try{
+      const B = (await idbOku("bulut9")) || {}; B.kisi = B.kisi || {}; if(!B.kisi[k]){ B.kisi[k] = bulutRast9(); await idbYaz9("bulut9", B); }   // Bulut Eşitleme kendiliğinden açılır: sonraki güncellemeler de buluttan gelir
+      const f = await kisiDosyasi9(k), metin = dolgu9(f.metin), h = (await bldSha9(metin)).slice(0, 24), C = { u: B.u, r: B.r, a: B.ya, s: B.ys };
+      await bulutPut9(C, B.b + BULUT_KL9 + B.kisi[k], metin); await bulutPut9(C, B.b + BULUT_KL9 + B.kisi[k] + "-s", JSON.stringify({ h, t: Date.now() }));
+      const S = await kkSureli9(B, [B.kisi[k]]), kod = "IK1." + await kkKilit9(await kkAnah9(q), { t: "k", S, n: B.kisi[k] });
+      if(!document.body.contains(ov)) return; el.innerHTML = await qrSvg9(kod); ov.querySelector("#kk9kod").textContent = kod; ov.querySelectorAll("[data-kk9kop],[data-kk9yen]").forEach(b => { b.hidden = false; });
+    }catch(e){ el.innerHTML = `<div class="dr9h">${esc(e && e.message || "Hazırlanamadı")}</div>`; ov.querySelector("[data-kk9yen]").hidden = false; } };
+  ov.addEventListener("click", async e => { if(e.target.closest("[data-kk9yen]")) return yap(); if(e.target.closest("[data-kk9kop]")){ try{ await navigator.clipboard.writeText(ov.querySelector("#kk9kod").textContent); bildir("Kod kopyalandı"); }catch(_){ bildir("Kopyalanamadı; yazıyı basılı tutup kopyalayın"); } } });
+  await yap(); }
+// kişinin telefonu: yöneticinin karekodunu okutur
+async function karekodOku9(){
+  const m = await qrOkut9({ re: /^IK1\./, bas: "Yöneticinin karekodunu okut", ph: "IK1.… ile başlayan kodu yapıştırın" }); if(!m) return; const k = String(m).replace(/\s+/g, "");
+  if(!/^IK1\./.test(k)){ bildir("Bu, yöneticinin karekodu değil"); return; }
+  let o; try{ const c = await cihazAl9(false); if(!c || !c.q) throw 0; o = await kkAc9(await kkAnah9(c.q), k.slice(4)); }catch(_){ await onay9("Karekod açılmadı", "Bu karekod başka bir telefon için hazırlanmış. Önce bu ekrandaki kodu yöneticinize okutun, sonra onun göstereceği yeni karekodu okutun.", [{ t: "Tamam", v: true, ana: 1 }]); return; }
+  const b0 = altSayfa(IK("yukle"), "Veri iniyor", "Uygulamayı kapatmayın", `<div class="dr9i">Buluttan alınıyor…</div>`);
+  try{ if(o.t === "y"){ await yyKur9(o.yk, o.S); return; }
+    const d = JSON.parse(await kkIndir9(kkAdres9(o.S, o.n, 0))); if(!(d && d.format === "istakip-mobil" && d.sifreli && d.kul && d.veri)) throw new Error("Gelen veri okunamadı. Yöneticinizden yeni karekod isteyin.");
+    kapatAlt(); const ac = async K => { const v = await GIRIS.veriCoz(d, K); await kilitYaz({ kul: d.kul, olusturma: d.olusturma, temel: d.temel || null }); await veriYukle(v); veriTazele9(); await dosyaSonrasi9(d, v); try{ localStorage.removeItem("istakip-bulut9h"); }catch(_){} };
+    const r = await GIRIS.oturumlaAc(d.kul); if(r) await ac(r.K); else GIRIS.ekran(d.kul, ac, "");
+  }catch(e){ if(document.body.contains(b0)) kapatAlt(); await onay9("Olmadı", esc(e && e.message || "Veri alınamadı"), [{ t: "Tamam", v: true, ana: 1 }]); } }
+document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-kk9oku],[data-yy9kur],[data-yy9al]"); if(!t) return; e.preventDefault(); e.stopPropagation(); if(t.hasAttribute("data-kk9oku")) karekodOku9(); else if(t.hasAttribute("data-yy9al")) yyDevral9(); else yyKurtar9(); }, true);
+
+// =====================================================================
+// v569 · 2) Haftalık veri girişi takibi birim birim ve iş iş açılıp kapanır (yalnız yönetici; birim kadrosunda durur: tk = { a: açık mı, z: açıldığı an, j: { iş: { k: kapalı mı, z } } }).
+// Ayar yoksa Üstyapı açık, diğer birimler kapalıdır. Kapalıyken hatırlatma / üste uyarı gitmez; giriş ve onay düzeni aynen sürer. Açılınca süre o günden başlar.
+// =====================================================================
+const tkBirim9 = (b, Rb) => { const t = Rb && Rb.tk; return t && t.a != null ? !!t.a : b === "Deneme birimi" || /ust ?yapi/.test(fold(String(b || ""))); };
+const tkIs9 = (Rb, is) => { const j = Rb && Rb.tk && Rb.tk.j && Rb.tk.j[is]; return !(j && j.k); };
+{ const _t = ktTakip9; ktTakip9 = function(b, Rb, S, simdi, isler){ const T = _t.apply(this, arguments); try{ const tk = Rb && Rb.tk, ac = tkBirim9(b, Rb), dn = b === "Deneme birimi";
+      T.forEach(t => { if(dn) return; if(!ac || !tkIs9(Rb, t.is)){ t.tk0 = 1; t.asama = 0; return; }
+        const z = Math.max(tk && tk.z || 0, tk && tk.j && tk.j[t.is] && tk.j[t.is].z || 0); if(!(z > t.son)) return;
+        t.son = z; t.E = ktGunA9(z); t.d6 = ktKay9(ktGunEkle9(t.E, 6)); t.d7 = ktKay9(ktGunEkle9(t.E, 7)); t.d8 = ktKay9(ktGunEkle9(t.E, 8)); const g = ktGunA9(simdi); t.gun = Math.round((Date.parse(g) - Date.parse(t.E)) / KT_GUN9); t.asama = t.kapali ? 0 : g >= t.d8 ? 3 : g >= t.d7 ? 2 : g >= t.d6 ? 1 : 0; if(t.uy && !(t.uy.z > z)) t.uy = null; }); }catch(_){}
+    return T; }; }
+function tkKutu9(b, B){ const ac = tkBirim9(b, B), I = (ISLER || []).filter(j => !j._harici9 && String(j.birim || "").trim() === b && String(j.sef || "").trim()).sort((x, y) => String(x.ad).localeCompare(String(y.ad), "tr")), kp = I.filter(j => !tkIs9(B, String(j.id))).length;
+  return `<div class="kb9">Veri girişi takibi</div><p class="bld9n">${ac ? `Bu birimde takip <b>açık</b>${kp ? ` (${kp} işte kapalı)` : ""}.` : "Bu birimde takip <b>kapalı</b>: hatırlatma ve üstlere uyarı gitmez."} Kontrol km girişi ve onay her durumda çalışır. Açınca süre o günden başlar.</p><div class="yc9"><button data-tk9b="1" class="${ac ? "on" : ""}">Açık</button><button data-tk9b="0" class="${ac ? "" : "on"}">Kapalı</button></div>
+${ac && I.length ? `<details class="tk9d"${tkKutu9.ac ? " open" : ""}><summary>İş iş aç / kapat · ${I.length - kp} / ${I.length} açık</summary>${I.map(j => { const a = tkIs9(B, String(j.id)); return `<button class="tk9r${a ? " on" : ""}" data-tk9j="${esc(j.id)}" aria-pressed="${a}"><span><b>${esc(j.ad)}</b><small>Kontrol: ${esc(String(j.sef).trim())}</small></span><i>${a ? "Açık" : "Kapalı"}</i></button>`; }).join("")}</details>` : ""}`; }
+async function tkDegis9(d, b, is, v){ if(yyPasifSor9()) return; const B = ktBirim9(d, b), z = Date.now(), T = B.tk = B.tk || {}; tkKutu9.ac = !!is;
+  if(is){ T.j = T.j || {}; const kapali = tkIs9(B, is); T.j[is] = kapali ? { k: 1 } : { z }; bildir(kapali ? "Bu işte takip kapatıldı" : "Bu işte takip açıldı; süre bugünden başlar"); }
+  else { if(tkBirim9(b, B) === v) return; T.a = v ? 1 : 0; if(v) T.z = z; bildir(v ? "Takip açıldı; süre bugünden başlar" : "Takip kapatıldı"); }
+  await ktKaydet9(d); tkPlan9(d, b); }
+// kapatınca daha önce planlanmış hatırlatmalar da kalksın: birimin planı yönetici telefonundan yenilenir (aracıya yalnız kim / ne zaman / tür gider)
+async function tkPlan9(d, b){ try{ const uk = d.kt9k && d.kt9k.u && d.kt9k.u[b]; if(!uk || !navigator.onLine) return; const Rb = JSON.parse(JSON.stringify(ktBirim9(d, b))), YL = (await idbOku("kt9yl")) || {}, logs = {}; ktUyeK9(Rb).forEach(k => { const y = ktYAl9(YL, b, k); if(y) logs[k] = y.L; });
+    const S = ktDurum9(Rb, logs), ham = ktPlanHam9(S, ktTakip9(b, Rb, S, Date.now()), ktGunA9(Date.now())), P = {}; for(const is of Object.keys(ham)){ const L = []; for(const x of ham[is]) L.push([await bilKimlik9(x[0]), x[1], x[2]]); P[await bilHex9(uk + ":is:" + is)] = L; }
+    await bilIstek9("/kt/plan", { ut: await ktUt9(uk), tam: true, P }); try{ if(KOK_YON9.B) kokYonYuk9(); }catch(_){} }catch(_){} }
+
+// =====================================================================
+// v569 · 3) Yönetim yedeği ve başka telefondan yönetim. Yöneticinin telefonundaki kayıtlar rastgele bir anahtarla (YK, AES-256) kilitlenip rastgele adla buluta konur;
+// anahtar buluta gitmez. İkinci telefon: bugünkü telefon onun kodunu okutur, o telefon karekodla alır ve yönetici şifresi doğrulanmadan hiçbir şey yazılmaz.
+// Aynı anda tek telefon yönetir ("etkin" kaydı); öteki son hâli görür, "Yönetimi bu telefona al" ile devralır. Kurtarma: karekod + kâğıttaki kod + şifre (üçü birden).
+// =====================================================================
+let YONP9 = false, YY9_M = null, YY9_ET = null, YY9_CALIS = false, YY9_Z = null, YY9_AGT = 0, YY9_DON = false, YY9_SONB = 0;
+const YY9_ATLA = new Set(["cihaz9", "yonm9", "hrt9", "kbc9"]), yyAgirMi9 = k => k === "agir" || k === "bhar9" || k === "ihale9-dosya" || /^yilsonu9-/.test(k);
+const YY9_LSX = /^istakip-(oturum$|bd9$|bil9|kt9plan|bulut9p?h$|giris-gun|cad9|erisim-kapali|aktarim|mobil-geri|mobil-hikaye|mobil-veri|ozet9gor|yerel-sifre$|dogrula9$)/;
+const yyBen9 = () => { try{ return YON9 && !ROL9 && !BULUT_MASA9() && !YY9_DON; }catch(_){ return false; } };
+const yyMYaz9 = async () => { if(YY9_M) await idbYaz9("yonm9", YY9_M); };
+async function yyM9(olustur){ if(!YY9_M) YY9_M = await idbOku("yonm9"); if(!YY9_M && olustur){ YY9_M = { id: bulutRast9(), yk: b64_9(rb9(32)), p: false }; await yyMYaz9(); } return YY9_M; }
+idbOku("yonm9").then(m => { if(m){ YY9_M = m; YONP9 = !!m.p; YY9_ET = m.et || null; if(YONP9) duzenAyarla9(false); } }).catch(() => {});
+async function yyAd9(yk, tur){ return bldHex9(await bldHmac9(unb64_9(yk), "istakip-yonetim:" + tur)).slice(0, 32); }
+const yySer9 = v => JSON.stringify(v, function(k, x){ const o = this[k]; if(o instanceof ArrayBuffer) return { __y9: "ab", d: b64_9(o) }; if(ArrayBuffer.isView(o)) return { __y9: o.constructor.name, d: b64_9(o.buffer.slice(o.byteOffset, o.byteOffset + o.byteLength)) }; if(o instanceof Map) return { __y9: "Map", d: [...o] }; if(o instanceof Set) return { __y9: "Set", d: [...o] }; if(typeof Blob !== "undefined" && o instanceof Blob) return null; return x; });
+const YY9_DZ = { Uint8Array, Uint8ClampedArray, Int8Array, Uint16Array, Int16Array, Uint32Array, Int32Array, Float32Array, Float64Array };
+const yyDes9 = m => JSON.parse(m, (k, x) => { if(!x || typeof x !== "object" || !x.__y9) return x; if(x.__y9 === "ab") return unb64_9(x.d).buffer; if(x.__y9 === "Map") return new Map(x.d); if(x.__y9 === "Set") return new Set(x.d); const T = YY9_DZ[x.__y9]; return T ? new T(unb64_9(x.d).buffer) : null; });
+async function yyAnahtarlar9(){ const db = await idb(); return new Promise((ok, no) => { const t = db.transaction(DEPO).objectStore(DEPO).getAllKeys(); t.onsuccess = () => ok(t.result.map(String)); t.onerror = () => no(t.error); }); }
+async function yyTopla9(agir){ const o = {}; for(const k of await yyAnahtarlar9()) if(!YY9_ATLA.has(k) && yyAgirMi9(k) === agir) o[k] = await idbOku(k); if(agir) return { v: 1, idb: o };
+  const ls = {}, gz = {}; for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(!/^istakip-/.test(k)) continue; if(k === "istakip-yerel-sifre") gz[k] = localStorage.getItem(k); else if(!YY9_LSX.test(k)) ls[k] = localStorage.getItem(k); }
+  const s = {}; Object.keys(ls).sort().forEach(k => { s[k] = ls[k]; }); return { v: 1, idb: o, ls: s, gz }; }
+const yyC9 = (A, yaz) => ({ u: A.u, r: A.r, a: yaz ? A.ya : A.oa, s: yaz ? A.ys : A.os });
+async function yyKoy9(A, yk, tur, m, h){ const ad = A.b + BULUT_KL9 + await yyAd9(yk, tur); await bulutPut9(yyC9(A, 1), ad, dolgu9(JSON.stringify({ z: "gzip", veri: await paketle9(m, unb64_9(yk)) }))); await bulutPut9(yyC9(A, 1), ad + "-s", JSON.stringify({ h, t: Date.now() })); }
+async function yyCozM9(metin, yk){ const m = await GIRIS.veriCoz(JSON.parse(metin), unb64_9(yk)); return yyDes9(m); }
+async function yyDurum9(A, yk, tur){ const t = await bulutGet9(yyC9(A), A.b + BULUT_KL9 + await yyAd9(yk, tur) + "-s"); return t ? JSON.parse(t) : null; }
+async function yyEtOku9(A, yk){ const t = await bulutGet9(yyC9(A), A.b + BULUT_KL9 + await yyAd9(yk, "etkin")); return t ? kkAc9(unb64_9(yk), JSON.parse(t).e) : null; }
+async function yyEtYaz9(A, M){ const E = { c: M.id, t: Date.now(), m: modelAd9() }; await bulutPut9(yyC9(A, 1), A.b + BULUT_KL9 + await yyAd9(M.yk, "etkin"), JSON.stringify({ e: await kkKilit9(unb64_9(M.yk), E) })); M.et = YY9_ET = E; return E; }
+async function yyPasif9(v){ const M = YY9_M; if(!M) return; const deg = YONP9 !== v; YONP9 = v; M.p = v; M.et = YY9_ET; await yyMYaz9(); if(v){ clearTimeout(YY9_Z); clearTimeout(bulutZ9); duzenAyarla9(false); } if(deg) try{ if(document.getElementById("tabs").style.display !== "none" && !bulutMesgul9()) ciz(); }catch(_){} }
+// hangi telefon yönetiyor? (ulaşılamazsa hata verir; son bilinen hâl geçerli kalır)
+async function yyDenet9(A){ const M = await yyM9(true); const E = await yyEtOku9(A, M.yk); YY9_SONB = Date.now(); if(E && (E.c !== M.id || YONP9)){ YY9_ET = E; await yyPasif9(true); return false; } if(!E) await yyEtYaz9(A, M); else YY9_ET = E; if(YONP9 || !M.et) await yyPasif9(false); return true; }   // devralma yarıda kaldıysa (kayıt bizde ama veri alınmamış) önce veri alınır: yyBak9
+async function yyYedek9(zorla){ if(!yyBen9() || YY9_CALIS || !navigator.onLine) return false; const A = await idbOku("bulut9"); if(!kkBulutVar9(A) || !KILIT || !KILIT.kul) return false; YY9_CALIS = true;
+  try{ if(!(await yyDenet9(A))) return false; const M = YY9_M, oz = async m => (await bldSha9(m)).slice(0, 24);
+    { const H = await yyTopla9(false); const b9 = H.idb.bulut9 && { ...H.idb.bulut9 }; if(b9) ["son", "olc", "olcD", "telT", "progT", "hata", "hataT", "koz"].forEach(k => delete b9[k]); const h = await oz(yySer9({ ...H, idb: { ...H.idb, bulut9: b9 } })); if(h !== M.h1 || zorla){ await yyKoy9(A, M.yk, "kayit", yySer9(H), h); M.h1 = h; } }
+    if(zorla || !M.h2 || Date.now() - YY9_AGT > 600e3){ const m = yySer9(await yyTopla9(true)), h = await oz(m); if(h !== M.h2){ await yyKoy9(A, M.yk, "agir", m, h); M.h2 = h; } YY9_AGT = Date.now(); }
+    M.t = Date.now(); M.hata = ""; await yyMYaz9(); return true;
+  }catch(e){ if(YY9_M){ YY9_M.hata = String(e && e.message || e).slice(0, 120); } return false; } finally{ YY9_CALIS = false; } }
+function yyPlanla9(ms){ if(!yyBen9() || YONP9) return; clearTimeout(YY9_Z); YY9_Z = setTimeout(() => { if(bulutMesgul9()) return yyPlanla9(10000); yyYedek9().catch(() => {}); }, ms == null ? 10000 : ms); }
+// alınan kaydı bu telefona yazar (cihazın kendi anahtarına ve oturumuna dokunmaz), sonra uygulama yeniden açılır
+async function yyYaz9(H, G, M){ YY9_DON = true; clearTimeout(bulutZ9); clearTimeout(YY9_Z); const L = await yyAnahtarlar9(), db = await idb();
+  await new Promise((ok, no) => { const t = db.transaction(DEPO, "readwrite"), st = t.objectStore(DEPO); L.forEach(k => { if(YY9_ATLA.has(k)) return; const ag = yyAgirMi9(k); if(ag ? G && !(k in G.idb) : !(k in H.idb)) st.delete(k); });
+    Object.keys(H.idb).forEach(k => { if(H.idb[k] != null && !YY9_ATLA.has(k)) st.put(H.idb[k], k); }); if(G) Object.keys(G.idb).forEach(k => { if(G.idb[k] != null) st.put(G.idb[k], k); }); st.put(M, "yonm9"); t.oncomplete = ok; t.onerror = () => no(t.error); t.onabort = () => no(t.error || new Error("Telefonda yer yok")); });
+  const sil = []; for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(/^istakip-/.test(k) && !YY9_LSX.test(k) && !(k in H.ls)) sil.push(k); } sil.forEach(k => localStorage.removeItem(k)); Object.keys(H.ls).forEach(k => { try{ localStorage.setItem(k, H.ls[k]); }catch(_){} }); Object.keys(H.gz || {}).forEach(k => { try{ localStorage.setItem(k, H.gz[k]); }catch(_){} }); }
+const yyYenile9 = () => { try{ location.reload(); }catch(_){} };
+// kurulum: önce yönetici adı + şifresi doğrulanır, doğruysa yazılır. kurtar: eski telefon elde yok → bu telefon hemen yönetir
+async function yyKur9(yk, S, kurtar){ const al = async (tur, i) => { if(S) return kkIndir9(kkAdres9(S, await yyAd9(yk, tur), i)); const m = await bulutGet9(yyC9(kurtar), kurtar.b + BULUT_KL9 + await yyAd9(yk, tur)); if(!m) throw new Error("Bulutta yönetim yedeği bulunamadı."); return m; };
+  const H = await yyCozM9(await al("kayit", 0), yk); if(!(H && H.idb && H.idb.kilit && H.idb.kilit.kul && H.idb.kulyon9)) throw new Error("Yönetim yedeği eksik ya da bozuk."); kapatAlt();
+  const eski = ["istakip-yerel-sifre", "istakip-dogrula9"].map(k => [k, localStorage.getItem(k)]), geri = () => eski.forEach(([k, v]) => { try{ v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); }catch(_){} });
+  const ok = await new Promise(coz => { const ov = document.createElement("div"); ov.className = "on9"; ov.id = "yy9g"; ov.innerHTML = `<form class="kut kf13" autocomplete="on"><b>Yönetici girişi</b><p>Yönetim kayıtları bulundu. Bu telefona yazılmadan önce yönetici adınızı ve şifrenizi girin.${D ? " Bu telefondaki şimdiki İşTakip verisinin yerine geçer." : ""}</p><label>Kullanıcı adı</label><input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required><label>Şifre</label><input name="password" type="password" autocomplete="current-password" required><div class="kfh hos-hata" hidden></div><div class="dg"><button type="button" data-v>Vazgeç</button><button class="ana" type="submit">Devam</button></div></form>`; document.body.appendChild(ov);
+    ov.querySelector("[data-v]").onclick = () => { ov.remove(); geri(); coz(null); }; const f = ov.querySelector("form"), h = ov.querySelector(".kfh"), b = ov.querySelector(".ana");
+    f.addEventListener("submit", async e => { e.preventDefault(); b.disabled = true; h.hidden = true; const kadi = f.username.value, pw = f.password.value; let r = null; try{ if(await yonKod9(kadi)){ localStorage.removeItem("istakip-dogrula9"); if(H.gz && H.gz["istakip-yerel-sifre"]) localStorage.setItem("istakip-yerel-sifre", H.gz["istakip-yerel-sifre"]); else localStorage.removeItem("istakip-yerel-sifre"); r = await GIRIS.sifreyleAc(H.idb.kilit.kul, kadi, pw); } }catch(_){}
+      b.disabled = false; if(!(r && r.K && r.kek)){ geri(); h.textContent = "Kullanıcı adı veya şifre hatalı."; h.hidden = false; return; } ov.remove(); coz({ kadi, r }); }); });
+  if(!ok) return; const bek = altSayfa(IK("yukle"), "Yönetim kuruluyor", "Uygulamayı kapatmayın", `<div class="dr9i">Haritalar ve kayıtlar alınıyor…</div>`);
+  try{ const G = await yyCozM9(await al("agir", 1), yk), M = { id: YY9_M && YY9_M.yk === yk ? YY9_M.id : bulutRast9(), yk, p: !kurtar }; if(kurtar) await yyEtYaz9(H.idb.bulut9, M); GIRIS.oturumYaz({ k: GIRIS.norm(ok.kadi), v: ok.r.e.v, ad: ok.r.ad, kek: GIRIS.b64(ok.r.kek) }, true); await yyYaz9(H, G, M); yyYenile9(); }
+  catch(e){ YY9_DON = false; if(document.body.contains(bek)) kapatAlt(); throw e; } }
+// bugünkü telefon: yeni telefona yönetim aç
+async function yyTelAc9(){ if(yyPasifSor9()) return; const tm = [{ t: "Tamam", v: true, ana: 1 }], A = await idbOku("bulut9"); if(!kkBulutVar9(A)){ await onay9("Olmadı", "Önce Bulut Eşitleme ayarları girilmiş olmalı.", tm); return; }
+  if(!(await onay9("Yönetimi başka telefona aç", "Yeni telefonda uygulamayı açıp <b>Bu telefonu tanıt</b>'a basın, çıkan kodu buradan okutun. O telefon <b>bütün işleri ve kullanıcıları</b> görür; yalnız kendi telefonunuz için yapın.", [{ t: "Vazgeç", v: false }, { t: "Kodu okut", v: true, ana: 1 }]))) return;
+  const m = await qrOkut9({ bas: "Yeni telefonunuzun kodunu okutun" }); if(!m) return; let kod; try{ kod = await tanitCoz9(m); }catch(e){ bildir(e.message); return; } if(!kod.q){ bildir("Eski tür kod. Yeni telefonda uygulamayı güncelleyin"); return; }
+  if(!(await onay9("Bu telefon sizin mi?", `Telefon: <b>${esc(kod.m || "bilinmiyor")}</b><br>Kod: <b>${esc(kod.fp.slice(0, 6))}</b><br><small>Yönetim kayıtları bu telefonda da açılacak. Açarken yönetici şifreniz ayrıca sorulur.</small>`, [{ t: "Hayır", v: false }, { t: "Evet, benim", v: true, ana: 1 }]))) return;
+  const ov = altSayfa(IK("kisi"), "Yönetim karekodu", kod.m || "", `<div class="tq9"><div class="qr" id="yy9qr"><div class="dr9i">Kayıtlar yedekleniyor…</div></div><p>Yeni telefonda <b>Yöneticinin karekodunu okut</b>'a basıp bunu okutun, sonra yönetici şifrenizle girin. Yalnız o telefonda açılır, 1 saat geçerlidir.</p><p>Yeni telefon önce yalnız görür; yönetmek için onda <b>Yönetimi bu telefona al</b>'a basarsınız.</p></div>`), el = ov.querySelector("#yy9qr");
+  try{ for(let i = 0; YY9_CALIS && i < 120; i++) await new Promise(r => setTimeout(r, 500)); if(!(await yyYedek9(true))) throw new Error("Yedek alınamadı" + (YY9_M && YY9_M.hata ? ": " + YY9_M.hata : "")); const M = YY9_M, S = await kkSureli9(A, [await yyAd9(M.yk, "kayit"), await yyAd9(M.yk, "agir")]); el.innerHTML = await qrSvg9("IK1." + await kkKilit9(await kkAnah9(kod.q), { t: "y", yk: M.yk, S })); }
+  catch(e){ el.innerHTML = `<div class="dr9h">${esc(e && e.message || "Hazırlanamadı")}</div>`; } }
+// öteki telefon: yönetimi devral
+async function yyDevral9(){ if(!yyBen9() || !YONP9) return; const A = await idbOku("bulut9"), M = YY9_M, tm = [{ t: "Tamam", v: true, ana: 1 }]; if(!kkBulutVar9(A) || !M) return; if(!navigator.onLine){ await onay9("İnternet yok", "Yönetimi almak için internet gerekir.", tm); return; }
+  try{ const s = await yyDurum9(A, M.yk, "kayit"); if(!s) throw new Error("Bulutta yönetim yedeği yok.");
+    if(!(await onay9("Yönetim bu telefona alınsın mı?", `Son yedek: <b>${saat9(s.t)}</b>${YY9_ET ? " · " + esc(YY9_ET.m || "") : ""}<br><small>Öteki telefonda bu saatten sonra yapılan değişiklik varsa gelmez. Önce onda uygulamayı açık tutup birkaç saniye beklemek yeterlidir. Devralınca öteki telefon yalnız görür.</small>`, [{ t: "Vazgeç", v: false }, { t: "Yönetimi al", v: true, ana: 1 }]))) return;
+    altSayfa(IK("yukle"), "Yönetim alınıyor", "Uygulamayı kapatmayın", `<div class="dr9i">Son kayıtlar alınıyor…</div>`); await yyCek9(A, M, true); }catch(e){ YY9_DON = false; kapatAlt(); await onay9("Olmadı", esc(e && e.message || "Alınamadı"), tm); } }
+async function yyCek9(A, M, al){ let s1 = await yyDurum9(A, M.yk, "kayit"); const s2 = await yyDurum9(A, M.yk, "agir"), oku = async t => { const m = await bulutGet9(yyC9(A), A.b + BULUT_KL9 + await yyAd9(M.yk, t)); if(!m) throw new Error("Bulutta yönetim yedeği yok."); return yyCozM9(m, M.yk); };
+  let H = await oku("kayit"); if(!(H && H.idb && H.idb.kulyon9 && H.idb.kilit)) throw new Error("Yönetim yedeği eksik."); const G = s2 && s2.h !== M.h2 ? await oku("agir") : null;
+  if(al){ await yyEtYaz9(A, M); const s3 = await yyDurum9(A, M.yk, "kayit"); if(s3 && s1 && s3.h !== s1.h){ s1 = s3; H = await oku("kayit"); } }   // önce veri iner, sonra yönetim alınır; arada yeni yedek geldiyse o alınır
+  const N = { ...M, p: !al, h1: s1 && s1.h, h2: s2 && s2.h, t: s1 && s1.t }; await yyYaz9(H, G, N); yyYenile9(); }
+// yalnız gören telefon: açılışta / öne gelince daha yeni kayıt varsa alır
+async function yyBak9(){ try{ if(!yyBen9() || !navigator.onLine || !D || YY9_CALIS || !YY9_M) return; const A = await idbOku("bulut9"); if(!kkBulutVar9(A)) return; YY9_CALIS = true; let ben; try{ ben = await yyDenet9(A); }finally{ YY9_CALIS = false; } if(ben) return; if(YY9_ET && YY9_ET.c === YY9_M.id){ await yyCek9(A, YY9_M, true); return; } const s = await yyDurum9(A, YY9_M.yk, "kayit"); if(s && s.h !== YY9_M.h1 && !bulutMesgul9()) await yyCek9(A, YY9_M, false); }catch(_){ YY9_DON = false; } }
+function yyPasifSor9(){ if(!YONP9) return false; onay9("Yönetim başka telefonda", `Şu an <b>${esc(YY9_ET && YY9_ET.m || "öteki telefon")}</b> yönetiyor. Değişiklik yapmak için yönetimi bu telefona alın.`, [{ t: "Kapat", v: false }, { t: "Yönetimi bu telefona al", v: true, ana: 1 }]).then(v => { if(v) yyDevral9(); }); return true; }
+function yyKart9(){ const M = YY9_M; return `<div class="gc9 yy9c"><b>Yönetim yedeği</b><span>${M && M.t ? "Son yedek " + saat9(M.t) + " · şifreli, bulutta" : "Henüz yedek yok"}${M && M.hata ? " · son deneme olmadı: " + esc(M.hata) : ""}<br>${M && M.kur ? "Kurtarma kodu " + saat9(M.kur.t) + (M.kur.eski ? " · <b>yenileyin</b>" : "") : "<b>Kurtarma kodu yok</b> · telefon kaybolursa yönetim geri alınamaz"}</span><div class="yy9d"><button class="eb${M && M.kur && !M.kur.eski ? "" : " ana"}" data-yy9="kod">Kurtarma kodu</button><button class="eb" data-yy9="ac">Başka telefona aç</button><button class="eb" data-yy9="simdi">Şimdi yedekle</button></div></div>`; }
+const yyKurOz9 = async (A, M) => (await bldSha9([A.u, A.b, A.r, A.oa, A.os, M.yk].join("|"))).slice(0, 16);
+async function yyKurDenet9(){ try{ const M = YY9_M, A = await idbOku("bulut9"); if(!M || !M.kur || !A) return; const e = M.kur.iz !== await yyKurOz9(A, M); if(!!M.kur.eski !== e){ M.kur.eski = e; await yyMYaz9(); } }catch(_){} }
+async function yyKurtarma9(){ if(yyPasifSor9()) return; const tm = [{ t: "Tamam", v: true, ana: 1 }], A = await idbOku("bulut9"); if(!kkBulutVar9(A)){ await onay9("Olmadı", "Önce Bulut Eşitleme ayarları girilmiş olmalı.", tm); return; }
+  if(!(await onay9("Kurtarma kodu hazırla", "Telefonunuz kaybolursa yönetimi geri almak için iki parça gerekir: <b>karekod</b> (resim) ve <b>kod</b> (kâğıda yazılır). İkisi ayrı yerde dursun; biri tek başına işe yaramaz, ayrıca şifreniz de sorulur.", [{ t: "Vazgeç", v: false }, { t: "Hazırla", v: true, ana: 1 }]))) return;
+  const ov = altSayfa(IK("anahtar"), "Kurtarma kodu", "yalnız sizde", `<div class="tq9"><div class="qr" id="yy9kq"><div class="dr9i">Hazırlanıyor…</div></div><div id="yy9ka"></div></div>`);
+  try{ if(!(await yyYedek9(true)) && !(YY9_M && YY9_M.t)) throw new Error("Yedek alınamadı; internet varken yeniden deneyin."); const M = YY9_M, pw = sifreUret20_9(), tz = b64u9(b64_9(rb9(16))), K = await GIRIS.turet("istakip-kurtarma:" + tz, pw, GIRIS.ITER2), kod = "IK9." + tz + "." + await kkKilit9(K, { u: A.u, b: A.b, r: A.r, a: A.oa, s: A.os, yk: M.yk }), iz = await yyKurOz9(A, M);
+    const svg = await qrSvg9(kod); ov.querySelector("#yy9kq").innerHTML = svg; ov.querySelector("#yy9ka").innerHTML = `<p><b>1.</b> Karekodu kaydedin (Fotoğraflar, iCloud ya da çıktı).</p><button class="btn" data-yy9kay>Karekodu kaydet</button><p><b>2.</b> Bu kodu <b>kâğıda</b> yazın; karekodla aynı yerde tutmayın. Bir daha gösterilmez.</p><code class="yy9k">${esc(pw)}</code><button class="eb ana" data-yy9tam>Kaydettim ve yazdım</button><p class="alt">Kodu kimseye göndermeyin, ekran görüntüsünü almayın.</p>`;
+    ov.querySelector("[data-yy9kay]").onclick = async () => { try{ const f = await yyResim9(kod); if(navigator.canShare && navigator.canShare({ files: [f] })){ await navigator.share({ files: [f] }); return; } const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); }catch(e){ if(!(e && e.name === "AbortError")) bildir("Kaydedilemedi"); } };
+    ov.querySelector("[data-yy9tam]").onclick = async () => { YY9_M.kur = { t: Date.now(), iz }; await yyMYaz9(); kapatAlt(); bildir("Kurtarma kodu hazır"); };
+  }catch(e){ ov.querySelector("#yy9kq").innerHTML = `<div class="dr9h">${esc(e && e.message || "Hazırlanamadı")}</div>`; } }
+async function yyResim9(kod){ const qrcode = await qrLib9(), q = qrcode(0, "L"); q.addData(kod); q.make(); const n = q.getModuleCount(), m = 4, p = Math.max(6, Math.floor(1100 / (n + 2 * m))), w = (n + 2 * m) * p, c = document.createElement("canvas"); c.width = w; c.height = w + 90; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.fillStyle = "#0f172a"; for(let r = 0; r < n; r++) for(let k = 0; k < n; k++) if(q.isDark(r, k)) x.fillRect((k + m) * p, (r + m) * p, p, p);
+  x.font = "600 34px system-ui"; x.textAlign = "center"; x.fillText("İşTakip kurtarma karekodu · " + saat9(Date.now()).slice(0, 10), w / 2, w + 45); return new File([await new Promise(r => c.toBlob(r, "image/png"))], "IsTakip-kurtarma.png", { type: "image/png" }); }
+async function yyKurtar9(){ const tm = [{ t: "Tamam", v: true, ana: 1 }]; const m = await qrOkut9({ re: /^IK9\./, bas: "Kurtarma karekodunu okut", ph: "IK9.… ile başlayan kod" }); if(!m) return; const p = String(m).replace(/\s+/g, "").split("."); if(p[0] !== "IK9" || p.length !== 3){ bildir("Bu kurtarma karekodu değil"); return; }
+  const v = await kulForm9("Kurtarma kodu", `<p class="kfn">Kâğıda yazdığınız 20 karakterlik kodu girin.</p><label>Kod</label><input data-a="kod" type="text" autocomplete="off" autocapitalize="none" spellcheck="false"><div class="kfh hos-hata" hidden></div>`); if(!v) return; let o;
+  const ham = String(v.kod || "").toLowerCase().replace(/[^a-z0-9]/g, ""), duz = (ham.match(/.{1,5}/g) || []).join("-");
+  try{ o = await kkAc9(await GIRIS.turet("istakip-kurtarma:" + p[1], duz, GIRIS.ITER2), p[2]); }catch(_){ await onay9("Kod yanlış", "Kurtarma kodu bu karekodla açılmadı. Kâğıttaki kodu kontrol edin.", tm); return; }
+  altSayfa(IK("yukle"), "Yönetim aranıyor", "Uygulamayı kapatmayın", `<div class="dr9i">Buluttan alınıyor…</div>`);
+  try{ await yyKur9(o.yk, null, { u: o.u, b: o.b, r: o.r, oa: o.a, os: o.s }); }catch(e){ kapatAlt(); await onay9("Olmadı", esc(e && e.message || "Alınamadı"), tm); } }
+// bağlantılar: değişiklik → yedek; yalnız gören telefon yazmaz / göndermez
+{ const _i = idbYaz9; idbYaz9 = async function(k){ if(YY9_DON) return; const r = await _i.apply(this, arguments); if(!YY9_ATLA.has(k) && k !== "duzen9") yyPlanla9(); return r; }; }
+{ const _h = hamKaydet9; hamKaydet9 = async function(){ if(YY9_DON) return; const r = await _h.apply(this, arguments); yyPlanla9(); return r; }; }
+{ const _v = veriYaz; veriYaz = async function(){ if(YY9_DON) return; const r = await _v.apply(this, arguments); YY9_AGT = 0; yyPlanla9(); return r; }; }
+{ const _g = bulutGonder9; bulutGonder9 = async function(){ if(YY9_DON || YONP9) return false; if(yyBen9() && YY9_M && Date.now() - YY9_SONB > 60000){ try{ const A = await idbOku("bulut9"); if(kkBulutVar9(A) && navigator.onLine && !(await yyDenet9(A))) return false; }catch(_){} } return _g.apply(this, arguments); }; }
+{ const _p = bulutProgAl9; bulutProgAl9 = async function(){ if(YONP9 || YY9_DON) return false; return _p.apply(this, arguments); }; }
+{ const _y = ktYonEsitle9; ktYonEsitle9 = async function(){ if(YONP9 || YY9_DON) return false; return _y.apply(this, arguments); }; }
+{ const _d = degistir9; degistir9 = async function(){ if(YONP9 && YON9 && !ROL9) throw new Error("Yönetim başka telefonda. Önce yönetimi bu telefona alın."); return _d.apply(this, arguments); }; }
+{ const _k = kontrolluk9; kontrolluk9 = async function(){ if(yyPasifSor9()) return; return _k.apply(this, arguments); }; }
+{ const _k = kullanicilar9; kullanicilar9 = async function(){ if(yyPasifSor9()) return; try{ await yyM9(); await yyKurDenet9(); }catch(_){} return _k.apply(this, arguments); }; }
+{ const _k = duzenDegis9; duzenDegis9 = async function(){ if(yyPasifSor9()) return; return _k.apply(this, arguments); }; }
+{ const _k = bulutSayfa9; bulutSayfa9 = async function(){ if(yyPasifSor9()) return; return _k.apply(this, arguments); }; }
+{ const _k = gpn9Yap; gpn9Yap = async function(){ if(yyPasifSor9()) return; return _k.apply(this, arguments); }; }
+{ const _k = ihaleSec9; ihaleSec9 = function(){ if(yyPasifSor9()) return; return _k.apply(this, arguments); }; }
+{ const _c = ciz; ciz = function(){ const r = _c.apply(this, arguments); try{ document.getElementById("yy9b")?.remove(); if(YONP9 && yyBen9() && tab === "home" && !detay && !aramaAcik){ const m = document.getElementById("main"); const kys = m && m.querySelector(".kysat"); if(m) (kys || m).insertAdjacentHTML(kys ? "afterend" : "afterbegin", `<div id="yy9b"><span>Yönetim başka telefonda${YY9_ET && YY9_ET.m ? " · " + esc(YY9_ET.m) : ""}</span><button data-yy9al>Yönetimi bu telefona al</button></div>`); } }catch(_){} return r; }; }
+setTimeout(() => { if(!yyBen9()) return; if(YONP9) yyBak9(); else yyPlanla9(5000); }, 7000);
+setInterval(() => { if(document.visibilityState !== "visible" || !yyBen9()) return; if(YONP9) yyBak9(); else if(Date.now() - bulutDokun9 > 8000) yyYedek9().catch(() => {}); }, 180000);
+document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible" && yyBen9() && YY9_M) yyBak9(); });
+document.head.insertAdjacentHTML("beforeend", `<style>
+.tnt9{ flex:none; align-self:center; padding:7px 12px; border-radius:999px; background:#ea580c; color:#fff; font:700 13px system-ui; } .kt9r .tx{ min-width:0; }
+.tk9d{ margin:8px 0; } .tk9d summary{ padding:10px 2px; font-weight:700; font-size:14px; cursor:pointer; } .tk9r{ display:flex; width:100%; align-items:center; gap:10px; text-align:left; border:0; border-top:1px solid rgba(148,163,184,.25); background:none; color:inherit; padding:10px 2px; font:inherit; } .tk9r span{ flex:1; min-width:0; } .tk9r b{ display:block; font-size:14px; overflow-wrap:anywhere; } .tk9r small{ font-size:12px; opacity:.75; } .tk9r i{ flex:none; font-style:normal; font-weight:700; font-size:12.5px; padding:5px 10px; border-radius:999px; background:rgba(148,163,184,.25); } .tk9r.on i{ background:#16a34a; color:#fff; }
+.kk9l{ max-height:38vh; overflow:auto; margin:8px 0; } .kk9l .eb{ display:block; width:100%; text-align:left; margin:6px 0; } .kk9l .eb[hidden]{ display:none; } .kk9l small{ display:block; font-weight:500; opacity:.75; } .kk9ara{ width:100%; box-sizing:border-box; padding:10px; border-radius:10px; border:1px solid #cbd5e1; font-size:16px; }
+.ku9 .gc9.yy9c{ display:block; } .yy9c > b, .yy9c > span{ display:block; } .ku9 .yy9d .eb{ flex:1 1 auto; margin:0; } .tq9 p{ color:inherit !important; opacity:.88; }
+.yy9d{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; } .yy9k{ display:block; text-align:center; font-size:18px; font-weight:800; padding:12px 6px; border-radius:12px; background:rgba(148,163,184,.2); word-break:break-all; }
+#yy9b{ display:flex; align-items:center; gap:10px; flex:none; margin:8px 0; padding:9px 12px; border-radius:12px; background:#7c2d12; color:#fff; font-size:13px; position:relative; z-index:3; } #yy9b span{ flex:1; min-width:0; } #yy9b button{ flex:none; border:0; border-radius:999px; padding:8px 12px; background:#fff; color:#7c2d12; font:700 12.5px system-ui; }
+</style>`);
 </script>
 <script>
 // v196: açılış ekranı en az 2 sn görünür (yol kesiti kurulup İşTakip yazısı açılınca kaybolur), uygulama hazır olunca kaybolur; bu haftanın km daireleri sayarak gelir

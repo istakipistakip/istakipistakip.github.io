@@ -9446,7 +9446,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v567";
+const SURUM9 = "v568";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -11828,7 +11828,7 @@ const rapYapJ9 = j => !kokBasJ9(j) && kokYapMi9(j.birim);
 const rapTekUy9 = (j, k, R) => { const b = String(j.birim || "").trim(), a = kokBasJ9(j); if(k === KOK_YAP9) return rapYapJ9(j) && hrtUy9(j, R); const i = k.indexOf(KOK_AYR9); return i < 0 ? b === k && !a && (!kokYapMi9(b) || hrtUy9(j, R)) : b === k.slice(0, i) && a === k.slice(i + KOK_AYR9.length); };
 const rapBirUy9 = (j, R) => { const L = R ? kokBsL9(R.v) : []; return !L.length || L.some(k => rapTekUy9(j, k, R)); };
 const rapYapK9 = k => k === KOK_YAP9 || (k.indexOf(KOK_AYR9) < 0 && kokYapMi9(k));
-const rapIs9 = () => ISLER.filter(j => !j.ekleme && !j._harici9);
+const rapIs9 = () => ISLER.filter(j => !j._harici9);
 function rapBirSira9(){ const I = rapIs9(), BL = [...new Set(I.map(j => String(j.birim || "").trim()).filter(Boolean))].sort((a, b) => (kokYapMi9(b) - kokYapMi9(a)) || a.localeCompare(b, "tr")), O = []; if(BL.filter(kokYapMi9).length > 1) O.push({ k: KOK_YAP9, ad: KOK_YAPAD9, y: 1 });
   BL.forEach(b => { const J = I.filter(j => String(j.birim || "").trim() === b), H = [...new Set(J.map(kokBasJ9).filter(Boolean))].sort((x, y) => x.localeCompare(y, "tr")), duz = J.some(j => !kokBasJ9(j)); O.push(duz ? { k: b, ad: b, y: kokYapMi9(b) } : { bas: 1, ad: b }); H.forEach(a => O.push({ k: b + KOK_AYR9 + a, ad: a, ic: 1 })); }); return O; }
 function rapBirTemiz9(R){ const V = new Set(rapBirSira9().filter(o => o.k).map(o => o.k)); R.v = kokBsL9(R.v).filter(k => V.has(k)).join(KOK_COK9); }
@@ -13375,7 +13375,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v567 · ${isler.length} iş · ${bugun9()}`, yilTeshis9(), sayimTeshis9(), ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v568 · ${isler.length} iş · ${bugun9()}`, yilTeshis9(), sayimTeshis9(), ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -25666,15 +25666,15 @@ const kokBsL9 = v => String(v || "").split(KOK_COK9).filter(Boolean);
 // v564: "Haritada olan" = programın işleri ve sonradan haritada kutusu bağlanan GT işleri; "Haritada olmayan" = GT'den eklenip haritada yeri olmayan işler.
 // Seçim (hi / hd) Yapım Birimleri'nde de tek tek yapım birimlerinde de geçerlidir; başlıklar (Müşavirlik…) ve yapım dışı birimler etkilenmez.
 const hrtOlan9 = j => !j.gt9 || (Array.isArray(j.kutular) && j.kutular.length > 0);
-// v567: iş sayısı her yerde aynı kuralla — "Toplam KM'ye ekleme" (ek) kayıtlar işin kendisi sayılmaz; listede dururlar, sayının yanında ayrıca yazılır.
-const isSay9 = L => (L || []).filter(j => j && !j.ekleme && !j._harici9).length;
-const isMet9 = L => { const n = isSay9(L), e = (L || []).filter(j => j && j.ekleme && !j._harici9).length; return n + " iş" + (e ? " + " + e + " ek" : ""); };
+// v568: iş sayısı her yerde aynı kuralla — "Toplam KM'ye ekleme" (ek) kayıtlar da iştir, sayılır (yalnız km toplamına girmezler)
+const isSay9 = L => (L || []).filter(j => j && !j._harici9).length;
+const isMet9 = L => isSay9(L) + " iş";
 // Sayım dökümü (yalnız yönetici): 'Haritada Olan' sayısının nereden geldiği. Adlar yalnız ekranda; teşhis dosyasına yalnız sayılar yazılır.
-function isDokum9(){ const A = (ISLER || []).filter(j => j && !j._harici9), G = kokBirGrup9(kokBirHam9()), Y = new Set(G.Y), yp = j => !kokBasJ9(j) && Y.has(String(j.birim || "").trim()), I = A.filter(j => !j.ekleme), P = I.filter(j => !j.gt9), T = I.filter(j => j.gt9);
-  return { prog: P.filter(yp), progDis: P.filter(j => !yp(j)), gtKutu: T.filter(j => yp(j) && hrtOlan9(j)), gtYok: T.filter(j => yp(j) && !hrtOlan9(j)), gtDiger: T.filter(j => !yp(j)), ek: A.filter(j => j.ekleme) }; }
-const sayimTeshis9 = () => { try{ const d = isDokum9(); return `— iş sayımı: Haritada Olan ${d.prog.length + d.gtKutu.length} (program ${d.prog.length} + kutuya bağlı GT ${d.gtKutu.length}) · Haritada Olmayan ${d.gtYok.length} · yapım dışı program işi ${d.progDis.length} · diğer GT ${d.gtDiger.length} · ek ${d.ek.length} —`; }catch(_){ return "— iş sayımı: okunamadı —"; } };
+function isDokum9(){ const A = (ISLER || []).filter(j => j && !j._harici9), G = kokBirGrup9(kokBirHam9()), Y = new Set(G.Y), yp = j => !kokBasJ9(j) && Y.has(String(j.birim || "").trim()), P = A.filter(j => !j.gt9), T = A.filter(j => j.gt9);
+  return { prog: P.filter(yp), progDis: P.filter(j => !yp(j)), gtKutu: T.filter(j => yp(j) && hrtOlan9(j)), gtYok: T.filter(j => yp(j) && !hrtOlan9(j)), gtDiger: T.filter(j => !yp(j)), ek: P.filter(j => yp(j) && j.ekleme) }; }
+const sayimTeshis9 = () => { try{ const d = isDokum9(); return `— iş sayımı: Haritada Olan ${d.prog.length + d.gtKutu.length} (program ${d.prog.length} + kutuya bağlı GT ${d.gtKutu.length}) · Haritada Olmayan ${d.gtYok.length} · yapım dışı program işi ${d.progDis.length} · diğer GT ${d.gtDiger.length} · program içinde ek ${d.ek.length} —`; }catch(_){ return "— iş sayımı: okunamadı —"; } };
 function isDokumHtml9(){ if(!YON9 || ROL9) return ""; try{ const d = isDokum9(), st = (ad, L, goster) => `<div class="isdk9s"><span>${ad}</span><b>${L.length}</b></div>${goster && L.length ? L.map(j => `<small>${esc(j.ad)}${j.birim ? " · " + esc(kokBirKisa9(j.birim)) : " · birimi yazmıyor"}</small>`).join("") : ""}`;
-    return `<details class="isdk9"><summary>Sayım dökümü</summary><div class="isdk9s top"><span>Haritada Olan</span><b>${d.prog.length + d.gtKutu.length}</b></div>${st("Programın yapım işleri", d.prog)}${st("Kutuya bağlanan GT işleri", d.gtKutu, 1)}<div class="isdk9s top"><span>Bu sayıya girmeyenler</span><b></b></div>${st("GT'den eklenen, kutusuz (Haritada Olmayan)", d.gtYok)}${st("Yapım birimi dışındaki program işleri", d.progDis, 1)}${st("Diğer GT işleri (başka birim ya da başlık)", d.gtDiger)}${st("Ek kayıtlar (Toplam KM'ye ekleme)", d.ek, 1)}</details>`; }catch(_){ return ""; } }
+    return `<details class="isdk9"><summary>Sayım dökümü</summary><div class="isdk9s top"><span>Haritada Olan</span><b>${d.prog.length + d.gtKutu.length}</b></div>${st("Programın yapım işleri", d.prog)}${d.ek.length ? `<small>Bunun ${d.ek.length} tanesi km toplamına girmeyen ek iş:</small>` + d.ek.map(j => `<small>– ${esc(j.ad)} · ${esc(kokBirKisa9(j.birim))}</small>`).join("") : ""}${st("Kutuya bağlanan GT işleri", d.gtKutu, 1)}<div class="isdk9s top"><span>Bu sayıya girmeyenler</span><b></b></div>${st("GT'den eklenen, kutusuz (Haritada Olmayan)", d.gtYok)}${st("Yapım birimi dışındaki program işleri", d.progDis, 1)}${st("Diğer GT işleri (başka birim ya da başlık)", d.gtDiger)}</details>`; }catch(_){ return ""; } }
 const hrtUy9 = (j, S) => hrtOlan9(j) ? S.hi !== false : S.hd === true;
 const kokTekUy9 = (j, k) => { const b = String(j.birim || "").trim(), a = kokBasJ9(j); if(k === KOK_YAP9) return !a && KOK_YL9.has(b) && hrtUy9(j, KOK9); const i = k.indexOf(KOK_AYR9); return i < 0 ? (b === k && !a && (!KOK_YL9.has(k) || hrtUy9(j, KOK9))) : (b === k.slice(0, i) && a === k.slice(i + KOK_AYR9.length)); };
 const kokBirUy9 = (j, v) => { const L = kokBsL9(v); return !L.length || L.some(k => kokTekUy9(j, k)); };

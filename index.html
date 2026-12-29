@@ -9437,7 +9437,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v562";
+const SURUM9 = "v563";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -13334,7 +13334,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v562 · ${isler.length} iş · ${bugun9()}`, yilTeshis9(), ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v563 · ${isler.length} iş · ${bugun9()}`, yilTeshis9(), ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -25270,6 +25270,26 @@ function kokUst9(){
   return (ROL9 ? `<div class="kok9rol"><span>Deneme · <b>${esc(KT_ROL9[ROL9.r] || "")}</b>${ROL9.ad ? " · " + esc(ROL9.ad) : ""} · yalnız görünüm</span><button data-rol9cik>Çık</button></div>` : "") + `<div class="h5 kok9h">${u}</div>`;
 }
 function kokSayfa9(){ return `<div class="kok9 kok9-${KOK9.sek}">${kokUst9()}${kokIc9(() => KOK9.sek === "isler" ? kokIsler9() : KOK9.sek === "kut" ? kokKut9() : kokAna9())}</div>`; }
+// v563: panodan GT Excel'i (yalnız yönetici) — kurum mailindeki Excel'i iPhone Kestirmeler base64 yazı olarak panoya kopyalar; düğme okur, dosya seçilmiş gibi
+// aynı okuma / önizleme / kaydetme yoluna verir. Panodaki şey GT Excel'i değilse hiçbir şey yüklenmez ve panoya dokunulmaz. Hiçbir yere gönderilmez.
+const GPN9_IK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="4.5" width="13" height="16.5" rx="2"/><path d="M9 4.5V3h6v1.5M12 9.5v7M9.2 13.8 12 16.6l2.8-2.8"/></svg>';
+const gpn9Dugme = () => YON9 && !ROL9 ? `<button class="kok9yu gpn9d" data-gpn9 aria-label="Panodan Excel yapıştır">${GPN9_IK}</button>` : "";
+let GPN9_IS = false;
+function gpn9Coz(t){ t = String(t || "").replace(/^\s*data:[^,]{0,200},/, "").replace(/\s+/g, "").replace(/-/g, "+").replace(/_/g, "/"); if(t.length < 400 || !t.startsWith("UEsDB") || !/^[A-Za-z0-9+/]+={0,2}$/.test(t)) return null;
+  try{ const h = atob(t), u = new Uint8Array(h.length); for(let i = 0; i < h.length; i++) u[i] = h.charCodeAt(i); return u; }catch(_){ return null; } }
+function gpn9Gt(u){ try{ const wb = XLSX.read(u, { type: "array", cellDates: false }), ad = wb.SheetNames.find(a => String(a).trim().toLocaleUpperCase("tr") === "GT") || (wb.SheetNames.length === 1 ? wb.SheetNames[0] : ""); if(!ad) return false;
+    return XLSX.utils.sheet_to_json(wb.Sheets[ad], { header: 1, raw: false, defval: "" }).slice(0, 30).some(r => r.some(c => /^ihale ?ad/.test(fold(String(c).replace(/\s+/g, " ").trim())))); }catch(_){ return false; } }
+// Panoyu boşalt; tarayıcı dokunuş isterse sıradaki ilk dokunuşta (1 dk içinde) yeniden denenir
+function gpn9Bosalt(){ const sil = () => navigator.clipboard.writeText(""); try{ Promise.resolve(sil()).catch(() => { const t0 = Date.now(); document.addEventListener("click", () => { if(Date.now() - t0 < 60000) try{ Promise.resolve(sil()).catch(() => {}); }catch(_){} }, { once: true, capture: true }); }); }catch(_){} }
+async function gpn9Yap(){
+  if(GPN9_IS || !YON9 || ROL9) return; GPN9_IS = true;
+  try{ let t = "";
+    try{ if(!navigator.clipboard || !navigator.clipboard.readText) throw 0; t = await navigator.clipboard.readText(); }catch(_){ bildir("Pano okunamadı — çıkan “Yapıştır” yazısına dokunun"); return; }
+    const u = gpn9Coz(t); t = ""; if(!u){ bildir("Panoda Excel yok"); return; }
+    bildir("Excel okunuyor…"); await xlsxHazir9(); if(!gpn9Gt(u)){ bildir("Panoda Excel yok — panodaki dosya GT Excel'i değil"); return; }
+    gpn9Bosalt(); await ihaleOku9(new File([u], "GT.xlsx", { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+  }catch(err){ bildir(err && err.message || "Excel okunamadı"); } finally{ GPN9_IS = false; } }
+document.addEventListener("click", e => { if(!e.target || !e.target.closest || !e.target.closest("[data-gpn9]")) return; e.stopPropagation(); e.preventDefault(); gpn9Yap(); }, true);
 function kokAna9(){
   const AL = kokAlan9(), O = kokOzet9(ISLER, AL), K = kokKt9(), st = stdToplam(sayilan()); let yap = 0, hed = 0; Object.values(st).forEach(x => { yap += x.b; hed += x.h; });
   const il = kokIl9(AL), dn = kokDonem9(), mx = Math.max(0.01, ...dn.D.map(d => d.km)), ky = hed > 0 ? kokYz9(yap, hed) : null, BT = kokBitL9(K && K.S);
@@ -25295,7 +25315,7 @@ function kokAna9(){
   const bol = k => { const e = esc(k); if(!bolG || k.indexOf("-") < 0) return e; const i = e.indexOf("-"); return e.slice(0, i + 1) + "<br>" + e.slice(i + 1); };
   const tablo = il.R.length ? `<table class="kilt${kol.length > 3 ? " dar" : ""}${kol.length > 5 ? " sik" : ""}${il.R.length > 4 ? " cok" : ""}"${kol.length > 8 ? ` style="min-width:${Math.round(84 + (kol.length + 2) * 44)}px"` : ""}><colgroup><col style="width:${ilG}%">${kol.concat(["", ""]).map(() => `<col style="width:${gen}%">`).join("")}</colgroup><thead><tr><th>İl</th>${kol.map(k => `<th>${k === "*" ? "Diğer" : bol(k)}</th>`).join("")}<th>${kol.length > 5 ? "Para" : "Parasal"}</th><th>Km %</th></tr></thead><tbody>${il.R.map(r => `<tr data-kok9il="${esc(r.key)}"${r.J.length ? "" : ' class="bosil"'}><td>${esc(r.ad)}</td>${kol.map(k => stH(k)(r)).join("")}<td class="yz">${kokY9(r.nk)}</td><td class="yz">${kokY9(r.km)}</td></tr>`).join("")}</tbody></table>` : '<div class="kbos">İş yok.</div>';
   const graf = dn.D.length ? dn.D.map((d, i) => `<button class="ksut${(dn.simdi != null ? d.k === dn.simdi : i === dn.D.length - 1) ? " son" : ""}" data-kok9don="${d.k}"><b>${f2(d.km)}</b><span class="kcbk"><i style="height:${Math.round(8 + d.km / mx * 92)}%"></i></span><small>${esc(d.et).replace("|", "<br>")}</small></button>`).join("") : '<div class="kbos">Bu yıl henüz km girilmedi.</div>';
-  return `<div class="kok9g">${YON9 && !ROL9 && DUZ9 ? serit9() : ""}<div class="kysat">${yillar().length > 1 ? `<button class="kyil" data-yilsec>${esc(String(D.yil))} ▾</button>` : `<span class="kyil">${esc(String(D.yil))}</span>`}${KOK_BL9.length ? `<button class="kyil kbir${kokBirEt9(KOK9.bir).length > 13 ? " uz" : ""}${kokBirEt9(KOK9.bir).length > 18 ? " uz2" : ""}" data-kok9bir data-kad="${esc(JSON.stringify(kokBirAday9(KOK9.bir)))}" aria-label="Birim seç">${esc(kokBirEt9(KOK9.bir) || "Tümü")} ▾</button>` : ""}${(n => `<button class="kisy9" data-kok9isy aria-label="${n} iş, listeyi aç"><b>${n}</b> iş</button>`)(krSira9(ISLER).length)}<i></i>${kon}${rap}${hat}</div>
+  return `<div class="kok9g">${YON9 && !ROL9 && DUZ9 ? serit9() : ""}<div class="kysat">${yillar().length > 1 ? `<button class="kyil" data-yilsec>${esc(String(D.yil))} ▾</button>` : `<span class="kyil">${esc(String(D.yil))}</span>`}${KOK_BL9.length ? `<button class="kyil kbir${kokBirEt9(KOK9.bir).length > 13 ? " uz" : ""}${kokBirEt9(KOK9.bir).length > 18 ? " uz2" : ""}" data-kok9bir data-kad="${esc(JSON.stringify(kokBirAday9(KOK9.bir)))}" aria-label="Birim seç">${esc(kokBirEt9(KOK9.bir) || "Tümü")} ▾</button>` : ""}${(n => `<button class="kisy9" data-kok9isy aria-label="${n} iş, listeyi aç"><b>${n}</b> iş</button>`)(krSira9(ISLER).length)}<i></i>${gpn9Dugme()}${kon}${rap}${hat}</div>
 <div class="kkutular">${kutu}</div>
 <div class="kkart kilk"><h2>İl Bazlı Durum</h2>${tablo}</div>
 <div class="kkart kgk"><h2><span>Km İlerlemesi</span><span class="kgtop"><b>${f2(yap)}</b> / ${f2(hed)}</span><div class="kgsec"><button data-kok9g="h"${KOK9.g === "h" ? ' class="on"' : ""}>Hafta</button><button data-kok9g="a"${KOK9.g === "a" ? ' class="on"' : ""}>Ay</button><button data-kok9g="y"${KOK9.g === "y" ? ' class="on"' : ""}>Yıl</button></div></h2><div class="kgkay" id="kok9gk">${graf}</div></div></div>`;
@@ -25613,7 +25633,7 @@ const kokBirEt9 = v => { const L = kokBsL9(v); if(!L.length) return ""; if(L.len
 const kbKis9 = (t, ilkTam) => String(t || "").split(/\s+/).filter(Boolean).map((w, i) => (ilkTam && i === 0) || w.length <= 4 || /^(ve|ile)$/i.test(w) ? w : w.slice(0, 3) + ".").join(" ");
 function kokBirAday9(v){ const tam = kokBirEt9(v); if(!tam) return []; const L = kokBsL9(v); if(L.length !== 1) return [tam]; if(L[0] === KOK_YAP9) return [...new Set([tam, "Yap. Bir." + kokHdEk9(), "Yap. Bir." + kokHdEk9(1), KOK9.hd === true ? (KOK9.hi !== false ? "Y.B. İç+Dış" : "Y.B. Dışı") : "Yap. Bir."])];
   const i = tam.indexOf(" – "), b = i < 0 ? tam : tam.slice(0, i), a = i < 0 ? "" : tam.slice(i + 3), ek = x => a ? " – " + x : "";
-  return [...new Set([tam, b + ek(kbKis9(a)), kbKis9(b, true) + ek(kbKis9(a)), kbKis9(b) + ek(kbKis9(a))])]; }
+  return [...new Set([tam, b + ek(kbKis9(a)), kbKis9(b, true) + ek(kbKis9(a)), kbKis9(b) + ek(kbKis9(a)), a && /\s/.test(b) ? b.split(/\s+/).map(w => w[0] + ".").join("") + ek(kbKis9(a)) : kbKis9(b) + ek(kbKis9(a))])]; }
 function kokBirSig9(){ try{ const d = document.querySelector("[data-kok9bir][data-kad]"); if(!d) return; const A = JSON.parse(d.dataset.kad || "[]"), row = d.closest(".kysat"); if(A.length < 1 || !row) return;
     const sig = () => d.scrollWidth <= d.clientWidth + 1 && row.scrollWidth <= row.clientWidth + 1; d.classList.remove("kbkck"); let sec = A[A.length - 1];
     for(const t of A){ d.textContent = t + " ▾"; d.classList.toggle("uz", t.length > 13); d.classList.toggle("uz2", t.length > 18); if(sig()){ sec = t; break; } }
@@ -26091,7 +26111,7 @@ html.dark .kgun{ background:rgba(239,68,68,.18); color:#fca5a5; } html.dark .kgu
 /* v539: yıl satırı yuvarlakları, Borç Durumu kutusu, arama kutusu */
 .kok9yu{ position:relative; overflow:visible; width:38px; height:38px; flex:none; border-radius:50%; padding:0; line-height:0; display:grid; place-items:center; box-sizing:border-box; background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.18); } .kok9yu:active{ background:rgba(255,255,255,.18); }
 .kok9yu.kok9rap{ gap:0; font-size:9px !important; } .kok9yu.kok9rap span{ font-size:9px; font-weight:700; letter-spacing:-.01em; line-height:1; color:#e6ebf3; }
-.kok9yu.kok9kon svg{ width:20px; height:20px; display:block; transform:translateY(-1px); color:#cbd5e1; } .kok9yu.kok9kon.uy{ border-color:rgba(251,191,36,.55); } .kok9yu.kok9kon.uy svg{ color:#fbbf24; }
+.kok9yu.gpn9d svg{ width:20px; height:20px; display:block; color:#cbd5e1; } .kok9yu.kok9kon svg{ width:20px; height:20px; display:block; transform:translateY(-1px); color:#cbd5e1; } .kok9yu.kok9kon.uy{ border-color:rgba(251,191,36,.55); } .kok9yu.kok9kon.uy svg{ color:#fbbf24; }
 
 .kok9yu.kok9kon em{ position:absolute; left:calc(100% - 12px); top:-6px; min-width:17px; height:17px; padding:0 2px; box-sizing:border-box; border-radius:9px; background:#dc2626; color:#fff; border:2px solid #0b1426; font-style:normal; font-size:9.5px; font-weight:800; line-height:13px; text-align:center; white-space:nowrap; } .kok9yu.kok9kon.uc em{ left:calc(100% - 14px); padding:0 2px; font-size:8px; letter-spacing:-.03em; } .kysat .kok9yu + .kok9yu, .kysat .kok9yu + .kok9yuv{ margin-left:-1px; }   /* v544: sayı hep aynı küçük boyda; daire itilmez, üstteki arama dairesiyle hizalı kalır */
 .kku.kkbr .kd{ margin:auto 0; display:flex; flex-wrap:wrap; align-items:baseline; column-gap:6px; row-gap:2px; } .kku.kkbr .kd > span{ white-space:nowrap; } .kku.kkbr .kd .kod{ white-space:nowrap; } .kku.kkbr .ka{ margin-top:0; }
@@ -26109,7 +26129,7 @@ html.dark .kgun{ background:rgba(239,68,68,.18); color:#fca5a5; } html.dark .kgu
 .kbd9{ display:block; margin-top:4px; font-size:11.5px; white-space:nowrap; opacity:.8; }
 .kybs{ display:flex; gap:6px; overflow-x:auto; margin:0 0 10px; padding-bottom:2px; scrollbar-width:none; } .kybs::-webkit-scrollbar{ display:none; } .kybs button{ flex:0 0 auto; border:1px solid rgba(148,163,184,.5); background:none; color:inherit; border-radius:999px; padding:7px 13px; font:inherit; font-size:13px; font-weight:700; opacity:.8; } .kybs button.on{ background:#f97316; border-color:#f97316; color:#fff; opacity:1; }
 button.kisy9{ flex:none; border:0; background:transparent; font:inherit; font-size:13px; font-weight:600; color:#cbd5e1; padding:6px 2px; margin:0 -4px 0 -2px; white-space:nowrap; -webkit-tap-highlight-color:transparent; } button.kisy9 b{ font-weight:800; color:#fff; }
-button.kyil{ border:0; font:inherit; } button.kyil.kbir{ min-width:0; white-space:nowrap; font-weight:700; font-size:13.5px; padding:0 10px; } button.kyil.kbir.uz{ font-size:min(12.5px, 3.2vw); letter-spacing:-.01em; padding:0 8px; } .kbir.kbkck{ font-size:10.5px !important; letter-spacing:-.02em; padding:0 6px; } .kysat{ min-width:0; }
+button.kyil{ border:0; font:inherit; } button.kyil.kbir{ min-width:0; white-space:nowrap; font-weight:700; font-size:13.5px; padding:0 10px; } button.kyil.kbir.uz{ font-size:min(12.5px, 3.2vw); letter-spacing:-.01em; padding:0 8px; } .kbir.kbkck{ font-size:10.5px !important; letter-spacing:-.02em; padding:0 6px; } .kysat{ min-width:0; } @media (max-width:380px){ .kysat{ gap:7px; } } @media (max-width:345px){ .kysat{ gap:5px; } .kysat .kyil{ padding:0 7px; font-size:13px; } button.kyil.kbir{ padding:0 6px; font-size:12px; } button.kisy9{ font-size:12px; margin:0 -2px; } }
 .kyils{ display:flex; gap:8px; overflow-x:auto; margin:0 0 12px; padding-bottom:2px; scrollbar-width:none; } .kyils::-webkit-scrollbar{ display:none; } .kyils button{ flex:0 0 auto; border:1px solid rgba(148,163,184,.35); background:rgba(15,23,42,.45); color:#cbd5e1; border-radius:999px; padding:8px 15px; font:inherit; font-size:14px; font-weight:700; } .kyils button.on{ background:#fff; color:#0f172a; border-color:#fff; }
 .kktab.kkut{ margin:0 0 12px; background:rgba(15,23,42,.55); } .kktab.kkut button{ color:#cbd5e1; padding:11px 6px; font-size:14.5px; } .kktab.kkut button.on{ background:linear-gradient(180deg,#fb923c,#ea580c); color:#fff; }
 .kktab{ display:flex; gap:0; padding:3px; margin:0 0 6px; border-radius:12px; background:rgba(148,163,184,.18); } .kktab button{ flex:1; border:0; background:none; padding:9px 6px; border-radius:9px; font:inherit; font-size:13.5px; font-weight:700; color:inherit; opacity:.7; } .kktab button.on{ background:#1e293b; color:#fff; opacity:1; }

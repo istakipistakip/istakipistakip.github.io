@@ -9446,7 +9446,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v570";
+const SURUM9 = "v571";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -11504,13 +11504,13 @@ function secici9(baslik, alt, L, cur, sec, ozel){
 }
 function ihaleOlay9(ov){
   ov.addEventListener("click", async e => {
-    if(e.target.closest("[data-ih9kapat]")){ ov.remove(); IH9 = null; return; }
+    if(e.target.closest("[data-ih9kapat]")){ const S9 = IH9; ov.remove(); IH9 = null; if(S9 && !S9.degisen && !S9.bagDeg && !S9.G.some(g => g.tur === "tahmin")) gpn9Bitti(S9); return; }
     const s = e.target.closest("[data-ih9sec]"); if(s){ ihaleSecici9(+s.dataset.ih9sec); return; }
     const ji = e.target.closest("[data-ih9is]"); if(ji){ ihaleSatirSec9(ji.dataset.ih9is); return; }
     const fl = e.target.closest("[data-ih9f]"); if(fl){ IH9.filtre = fl.dataset.ih9f; ihaleCiz9(); return; }
     const o1 = e.target.closest("[data-ih9onay1]"); if(o1){ const g = IH9.G[+o1.dataset.ih9onay1]; if(g){ g.tur = "secildi"; IH9.bagDeg = 1; } const eb = document.getElementById("ih9b"), sc = eb ? eb.scrollTop : 0; ihaleCiz9(); const e2 = document.getElementById("ih9b"); if(e2) e2.scrollTop = sc; return; }
     if(e.target.closest("[data-ih9onaytum]")){ IH9.G.forEach(g => { if(g.tur === "tahmin"){ g.tur = "secildi"; } }); IH9.bagDeg = 1; ihaleCiz9(); return; }
-    if(e.target.closest("[data-ih9kaydet]")){ if(IH9.degisen) ihaleOnizle9(); else { await ihaleBagKaydet9(); ov.remove(); IH9 = null; bildir("Eşleşmeler kaydedildi"); eskiUyariYenile9(); } }
+    if(e.target.closest("[data-ih9kaydet]")){ if(IH9.degisen) ihaleOnizle9(); else { await ihaleBagKaydet9(); gpn9Bitti(IH9); ov.remove(); IH9 = null; bildir("Eşleşmeler kaydedildi"); eskiUyariYenile9(); } }
   });
   ov.addEventListener("change", e => { if(e.target.matches("[data-ih9yeni]")){ IH9.yalnizYeni = e.target.checked; ihaleCiz9(); } });
   ov.addEventListener("input", e => { if(e.target.matches("[data-ih9ara]")){ IH9.ara = e.target.value; clearTimeout(IH9.t); IH9.t = setTimeout(() => { const p = e.target.selectionStart; ihaleCiz9(); const x = ov.querySelector("[data-ih9ara]"); if(x){ x.focus(); try{ x.setSelectionRange(p, p); }catch(_){} } }, 250); } });
@@ -11523,7 +11523,7 @@ function ihaleOnizle9(){
   ov.addEventListener("click", async e => {
     const b = e.target.closest("[data-ih9onay]"); if(!b) return;
     b.disabled = true; b.textContent = "Kaydediliyor…";
-    try{ await ihaleKaydet9(L); kapatAlt(); document.getElementById("ihr9")?.remove(); IH9 = null; bildir(`İhale Bilgileri güncellendi: ${L.length} iş`); }
+    try{ await ihaleKaydet9(L); gpn9Bitti(S); kapatAlt(); document.getElementById("ihr9")?.remove(); IH9 = null; bildir(`İhale Bilgileri güncellendi: ${L.length} iş`); }
     catch(err){ b.disabled = false; b.textContent = "Kaydet"; bildir(err.message || "Kaydedilemedi"); }
   });
 }
@@ -13376,7 +13376,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v570 · ${isler.length} iş · ${bugun9()}`, yilTeshis9(), sayimTeshis9(), ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v571 · ${isler.length} iş · ${bugun9()}`, yilTeshis9(), sayimTeshis9(), ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -25344,14 +25344,18 @@ function gpn9Coz(t){ t = String(t || "").replace(/^\s*data:[^,]{0,200},/, "").re
 function gpn9Gt(u){ try{ const wb = XLSX.read(u, { type: "array", cellDates: false }), ad = wb.SheetNames.find(a => String(a).trim().toLocaleUpperCase("tr") === "GT") || (wb.SheetNames.length === 1 ? wb.SheetNames[0] : ""); if(!ad) return false;
     return XLSX.utils.sheet_to_json(wb.Sheets[ad], { header: 1, raw: false, defval: "" }).slice(0, 30).some(r => r.some(c => /^ihale ?ad/.test(fold(String(c).replace(/\s+/g, " ").trim())))); }catch(_){ return false; } }
 // Panoyu boşalt; tarayıcı dokunuş isterse sıradaki ilk dokunuşta (1 dk içinde) yeniden denenir
-function gpn9Bosalt(){ const sil = () => navigator.clipboard.writeText(""); try{ Promise.resolve(sil()).catch(() => { const t0 = Date.now(); document.addEventListener("click", () => { if(Date.now() - t0 < 60000) try{ Promise.resolve(sil()).catch(() => {}); }catch(_){} }, { once: true, capture: true }); }); }catch(_){} }
+function gpn9Bosalt(g){ const sil = () => navigator.clipboard.writeText(""); try{ Promise.resolve(sil()).catch(() => { const t0 = Date.now(); document.addEventListener("click", e => { if(Date.now() - t0 < 60000 && g === GPN9_GIZ && !(e.target.closest && e.target.closest("[data-gpn9]"))) try{ Promise.resolve(sil()).catch(() => {}); }catch(_){} }, { once: true, capture: true }); }); }catch(_){} }
+// v571: iş bitince boşalt. Yapıştırdıktan sonra uygulamadan çıkıldıysa ya da 10 dk geçtiyse dokunma: panoya yeni mailin Excel'i gelmiş olabilir
+let GPN9_GIZ = 0; document.addEventListener("visibilitychange", () => { if(document.visibilityState !== "visible") GPN9_GIZ++; });
+function gpn9Bitti(S){ const p = S && S.pano; if(!p) return; S.pano = null; if(p.g === GPN9_GIZ && Date.now() - p.t < 600000) gpn9Bosalt(p.g); }
 async function gpn9Yap(){
   if(GPN9_IS || !YON9 || ROL9) return; GPN9_IS = true;
   try{ let t = "";
     try{ if(!navigator.clipboard || !navigator.clipboard.readText) throw 0; t = await navigator.clipboard.readText(); }catch(_){ bildir("Pano okunamadı — çıkan “Yapıştır” yazısına dokunun"); return; }
     const u = gpn9Coz(t); t = ""; if(!u){ bildir("Panoda Excel yok"); return; }
     bildir("Excel okunuyor…"); await xlsxHazir9(); if(!gpn9Gt(u)){ bildir("Panoda Excel yok — panodaki dosya GT Excel'i değil"); return; }
-    gpn9Bosalt(); await ihaleOku9(new File([u], "GT.xlsx", { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+    // v571: pano okununca değil Kaydet'ten sonra boşalır; kaydetmeden çıkılırsa Excel panoda kalır, yeniden yapıştırılır
+    const p9 = { t: Date.now(), g: GPN9_GIZ }, o9 = IH9; await ihaleOku9(new File([u], "GT.xlsx", { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); if(IH9 && IH9 !== o9) IH9.pano = p9;
   }catch(err){ bildir(err && err.message || "Excel okunamadı"); } finally{ GPN9_IS = false; } }
 document.addEventListener("click", e => { if(!e.target || !e.target.closest || !e.target.closest("[data-gpn9]")) return; e.stopPropagation(); e.preventDefault(); gpn9Yap(); }, true);
 function kokAna9(){

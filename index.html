@@ -9446,7 +9446,7 @@ function yerKaydet9(){
   }catch(_){}
 }
 let guncelBekle9 = 0;
-const SURUM9 = "v576";
+const SURUM9 = "v577";
 const ZAMAN9 = false;   // v372: zaman kaydırıcısı şimdilik kapalı (kod duruyor)   // sw.js SURUM ile aynı tutulur
 // v322: yeni sürüm gelince — boştaysa sessizce yenilenir; bir şey yapılıyorsa (form, km girişi…) altta "Yeni sürüm hazır · Yenile" çıkar
 function sessizGuncelle9(zorla){
@@ -13375,7 +13375,7 @@ async function tumTeshis9(){
   const sorunlu = OZ.filter(x => !/(sorun görünmüyor|itinerer yok)$/.test(x)), kisa = re => [...new Set(OZ.filter(x => re.test(x)).map(x => x.split(" (")[0].replace(/\/\d+$/, "")))].join(", ") || "yok";
   const ksV = KS.filter(x => x.K.length), ksT = ksV.reduce((a, x) => a + x.K.length, 0), ksN = n => ksV.reduce((a, x) => a + x.K.filter(q => q.neden === n).length, 0);
   const ksOz = [`— KESKİN KALAN KURPLAR: ${ksV.length} işte ${ksT} yer —`, ...(ksT ? [`iki parçanın birleşimi ${ksN("iki parçanın birleşimi")} · çok sert dönüş ${ksN("çok sert dönüş")} · çok kısa parça ${ksN("çok kısa parça")} · renk sınırına denk gelen köşe ${ksN("renk sınırına denk gelen köşe")}`, ...ksV.map(x => `İş ${x.no}: ${x.K.length} yer`)] : [])];
-  const metin = [`İşTakip tüm işlerin teşhisi · v576 · ${isler.length} iş · ${bugun9()}`, yilTeshis9(), sayimTeshis9(), ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
+  const metin = [`İşTakip tüm işlerin teşhisi · v577 · ${isler.length} iş · ${bugun9()}`, yilTeshis9(), sayimTeshis9(), ...cizimOzet9(), ...ZM9.rapor(), ...ksOz, `— ÖZET (${sorunlu.length} işte sorun) —`, ...sorunlu, "— sorunsuz —", kisa(/sorun görünmüyor$/), "— itinereri olmayan —", kisa(/itinerer yok$/), "", ...BL].join("\n");
   const dosya = new File([metin], `istakip-teshis-${new Date().toISOString().slice(0, 10)}.txt`, { type: "text/plain" });
   // v375: hangi numaranın hangi iş olduğu yalnız bu telefonun ekranında gösterilir (dosyaya / kopyalanan yazıya girmez)
   const ksEkran = () => { if(!ksV.length) return; const o2 = document.createElement("div"); o2.className = "on9"; o2.id = "on9"; document.getElementById("on9")?.remove();
@@ -21338,7 +21338,7 @@ function ktGpOku9(B, j){ if(ktGpUy9(KT_GP9, B, j)) return KT_GP9; try{ const o =
 function ktGpYaz9(){ try{ if(KT_GP9 && (KT_GP9.km.length || KT_GP9.devam || KT_GP9.biten)) localStorage.setItem(KT_GPA9, JSON.stringify(KT_GP9)); else { KT_GP9 = null; localStorage.removeItem(KT_GPA9); } }catch(_){} }
 const ktGpAl9 = (B, j) => ktGpOku9(B, j) || (KT_GP9 = { b: B.b, k: B.k, is: String(j.id), km: [], devam: null, biten: null, t: Date.now() });
 // form kapanınca (km formu kaydı gösterip öyle kapanır) sıradaki ekran açılır
-function ktGpSonra9(el, f){ let n = 0; const z = setInterval(() => { if(!el || !document.body.contains(el) || ++n > 60){ clearInterval(z); setTimeout(() => { try{ f(); }catch(_){} }, 40); } }, 60); }
+function ktGpSonra9(el, f){ let n = 0; const z = setInterval(() => { if(!el || !document.body.contains(el) || ++n > 60000){ clearInterval(z); setTimeout(() => { try{ f(); }catch(_){} }, 40); } }, 60); }
 function ktGpGir9(B, j, tur){
   if(tur === "km"){ kmForm9(j.id); const el = document.getElementById("bsov");
     ktYakala9(async e => { const P = ktGpAl9(B, j), c = ktTemizE9(e); if(c.tip === "ekle" && c.km && !P.km.some(x => kmEsit9(x.km, c.km))) P.km.push(c); P.t = Date.now(); ktGpYaz9(); ktGpSonra9(el, () => ktGpSayfa9(j.id)); }, "Girişe eklendi"); }
